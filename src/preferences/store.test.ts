@@ -78,6 +78,20 @@ describe("preference sync storage", () => {
     await store.load();
     expect(store.getSnapshot()).toEqual({ language: "auto", theme: "light" });
   });
+  it("preserves unread preferences after a storage read failure", async () => {
+    const fake = memoryStorage({ language: "ja", theme: "dark" });
+    fake.storage.get = async () => {
+      throw new Error("unavailable");
+    };
+    const first = createPreferenceStore(fake.storage);
+    await first.load();
+    await first.setLanguage("ko");
+    expect(fake.data).toEqual({ language: "ko", theme: "dark" });
+    const reopened = createPreferenceStore(fake.storage);
+    await reopened.load();
+    await reopened.setTheme("light");
+    expect(fake.data).toEqual({ language: "ko", theme: "light" });
+  });
   it("uses safe defaults and a structured warning when reads fail", async () => {
     const fake = memoryStorage();
     fake.storage.get = async () => {

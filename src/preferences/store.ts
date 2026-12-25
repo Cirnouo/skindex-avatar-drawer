@@ -34,6 +34,7 @@ export function createPreferenceStore(storage: SyncStorage): PreferenceStore {
     theme: "light",
   });
   let generation = 0;
+  let readFailed = false;
   let pending: Promise<StorageResult> = Promise.resolve({ warning: null });
   const listeners = new Set<(preferences: Preferences) => void>();
 
@@ -42,9 +43,14 @@ export function createPreferenceStore(storage: SyncStorage): PreferenceStore {
     for (const listener of listeners) listener(snapshot);
   }
 
-  function save(value: Preferences): Promise<StorageResult> {
+  function save(
+    value: Preferences,
+    changed: keyof Preferences,
+  ): Promise<StorageResult> {
     generation++;
     apply(value);
+    // After a failed read the other field may only be a temporary fallback.
+    if (readFailed) return persist({ [STORAGE_KEYS[changed]]: value[changed] });
     return persist({
       [STORAGE_KEYS.language]: value.language,
       [STORAGE_KEYS.theme]: value.theme,
@@ -74,6 +80,7 @@ export function createPreferenceStore(storage: SyncStorage): PreferenceStore {
           STORAGE_KEYS.theme,
         ]);
         if (generation === loadingGeneration) {
+          readFailed = false;
           const language = values[STORAGE_KEYS.language];
           const stored = values[STORAGE_KEYS.theme];
           const saved = stored === "light" || stored === "dark";
@@ -88,11 +95,12 @@ export function createPreferenceStore(storage: SyncStorage): PreferenceStore {
         }
         return { warning: null };
       } catch {
+        if (generation === loadingGeneration) readFailed = true;
         return { warning: "storage-read-failed" };
       }
     },
-    setLanguage: (language) => save({ ...snapshot, language }),
-    setTheme: (theme) => save({ ...snapshot, theme }),
+    setLanguage: (language) => save({ ...snapshot, language }, "language"),
+    setTheme: (theme) => save({ ...snapshot, theme }, "theme"),
     subscribe(listener) {
       listeners.add(listener);
       return () => {
