@@ -232,9 +232,9 @@ option {
 }
 .stage::before {
   background: radial-gradient(
-    ellipse at 50% 35%,
+    ellipse 50% 41% at 50% 42%,
     color-mix(in srgb, var(--accent) 13%, transparent),
-    transparent 68%
+    transparent
   );
 }
 .stage::after {
@@ -245,7 +245,7 @@ option {
     )
     center / 9px 9px;
   mask-image: radial-gradient(
-    ellipse 54% 47% at 50% 42%,
+    ellipse 50% 41% at 50% 42%,
     #0009 27%,
     transparent
   );
