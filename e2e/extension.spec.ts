@@ -365,9 +365,9 @@ test("non-target popup centers a blocking overlay and opens only the foreground 
         );
       });
     expect(await centered()).toBe(true);
-    await h.popup.locator("#check-again").click();
-    await expect(h.popup.locator("#page-note")).toBeVisible();
-    expect(await centered()).toBe(true);
+    await expect(h.popup.locator("#unavailable button")).toHaveCount(0);
+    await expect(h.popup.locator("#target-address")).toBeFocused();
+    await expect(h.popup.locator("#page-note")).toBeHidden();
     expect(h.context.pages()).toHaveLength(pages);
     expect(h.target.url()).toBe("https://example.test/");
 
@@ -457,7 +457,7 @@ test("private-contract mismatch makes zero partial writes and exposes a focused 
   }
 });
 
-test("losing target eligibility before Draw clears the workflow and offers recheck", async () => {
+test("losing target eligibility before Draw clears the workflow until the popup reopens", async () => {
   const h = await launch();
   try {
     const before = await snapshot(h.target);
@@ -491,8 +491,8 @@ test("losing target eligibility before Draw clears the workflow and offers reche
       "href",
       TARGET_URL,
     );
-    await expect(h.popup.locator("#check-again")).toBeEnabled();
-    await expect(h.popup.locator("#check-again")).toBeFocused();
+    await expect(h.popup.locator("#unavailable button")).toHaveCount(0);
+    await expect(h.popup.locator("#target-address")).toBeFocused();
 
     await h.popup.locator("#language").selectOption("zh-CN");
     await h.popup.locator("#theme").click();
@@ -504,7 +504,7 @@ test("losing target eligibility before Draw clears the workflow and offers reche
     expect(ordinary.url()).toBe("https://example.test/");
 
     await h.target.bringToFront();
-    await h.popup.locator("#check-again").click();
+    await h.popup.reload();
     await expect(h.popup.locator("#app")).toHaveAttribute(
       "data-state",
       "empty",

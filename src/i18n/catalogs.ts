@@ -12,7 +12,6 @@ export type MessageKey =
   | "a11y.preview"
   | "a11y.status"
   | "a11y.warning"
-  | "action.checkAgain"
   | "action.draw"
   | "action.drawing"
   | "action.failed"
@@ -37,7 +36,6 @@ export type MessageKey =
   | "page.explanation"
   | "page.failed"
   | "page.hint"
-  | "page.missing"
   | "privacy.draw"
   | "privacy.local"
   | "theme.switchTo.dark"
@@ -51,7 +49,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
       "Eight by eight avatar preview with the base head and head overlay combined",
     "a11y.status": "Avatar status",
     "a11y.warning": "Settings warning",
-    "action.checkAgain": "Retry",
     "action.draw": "Draw on canvas",
     "action.drawing": "Drawing…",
     "action.failed": "Draw failed",
@@ -78,7 +75,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.failed": "Could not open a new tab. Click the link above again.",
     "page.hint":
       "Opens in a new tab. Click the extension icon there to continue.",
-    "page.missing": "Editor not detected. Check the active tab.",
     "privacy.draw": "Processed locally. Save on the webpage.",
     "privacy.local": "Your file stays on this device.",
     "theme.switchTo.dark": "Switch to dark mode",
@@ -125,7 +121,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "a11y.preview": "由基础头部与头部叠加层合成的 8 乘 8 像素头像预览",
     "a11y.status": "头像状态",
     "a11y.warning": "设置提示",
-    "action.checkAgain": "重试",
     "action.draw": "绘制到画布",
     "action.drawing": "绘制中…",
     "action.failed": "绘制失败",
@@ -151,7 +146,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.explanation": "此功能仅在 Skindex 头像编辑器中可用。",
     "page.failed": "未能打开新标签页，请再次点击上方链接。",
     "page.hint": "在新标签页打开后，请再次点击扩展图标。",
-    "page.missing": "仍未检测到头像编辑器，请检查当前页面。",
     "privacy.draw": "图片仅在本地处理，请在网页上保存",
     "privacy.local": "仅在本地处理，不上传或保存图片",
     "theme.switchTo.dark": "切换到深色",
@@ -191,7 +185,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "a11y.preview": "顔と外側のレイヤーを重ねた 8 × 8 のアバター",
     "a11y.status": "アバターの状態",
     "a11y.warning": "設定の警告",
-    "action.checkAgain": "再試行",
     "action.draw": "キャンバスに描く",
     "action.drawing": "描画中…",
     "action.failed": "描画に失敗",
@@ -219,7 +212,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
       "新しいタブを開けませんでした。上のリンクをもう一度クリックしてください。",
     "page.hint":
       "新しいタブで拡張機能のアイコンをもう一度クリックしてください。",
-    "page.missing": "エディターが見つかりません。タブを確認してください。",
     "privacy.draw": "端末内で処理。保存はウェブページで。",
     "privacy.local": "端末内で処理し、送信も保存もしません",
     "theme.switchTo.dark": "ダークテーマに切り替え",
@@ -262,7 +254,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "a11y.preview": "얼굴과 겉 레이어를 합성한 8 × 8 아바타",
     "a11y.status": "아바타 상태",
     "a11y.warning": "설정 경고",
-    "action.checkAgain": "다시 시도",
     "action.draw": "캔버스에 그리기",
     "action.drawing": "그리는 중…",
     "action.failed": "그리기 실패",
@@ -287,7 +278,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.explanation": "Skindex 아바타 편집기에서만 사용할 수 있습니다.",
     "page.failed": "새 탭을 열 수 없습니다. 위 링크를 다시 클릭하세요.",
     "page.hint": "새 탭에서 확장 프로그램 아이콘을 다시 클릭하세요.",
-    "page.missing": "편집기를 찾지 못했습니다. 현재 탭을 확인하세요.",
     "privacy.draw": "기기에서만 처리됩니다. 웹페이지에서 저장하세요.",
     "privacy.local": "기기에서만 처리하며 업로드하거나 저장하지 않습니다",
     "theme.switchTo.dark": "어두운 테마로 전환",
@@ -330,7 +320,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "a11y.preview": "Аватар 8 × 8 из двух слоёв скина",
     "a11y.status": "Состояние аватара",
     "a11y.warning": "Предупреждение о настройках",
-    "action.checkAgain": "Повторить",
     "action.draw": "На холст",
     "action.drawing": "Рисуем…",
     "action.failed": "Ошибка",
@@ -357,7 +346,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.failed":
       "Не удалось открыть вкладку. Нажмите на ссылку выше ещё раз.",
     "page.hint": "В новой вкладке снова нажмите на значок расширения.",
-    "page.missing": "Редактор не найден. Проверьте текущую вкладку.",
     "privacy.draw": "Обработка на устройстве. Сохраните на сайте.",
     "privacy.local": "Без отправки и сохранения файла",
     "theme.switchTo.dark": "Переключить на тёмную тему",
