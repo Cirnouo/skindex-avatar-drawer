@@ -6,4 +6,4 @@ Validate complete PNG chunk bounds/CRC and reject animation before browser decod
 
 Require decompressed output to equal the validated IHDR layout's exact filtered byte count. Include packed-sample byte rounding, one filter byte per nonempty scanline, and all nonempty Adam7 passes. Use the expected count as the hard streaming upper bound; reject both short and surplus data with `decode-failed`.
 
-Follow root policies and read this domain's glossary before changing its public vocabulary. Update README ownership with new direct children.
+Follow root policies and read this domain's glossary before changing its public vocabulary.

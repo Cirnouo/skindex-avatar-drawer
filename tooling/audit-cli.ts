@@ -1,28 +1,20 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { APP_VERSION } from "../src/shared/constants.ts";
 import { extensionManifest } from "../wxt.config.ts";
 import {
   auditChangelog,
-  auditDocumentation,
   auditLocales,
   auditManifest,
   auditVersions,
 } from "./audit.ts";
 
-const git = (...args: string[]): string =>
-  execFileSync("git", args, { encoding: "utf8" }).trim();
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 try {
-  const entries = git("ls-files", "-z").split("\0").filter(Boolean);
-  const errors = auditDocumentation(entries);
-  errors.push(
-    ...auditLocales({
-      en: json("public/_locales/en/messages.json"),
-      zh_CN: json("public/_locales/zh_CN/messages.json"),
-    }),
-  );
+  const errors = auditLocales({
+    en: json("public/_locales/en/messages.json"),
+    zh_CN: json("public/_locales/zh_CN/messages.json"),
+  });
   const pkg = json("package.json");
   errors.push(
     ...auditVersions({
@@ -60,7 +52,9 @@ try {
   }
   if (errors.length) throw new Error(errors.join("\n"));
   console.log(
-    `Repository audit passed (${entries.length} tracked files${checkManifest ? "; production manifest verified" : ""})`,
+    checkManifest
+      ? "Repository audit passed (production manifest verified)"
+      : "Repository audit passed",
   );
 } catch (error) {
   console.error(

@@ -2,43 +2,10 @@ import { describe, expect, it } from "vitest";
 import { APP_VERSION } from "../src/shared/constants.ts";
 import {
   auditChangelog,
-  auditDocumentation,
   auditLocales,
   auditManifest,
   auditVersions,
 } from "./audit.ts";
-
-describe("tracked directory documentation", () => {
-  it("accepts documented parent and leaf directories and excludes generated paths", () => {
-    expect(
-      auditDocumentation([
-        "README.md",
-        "src/README.md",
-        "src/shared/README.md",
-        "src/shared/types.ts",
-        ".github/README.md",
-        ".github/workflows/README.md",
-        ".github/workflows/ci.yml",
-        "node_modules/pkg/index.js",
-        ".wxt/generated.ts",
-        ".superpowers/sdd/task.md",
-      ]),
-    ).toEqual([]);
-  });
-  it("reports both undocumented hidden parents and ordinary leaf directories", () => {
-    expect(
-      auditDocumentation([
-        ".github/workflows/ci.yml",
-        "src/README.md",
-        "src/shared/types.ts",
-      ]),
-    ).toEqual([
-      "Missing README.md: .github",
-      "Missing README.md: .github/workflows",
-      "Missing README.md: src/shared",
-    ]);
-  });
-});
 
 const metadata = {
   extensionName: { message: "Name" },

@@ -1,6 +1,6 @@
 # Repository tooling
 
-Governance maintainers own `governance.ts` (shared commit/type/scope and branch validator), `validate-git.ts` (CLI for message/range/CI validation), `audit.ts` (pure structural checks), `audit-cli.ts` (tracked repository/build adapter), and their `*.test.ts` behavior tests. Configuration parsing tests verify the loaded project configuration.
+Governance maintainers own `governance.ts` (shared commit/type/scope and branch validator), `validate-git.ts` (CLI for message/range/CI validation), `audit.ts` (pure structural checks), `audit-cli.ts` (repository/build adapter), and their `*.test.ts` behavior tests. Configuration parsing tests verify the loaded project configuration.
 
 `commit-hook.test.ts` exercises real commitlint and the POSIX commit-msg hook in temporary repositories and linked worktrees, proving that only an actual Git merge context bypasses message validation.
 
@@ -8,7 +8,7 @@ Governance maintainers own `governance.ts` (shared commit/type/scope and branch 
 
 `pnpm-workspace.yaml` limits a security override to the `htmlparser2@10.1.0` dependency on `domutils` used by WXT through `linkedom`. The declared 3.x range lacks fixes for [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) and [GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr). Recheck the override on parser updates and remove it when the upstream range includes a patched release. Verify the frozen install, browser fixtures, production package and `pnpm audit` after any change to this chain.
 
-Run `pnpm check:commits -- --message "feat(popup): add preview"`, `pnpm check:commits -- --branch feat/avatar-uploader`, `pnpm check:commits -- --range main..HEAD`, or `pnpm check:commits -- --ci`. Use `pnpm check:repo` after staging structural changes and `pnpm check:manifest` after production build. The CI adapter consumes event JSON and Git history without evaluating message text as shell code.
+Run `pnpm check:commits -- --message "feat(popup): add preview"`, `pnpm check:commits -- --branch feat/avatar-uploader`, `pnpm check:commits -- --range main..HEAD`, or `pnpm check:commits -- --ci`. Use `pnpm check:repo` to check locales, toolchain pins, version and changelog consistency and `pnpm check:manifest` after production build. The CI adapter consumes event JSON and Git history without evaluating message text as shell code.
 
 `configuration.test.ts` also loads the isolated `wxt.e2e.config.ts` and proves its fixed public identity/target-host permission are rejected by the production audit, while the production configuration remains clean. `pnpm build:e2e` writes only `.output/e2e/chrome-mv3`. Run `pnpm package:build` before delivery to verify the production pair.
 

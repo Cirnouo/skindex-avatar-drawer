@@ -46,7 +46,6 @@ The [tooling guide](../tooling/README.md) explains selection, evidence and rerun
 ## Troubleshoot
 
 - If versions disagree, compare `mise current`, `mise exec -- node --version` and `mise exec -- pnpm --version` from the worktree root. Recheck trust, install the pinned versions and repeat setup.
-- If a new directory fails the audit, add its ownership README and stage the files together. The audit reads the Git index.
 - If browser startup fails, check the bundled Chromium installation. Inspect the current run's HTML report and trace. Keep the previous failure evidence when rerunning.
 - If package comparison fails, check the current version and output inventory. Rebuild from reviewed sources and use the matching unpacked directory. Keep older releases separate.
 
