@@ -1,4 +1,5 @@
 export const APP_VERSION = "0.1.0";
+export const DRAW_FEEDBACK_MS = { success: 2000, failure: 3000 } as const;
 export const LOCALES = ["zh-CN", "en", "ja", "ko", "ru"] as const;
 export const TARGET_URL = "https://www.minecraftskins.com/avatar-maker/";
 export const TARGET_PROTOCOL = "https:";

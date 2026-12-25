@@ -6,7 +6,7 @@ import {
   type MatchMedia,
   type ThemeController,
 } from "../preferences/theme.ts";
-import { SKIN_SIZE } from "../shared/constants.ts";
+import { DRAW_FEEDBACK_MS } from "../shared/constants.ts";
 import type {
   AvatarMatrix,
   LanguagePreference,
@@ -36,11 +36,13 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     preferences.getSnapshot().language,
     getBrowserLanguage,
   );
-  let selected: File | undefined;
+  let dimensions:
+    | { readonly width: number; readonly height: number }
+    | undefined;
+  let feedback: ReturnType<typeof setTimeout> | undefined;
   let matrix: AvatarMatrix | undefined;
   let error: MessageKey | undefined;
   let warning: StorageWarning | null = null;
-  let retry: "decode" | "draw" | undefined;
   let theme: ThemeController | undefined;
   let initialized = false;
   let disposed = false;
@@ -58,71 +60,104 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     document.title = t("app.title");
     document.documentElement.dataset.theme = theme?.getTheme() ?? "light";
     view.localize(locale);
-    get("workbench").hidden =
-      state === "unavailable" || state === "checking-page";
+    const locked = state === "unavailable" || state === "checking-page";
+    const failed = state === "error" && !!matrix;
+    const issue = state === "error" && !matrix;
+    const progress = state === "decoding";
+    const drawing = state === "drawing";
+    const done = state === "applied";
+    get("workbench").hidden = locked;
     get("unavailable").hidden = state !== "unavailable";
+    get("intro").hidden = !!matrix || issue || progress;
+    get("loading").hidden = !progress;
     get("preview").hidden = !matrix;
-    get("drop-hint").hidden = Boolean(matrix);
-    get("draw").hidden = !matrix || state === "error" || state === "applied";
-    get<HTMLButtonElement>("draw").disabled = busy();
-    get<HTMLButtonElement>("choose").disabled = busy();
-    get<HTMLInputElement>("skin-file").disabled = busy();
-    get<HTMLButtonElement>("check-again").disabled = busy();
-    get("choose-text").textContent = t(
-      selected ? "file.reselect" : "file.choose",
+    get("replace").hidden = !matrix && !issue;
+    get<HTMLButtonElement>("replace").disabled = busy() || locked;
+    get("issue").hidden = !issue;
+    get("issue-title").textContent = t(
+      error === "error.invalid-dimensions" ? "file.dimensions" : "file.issue",
     );
-    get("status-text").textContent = t(
-      state === "applied" ? "applied.title" : `state.${state}`,
-    );
-    get("status-icon").textContent =
-      state === "applied"
-        ? "✓"
-        : state === "error" || state === "unavailable"
-          ? "!"
-          : busy()
-            ? "◌"
-            : "◇";
-    get("save-instruction").hidden = state !== "applied";
+    get("dimensions").textContent = dimensions
+      ? `${dimensions.width} × ${dimensions.height}`
+      : "";
+    get("reason").textContent = issue && error ? t(error) : "";
     get("error").hidden = !error;
     get("error").textContent = error ? t(error) : "";
-    get("retry").hidden = state !== "error" || !retry;
+    get("status").textContent = t(
+      done ? "applied.manualSave" : `state.${state}`,
+    );
+
+    get("choose").hidden = !!matrix || progress;
+    get<HTMLButtonElement>("choose").disabled = busy() || locked;
+    get("choose-text").textContent = t(issue ? "file.again" : "file.choose");
+    get("choose").setAttribute(
+      "aria-describedby",
+      issue ? "dimensions error requirements" : "requirements drop-hint",
+    );
+    get<HTMLInputElement>("skin-file").disabled = busy() || locked;
+    get<HTMLButtonElement>("check-again").disabled = busy();
+    get("requirements").textContent = t(
+      matrix ? "file.replaceHint" : "file.requirements",
+    );
+    const uncertain =
+      error === "error.rollback-failed" || error === "error.script-failed";
+    get("privacy").textContent = t(
+      uncertain && matrix
+        ? "error.rollback-failed"
+        : matrix && !error
+          ? "privacy.draw"
+          : "privacy.local",
+    );
+    get("replace").setAttribute(
+      "aria-describedby",
+      issue ? "dimensions error" : "avatar-preview",
+    );
+
+    const button = get<HTMLButtonElement>("draw");
+    if (matrix && error) {
+      button.setAttribute("aria-describedby", "error");
+      button.title = t(error);
+    } else {
+      button.removeAttribute("aria-describedby");
+      button.removeAttribute("title");
+    }
+    button.hidden = !matrix;
+    button.disabled = drawing;
+    button.setAttribute("aria-disabled", String(drawing || done || failed));
+    if (drawing) view.drawLabel("spinner", t("action.drawing"));
+    else if (done) view.drawLabel("tick", t("applied.title"));
+    else if (failed) {
+      view.drawLabel(
+        "close",
+        t(uncertain ? "action.uncertain" : "action.failed"),
+      );
+    } else view.drawLabel("pen", t("action.draw"));
     get("warning").hidden = !warning;
     get("warning").textContent = warning ? t(`error.${warning}`) : "";
     const snapshot = preferences.getSnapshot();
     get<HTMLSelectElement>("language").value = snapshot.language;
     get<HTMLSelectElement>("theme").value = snapshot.theme;
+    view.appearance(snapshot.language, theme?.getTheme() ?? "light");
     get<HTMLSelectElement>("language").disabled = !initialized;
     get<HTMLSelectElement>("theme").disabled = !initialized;
-    if (selected) {
-      get("file-name").textContent = selected.name;
-      get("file-size").textContent = new Intl.NumberFormat(locale, {
-        style: "unit",
-        unit: "byte",
-        unitDisplay: "short",
-      }).format(selected.size);
-      get("file-dimensions").textContent = `${SKIN_SIZE} × ${SKIN_SIZE}`;
-    } else {
-      get("file-name").textContent = "";
-      get("file-size").textContent = "";
-      get("file-dimensions").textContent = "";
-    }
   }
   function transition(next: PopupState) {
     state = next;
     render();
-    if (next === "applied" || next === "unavailable") get("status").focus();
-    if (next === "error") get("error").focus();
+    if (next === "unavailable") get("status").focus();
+    if (next === "error" && !matrix) get("choose").focus();
   }
   function clearWorkflow() {
+    clearTimeout(feedback);
+    feedback = undefined;
+    dimensions = undefined;
     matrix = undefined;
-    selected = undefined;
-    retry = undefined;
+    error = undefined;
     get<HTMLInputElement>("skin-file").value = "";
     view.clear();
   }
   async function checkPage() {
     if (disposed) return;
-    error = undefined;
     clearWorkflow();
     transition("checking-page");
     const result = await editor.checkTarget();
@@ -131,17 +166,15 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     transition(result.ok && result.value ? "empty" : "unavailable");
   }
   async function decode(file: File) {
-    selected = file;
-    matrix = undefined;
-    error = undefined;
-    retry = "decode";
     transition("decoding");
     const result = await convert(file);
     if (disposed) return;
     if (result.ok && view.paint(result.value)) {
       matrix = result.value;
       transition("ready");
+      get("replace").focus();
     } else {
+      if (!result.ok) dimensions = result.dimensions;
       error = result.ok ? "error.decode-failed" : `error.${result.error}`;
       transition("error");
     }
@@ -149,10 +182,8 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   function select(files: File[]) {
     if (busy() || disposed || state === "unavailable" || files.length === 0)
       return;
+    clearWorkflow();
     if (files.length !== 1) {
-      selected = undefined;
-      matrix = undefined;
-      retry = undefined;
       error = "file.multiple";
       transition("error");
       return;
@@ -161,29 +192,28 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     if (file) void decode(file);
   }
   async function draw() {
-    if (
-      busy() ||
-      disposed ||
-      !matrix ||
-      (state !== "ready" && state !== "error")
-    )
-      return;
+    if (disposed || !matrix || state !== "ready") return;
     error = undefined;
-    retry = "draw";
     transition("drawing");
     const result = await editor.draw(matrix);
     if (disposed) return;
-    if (result.ok && result.value.status === "applied") transition("applied");
-    else {
-      const code = result.ok ? result.value.status : result.error;
-      if (code === "unsupported-page") {
-        clearWorkflow();
-        transition("unavailable");
-      } else {
-        error = `error.${code}` as MessageKey;
-        transition("error");
-      }
+    const code = result.ok ? result.value.status : result.error;
+    if (code === "unsupported-page") {
+      clearWorkflow();
+      transition("unavailable");
+      return;
     }
+    if (code !== "applied") error = `error.${code}`;
+    transition(code === "applied" ? "applied" : "error");
+    get("draw").focus();
+    feedback = setTimeout(
+      () => {
+        // Keep a failed draw description available until the next user action.
+        transition("ready");
+        feedback = undefined;
+      },
+      code === "applied" ? DRAW_FEEDBACK_MS.success : DRAW_FEEDBACK_MS.failure,
+    );
   }
   async function saveChoice(
     operation: Promise<{ warning: StorageWarning | null }>,
@@ -199,9 +229,11 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     type: string,
     listener: EventListener,
   ) => element.addEventListener(type, listener, { signal: events.signal });
-  listen(get("choose"), "click", () =>
-    get<HTMLInputElement>("skin-file").click(),
-  );
+  for (const id of ["choose", "replace"])
+    listen(get(id), "click", () => {
+      if (!busy() && state !== "unavailable")
+        get<HTMLInputElement>("skin-file").click();
+    });
   listen(get("skin-file"), "change", () => {
     const input = get<HTMLInputElement>("skin-file");
     const files = Array.from(input.files ?? []);
@@ -209,21 +241,15 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     select(files);
   });
   listen(document, "dragover", (event) => event.preventDefault());
-  listen(document, "drop", (event) => event.preventDefault());
-  listen(get("choose"), "drop", (event) => {
+  listen(document, "drop", (event) => {
     event.preventDefault();
     select(Array.from((event as DragEvent).dataTransfer?.files ?? []));
   });
   listen(get("draw"), "click", () => {
     void draw();
   });
-  listen(get("retry"), "click", () => {
-    if (busy() || disposed) return;
-    if (retry === "draw") void draw();
-    else if (retry === "decode" && selected) void decode(selected);
-  });
   listen(get("check-again"), "click", () => {
-    if (!busy()) void checkPage();
+    if (state === "unavailable") void checkPage();
   });
   // An address users can inspect/copy, never a popup-triggered navigation.
   listen(get("target-address"), "click", (event) => event.preventDefault());
@@ -248,8 +274,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     events.abort();
     for (const unsubscribe of subscriptions) unsubscribe();
     theme?.dispose();
-    selected = undefined;
-    matrix = undefined;
+    clearWorkflow();
   }
   if (document.defaultView) listen(document.defaultView, "pagehide", dispose);
   render();

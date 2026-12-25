@@ -48,7 +48,11 @@ export async function convertSkinFile(
       colorSpaceConversion: "none",
     });
     if (bitmap.width !== SKIN_SIZE || bitmap.height !== SKIN_SIZE)
-      return { ok: false, error: "invalid-dimensions" };
+      return {
+        ok: false,
+        error: "invalid-dimensions",
+        dimensions: { width: bitmap.width, height: bitmap.height },
+      };
     const canvas = new OffscreenCanvas(SKIN_SIZE, SKIN_SIZE);
     // Float16 backing avoids 8-bit premultiplication destroying low-alpha RGB.
     const settings = {

@@ -6,7 +6,7 @@ The current implementation is in [`decode.ts`](../../src/skin-conversion/decode.
 
 ## Values and composition
 
-Public consumers call `convertSkinFile(file)` from `decode.ts`. It resolves to `{ ok: true, value: AvatarMatrix }` or `{ ok: false, error: AppErrorCode }`. Pure consumers/tests use `convertDecodedSkin({ width, height, data })` and `composePixel(base, overlay)` from `compose.ts`. Constructors in `values.ts` accept unknown input and return the same result shape. Hex constructors require uppercase `#RRGGBBAA`. Transparent colors normalize to `#00000000`.
+Public consumers call `convertSkinFile(file)` from `decode.ts`. It resolves to `{ ok: true, value: AvatarMatrix }` or `{ ok: false, error: AppErrorCode }`. Dimension mismatches include numeric `dimensions` from a validated PNG header or decoded bitmap so the popup can explain the mismatch without reading the file again. Pure consumers/tests use `convertDecodedSkin({ width, height, data })` and `composePixel(base, overlay)` from `compose.ts`. Constructors in `values.ts` accept unknown input and return the same result shape. Hex constructors require uppercase `#RRGGBBAA`. Transparent colors normalize to `#00000000`.
 
 For byte alpha values `a` (overlay) and `b` (base), the unrounded alpha numerator is `A = 255a + b(255-a)`. Each output color is `(255a × overlayColor + b(255-a) × baseColor) / A`, and output alpha is `A / 255`. Each rational is rounded once to nearest integer with exact ties upward. All intermediate integers are exactly representable. A zero `A` produces transparent black.
 

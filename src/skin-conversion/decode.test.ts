@@ -85,8 +85,16 @@ describe("browser adapter error and lifetime boundary", () => {
     expect(await convertSkinFile(skin())).toEqual({
       ok: false,
       error: "invalid-dimensions",
+      dimensions: { width: SKIN_SIZE - 1, height: SKIN_SIZE },
     });
     expect(bitmap.close).toHaveBeenCalledOnce();
+  });
+  it("reports actual dimensions from validated headers before decoding", async () => {
+    expect(await convertSkinFile(skin(png({ width: 63 })))).toEqual({
+      ok: false,
+      error: "invalid-dimensions",
+      dimensions: { width: 63, height: 64 },
+    });
   });
   it("contains file read exceptions", async () => {
     const file = skin();
@@ -112,7 +120,7 @@ describe("browser adapter error and lifetime boundary", () => {
     [skin(png({ totalBytes: MAX_FILE_BYTES + 1 })), "file-too-large"],
     [skin(Buffer.from([0])), "invalid-png-signature"],
     [skin(Buffer.from(PNG_SIGNATURE)), "decode-failed"],
-    [skin(png({ width: 63 })), "invalid-dimensions"],
+
     [skin(png({ truncatedDeflate: true })), "decode-failed"],
     [skin(png({ excessivePixels: true })), "decode-failed"],
     [skin(png({ surplusBytes: 1 })), "decode-failed"],

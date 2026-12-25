@@ -44,7 +44,7 @@ async function launch(
   options: {
     target?: boolean;
     mismatch?: boolean;
-    language?: "en" | "zh-CN";
+    language?: "en" | "zh-CN" | "ja" | "ko" | "ru";
     theme?: "light" | "dark";
   } = {},
 ) {
@@ -117,12 +117,10 @@ async function launch(
   );
   // Settings are real product UI; no test hooks or fake product adapters are bundled.
   if (options.language || options.theme) {
-    await popup.locator("summary").click();
     if (options.language)
       await popup.locator("#language").selectOption(options.language);
     if (options.theme)
       await popup.locator("#theme").selectOption(options.theme);
-    await popup.locator("summary").click();
   }
   return { context, popup, target, posts, network };
 }
@@ -237,8 +235,8 @@ for (const [language, theme] of [
       expect(h.posts).toEqual([]);
       expect(h.target.url()).toBe(url);
       expect(h.network).toEqual([`GET ${TARGET_URL}`]);
-      await expect(h.popup.locator("#status")).toBeFocused();
-      await expect(h.popup.locator("#save-instruction")).toContainText("Save");
+      await expect(h.popup.locator("#draw")).toBeFocused();
+      await expect(h.popup.locator("#status")).toContainText("Save");
       const saveCanvas = await h.target
         .locator("#avatarCanvas")
         .evaluate((canvas: HTMLCanvasElement) =>
@@ -351,7 +349,7 @@ test("non-target popup hides file/preview/draw controls while settings remain li
     await h.popup.locator("#target-address").click();
     expect(h.context.pages()).toHaveLength(pages);
     expect(h.target.url()).toBe("https://example.test/");
-    await h.popup.locator("summary").click();
+
     await h.popup.locator("#language").selectOption("zh-CN");
     await h.popup.locator("#theme").selectOption("dark");
     await expect(h.popup.locator("html")).toHaveAttribute("lang", "zh-CN");
@@ -380,7 +378,7 @@ test("private-contract mismatch makes zero partial writes and exposes a focused 
     await expect(h.popup.locator("#error")).toContainText(
       "canvas was not changed",
     );
-    await expect(h.popup.locator("#error")).toBeFocused();
+    await expect(h.popup.locator("#draw")).toBeFocused();
     expect(await snapshot(h.target)).toEqual(before);
     expect(h.posts).toEqual([]);
   } finally {
@@ -405,11 +403,8 @@ test("losing target eligibility before Draw clears the workflow and offers reche
       "data-state",
       "unavailable",
     );
-    for (const selector of ["#choose", "#preview", "#draw", "#retry"])
+    for (const selector of ["#choose", "#preview", "#draw"])
       await expect(h.popup.locator(selector)).toBeHidden();
-    await expect(h.popup.locator("#file-name")).toBeEmpty();
-    await expect(h.popup.locator("#file-size")).toBeEmpty();
-    await expect(h.popup.locator("#file-dimensions")).toBeEmpty();
     await expect(h.popup.locator("#skin-file")).toHaveValue("");
     expect(
       await h.popup
@@ -427,7 +422,7 @@ test("losing target eligibility before Draw clears the workflow and offers reche
     );
     await expect(h.popup.locator("#check-again")).toBeEnabled();
     await expect(h.popup.locator("#status")).toBeFocused();
-    await h.popup.locator("summary").click();
+
     await h.popup.locator("#language").selectOption("zh-CN");
     await h.popup.locator("#theme").selectOption("dark");
     await expect(h.popup.locator("html")).toHaveAttribute("lang", "zh-CN");
@@ -457,9 +452,10 @@ test("native keyboard activation opens the picker and same-file reselection rema
   const h = await launch();
   try {
     for (const key of ["Enter", "Space"]) {
-      await h.popup.locator("#choose").focus();
+      const opener = h.popup.locator(key === "Enter" ? "#choose" : "#replace");
+      await opener.focus();
       const picker = h.popup.waitForEvent("filechooser");
-      await h.popup.locator("#choose").press(key);
+      await opener.press(key);
       await (await picker).setFiles(skin);
       await expect(h.popup.locator("#app")).toHaveAttribute(
         "data-state",
@@ -554,7 +550,7 @@ test("known precision limitation: low-alpha Draw rolls back an existing unorm8 c
     await expect(h.popup.locator("#error")).toContainText(
       "previous canvas and edit history were restored",
     );
-    await expect(h.popup.locator("#save-instruction")).toBeHidden();
+    await expect(h.popup.locator("#draw")).toContainText("Draw failed");
     expect(await snapshot(h.target)).toEqual({
       ...before,
       counters: { push: 1, save: 0, writes: 2 },
@@ -566,3 +562,49 @@ test("known precision limitation: low-alpha Draw rolls back an existing unorm8 c
     await h.context.close();
   }
 });
+
+for (const locale of ["zh-CN", "en", "ja", "ko", "ru"] as const) {
+  test(`inline layout and file recovery in ${locale}`, async () => {
+    const h = await launch({ language: locale, theme: "dark" });
+    try {
+      const app = h.popup.locator("#app");
+      const top = async (selector: string) =>
+        (await h.popup.locator(selector).boundingBox())?.y;
+      const first = await top("#choose");
+      await expect(h.popup.locator("html")).toHaveAttribute("lang", locale);
+      await expect(h.popup.locator("#choose")).toHaveCSS(
+        "background-color",
+        "rgb(255, 162, 101)",
+      );
+      await app.screenshot({
+        path: test.info().outputPath(`home-${locale}.png`),
+      });
+      await h.popup.locator("#skin-file").setInputFiles(skin);
+      await expect(app).toHaveAttribute("data-state", "ready");
+      expect(await top("#draw")).toBe(first);
+      await h.popup.locator("#theme").selectOption("light");
+      await expect(h.popup.locator("#draw")).toHaveCSS(
+        "background-color",
+        "rgb(246, 144, 77)",
+      );
+      await h.popup
+        .locator("#skin-file")
+        .setInputFiles({ ...skin, buffer: png({ width: 64, height: 32 }) });
+      await expect(app).toHaveAttribute("data-state", "error");
+      await expect(app.locator("#dimensions")).toContainText("64 × 32");
+      await expect(app.locator("#draw")).toBeHidden();
+      expect(await top("#choose")).toBe(first);
+      await app.screenshot({
+        path: test.info().outputPath(`error-${locale}.png`),
+      });
+      expect(
+        await app.evaluate(
+          (el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= 600,
+        ),
+      ).toBe(true);
+      expect((await snapshot(h.target)).counters.writes).toBe(0);
+    } finally {
+      await h.context.close();
+    }
+  });
+}

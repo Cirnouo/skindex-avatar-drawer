@@ -112,6 +112,7 @@ for (const [width, height] of [
     expect(await convert(page, png({ width, height }))).toEqual({
       ok: false,
       error: "invalid-dimensions",
+      dimensions: { width, height },
     });
   });
 }

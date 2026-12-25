@@ -35,6 +35,7 @@ function dropEvent(dataTransfer: DataTransfer) {
 afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup();
   document.body.replaceChildren();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -168,6 +169,74 @@ function setup(
 }
 
 describe("popup composition", () => {
+  it("keeps the preview through cancellation and live appearance changes", async () => {
+    const h = setup();
+    await h.app.ready;
+    expect(h.get("h2").textContent).toBe("Draw a Skindex avatar");
+    expect(h.root.querySelectorAll(".trio svg")).toHaveLength(3);
+    expect(h.get<HTMLSelectElement>("#language").options.length).toBe(6);
+    expect(h.get<HTMLSelectElement>("#theme").value).toBe("auto");
+    await h.choose();
+    const input = h.get<HTMLInputElement>("#skin-file");
+    const picker = vi.spyOn(input, "click");
+    h.get<HTMLCanvasElement>("#avatar-preview").click();
+    expect(picker).toHaveBeenCalledOnce();
+    input.files = new DataTransfer().files;
+    input.dispatchEvent(new Event("change"));
+    await h.preferences.setLanguage("ru");
+    await h.preferences.setTheme("dark");
+    expect(h.get("#draw").textContent).toContain("На холст");
+    expect(h.get("#preview").hidden).toBe(false);
+    expect(h.rasterWrites).toHaveLength(1);
+    expect(h.convert).toHaveBeenCalledOnce();
+  });
+  it("clears old pixels and presents actual dimensions in the preview slot", async () => {
+    const h = setup();
+    await h.app.ready;
+    await h.choose();
+    h.convert.mockResolvedValueOnce({
+      ok: false,
+      error: "invalid-dimensions",
+      dimensions: { width: 64, height: 32 },
+    });
+    await h.choose();
+    expect(h.get("#dimensions").textContent).toContain("64 × 32");
+    expect(h.get("#error").textContent).toContain("64 × 64");
+    expect(h.get("#draw").hidden).toBe(true);
+    expect(h.get("#replace").hidden).toBe(false);
+    h.get<HTMLButtonElement>("#draw").click();
+    expect(h.editor.draw).not.toHaveBeenCalled();
+  });
+  it.each([
+    ["applied", 2000],
+    ["rollback-failed", 3000],
+    ["draw-failed-rolled-back", 3000],
+  ] as const)(
+    "restores the same Draw button after %s at exactly %dms",
+    async (status, delay) => {
+      const h = setup();
+      await h.app.ready;
+      await h.choose();
+      vi.useFakeTimers();
+      const button = h.get<HTMLButtonElement>("#draw");
+      h.editor.draw.mockResolvedValueOnce({ ok: true, value: { status } });
+      button.click();
+      await vi.advanceTimersByTimeAsync(delay - 1);
+      expect(button.hidden).toBe(false);
+      expect(button.getAttribute("aria-disabled")).toBe("true");
+      expect(button.textContent).not.toContain("Draw on canvas");
+      button.click();
+      expect(h.editor.draw).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(h.root.dataset.state).toBe("ready");
+      expect(h.get("#draw")).toBe(button);
+      expect(button.textContent).toContain("Draw on canvas");
+      button.click();
+      expect(h.editor.draw).toHaveBeenCalledTimes(2);
+      h.app.dispose();
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
   it("checks eligibility before offering any file workflow and keeps unavailable settings usable", async () => {
     const h = setup({ target: false });
     expect(h.root.dataset.state).toBe("checking-page");
@@ -196,20 +265,22 @@ describe("popup composition", () => {
       translate("en", "error.tab-unavailable"),
     );
   });
-  it("decodes a chosen file, shows metadata and an accessible preview, and waits for explicit Draw", async () => {
+  it("decodes a chosen file, shows an inline accessible preview, and waits for explicit Draw", async () => {
     const h = setup();
     await h.app.ready;
     await h.choose();
     expect(h.root.dataset.state).toBe("ready");
-    expect(h.get("#file-name").textContent).toBe("skin.png");
+    expect(
+      h.root.querySelector("#file-name, #preview-title, #settings, #retry"),
+    ).toBeNull();
     expect(h.get("#preview").hidden).toBe(false);
     expect(h.get<HTMLCanvasElement>("#avatar-preview").width).toBe(8);
     expect(h.get<HTMLCanvasElement>("#avatar-preview").height).toBe(8);
     expect(h.get("#avatar-preview").getAttribute("aria-label")).toBe(
       translate("en", "a11y.preview"),
     );
-    expect(h.get("#preview").textContent).toContain(
-      translate("en", "preview.transparency"),
+    expect(h.get("#replace").getAttribute("aria-label")).toBe(
+      translate("en", "file.reselect"),
     );
     expect(h.editor.draw).not.toHaveBeenCalled();
     h.get<HTMLButtonElement>("#draw").click();
@@ -218,7 +289,7 @@ describe("popup composition", () => {
     expect(h.get("#status").textContent).toContain(
       translate("en", "applied.manualSave"),
     );
-    expect(document.activeElement).toBe(h.get("#status"));
+    expect(document.activeElement).toBe(h.get("#draw"));
     expect(h.root.isConnected).toBe(true);
   });
   it("clears the file input so selecting the same file again starts a new decode", async () => {
@@ -305,7 +376,7 @@ describe("popup composition", () => {
     "invalid-pixel",
     "invalid-matrix",
   ] as const)(
-    "localizes conversion %s, focuses the error and retries the selected file",
+    "localizes conversion %s, focuses Choose again and associates the reason",
     async (error) => {
       const h = setup();
       await h.app.ready;
@@ -315,10 +386,13 @@ describe("popup composition", () => {
       expect(h.get("#error").textContent).toBe(
         translate("en", `error.${error}`),
       );
-      expect(document.activeElement).toBe(h.get("#error"));
+      expect(document.activeElement).toBe(h.get("#choose"));
+      expect(h.get("#choose").getAttribute("aria-describedby")).toContain(
+        "dimensions",
+      );
       expect(h.get("#error").getAttribute("role")).toBe("alert");
-      h.get<HTMLButtonElement>("#retry").click();
-      await vi.waitFor(() => expect(h.root.dataset.state).toBe("ready"));
+      expect(h.get("#draw").hidden).toBe(true);
+      await h.choose();
       expect(h.get("#error").hidden).toBe(true);
       expect(h.editor.draw).not.toHaveBeenCalled();
     },
@@ -347,12 +421,22 @@ describe("popup composition", () => {
       );
       expect(h.get("#workbench").hidden).toBe(false);
       expect(h.get("#preview").hidden).toBe(false);
-      expect(h.get("#file-name").textContent).toBe("skin.png");
+      expect(h.get("#draw").textContent).toContain(
+        translate(
+          "en",
+          error === "rollback-failed" || error === "script-failed"
+            ? "action.uncertain"
+            : "action.failed",
+        ),
+      );
       expect(h.get("#unavailable").hidden).toBe(true);
       expect(h.editor.draw).toHaveBeenCalledOnce();
-      h.get<HTMLButtonElement>("#retry").click();
-      await vi.waitFor(() => expect(h.root.dataset.state).toBe("applied"));
-      expect(h.get("#error").hidden).toBe(true);
+      expect(h.get("#privacy").textContent).not.toContain(
+        "Save on the webpage",
+      );
+      expect(h.get("#draw").getAttribute("aria-describedby")).toBe("error");
+      h.get<HTMLButtonElement>("#draw").click();
+      expect(h.editor.draw).toHaveBeenCalledOnce();
     },
   );
   it.each(["fresh target check", "transaction status", "transport error"])(
@@ -389,10 +473,6 @@ describe("popup composition", () => {
       expect(h.get("#workbench").hidden).toBe(true);
       expect(h.get("#preview").hidden).toBe(true);
       expect(h.get("#draw").hidden).toBe(true);
-      expect(h.get("#retry").hidden).toBe(true);
-      expect(h.get("#file-name").textContent).toBe("");
-      expect(h.get("#file-size").textContent).toBe("");
-      expect(h.get("#file-dimensions").textContent).toBe("");
       expect(h.get<HTMLInputElement>("#skin-file").value).toBe("");
       expect(h.get("#choose-text").textContent).toBe(
         translate("en", "file.choose"),
@@ -424,7 +504,6 @@ describe("popup composition", () => {
       );
 
       // Hidden controls and stale retry state must not reuse the old matrix/file.
-      h.get<HTMLButtonElement>("#retry").click();
       h.get<HTMLButtonElement>("#draw").click();
       expect(h.editor.draw).toHaveBeenCalledOnce();
       expect(h.convert).toHaveBeenCalledOnce();
@@ -433,9 +512,7 @@ describe("popup composition", () => {
       await vi.waitFor(() => expect(h.root.dataset.state).toBe("empty"));
       expect(h.get("#preview").hidden).toBe(true);
       expect(h.get("#draw").hidden).toBe(true);
-      expect(h.get("#retry").hidden).toBe(true);
       expect(h.get("#error").hidden).toBe(true);
-      expect(h.get("#file-name").textContent).toBe("");
     },
   );
   it("reselection clears applied and failed draw state", async () => {
@@ -446,8 +523,8 @@ describe("popup composition", () => {
     await vi.waitFor(() => expect(h.root.dataset.state).toBe("applied"));
     await h.choose(new File(["PNG"], "other.png", { type: "image/png" }));
     expect(h.root.dataset.state).toBe("ready");
-    expect(h.get("#save-instruction").hidden).toBe(true);
-    expect(h.get("#file-name").textContent).toBe("other.png");
+    expect(h.get("#draw").textContent).toContain("Draw on canvas");
+    expect(h.convert).toHaveBeenCalledTimes(2);
   });
   it.each(["en", "zh-CN", "ja", "ko", "ru"] as const)(
     "resolves %s and applies settings live without replacing focused controls",
@@ -716,8 +793,7 @@ describe("popup composition", () => {
       h.canvasBoundary.mockReturnValue(
         h.nativeContext as unknown as CanvasRenderingContext2D,
       );
-      h.get<HTMLButtonElement>("#retry").click();
-      await vi.waitFor(() => expect(h.root.dataset.state).toBe("ready"));
+      await h.choose();
       expect(h.get("#error").hidden).toBe(true);
       expect(h.rasterWrites).toHaveLength(1);
       expect(h.editor.draw).not.toHaveBeenCalled();
