@@ -1,12 +1,16 @@
-import { APP_VERSION } from "../src/shared/constants.ts";
+import { APP_VERSION, LOCALES } from "../src/shared/constants.ts";
+
+export const metadataLocales = LOCALES.map((locale) =>
+  locale.replace("-", "_"),
+).sort();
 
 const metadataKeys = ["actionTitle", "extensionDescription", "extensionName"];
 export function auditLocales(
   locales: Record<string, Record<string, unknown>>,
 ): string[] {
   const errors: string[] = [];
-  if (Object.keys(locales).sort().join() !== "en,zh_CN")
-    errors.push("Metadata locales must be en and zh_CN");
+  if (Object.keys(locales).sort().join() !== metadataLocales.join())
+    errors.push(`Metadata locales must be ${metadataLocales.join(", ")}`);
   for (const [locale, messages] of Object.entries(locales)) {
     if (Object.keys(messages).sort().join() !== metadataKeys.join())
       errors.push(`${locale}: metadata key parity mismatch`);

@@ -13,6 +13,16 @@ describe("runtime locale resolution", () => {
     ["en", "en"],
     ["en-US", "en"],
     ["en_GB", "en"],
+    ["ja", "ja"],
+    ["ja-JP", "ja"],
+    ["KO_kr", "ko"],
+    ["ko", "ko"],
+    ["ru", "ru"],
+    ["ru-RU", "ru"],
+    ["ru-KZ", "ru"],
+    ["ru-invalid", "en"],
+    ["japanese", "en"],
+    ["ko-", "en"],
     ["zh-TW", "en"],
     ["zh-HK", "en"],
     ["zh-Hant", "en"],
@@ -30,7 +40,7 @@ describe("runtime locale resolution", () => {
       expect(resolveLocale("auto", () => browserLanguage)).toBe(expected);
     },
   );
-  it.each(["en", "zh-CN"] as const)(
+  it.each(["en", "zh-CN", "ja", "ko", "ru"] as const)(
     "uses explicit %s without consulting the browser",
     (preference) => {
       let calls = 0;

@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Skindex 아바타 그리기 도우미"
+  },
+  "extensionDescription": {
+    "message": "Minecraft 스킨의 얼굴을 미리 보고 Skindex 캔버스에 그립니다. 저장은 웹페이지에서 직접 하세요."
+  },
+  "actionTitle": {
+    "message": "아바타 그리기 도우미 열기"
+  }
+}

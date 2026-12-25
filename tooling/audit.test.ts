@@ -13,20 +13,31 @@ const metadata = {
   actionTitle: { message: "Action" },
 };
 describe("Chrome metadata locales", () => {
-  it("accepts complete metadata in both locales", () =>
-    expect(auditLocales({ en: metadata, zh_CN: metadata })).toEqual([]));
+  const all = {
+    en: metadata,
+    zh_CN: metadata,
+    ja: metadata,
+    ko: metadata,
+    ru: metadata,
+  };
+  it("accepts only the five supported locales", () => {
+    expect(auditLocales(all)).toEqual([]);
+    expect(auditLocales({ ...all, fr: metadata })).not.toEqual([]);
+    expect(auditLocales({ en: metadata, zh_CN: metadata })).not.toEqual([]);
+  });
   it("rejects missing locale", () =>
     expect(auditLocales({ en: metadata }).length).toBeGreaterThan(0));
   it("rejects missing keys", () =>
     expect(
       auditLocales({
-        en: metadata,
+        ...all,
         zh_CN: { extensionName: { message: "名称" } },
       }).length,
     ).toBeGreaterThan(0));
   it("rejects runtime keys and empty translations", () =>
     expect(
       auditLocales({
+        ...all,
         en: { ...metadata, draw: { message: "Draw" } },
         zh_CN: { ...metadata, actionTitle: { message: " " } },
       }).length,

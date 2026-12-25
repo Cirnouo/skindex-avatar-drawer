@@ -449,7 +449,7 @@ describe("popup composition", () => {
     expect(h.get("#save-instruction").hidden).toBe(true);
     expect(h.get("#file-name").textContent).toBe("other.png");
   });
-  it.each(["en", "zh-CN"] as const)(
+  it.each(["en", "zh-CN", "ja", "ko", "ru"] as const)(
     "resolves %s and applies settings live without replacing focused controls",
     async (language) => {
       const h = setup({ browserLanguage: language, stored: { theme: "dark" } });
