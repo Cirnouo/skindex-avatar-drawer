@@ -53,6 +53,7 @@ export function auditVersions(versions: {
   manifestVersion: string;
   node: string;
   pnpm: string;
+  pnpmOverride?: unknown;
   mise: string;
 }): string[] {
   const errors: string[] = [];
@@ -63,11 +64,25 @@ export function auditVersions(versions: {
     errors.push("Package, manifest, and APP_VERSION must agree");
   if (versions.node !== "24.21.0" || versions.pnpm !== "pnpm@12.4.2")
     errors.push("Node/pnpm must use the exact approved pins");
+  // Support the repository's simple table layout. Avoid competing tool sources.
+  const sections = versions.mise.split(/(?=^[ \t]*\[)/m);
+  const table = (name: string) =>
+    sections.find((section) =>
+      section.trimStart().startsWith("[" + name + "]"),
+    ) ?? "";
   if (
-    !/^node\s*=\s*"24\.21\.0"\s*$/m.test(versions.mise) ||
-    !/^pnpm\s*=\s*"12\.4\.2"\s*$/m.test(versions.mise)
+    versions.pnpmOverride !== undefined ||
+    !/^node\s*=\s*"24\.21\.0"\s*$/m.test(table("tools")) ||
+    !/^idiomatic_version_file_enable_tools\s*=\s*\[\s*"pnpm"\s*\]\s*$/m.test(
+      table("settings"),
+    ) ||
+    /^\s*(?:["']?pnpm["']?\s*=|["']?tools["']?\s*[.=]|\[.*\btools\s*\.)/m.test(
+      versions.mise,
+    )
   )
-    errors.push("mise Node/pnpm pins must match package.json");
+    errors.push(
+      "mise must pin Node and read pnpm from package.json#packageManager",
+    );
   return errors;
 }
 

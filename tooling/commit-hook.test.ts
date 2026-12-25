@@ -14,6 +14,8 @@ import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
 const project = resolve(".");
+// Windows starts Git, a shell and commitlint in space-containing fixture paths.
+const hookTimeout = process.platform === "win32" ? 60_000 : 20_000;
 const temporaryRoots: string[] = [];
 afterEach(() => {
   for (const root of temporaryRoots.splice(0))
@@ -128,7 +130,7 @@ describe("strict commitlint and Git-context hook exemption", () => {
       const valid = repo.run("fix(tooling): validate the message");
       expect(valid.status, valid.stdout + valid.stderr).toBe(0);
     },
-    20000,
+    hookTimeout,
   );
   it.each([false, true])(
     "exempts a real in-progress merge (linked worktree: %s)",
@@ -140,6 +142,6 @@ describe("strict commitlint and Git-context hook exemption", () => {
       );
       expect(result.status, result.stdout + result.stderr).toBe(0);
     },
-    20000,
+    hookTimeout,
   );
 });

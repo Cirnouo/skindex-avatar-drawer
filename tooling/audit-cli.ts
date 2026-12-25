@@ -49,6 +49,7 @@ try {
       manifestVersion: extensionManifest.version,
       node: pkg.engines.node,
       pnpm: pkg.packageManager,
+      pnpmOverride: pkg.devEngines?.packageManager,
       mise: readFileSync("mise.toml", "utf8"),
     }),
   );

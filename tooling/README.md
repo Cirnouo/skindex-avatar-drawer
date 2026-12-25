@@ -8,7 +8,7 @@ Governance maintainers own `governance.ts` (shared commit/type/scope and branch 
 
 `pnpm-workspace.yaml` records pnpm's exact-version release-age exceptions for the requested Vitest 5.0.1 packages. They avoid a broad supply-chain age override and remain limited to the pinned versions.
 
-Run `pnpm check:commits -- --message "feat(popup): add preview"`, `pnpm check:commits -- --branch codex/build-avatar-uploader`, `pnpm check:commits -- --range main..HEAD`, or `pnpm check:commits -- --ci`. Use `pnpm check:repo` after staging structural changes and `pnpm check:manifest` after production build. The CI adapter consumes event JSON and Git history without evaluating message text as shell code.
+Run `pnpm check:commits -- --message "feat(popup): add preview"`, `pnpm check:commits -- --branch feat/avatar-uploader`, `pnpm check:commits -- --range main..HEAD`, or `pnpm check:commits -- --ci`. Use `pnpm check:repo` after staging structural changes and `pnpm check:manifest` after production build. The CI adapter consumes event JSON and Git history without evaluating message text as shell code.
 
 `configuration.test.ts` also loads the isolated `wxt.e2e.config.ts` and proves its fixed public identity/target-host permission are rejected by the production audit, while the production configuration remains clean. `pnpm build:e2e` writes only `.output/e2e/chrome-mv3`. Run `pnpm package:build` before delivery to verify the production pair.
 
