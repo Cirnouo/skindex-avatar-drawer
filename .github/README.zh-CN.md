@@ -49,13 +49,13 @@
   </thead>
   <tbody>
     <tr>
-      <td valign="top">请先登录 Skindex，再打开 <a href="https://www.minecraftskins.com/avatar-maker/">头像编辑器</a></td>
+      <td valign="top">登录 Skindex 后打开 <a href="https://www.minecraftskins.com/avatar-maker/">头像编辑器</a>。在其他网页可点弹窗中的链接前往</td>
       <td valign="top">点击 <b>选择皮肤</b>，或拖入一张 64×64 的静态 PNG 皮肤，大小不超过 5 MiB</td>
-      <td valign="top">选好皮肤后，弹窗会显示对应的 8×8 头像</td>
+      <td valign="top">弹窗会显示对应的 8×8 头像</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/zh-CN/choose-light.webp"><img src="../docs/assets/zh-CN/choose-light.webp#gh-light-mode-only" alt="扩展主界面中的选择皮肤按钮和拖放区域" width="100%" /></a><a href="../docs/assets/zh-CN/choose-dark.webp"><img src="../docs/assets/zh-CN/choose-dark.webp#gh-dark-mode-only" alt="扩展主界面中的选择皮肤按钮和拖放区域" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><br /><a href="../docs/assets/zh-CN/link-light.webp"><img src="../docs/assets/zh-CN/link-light.webp#gh-light-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a><a href="../docs/assets/zh-CN/link-dark.webp"><img src="../docs/assets/zh-CN/link-dark.webp#gh-dark-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/zh-CN/drop-light.webp" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-light.webp#gh-light-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a><a href="../docs/assets/zh-CN/drop-dark.webp" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-dark.webp#gh-dark-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-CN/preview-light.webp"><img src="../docs/assets/zh-CN/preview-light.webp#gh-light-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a><a href="../docs/assets/zh-CN/preview-dark.webp"><img src="../docs/assets/zh-CN/preview-dark.webp#gh-dark-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a></td>
     </tr>
   </tbody>

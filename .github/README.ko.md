@@ -49,13 +49,13 @@
   </thead>
   <tbody>
     <tr>
-      <td valign="top">먼저 Skindex에 로그인한 뒤 <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a>를 여세요.</td>
+      <td valign="top">Skindex에 로그인하고 <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a>를 여세요. 다른 페이지에서는 팝업의 링크로 이동할 수 있습니다.</td>
       <td valign="top"><b>스킨 선택</b>을 클릭하거나 5 MiB 이하의 64×64 정적 PNG 스킨을 끌어다 놓으세요.</td>
       <td valign="top">선택한 스킨의 8×8 아바타가 팝업에 표시됩니다.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ko/choose-light.webp"><img src="../docs/assets/ko/choose-light.webp#gh-light-mode-only" alt="스킨 선택 버튼과 드롭 영역이 보이는 팝업 전체" width="100%" /></a><a href="../docs/assets/ko/choose-dark.webp"><img src="../docs/assets/ko/choose-dark.webp#gh-dark-mode-only" alt="스킨 선택 버튼과 드롭 영역이 보이는 팝업 전체" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><br /><a href="../docs/assets/ko/link-light.webp"><img src="../docs/assets/ko/link-light.webp#gh-light-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a><a href="../docs/assets/ko/link-dark.webp"><img src="../docs/assets/ko/link-dark.webp#gh-dark-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/drop-light.webp" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-light.webp#gh-light-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a><a href="../docs/assets/ko/drop-dark.webp" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-dark.webp#gh-dark-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ko/preview-light.webp"><img src="../docs/assets/ko/preview-light.webp#gh-light-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a><a href="../docs/assets/ko/preview-dark.webp"><img src="../docs/assets/ko/preview-dark.webp#gh-dark-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a></td>
     </tr>
   </tbody>

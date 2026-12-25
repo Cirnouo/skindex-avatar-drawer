@@ -49,13 +49,13 @@
   </thead>
   <tbody>
     <tr>
-      <td valign="top">Sign in to Skindex before opening <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a>.</td>
+      <td valign="top">Sign in to Skindex and open <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a>. On other pages, use the link in the popup.</td>
       <td valign="top">Click <b>Choose skin</b> or drop in a static 64×64 PNG skin up to 5 MiB.</td>
       <td valign="top">The popup shows the 8×8 avatar from your skin.</td>
     </tr>
     <tr>
-      <td align="center"><a href="docs/assets/open-light.webp"><img src="docs/assets/open-light.webp#gh-light-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><a href="docs/assets/open-dark.webp"><img src="docs/assets/open-dark.webp#gh-dark-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a></td>
-      <td align="center"><a href="docs/assets/en/choose-light.webp"><img src="docs/assets/en/choose-light.webp#gh-light-mode-only" alt="Full extension popup with the Choose skin button and drop area" width="100%" /></a><a href="docs/assets/en/choose-dark.webp"><img src="docs/assets/en/choose-dark.webp#gh-dark-mode-only" alt="Full extension popup with the Choose skin button and drop area" width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/open-light.webp"><img src="docs/assets/open-light.webp#gh-light-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><a href="docs/assets/open-dark.webp"><img src="docs/assets/open-dark.webp#gh-dark-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><br /><a href="docs/assets/en/link-light.webp"><img src="docs/assets/en/link-light.webp#gh-light-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a><a href="docs/assets/en/link-dark.webp"><img src="docs/assets/en/link-dark.webp#gh-dark-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/drop-light.webp" title="View the drop target"><img src="docs/assets/en/choose-light.webp#gh-light-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a><a href="docs/assets/en/drop-dark.webp" title="View the drop target"><img src="docs/assets/en/choose-dark.webp#gh-dark-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a></td>
       <td align="center"><a href="docs/assets/en/preview-light.webp"><img src="docs/assets/en/preview-light.webp#gh-light-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a><a href="docs/assets/en/preview-dark.webp"><img src="docs/assets/en/preview-dark.webp#gh-dark-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a></td>
     </tr>
   </tbody>

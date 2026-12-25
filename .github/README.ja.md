@@ -49,13 +49,13 @@
   </thead>
   <tbody>
     <tr>
-      <td valign="top">Skindex にログインしてから <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a> を開きます。</td>
+      <td valign="top">Skindex にログインして <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a> を開きます。他のページではポップアップのリンクから移動できます。</td>
       <td valign="top"><b>スキンを選択</b>をクリックするか、64×64 の静止画 PNG（5 MiB 以下）をドロップします。</td>
       <td valign="top">選んだスキンの 8×8 のアバターがポップアップに表示されます。</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ja/choose-light.webp"><img src="../docs/assets/ja/choose-light.webp#gh-light-mode-only" alt="スキンを選択するボタンとドロップ領域を含むポップアップ全体" width="100%" /></a><a href="../docs/assets/ja/choose-dark.webp"><img src="../docs/assets/ja/choose-dark.webp#gh-dark-mode-only" alt="スキンを選択するボタンとドロップ領域を含むポップアップ全体" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><br /><a href="../docs/assets/ja/link-light.webp"><img src="../docs/assets/ja/link-light.webp#gh-light-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a><a href="../docs/assets/ja/link-dark.webp"><img src="../docs/assets/ja/link-dark.webp#gh-dark-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ja/drop-light.webp" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-light.webp#gh-light-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a><a href="../docs/assets/ja/drop-dark.webp" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-dark.webp#gh-dark-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ja/preview-light.webp"><img src="../docs/assets/ja/preview-light.webp#gh-light-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a><a href="../docs/assets/ja/preview-dark.webp"><img src="../docs/assets/ja/preview-dark.webp#gh-dark-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a></td>
     </tr>
   </tbody>

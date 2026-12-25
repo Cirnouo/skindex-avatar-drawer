@@ -49,13 +49,13 @@
   </thead>
   <tbody>
     <tr>
-      <td valign="top">Войдите в Skindex и откройте <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a>.</td>
-      <td valign="top">Нажмите <b>Выбрать скин</b> и укажите файл PNG без анимации (64×64, до 5 МиБ).</td>
+      <td valign="top">Войдите в Skindex и откройте <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a>. С других страниц можно перейти по ссылке в окне.</td>
+      <td valign="top">Нажмите <b>Выбрать скин</b> или перетащите PNG 64×64 без анимации, до 5 МиБ.</td>
       <td valign="top">В окне появится аватар 8×8 пикселей из вашего скина.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ru/choose-light.webp"><img src="../docs/assets/ru/choose-light.webp#gh-light-mode-only" alt="Окно расширения с кнопкой выбора скина и областью для файла" width="100%" /></a><a href="../docs/assets/ru/choose-dark.webp"><img src="../docs/assets/ru/choose-dark.webp#gh-dark-mode-only" alt="Окно расширения с кнопкой выбора скина и областью для файла" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><br /><a href="../docs/assets/ru/link-light.webp"><img src="../docs/assets/ru/link-light.webp#gh-light-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a><a href="../docs/assets/ru/link-dark.webp"><img src="../docs/assets/ru/link-dark.webp#gh-dark-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ru/drop-light.webp" title="Показать область для файла"><img src="../docs/assets/ru/choose-light.webp#gh-light-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a><a href="../docs/assets/ru/drop-dark.webp" title="Показать область для файла"><img src="../docs/assets/ru/choose-dark.webp#gh-dark-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ru/preview-light.webp"><img src="../docs/assets/ru/preview-light.webp#gh-light-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a><a href="../docs/assets/ru/preview-dark.webp"><img src="../docs/assets/ru/preview-dark.webp#gh-dark-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a></td>
     </tr>
   </tbody>
