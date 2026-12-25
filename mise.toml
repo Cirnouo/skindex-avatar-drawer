@@ -1,3 +1,47 @@
 [tools]
 node = "24.21.0"
 pnpm = "12.4.2"
+
+[tasks."setup"]
+description = "Install frozen dependencies, prepare WXT and check the checkout"
+run = ["pnpm install --frozen-lockfile", "pnpm check:repo"]
+
+[tasks."dev"]
+description = "Start WXT in this checkout"
+run = "pnpm dev"
+
+[tasks."build"]
+description = "Build and audit the production extension"
+run = "pnpm build"
+
+[tasks."check"]
+description = "Run static and affected checks (optional --base REF)"
+run = "pnpm check"
+
+[tasks."test"]
+description = "Run static checks, coverage, browser tests and a fresh package"
+run = "pnpm test:full"
+
+[tasks."test:list"]
+description = "List Vitest cases and Playwright specs"
+run = "pnpm test:list"
+
+[tasks."test:focus"]
+description = "Run one --unit file or --browser spec with an optional name filter"
+run = "pnpm test:focus"
+
+[tasks."browser:install"]
+description = "Install Playwright Chromium before browser checks"
+run = "pnpm exec playwright install chromium"
+
+[tasks."package:build"]
+description = "Rebuild and verify the production directory and ZIP"
+run = "pnpm package:build"
+
+[tasks."verify:package"]
+description = "Inspect the retained production package"
+run = "pnpm verify:package"
+
+[tasks."clean"]
+description = "Remove only checkout-local intermediates"
+run = "pnpm clean"
