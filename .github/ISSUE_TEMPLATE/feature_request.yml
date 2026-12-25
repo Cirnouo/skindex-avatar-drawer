@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an improvement to the extension or development workflow.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What task is difficult today?
+      description: Describe an example without private images, browsing data or account details.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change?
+      description: Explain the expected behavior and any privacy or permission implications.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
