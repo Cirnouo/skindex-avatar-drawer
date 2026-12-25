@@ -30,6 +30,6 @@ Read the relevant rows only. For each affected source path, consult its specific
 
 ## Boundaries for every change
 
-Production permissions stay exactly `activeTab`, `scripting` and `storage`. Keep all image processing local. Never add network calls, telemetry, host grants, background workers, content scripts or web-accessible resources. Only explicit Draw may write to the editor. Never invoke the website’s Save action, upload or navigate. Use isolated local fixtures with synthetic data.
+Production permissions stay exactly `activeTab`, `scripting` and `storage`. Keep all image processing local. Never add network calls, telemetry, host grants, background workers, content scripts or web-accessible resources. Only explicit Draw may write to the editor. Never invoke the website’s Save action, upload or navigate an existing tab. Only a direct activation of the unavailable-page editor link may open the fixed `TARGET_URL` in a new foreground tab. Use isolated local fixtures with synthetic data.
 
 Keep shared invariants in [constants.ts](src/shared/constants.ts). Keep popup composition out of the other domains. Obtain explicit authorization for each push, PR, merge, settings change, tag or publication.

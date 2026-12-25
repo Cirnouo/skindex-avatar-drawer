@@ -131,7 +131,9 @@ function setup(
       mediaListeners.delete(listener);
     },
   };
+  const openEditor = vi.fn(async () => {});
   const app = mountPopup(root, {
+    openEditor,
     preferences,
     convert,
     editor,
@@ -154,6 +156,7 @@ function setup(
   }
   return {
     root,
+    openEditor,
     app,
     get,
     choose,
@@ -240,10 +243,10 @@ describe("popup composition", () => {
   it("checks eligibility before offering any file workflow and keeps unavailable settings usable", async () => {
     const h = setup({ target: false });
     expect(h.root.dataset.state).toBe("checking-page");
-    expect(h.get("#workbench").hidden).toBe(true);
+    expect(h.get("#workbench").inert).toBe(true);
     await h.app.ready;
     expect(h.root.dataset.state).toBe("unavailable");
-    expect(h.get("#workbench").hidden).toBe(true);
+    expect(h.get("#workbench").inert).toBe(true);
     expect(h.get("#preview").hidden).toBe(true);
     expect(h.get("#draw").hidden).toBe(true);
     expect(h.get<HTMLSelectElement>("#language").disabled).toBe(false);
@@ -251,6 +254,19 @@ describe("popup composition", () => {
     const click = new MouseEvent("click", { bubbles: true, cancelable: true });
     h.get("#target-address").dispatchEvent(click);
     expect(click.defaultPrevented).toBe(true);
+    expect(h.openEditor).not.toHaveBeenCalled();
+    expect(h.get("#workbench").hidden).toBe(false);
+    const data = new DataTransfer();
+    data.items.add(file());
+    h.get("#workbench").dispatchEvent(dropEvent(data));
+    expect(h.convert).not.toHaveBeenCalled();
+    h.get<HTMLButtonElement>("#check-again").click();
+    await vi.waitFor(() => expect(h.root.dataset.state).toBe("unavailable"));
+    expect(h.get("#page-note").textContent).toBe(
+      translate("en", "page.missing"),
+    );
+    expect(h.editor.checkTarget).toHaveBeenCalledTimes(2);
+    expect(h.openEditor).not.toHaveBeenCalled();
     expect(h.get("#status").getAttribute("aria-live")).toBe("polite");
   });
   it("treats a failed target lookup as unavailable with a localized reason", async () => {
@@ -470,7 +486,7 @@ describe("popup composition", () => {
       h.get<HTMLButtonElement>("#draw").click();
       await vi.waitFor(() => expect(h.root.dataset.state).toBe("unavailable"));
       expect(h.root.getAttribute("aria-busy")).toBe("false");
-      expect(h.get("#workbench").hidden).toBe(true);
+      expect(h.get("#workbench").inert).toBe(true);
       expect(h.get("#preview").hidden).toBe(true);
       expect(h.get("#draw").hidden).toBe(true);
       expect(h.get<HTMLInputElement>("#skin-file").value).toBe("");
@@ -483,7 +499,7 @@ describe("popup composition", () => {
       );
       expect(h.get<HTMLAnchorElement>("#target-address").href).toBe(TARGET_URL);
       expect(h.get<HTMLButtonElement>("#check-again").disabled).toBe(false);
-      expect(document.activeElement).toBe(h.get("#status"));
+      expect(document.activeElement).toBe(h.get("#check-again"));
       if (source === "fresh target check") {
         expect(query).toHaveBeenCalledTimes(2);
         expect(executeScript).not.toHaveBeenCalled();
@@ -596,6 +612,8 @@ describe("popup composition", () => {
     await vi.waitFor(() => expect(h.root.dataset.state).toBe("empty"));
     h.get("#skin-file").dispatchEvent(new Event("change"));
     expect(h.root.dataset.state).toBe("empty");
+    expect(h.get("#workbench").inert).toBe(false);
+    expect(h.openEditor).not.toHaveBeenCalled();
     expect(h.convert).not.toHaveBeenCalled();
   });
   it("does not register listeners or render after the popup closes during startup", async () => {
