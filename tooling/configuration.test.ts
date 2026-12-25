@@ -71,6 +71,8 @@ describe("parsed build and quality configuration", () => {
         manifestVersion: extensionManifest.version,
         node: pkg.engines.node,
         pnpm: pkg.packageManager,
+        pnpmOverride: (pkg as { devEngines?: { packageManager?: unknown } })
+          .devEngines?.packageManager,
         mise: readFileSync("mise.toml", "utf8"),
       }),
     ).toEqual([]);

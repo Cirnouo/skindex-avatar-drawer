@@ -1,6 +1,6 @@
 # Quality, hooks, and remote enforcement
 
-Use only Node 24.21.0 and pnpm 12.4.2, pinned in `mise.toml` and `packageManager`. WXT 0.21.4, TypeScript 7.0.2, Vite 8.3.0, Vitest 5.0.1, Playwright 1.63.0, Happy DOM 20.14.5, Biome 2.5.13, commitlint 21.2.2, Husky 9.1.7, and lint-staged 17.5.1 are exact development dependency pins. Commit `pnpm-lock.yaml`; no npm or yarn lockfiles. Install with `pnpm install --frozen-lockfile` for reproducible checks.
+Use Node 24.21.0 and pnpm 12.4.2. mise pins Node in `mise.toml` and reads pnpm from `package.json` via `packageManager`. WXT 0.21.4, TypeScript 7.0.2, Vite 8.3.0, Vitest 5.0.1, Playwright 1.63.0, Happy DOM 20.14.5, Biome 2.5.13, commitlint 21.2.2, Husky 9.1.7, and lint-staged 17.5.1 are exact development dependency pins. Commit `pnpm-lock.yaml`; no npm or yarn lockfiles. Install with `pnpm install --frozen-lockfile` for reproducible checks.
 
 Write behavior tests before implementation and observe the expected failure before making them pass. Keep algorithm tests pure, browser adapter tests at real boundaries, and popup tests focused on observable interactions. New repository validators need valid and invalid examples. Generated artifacts and documentation/config-only changes need proportionate parsing, build, or visual audits rather than artificial unit tests. Run `pnpm test:coverage` to inspect coverage, and add meaningful cases for untested failure paths. Browser E2E reproduces the page contract and proves explicit Draw and manual Save separation.
 
