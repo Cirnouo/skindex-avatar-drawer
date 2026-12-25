@@ -67,9 +67,8 @@ export function auditVersions(versions: {
   // Support the repository's simple table layout. Avoid competing tool sources.
   const sections = versions.mise.split(/(?=^[ \t]*\[)/m);
   const table = (name: string) =>
-    sections.find((section) =>
-      section.trimStart().startsWith("[" + name + "]"),
-    ) ?? "";
+    sections.find((section) => section.trimStart().startsWith(`[${name}]`)) ??
+    "";
   if (
     versions.pnpmOverride !== undefined ||
     /^node\s*=\s*"([^"]+)"\s*$/m.exec(table("tools"))?.[1] !== versions.node ||

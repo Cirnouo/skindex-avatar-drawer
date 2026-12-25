@@ -12,11 +12,11 @@ export function changes(root: string, ref = "origin/main") {
       "rev-parse",
       "--verify",
       "--end-of-options",
-      ref + "^{commit}",
+      `${ref}^{commit}`,
     ).trim();
     base = git("merge-base", commit, "HEAD").trim();
     for (const file of ["package.json", "wxt.config.ts", "pnpm-lock.yaml"])
-      git("cat-file", "-e", base + ":" + file);
+      git("cat-file", "-e", `${base}:${file}`);
   } catch {
     return {
       base: undefined,

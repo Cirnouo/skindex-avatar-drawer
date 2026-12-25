@@ -108,9 +108,9 @@ describe("version consistency", () => {
         '"pnpm" = "12.30.1"\n[settings]',
       ),
     },
-    { mise: versions.mise + '[tools.pnpm]\nversion = "12.30.1"\n' },
-    { mise: 'tools.pnpm = "12.30.1"\n' + versions.mise },
-    { mise: versions.mise + '[tasks.dev]\ntools = { pnpm = "12.30.1" }\n' },
+    { mise: `${versions.mise}[tools.pnpm]\nversion = "12.30.1"\n` },
+    { mise: `tools.pnpm = "12.30.1"\n${versions.mise}` },
+    { mise: `${versions.mise}[tasks.dev]\ntools = { pnpm = "12.30.1" }\n` },
     { mise: '[tools]\nnode = "26.15.1"\npnpm = "12.30.1"\n' },
   ])("rejects inconsistent pins %j", (change) =>
     expect(auditVersions({ ...versions, ...change }).length).toBeGreaterThan(0),
@@ -179,13 +179,13 @@ describe("release history", () => {
     ).toEqual([]));
   it.each([
     "",
-    heading + "\n- Valid\n" + heading + "\n- Duplicate",
-    "note " + heading,
-    heading.replace("03-02", "02-30") + "\n- Invalid day",
-    "## [1.2.4] - 2027-03-04\n" + heading,
+    `${heading}\n- Valid\n${heading}\n- Duplicate`,
+    `note ${heading}`,
+    `${heading.replace("03-02", "02-30")}\n- Invalid day`,
+    `## [1.2.4] - 2027-03-04\n${heading}`,
   ])("rejects stale or invalid %s", (value) =>
     expect(
-      auditChangelog("## [Unreleased]\n" + value, "1.2.3").length,
+      auditChangelog(`## [Unreleased]\n${value}`, "1.2.3").length,
     ).toBeGreaterThan(0),
   );
 });
@@ -194,11 +194,11 @@ describe("release notes evidence", () => {
   const title = "## [1.2.3] - 2027-03-02";
   it.each([
     title,
-    "~~~md\n" + title + "\n~~~",
-    "\x60\x60\x60\n" + title + "\n- fake\n\x60\x60\x60",
+    `~~~md\n${title}\n~~~`,
+    ["```", title, "- fake", "```"].join("\n"),
   ])("rejects an empty or quoted release %s", (value) => {
     expect(
-      auditChangelog("## [Unreleased]\n" + value, "1.2.3").length,
+      auditChangelog(`## [Unreleased]\n${value}`, "1.2.3").length,
     ).toBeGreaterThan(0);
   });
 });
