@@ -5,7 +5,6 @@ import {
   auditDocumentation,
   auditLocales,
   auditManifest,
-  auditSymlink,
   auditVersions,
 } from "./audit.ts";
 
@@ -39,18 +38,6 @@ describe("tracked directory documentation", () => {
       "Missing README.md: src/shared",
     ]);
   });
-});
-
-describe("real relative CLAUDE symlink", () => {
-  it("accepts Git symlink mode and exact target", () =>
-    expect(auditSymlink("120000", "AGENTS.md")).toEqual([]));
-  it.each([
-    ["100644", "AGENTS.md"],
-    ["120000", "../AGENTS.md"],
-    ["120000", "D:/AGENTS.md"],
-  ])("rejects mode %s and target %s", (mode, target) =>
-    expect(auditSymlink(mode, target).length).toBeGreaterThan(0),
-  );
 });
 
 const metadata = {

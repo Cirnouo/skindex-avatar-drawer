@@ -6,7 +6,7 @@ Use the [installation and usage guide](../README.md) for the extension itself. R
 
 Use **mise for the development environment** and **pnpm for project commands**. List the two provisioning tasks with `mise tasks`. List the [project scripts](../package.json) with `pnpm run`. Hooks and CI also call pnpm directly.
 
-Enable Git symbolic links before checkout. On Windows, enable Developer Mode or obtain permission to create links, then clone with `git clone -c core.symlinks=true <repository-url>`. Review [mise.toml](../mise.toml) and the project scripts before trusting the checkout. Run the following commands from its root.
+Review [mise.toml](../mise.toml) and the project scripts before trusting the checkout. Run the following commands from its root.
 
 ```sh
 mise trust
@@ -46,7 +46,6 @@ The [tooling guide](../tooling/README.md) explains selection, evidence and rerun
 ## Troubleshoot
 
 - If versions disagree, compare `mise current`, `mise exec -- node --version` and `mise exec -- pnpm --version` from the worktree root. Recheck trust, install the pinned versions and repeat setup.
-- If the link audit fails, inspect `git ls-files -s CLAUDE.md` and `git show :CLAUDE.md`. Expect mode `120000` and target `AGENTS.md`. On Windows check `git config --local core.symlinks` and `Get-Item CLAUDE.md` in PowerShell. Preserve any edits before making a fresh link-capable checkout.
 - If a new directory fails the audit, add its ownership README and stage the files together. The audit reads the Git index.
 - If browser startup fails, check the bundled Chromium installation. Inspect the current run's HTML report and trace. Keep the previous failure evidence when rerunning.
 - If package comparison fails, check the current version and output inventory. Rebuild from reviewed sources and use the matching unpacked directory. Keep older releases separate.
