@@ -15,7 +15,7 @@ mise tasks
 
 `mise install` installs Node from `mise.toml` and pnpm from `package.json`’s `packageManager` field. Check the pnpm source with `mise ls --current pnpm --json`.
 
-`mise run setup` installs dependencies from the frozen lockfile, prepares WXT and the local hooks, and checks the tracked checkout. Without mise, use Node 24.21.0 and pnpm 12.4.2 and run `pnpm install --frozen-lockfile` followed by `pnpm check:repo`. Preserve the lockfile. Install Playwright’s Chromium once before browser checks with `mise run browser:install`. Repeat after a Playwright upgrade. On a bare Linux runner use `pnpm exec playwright install --with-deps chromium` with suitable system permissions.
+`mise run setup` installs dependencies from the frozen lockfile, prepares WXT and the local hooks, and checks the tracked checkout. Without mise, use Node 26.15.1 and pnpm 12.30.1 and run `pnpm install --frozen-lockfile` followed by `pnpm check:repo`. Preserve the lockfile. Install Playwright’s Chromium once before browser checks with `mise run browser:install`. Repeat after a Playwright upgrade. On a bare Linux runner use `pnpm exec playwright install --with-deps chromium` with suitable system permissions.
 
 ## Iterate
 
