@@ -24,7 +24,7 @@ After drawing, the page can read the avatar pixels from its canvas. The original
 
 ## Adjust language and theme
 
-Use the round controls at the top right to change the theme or language without losing the preview. Both default to system settings. Language follows the Chrome interface when supported. You can choose Simplified Chinese, English, Japanese, Korean or Russian. Unsupported languages use English. Chrome may sync both choices. The image is never synced.
+Use the round controls at the top right to change the theme or language without losing the preview. On first use the extension remembers the system theme. The sun indicates light mode and the moon indicates dark mode. Click once to switch and save the new theme. Language follows the Chrome interface by default. You can choose Simplified Chinese, English, Japanese, Korean or Russian. Unsupported languages use English. Chrome may sync both choices. The image is never synced.
 
 ## Recover from a problem
 

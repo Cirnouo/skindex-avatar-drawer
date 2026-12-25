@@ -125,7 +125,10 @@ async function launch(
     if (options.language)
       await popup.locator("#language").selectOption(options.language);
     if (options.theme)
-      await popup.locator("#theme").selectOption(options.theme);
+      await expect(popup.locator("html")).toHaveAttribute(
+        "data-theme",
+        options.theme,
+      );
   }
   return { context, popup, target, posts, network };
 }
@@ -369,7 +372,7 @@ test("non-target popup centers a blocking overlay and opens only the foreground 
     expect(h.target.url()).toBe("https://example.test/");
 
     await h.popup.locator("#language").selectOption("zh-CN");
-    await h.popup.locator("#theme").selectOption("dark");
+    await h.popup.locator("#theme").click();
     await expect(h.popup.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(h.popup.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(h.popup.locator("#unavailable")).toContainText("头像编辑器");
@@ -492,7 +495,7 @@ test("losing target eligibility before Draw clears the workflow and offers reche
     await expect(h.popup.locator("#check-again")).toBeFocused();
 
     await h.popup.locator("#language").selectOption("zh-CN");
-    await h.popup.locator("#theme").selectOption("dark");
+    await h.popup.locator("#theme").click();
     await expect(h.popup.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(h.popup.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(h.popup.locator("#unavailable")).toContainText("头像编辑器");
@@ -514,6 +517,35 @@ test("losing target eligibility before Draw clears the workflow and offers reche
       false,
     );
     expect(await snapshot(h.target)).toEqual(before);
+  } finally {
+    await h.context.close();
+  }
+});
+
+test("one-click theme remembers the first system value and shows the current state", async () => {
+  const h = await launch({ language: "zh-CN", theme: "dark" });
+  try {
+    const button = h.popup.locator("button#theme");
+    const html = h.popup.locator("html");
+    await expect(h.popup.locator("select#theme")).toHaveCount(0);
+    await expect(button.locator("svg path")).toHaveCount(1);
+    await expect(button).toHaveAccessibleName("当前为深色主题，切换到浅色主题");
+    await h.popup.emulateMedia({ colorScheme: "light" });
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    await h.popup.reload();
+    await expect(button).toBeEnabled();
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    await button.click();
+    await expect(html).toHaveAttribute("data-theme", "light");
+    await expect(button.locator("svg circle")).toHaveCount(1);
+    await expect(button).toHaveAccessibleName("当前为浅色主题，切换到深色主题");
+    await h.popup.emulateMedia({ colorScheme: "dark" });
+    await h.popup.reload();
+    await expect(button).toBeEnabled();
+    await expect(html).toHaveAttribute("data-theme", "light");
+    await button.press("Space");
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    await expect(button.locator("svg circle")).toHaveCount(0);
   } finally {
     await h.context.close();
   }
@@ -545,7 +577,7 @@ test("file drop overlay covers the popup and restores the preview on exit", asyn
     await app.dispatchEvent("drop", { dataTransfer });
     await expect(overlay).toBeHidden();
     await expect(app).toHaveAttribute("data-state", "ready");
-    await h.popup.locator("#theme").selectOption("light");
+    await h.popup.locator("#theme").click();
     await h.popup.locator("#language").selectOption("en");
     const avatar = app.locator("#avatar-preview");
     await avatar.dispatchEvent("dragenter", { dataTransfer });
@@ -774,7 +806,7 @@ for (const locale of ["zh-CN", "en", "ja", "ko", "ru"] as const) {
       await h.popup.locator("#skin-file").setInputFiles(skin);
       await expect(app).toHaveAttribute("data-state", "ready");
       expect(await top("#draw")).toBe(first);
-      await h.popup.locator("#theme").selectOption("light");
+      await h.popup.locator("#theme").click();
       await expect(h.popup.locator("body")).toHaveCSS(
         "background-color",
         "rgb(235, 235, 235)",

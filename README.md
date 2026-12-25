@@ -19,7 +19,7 @@ Use **Chrome 148 or newer**. Extract the supplied Chrome ZIP into a folder you c
 
 ## Language and appearance
 
-Use the round controls at the top right to change the theme or language without losing the preview. Both default to system settings. Language follows the Chrome interface when supported. You can choose Simplified Chinese, English, Japanese, Korean or Russian.
+Use the round controls at the top right to change the theme or language without losing the preview. On first use the extension remembers the system theme. The sun indicates light mode and the moon indicates dark mode. Click once to switch and save the new theme. Language follows the Chrome interface by default. You can choose Simplified Chinese, English, Japanese, Korean or Russian.
 
 ## Privacy and permissions
 

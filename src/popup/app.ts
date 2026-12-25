@@ -1,17 +1,12 @@
 import { type MessageKey, translate } from "../i18n/catalogs.ts";
 import { resolveLocale } from "../i18n/locale.ts";
 import type { PreferenceStore, StorageWarning } from "../preferences/store.ts";
-import {
-  createThemeController,
-  type MatchMedia,
-  type ThemeController,
-} from "../preferences/theme.ts";
+import type { MatchMedia } from "../preferences/theme.ts";
 import { DRAW_FEEDBACK_MS } from "../shared/constants.ts";
 import type {
   AvatarMatrix,
   LanguagePreference,
   PopupState,
-  ThemePreference,
 } from "../shared/types.ts";
 import type { convertSkinFile } from "../skin-conversion/decode.ts";
 import type { createEditorAdapter } from "../skindex-editor/adapter.ts";
@@ -44,7 +39,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   let matrix: AvatarMatrix | undefined;
   let error: MessageKey | undefined;
   let warning: StorageWarning | null = null;
-  let theme: ThemeController | undefined;
   let initialized = false;
   let disposed = false;
   let opening = false;
@@ -62,7 +56,8 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     const title = t("app.title");
     document.title = locale === "ru" ? `${title} Skindex` : `Skindex ${title}`;
     get("heading").setAttribute("aria-label", document.title);
-    document.documentElement.dataset.theme = theme?.getTheme() ?? "light";
+    const snapshot = preferences.getSnapshot();
+    document.documentElement.dataset.theme = snapshot.theme;
     view.localize(locale);
     const locked = state === "unavailable" || state === "checking-page";
     const failed = state === "error" && !!matrix;
@@ -150,12 +145,11 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     } else view.drawLabel("pen", t("action.draw"));
     get("warning").hidden = !warning;
     get("warning").textContent = warning ? t(`error.${warning}`) : "";
-    const snapshot = preferences.getSnapshot();
     get<HTMLSelectElement>("language").value = snapshot.language;
-    get<HTMLSelectElement>("theme").value = snapshot.theme;
-    view.appearance(snapshot.language, theme?.getTheme() ?? "light");
+    get("theme").setAttribute("aria-label", t(`theme.${snapshot.theme}`));
+    view.appearance(snapshot.language, snapshot.theme);
     get<HTMLSelectElement>("language").disabled = !initialized;
-    get<HTMLSelectElement>("theme").disabled = !initialized;
+    get<HTMLButtonElement>("theme").disabled = !initialized;
   }
   function transition(next: PopupState) {
     state = next;
@@ -343,11 +337,10 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
       ),
     );
   });
-  listen(get("theme"), "change", () => {
+  listen(get("theme"), "click", () => {
+    const current = preferences.getSnapshot().theme;
     void saveChoice(
-      preferences.setTheme(
-        get<HTMLSelectElement>("theme").value as ThemePreference,
-      ),
+      preferences.setTheme(current === "light" ? "dark" : "light"),
     );
   });
   function dispose() {
@@ -355,24 +348,17 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     disposed = true;
     events.abort();
     for (const unsubscribe of subscriptions) unsubscribe();
-    theme?.dispose();
     clearWorkflow();
   }
   if (document.defaultView) listen(document.defaultView, "pagehide", dispose);
   render();
   const ready = (async () => {
-    const loaded = await preferences.load();
+    const loaded = await preferences.load(dependencies.matchMedia);
     if (disposed) return;
     warning = loaded.warning;
-    theme = createThemeController(
-      preferences.getSnapshot().theme,
-      dependencies.matchMedia,
-    );
-    subscriptions.push(theme.subscribe(() => render()));
     subscriptions.push(
       preferences.subscribe((snapshot) => {
         locale = resolveLocale(snapshot.language, getBrowserLanguage);
-        theme?.setPreference(snapshot.theme);
         render();
       }),
     );

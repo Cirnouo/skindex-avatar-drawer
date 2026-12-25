@@ -21,6 +21,31 @@ function memoryStorage(initial: Record<string, unknown> = {}) {
 }
 
 describe("preference sync storage", () => {
+  it.each([undefined, "auto", "unexpected"])(
+    "remembers the initial system theme for stored value %j without rewriting language",
+    async (theme) => {
+      const fake = memoryStorage({ language: "ja", theme });
+      const first = createPreferenceStore(fake.storage);
+      await first.load(() => ({ matches: true }));
+      expect(first.getSnapshot()).toEqual({ language: "ja", theme: "dark" });
+      expect(fake.writes).toEqual([{ theme: "dark" }]);
+      const reopened = createPreferenceStore(fake.storage);
+      await reopened.load(() => ({ matches: false }));
+      expect(reopened.getSnapshot().theme).toBe("dark");
+      expect(fake.writes).toHaveLength(1);
+    },
+  );
+  it("keeps the system value for the session if the first write fails", async () => {
+    const fake = memoryStorage({ language: "ko" });
+    fake.storage.set = async () => {
+      throw new Error("quota");
+    };
+    const store = createPreferenceStore(fake.storage);
+    expect(await store.load(() => ({ matches: true }))).toEqual({
+      warning: "storage-write-failed",
+    });
+    expect(store.getSnapshot()).toEqual({ language: "ko", theme: "dark" });
+  });
   it("accepts the actual browser sync-storage interface", () => {
     expectTypeOf<typeof browser.storage.sync>().toExtend<SyncStorage>();
   });
@@ -35,16 +60,13 @@ describe("preference sync storage", () => {
       expect(fake.writes).toEqual([]);
     },
   );
-  it.each(["auto", "light", "dark"] as const)(
-    "loads theme %s",
-    async (theme) => {
-      const store = createPreferenceStore(
-        memoryStorage({ language: "zh-CN", theme }).storage,
-      );
-      await store.load();
-      expect(store.getSnapshot()).toEqual({ language: "zh-CN", theme });
-    },
-  );
+  it.each(["light", "dark"] as const)("loads theme %s", async (theme) => {
+    const store = createPreferenceStore(
+      memoryStorage({ language: "zh-CN", theme }).storage,
+    );
+    await store.load();
+    expect(store.getSnapshot()).toEqual({ language: "zh-CN", theme });
+  });
   it.each(
     [undefined, null, "", "EN", "zh", "system", 1, false, {}, []].map(
       (value) => [value],
@@ -54,7 +76,7 @@ describe("preference sync storage", () => {
       memoryStorage({ language: invalid, theme: invalid }).storage,
     );
     await store.load();
-    expect(store.getSnapshot()).toEqual({ language: "auto", theme: "auto" });
+    expect(store.getSnapshot()).toEqual({ language: "auto", theme: "light" });
   });
   it("uses safe defaults and a structured warning when reads fail", async () => {
     const fake = memoryStorage();
@@ -63,7 +85,7 @@ describe("preference sync storage", () => {
     };
     const store = createPreferenceStore(fake.storage);
     expect(await store.load()).toEqual({ warning: "storage-read-failed" });
-    expect(store.getSnapshot()).toEqual({ language: "auto", theme: "auto" });
+    expect(store.getSnapshot()).toEqual({ language: "auto", theme: "light" });
   });
   it.each(["auto", "en", "zh-CN", "ja", "ko", "ru"] as const)(
     "persists exact language %s",
@@ -71,10 +93,10 @@ describe("preference sync storage", () => {
       const fake = memoryStorage();
       const store = createPreferenceStore(fake.storage);
       expect(await store.setLanguage(language)).toEqual({ warning: null });
-      expect(fake.data).toEqual({ language, theme: "auto" });
+      expect(fake.data).toEqual({ language, theme: "light" });
     },
   );
-  it.each(["auto", "light", "dark"] as const)(
+  it.each(["light", "dark"] as const)(
     "persists exact theme %s",
     async (theme) => {
       const fake = memoryStorage();
@@ -92,8 +114,8 @@ describe("preference sync storage", () => {
     const seen: unknown[] = [];
     const unsubscribe = store.subscribe((value) => seen.push(value));
     const result = store.setLanguage("zh-CN");
-    expect(store.getSnapshot()).toEqual({ language: "zh-CN", theme: "auto" });
-    expect(seen).toEqual([{ language: "zh-CN", theme: "auto" }]);
+    expect(store.getSnapshot()).toEqual({ language: "zh-CN", theme: "light" });
+    expect(seen).toEqual([{ language: "zh-CN", theme: "light" }]);
     expect(await result).toEqual({ warning: "storage-write-failed" });
     unsubscribe();
     expect(await store.setTheme("dark")).toEqual({
@@ -163,7 +185,7 @@ describe("preference sync storage", () => {
         expect(await older).toEqual({ warning: null });
         expect(store.getSnapshot()).toEqual({
           language: "auto",
-          theme: "auto",
+          theme: "light",
         });
         expect(seen).toEqual([]);
       }
@@ -192,7 +214,7 @@ describe("preference sync storage", () => {
     expect(await newer).toEqual({ warning: "storage-read-failed" });
     olderRead.resolve({ language: "en", theme: "light" });
     expect(await older).toEqual({ warning: null });
-    expect(store.getSnapshot()).toEqual({ language: "auto", theme: "auto" });
+    expect(store.getSnapshot()).toEqual({ language: "auto", theme: "light" });
     expect(seen).toEqual([]);
   });
   it("reports a stale read's own failure without changing newer settings or notifying", async () => {

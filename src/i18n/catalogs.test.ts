@@ -38,9 +38,7 @@ const controls: MessageKey[] = [
   "page.missing",
   "privacy.draw",
   "privacy.local",
-  "theme.auto",
   "theme.dark",
-  "theme.label",
   "theme.light",
 ];
 const states = [

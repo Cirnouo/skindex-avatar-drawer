@@ -6,7 +6,6 @@ export type HexRgba = string & { readonly __hexRgba: unique symbol };
 export type Eight<T> = readonly [T, T, T, T, T, T, T, T];
 export type AvatarMatrix = Eight<Eight<HexRgba>>;
 export type LanguagePreference = "auto" | ResolvedLocale;
-export type ThemePreference = "auto" | "light" | "dark";
 export type ResolvedLocale = (typeof LOCALES)[number];
 export type ResolvedTheme = "light" | "dark";
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];
