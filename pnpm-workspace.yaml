@@ -1,3 +1,3 @@
 # Keep the HTML parser on its supported API while replacing the affected DOM helpers.
 overrides:
-  'htmlparser2@10.1.0>domutils': 4.1.2
+  "htmlparser2@10.1.0>domutils": 4.1.2

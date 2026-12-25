@@ -19,17 +19,17 @@ mise tasks
 
 ## Iterate
 
-| Task | What to expect |
-| --- | --- |
-| `mise run dev` | Start WXT locally. Keep the development server off public or shared networks. |
-| `mise run build` | Build and audit production without running the browser suite. |
-| `mise run test:list` | Discover case names and browser specs. |
-| `mise run test:focus -- --unit src/popup/app.test.ts -t "accessible preview"` | Run a named group of unit cases. |
-| `mise run test:focus -- --browser e2e/extension.spec.ts -g "explicit Draw"` | Build an isolated test extension and run matching fixture cases. |
-| `mise run check -- --base HEAD~2` | Run static and affected checks. Omit the option for automatic selection. |
-| `mise run test` | Run static checks, coverage, isolated E2E and fresh production packaging. |
-| `mise run package:build` / `mise run verify:package` | Build a verified pair or inspect the retained pair. |
-| `mise run clean` | Remove generated intermediates while keeping packages and reports. |
+| Task                                                                          | What to expect                                                                |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `mise run dev`                                                                | Start WXT locally. Keep the development server off public or shared networks. |
+| `mise run build`                                                              | Build and audit production without running the browser suite.                 |
+| `mise run test:list`                                                          | Discover case names and browser specs.                                        |
+| `mise run test:focus -- --unit src/popup/app.test.ts -t "accessible preview"` | Run a named group of unit cases.                                              |
+| `mise run test:focus -- --browser e2e/extension.spec.ts -g "explicit Draw"`   | Build an isolated test extension and run matching fixture cases.              |
+| `mise run check -- --base HEAD~2`                                             | Run static and affected checks. Omit the option for automatic selection.      |
+| `mise run test`                                                               | Run static checks, coverage, isolated E2E and fresh production packaging.     |
+| `mise run package:build` / `mise run verify:package`                          | Build a verified pair or inspect the retained pair.                           |
+| `mise run clean`                                                              | Remove generated intermediates while keeping packages and reports.            |
 
 The [tooling guide](../tooling/README.md) explains selection, evidence and reruns. Use [browser fixtures](../e2e/README.md) for visual checks, including English/light and Chinese/dark screenshots. Only use synthetic inputs. Keep accounts, website actions and private data out of testing. Never distribute the E2E or dev build.
 

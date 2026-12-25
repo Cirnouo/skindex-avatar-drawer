@@ -32,5 +32,4 @@ pnpm test:focus --browser e2e/extension.spec.ts -g "Draw"
 
 `pnpm clean` removes only WXT's generated types, development build and isolated browser build in this checkout. It preserves production, coverage, reports, test results and dependencies. Stop the dev server first.
 
-
 Release maintainers own `release.ts`, `release-cli.ts` and `release.test.ts` for [offline candidate verification](../docs/policies/releases.md). These checks inspect an existing pair without rebuilding, contacting GitHub or publishing anything.
