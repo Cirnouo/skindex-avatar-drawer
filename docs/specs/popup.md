@@ -16,7 +16,7 @@ The native button drop zone supports Enter/Space without synthetic keyboard emul
 
 Preview rendering requests a float16 sRGB 2D backing store and verifies the returned runtime attributes. The validated matrix becomes one 8×8 byte ImageData buffer, written once with `putImageData`. CSS color parsing and blending are not used for data pixels. This preserves low-alpha RGB values that a default 8-bit backing store loses during premultiplication. Missing, rejected, malformed, or throwing precision APIs fail closed to the localized decode error and withhold Draw. Retry remains explicit. Happy DOM tests model the native canvas boundary, while compiled Chromium tests verify all 256 low-alpha preview bytes.
 
-The popup uses a restrained pixel workbench with warm paper/ink surfaces, original four-tile mark, Bahnschrift-led local typography, monospaced measurements, square outlines, and a dominant nearest-neighbor preview. Both themes share semantic color/space/size tokens. The popup scrolls within Chrome's height limit. No external fonts or assets are fetched.
+The popup uses a restrained pixel workbench with warm paper/ink surfaces, pixel fox mark shared with the toolbar, Bahnschrift-led local typography, monospaced measurements, square outlines, and a dominant nearest-neighbor preview. Both themes share semantic color/space/size tokens. The popup scrolls within Chrome's height limit. No external fonts or assets are fetched.
 
 ## When changing this domain
 

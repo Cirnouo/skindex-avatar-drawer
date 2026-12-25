@@ -1,6 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 16 16" role="img" aria-labelledby="icon-title">
-  <title id="icon-title">Four pixel tiles</title>
-  <path fill="#172B35" d="M0 0h16v16H0z"/>
-  <path fill="#90DFBF" d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3z"/>
-  <path fill="#F3BC6D" d="M9 9h4v4H9z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>Pixel fox</title>
+  <path fill="#311f2d" d="M1 1h2v1h-2ZM13 1h2v1h-2ZM1 2h1v1h-1ZM14 2h1v1h-1ZM1 3h1v1h-1ZM14 3h1v1h-1ZM1 4h1v1h-1ZM14 4h1v1h-1ZM1 5h1v1h-1ZM14 5h1v1h-1ZM3 8h2v1h-2ZM11 8h2v1h-2ZM3 9h2v1h-2ZM11 9h2v1h-2ZM6 11h4v1h-4ZM7 12h2v1h-2Z"/>
+  <path fill="#f8792e" d="M2 2h2v1h-2ZM12 2h2v1h-2ZM2 3h1v1h-1ZM4 3h1v1h-1ZM11 3h1v1h-1ZM13 3h1v1h-1ZM3 4h3v1h-3ZM10 4h3v1h-3ZM3 5h3v1h-3ZM10 5h3v1h-3ZM2 6h12v1h-12ZM1 7h5v1h-5ZM10 7h5v1h-5ZM1 8h2v1h-2ZM5 8h1v1h-1ZM10 8h1v1h-1ZM13 8h2v1h-2ZM5 9h1v1h-1ZM10 9h1v1h-1ZM5 10h2v1h-2ZM9 10h2v1h-2Z"/>
+  <path fill="#ffac49" d="M3 3h1v1h-1ZM12 3h1v1h-1ZM6 5h4v1h-4ZM6 7h4v1h-4ZM6 8h4v1h-4ZM6 9h4v1h-4ZM7 10h2v1h-2Z"/>
+  <path fill="#fff6d9" d="M1 9h2v1h-2ZM13 9h2v1h-2ZM1 10h4v1h-4ZM11 10h4v1h-4ZM2 11h4v1h-4ZM10 11h4v1h-4ZM4 12h3v1h-3ZM9 12h3v1h-3ZM6 13h4v1h-4Z"/>
+  <path fill="#ffc987" d="M3 12h1v1h-1ZM12 12h1v1h-1ZM4 13h2v1h-2ZM10 13h2v1h-2ZM6 14h4v1h-4Z"/>
+  <path fill="#b74624" d="M2 4h1v1h-1ZM6 4h4v1h-4ZM13 4h1v1h-1ZM2 5h1v1h-1ZM13 5h1v1h-1ZM1 6h1v1h-1ZM14 6h1v1h-1Z"/>
 </svg>
