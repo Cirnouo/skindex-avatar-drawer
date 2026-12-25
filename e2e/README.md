@@ -8,6 +8,8 @@ Follow the [Chromium setup guide](../.github/CONTRIBUTING.md#when-to-install-chr
 
 Coverage includes English/light and Chinese/dark picker → preview → explicit Draw → manually simulated native Save, exact RGBA preview and editor pixels, history/step synchronization, untouched grid, no premature draw/Save/POST/navigation, non-target settings, zero partial writes after private-contract drift, and Enter/Space same-file reselection. Screenshots are stored in test results for visual inspection. DOM unit tests separately cover all structured failures, drop handling, duplicate guards, storage warnings, OS changes, and disposal.
 
+Run `pnpm test:focus --browser e2e/extension.spec.ts -g "guide preview"` to capture both localized popups. These tests check the preview colors, language and theme, capture the ready state before drawing, then compare the editor and request counters with their initial values. The images stay in the run's browser results until reviewed.
+
 The low-alpha preview regression uses the existing in-memory PNG fixture and checks every one of the 8×8 RGBA pixels equals `[1, 255, 128, 1]`, verifies actual float16/sRGB context attributes, and proves that selection leaves the target's pixels/history/counters unchanged with no Save, POST, or navigation. No low-precision rendering fallback is accepted.
 
 After E2E run `pnpm package:build` to build and verify a fresh production directory and its canonical ZIP. CI runs the same [package verification](../tooling/README.md) before upload. Neither `.output/e2e` nor its test-only key/host grant is a deliverable. Real logged-in Chrome verification is separate and must never invoke webpage Save or upload.
