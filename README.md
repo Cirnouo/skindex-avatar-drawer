@@ -19,7 +19,7 @@ Use **Chrome 148 or newer**. Extract the supplied Chrome ZIP into a folder you c
 
 ## Language and appearance
 
-Open **Settings** to switch between English, Simplified Chinese and automatic browser language. Choose light, dark or automatic system appearance. Changes apply immediately.
+Use the round controls at the top right to change the theme or language without losing the preview. Both default to system settings. Language follows the Chrome interface when supported. You can choose Simplified Chinese, English, Japanese, Korean or Russian.
 
 ## Privacy and permissions
 
