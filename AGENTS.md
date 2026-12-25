@@ -6,27 +6,27 @@ Preserve unrelated edits, the lockfile and existing history. Check the branch, w
 
 Read the relevant rows only. For each affected source path, consult its specification before editing.
 
-| Before you… | Read |
-| --- | --- |
-| Prepare a checkout or troubleshoot a command | [Contributing](.github/CONTRIBUTING.md#prepare-a-checkout) and [local hooks](docs/policies/quality-and-hooks.md) |
-| Create a branch or commit | [Branch names, subjects and scopes](docs/policies/commits-and-branches.md) |
-| Change product behavior | [Context map](docs/README.md#context-map), [glossary](docs/glossary.md) and the matching source rules below |
-| Change permissions, storage or page access | [Security and privacy](docs/policies/security-and-privacy.md), [editor assumptions](docs/references/skindex-editor.md) and [accepted decisions](docs/decisions/README.md) |
-| Change a validator, test boundary or build | [Tooling](tooling/README.md), [browser isolation](e2e/README.md) or [build contract](docs/specs/build-and-release.md) for that change |
-| Edit docs, instructions or screenshots | [Documentation policy](docs/policies/documentation.md) and [capture procedure](e2e/README.md#guide-screenshots) for images |
-| Prepare or review a PR, workflow or merge | [Repository governance](docs/policies/repository-governance.md) and [PR template](.github/PULL_REQUEST_TEMPLATE.md) |
-| Edit the changelog, version or release candidate | [Release policy](docs/policies/releases.md) |
+| Before you…                                      | Read                                                                                                                                                                      |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prepare a checkout or troubleshoot a command     | [Contributing](.github/CONTRIBUTING.md#prepare-a-checkout) and [local hooks](docs/policies/quality-and-hooks.md)                                                          |
+| Create a branch or commit                        | [Branch names, subjects and scopes](docs/policies/commits-and-branches.md)                                                                                                |
+| Change product behavior                          | [Context map](docs/README.md#context-map), [glossary](docs/glossary.md) and the matching source rules below                                                               |
+| Change permissions, storage or page access       | [Security and privacy](docs/policies/security-and-privacy.md), [editor assumptions](docs/references/skindex-editor.md) and [accepted decisions](docs/decisions/README.md) |
+| Change a validator, test boundary or build       | [Tooling](tooling/README.md), [browser isolation](e2e/README.md) or [build contract](docs/specs/build-and-release.md) for that change                                     |
+| Edit docs, instructions or screenshots           | [Documentation policy](docs/policies/documentation.md) and [capture procedure](e2e/README.md#guide-screenshots) for images                                                |
+| Prepare or review a PR, workflow or merge        | [Repository governance](docs/policies/repository-governance.md) and [PR template](.github/PULL_REQUEST_TEMPLATE.md)                                                       |
+| Edit the changelog, version or release candidate | [Release policy](docs/policies/releases.md)                                                                                                                               |
 
 ## Source rules
 
-| Before changing | Read the current contract and its test obligations |
-| --- | --- |
-| `src/entrypoints/` or `src/popup/` | [Popup lifecycle, preview and recovery](docs/specs/popup.md) |
-| `src/skin-conversion/` | [Decode limits, precision and composition](docs/specs/skin-conversion.md) |
-| `src/skindex-editor/` | [Target, transaction and rollback](docs/specs/skindex-editor.md) |
-| `src/preferences/` | [Storage ordering and theme listeners](docs/specs/preferences.md) |
-| `src/i18n/` or `public/_locales/` | [Runtime strings and Chrome metadata](docs/specs/i18n.md) |
-| `src/shared/` | [Shared contracts and consumer tests](docs/specs/shared.md) |
+| Before changing                    | Read the current contract and its test obligations                        |
+| ---------------------------------- | ------------------------------------------------------------------------- |
+| `src/entrypoints/` or `src/popup/` | [Popup lifecycle, preview and recovery](docs/specs/popup.md)              |
+| `src/skin-conversion/`             | [Decode limits, precision and composition](docs/specs/skin-conversion.md) |
+| `src/skindex-editor/`              | [Target, transaction and rollback](docs/specs/skindex-editor.md)          |
+| `src/preferences/`                 | [Storage ordering and theme listeners](docs/specs/preferences.md)         |
+| `src/i18n/` or `public/_locales/`  | [Runtime strings and Chrome metadata](docs/specs/i18n.md)                 |
+| `src/shared/`                      | [Shared contracts and consumer tests](docs/specs/shared.md)               |
 
 ## Boundaries for every change
 

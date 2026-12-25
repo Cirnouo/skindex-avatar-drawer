@@ -8,16 +8,16 @@ Keep the common workflow, preservation rules, permission limits and authorizatio
 
 ## Choose a home for each fact
 
-| Content | Canonical home |
-| --- | --- |
-| First use and limitations | [English overview](../../README.md) and [Simplified Chinese overview](../README.zh-CN.md). |
-| User tasks and recovery | [Localized guides](../user-guide/README.md) with [offline screenshots](../../e2e/README.md#guide-screenshots) |
-| Public help, conduct and private reports | [Support](../../.github/SUPPORT.md), [conduct](../../.github/CODE_OF_CONDUCT.md) and [security](../../.github/SECURITY.md) |
-| Terms and relationships | [Glossary](../glossary.md) for definitions and [context map](../README.md#context-map) for dependencies |
-| Implemented behavior and limitations | [Source specifications](../../AGENTS.md#source-rules) and [build contract](../specs/build-and-release.md). Link the implementation baseline, code and tests. |
-| Maintenance rules and rationale | [Policies](README.md) for rules and [numbered decisions](../decisions/README.md) for tradeoffs |
-| External assumptions and observations | [Interface references](../references/skindex-editor.md) and [dated evidence](../evidences/2026-09-16-skindex-editor.md). Label fixture results and historical observations separately. |
-| Published changes | [Changelog](../../CHANGELOG.md) under the [release policy](releases.md#establish-the-comparison) |
+| Content                                  | Canonical home                                                                                                                                                                         |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First use and limitations                | [English overview](../../README.md) and [Simplified Chinese overview](../README.zh-CN.md).                                                                                             |
+| User tasks and recovery                  | [Localized guides](../user-guide/README.md) with [offline screenshots](../../e2e/README.md#guide-screenshots)                                                                          |
+| Public help, conduct and private reports | [Support](../../.github/SUPPORT.md), [conduct](../../.github/CODE_OF_CONDUCT.md) and [security](../../.github/SECURITY.md)                                                             |
+| Terms and relationships                  | [Glossary](../glossary.md) for definitions and [context map](../README.md#context-map) for dependencies                                                                                |
+| Implemented behavior and limitations     | [Source specifications](../../AGENTS.md#source-rules) and [build contract](../specs/build-and-release.md). Link the implementation baseline, code and tests.                           |
+| Maintenance rules and rationale          | [Policies](README.md) for rules and [numbered decisions](../decisions/README.md) for tradeoffs                                                                                         |
+| External assumptions and observations    | [Interface references](../references/skindex-editor.md) and [dated evidence](../evidences/2026-09-16-skindex-editor.md). Label fixture results and historical observations separately. |
+| Published changes                        | [Changelog](../../CHANGELOG.md) under the [release policy](releases.md#establish-the-comparison)                                                                                       |
 
 Write maintenance documents and changelog entries in English. Preserve quoted material in its original language. Update the owning document when behavior changes. Keep plans, private paths, session notes, credentials and unreviewed reports outside maintained documentation. Record proposed designs as proposals until implemented.
 

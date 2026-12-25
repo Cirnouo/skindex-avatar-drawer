@@ -4,14 +4,14 @@ The baseline is the current [package scripts and pins](../../package.json), [pro
 
 ## Outputs by purpose
 
-| Command | Result and limits |
-| --- | --- |
-| `pnpm build` | Builds `.output/chrome-mv3/` and checks the manifest. It can replace an unpacked directory without updating an older ZIP. |
-| `pnpm build:e2e` | Builds `.output/e2e/chrome-mv3/` with the test key and host permission. Use only with [local browser fixtures](../../e2e/README.md). |
-| `pnpm zip` | Runs WXT’s ZIP command and manifest checks. For a verified delivery, use `pnpm package:build`. |
-| `pnpm package:build` | Creates a fresh verified production pair under `.output/` and reports the inner ZIP digest. |
-| `pnpm verify:package` | Rechecks an existing production pair. A pass makes no claim about when it was built. |
-| `pnpm release:check` | Checks a supplied revision, digest and version baseline offline. [Release preparation](../policies/releases.md) owns provenance and permission to publish. |
+| Command               | Result and limits                                                                                                                                          |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm build`          | Builds `.output/chrome-mv3/` and checks the manifest. It can replace an unpacked directory without updating an older ZIP.                                  |
+| `pnpm build:e2e`      | Builds `.output/e2e/chrome-mv3/` with the test key and host permission. Use only with [local browser fixtures](../../e2e/README.md).                       |
+| `pnpm zip`            | Runs WXT’s ZIP command and manifest checks. For a verified delivery, use `pnpm package:build`.                                                             |
+| `pnpm package:build`  | Creates a fresh verified production pair under `.output/` and reports the inner ZIP digest.                                                                |
+| `pnpm verify:package` | Rechecks an existing production pair. A pass makes no claim about when it was built.                                                                       |
+| `pnpm release:check`  | Checks a supplied revision, digest and version baseline offline. [Release preparation](../policies/releases.md) owns provenance and permission to publish. |
 
 ## What makes a valid pair
 

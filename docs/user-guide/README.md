@@ -20,7 +20,7 @@ At this point the page is unchanged. Use **Choose another file** to replace the 
 
 **Draw on canvas** writes the preview into the page’s avatar canvas and updates its edit history. The popup stays open with a confirmation. Inspect the result on the page. Closing the popup leaves the edit on the page and never saves it.
 
-Only click the website’s **Save** when you want the site to receive the result. Account requirements, uploads and server errors belong to the website. The extension has no background worker or persistent access to the site.
+After drawing, the page can read the avatar pixels from its canvas. The original skin file stays local. Click the website’s **Save** only if you decide to save through the site. Account requirements, uploads and server errors belong to the website. The extension has no background worker or persistent access to the site.
 
 ## Adjust language and theme
 
@@ -28,14 +28,14 @@ Only click the website’s **Save** when you want the site to receive the result
 
 ## Recover from a problem
 
-| What happened | Next step |
-| --- | --- |
-| The file is rejected or unreadable | Check the size and dimensions. Export a real static PNG. Renaming a JPEG cannot convert it. Try a different skin in a current supported Chrome version. |
-| The active page changed | Return to the editor and reopen the popup or choose **Check page again**. If page access was lost during Draw, choose the file again after the check succeeds. |
-| The editor cannot be reached | Wait for the page to finish loading. Check the current canvas before retrying if a draw was in progress. |
-| This editor version is unsupported | The initial compatibility check stopped drawing. Use the website editor directly until a compatible update is available. |
-| The previous canvas and history were restored | The extension verified restoration. Choose **Try again** to retry the failed action. |
-| Restoration could not be verified | Stop and inspect the page before saving or trying again. The previous image may have changed. |
-| Settings cannot be loaded or saved | Choose the language and theme for this session. The next popup may use different settings. |
+| What happened                                 | Next step                                                                                                                                                      |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The file is rejected or unreadable            | Check the size and dimensions. Export a real static PNG. Renaming a JPEG cannot convert it. Try a different skin in a current supported Chrome version.        |
+| The active page changed                       | Return to the editor and reopen the popup or choose **Check page again**. If page access was lost during Draw, choose the file again after the check succeeds. |
+| The editor cannot be reached                  | Wait for the page to finish loading. Check the current canvas before retrying if a draw was in progress.                                                       |
+| This editor version is unsupported            | The initial compatibility check stopped drawing. Use the website editor directly until a compatible update is available.                                       |
+| The previous canvas and history were restored | The extension verified restoration. Choose **Try again** to retry the failed action.                                                                           |
+| Restoration could not be verified             | Stop and inspect the page before saving or trying again. The previous image may have changed.                                                                  |
+| Settings cannot be loaded or saved            | Choose the language and theme for this session. The next popup may use different settings.                                                                     |
 
 For [help](../../.github/SUPPORT.md), describe the failed step using synthetic data. Keep personal skins, cookies and account information private.
