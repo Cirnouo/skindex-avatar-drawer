@@ -16,7 +16,7 @@ export type Theme = (typeof themes)[number];
 export const assetNames = [
   ...LOCALES.flatMap((locale) =>
     themes.flatMap((theme) =>
-      ["hero", "hero-narrow", "choose", "preview", "draw"].map(
+      ["hero", "hero-narrow", "link", "choose", "drop", "preview", "draw"].map(
         (step) => `${locale}/${step}-${theme}.webp`,
       ),
     ),

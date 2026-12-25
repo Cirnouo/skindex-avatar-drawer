@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { chromium, type Page } from "@playwright/test";
 import { LOCALES } from "../../src/shared/constants.ts";
-import { badge, detail, hero } from "./artwork.ts";
+import { badge, detail, hero, skinDrag } from "./artwork.ts";
 import { outputRoot, pair, publish, themes } from "./assets.ts";
 import { capture } from "./capture.ts";
 
@@ -83,7 +83,9 @@ try {
     }
     for (const shot of shots) {
       const suffix = `${shot.theme}.webp`;
-      await add(`${locale}/choose-${suffix}`, detail(shot.choose));
+      await add(`${locale}/link-${suffix}`, detail(shot.link));
+      await add(`${locale}/choose-${suffix}`, skinDrag(shot, "choose"));
+      await add(`${locale}/drop-${suffix}`, skinDrag(shot, "drop"));
       await add(`${locale}/preview-${suffix}`, detail(shot.ready));
       await add(`${locale}/draw-${suffix}`, detail(shot.drawn));
       if (locale === "en") {

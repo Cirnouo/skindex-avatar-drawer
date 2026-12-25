@@ -58,17 +58,18 @@ export async function prepareEditor(page: Page) {
     },
     { logo, tools, presets },
   );
-  return editorShot(page, 352);
+  return editorShot(page);
 }
 
-async function editorShot(page: Page, width = 592) {
+async function editorShot(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
       [...document.images].filter((i) => !i.hidden).map((i) => i.decode()),
     );
   });
-  const height = 392;
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  if (!width || !height) throw new Error("Missing editor viewport");
   const png = await page.screenshot({
     clip: { x: 0, y: 0, width, height },
     animations: "disabled",

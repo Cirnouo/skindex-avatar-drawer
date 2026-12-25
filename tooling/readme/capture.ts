@@ -67,8 +67,8 @@ async function verifyPreview(page: Page, input: Buffer) {
   );
 }
 
-// Capture the complete extension popup, never the surrounding browser.
-async function shot(page: Page) {
+// Capture only the popup or its unavailable-page prompt.
+async function shot(page: Page, region = "#app") {
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(Array.from(document.images, (img) => img.decode()));
@@ -76,20 +76,88 @@ async function shot(page: Page) {
   const app = await page.locator("#app").boundingBox();
   if (app?.width !== 396 || app.y < 0 || app.y + app.height > 600)
     throw new Error("Unexpected popup layout");
-  const y = Math.floor(app.y);
-  const height = Math.ceil(app.y + app.height) - y;
+  const content =
+    region === "#app" ? app : await page.locator(region).boundingBox();
+  if (!content) throw new Error("Missing capture region");
+  const x = Math.floor(content.x);
+  const y = Math.floor(content.y);
+  const width = Math.ceil(content.x + content.width) - x;
+  const height = Math.ceil(content.y + content.height) - y;
+  if (
+    x < app.x ||
+    x + width > app.x + app.width ||
+    y < app.y ||
+    y + height > Math.ceil(app.y + app.height)
+  )
+    throw new Error("Capture outside popup");
   const png = await page.screenshot({
     animations: "disabled",
-    clip: { x: app.x, y, width: app.width, height },
+    clip: { x, y, width, height },
   });
   return {
     src: `data:image/png;base64,${png.toString("base64")}`,
-    width: app.width,
+    width,
     height,
   };
 }
 
+async function editorLink(language: ResolvedLocale, theme: Theme) {
+  const h = await launch({
+    target: false,
+    language,
+    theme,
+    deviceScaleFactor: 2,
+  });
+  try {
+    await expect(h.popup.locator("html")).toHaveAttribute("lang", language);
+    const link = h.popup.locator("#target-address");
+    await expect(link).toHaveAttribute("href", TARGET_URL);
+    await expect(link).toHaveAccessibleName(
+      translate(language, "page.addressLabel"),
+    );
+    await h.popup.locator("#page-heading").click();
+    await expect(link).not.toBeFocused();
+    return await shot(h.popup, ".prompt");
+  } finally {
+    await h.context.close();
+  }
+}
+
+async function dropSkin(
+  page: Page,
+  locale: ResolvedLocale,
+  name: string,
+  buffer: Buffer,
+) {
+  const dataTransfer = await page.evaluateHandle(
+    ({ name, bytes }) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(
+        new File([new Uint8Array(bytes)], name, { type: "image/png" }),
+      );
+      return transfer;
+    },
+    { name, bytes: Array.from(buffer) },
+  );
+  try {
+    const app = page.locator("#app");
+    const overlay = page.locator("#drop-overlay");
+    await app.dispatchEvent("dragenter", { dataTransfer });
+    await app.dispatchEvent("dragover", { dataTransfer });
+    await expect(overlay).toBeVisible();
+    await expect(overlay).toHaveText(translate(locale, "file.dropHere"));
+    await expect(app).toHaveAttribute("data-state", "empty");
+    const drop = await shot(page);
+    await app.dispatchEvent("drop", { dataTransfer });
+    await expect(overlay).toBeHidden();
+    return drop;
+  } finally {
+    await dataTransfer.dispose();
+  }
+}
+
 export async function capture(locale: ResolvedLocale, theme: Theme) {
+  const link = await editorLink(locale, theme);
   const h = await launch({ language: locale, theme, deviceScaleFactor: 2 });
   const page = h.popup;
   try {
@@ -104,9 +172,8 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
     const buffer = readFileSync(
       new URL(`fixtures/${skins[theme]}`, import.meta.url),
     );
-    await page
-      .locator("#skin-file")
-      .setInputFiles({ name: skins[theme], mimeType: "image/png", buffer });
+    const drop = await dropSkin(page, locale, skins[theme], buffer);
+    const texture = `data:image/png;base64,${buffer.toString("base64")}`;
     const app = page.locator("#app");
     const draw = page.locator("#draw");
     await expect(app).toHaveAttribute("data-state", "ready");
@@ -135,7 +202,10 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
       locale,
       theme,
       open,
+      link,
       choose,
+      drop,
+      texture,
       ready,
       drawn,
       save,

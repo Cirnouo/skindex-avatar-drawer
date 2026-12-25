@@ -15,7 +15,7 @@ import { assetNames, outputRoot, pair, publish } from "./assets.ts";
 
 describe("README media", () => {
   it("plans both themes and actions for every locale plus shared artwork", () => {
-    expect(new Set(assetNames).size).toBe(61);
+    expect(new Set(assetNames).size).toBe(81);
     expect(assetNames).not.toContain("layers.png");
     for (const badge of [
       "chrome",
@@ -29,7 +29,15 @@ describe("README media", () => {
       expect(assetNames).toContain(`${badge}.svg`);
     for (const locale of ["en", "zh-CN", "ja", "ru", "ko"]) {
       for (const theme of ["light", "dark"]) {
-        for (const step of ["hero", "hero-narrow", "choose", "preview", "draw"])
+        for (const step of [
+          "hero",
+          "hero-narrow",
+          "link",
+          "choose",
+          "drop",
+          "preview",
+          "draw",
+        ])
           expect(assetNames).toContain(`${locale}/${step}-${theme}.webp`);
         expect(assetNames).toContain(`open-${theme}.webp`);
         expect(assetNames).toContain(`save-${theme}.webp`);

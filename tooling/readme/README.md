@@ -9,10 +9,10 @@ Follow [checkout setup](../../.github/CONTRIBUTING.md#prepare-a-checkout) and [i
 
 The renderer builds the [isolated extension](../../e2e/README.md) and runs offline. It opens a new Chromium profile per language and theme. The editor is a local fixture. The two original 64×64 PNG files in [fixtures](fixtures/) are documentation inputs only. They stay out of the extension package.
 
-| Popup | File loaded through the real picker |
-| ----- | ----------------------------------- |
-| Light | `c56d661e26165613.png`              |
-| Dark  | `9893a943f29dc874.png`              |
+| Popup | File dropped into the real popup |
+| ----- | -------------------------------- |
+| Light | `c56d661e26165613.png`           |
+| Dark  | `9893a943f29dc874.png`           |
 
 The samples illustrate two different skins. Changing the theme in the extension preserves the selected skin. The renderer checks the language, controls, preview pixels and unchanged editor state before clicking Draw in the offline fixture. It verifies one canvas write, one history entry and no Save or upload. The pixel check expects opaque base faces and fully transparent or opaque overlay pixels with at least one visible change.
 
@@ -20,8 +20,8 @@ The samples illustrate two different skins. Changing the theme in the extension 
 
 [Capture](capture.ts) supplies the controls and pixels. [Artwork](artwork.ts) lays out the images and [the renderer](render.ts) encodes and decodes them before [updating the managed files](assets.ts).
 
-- Each language has light and dark posters. At up to 640 CSS pixels, the README selects the 1160×756 `hero-narrow` variant. It keeps both windows at the same scale and reduces the side margins of the 1800×756 desktop layout. Each screenshot in the walkthrough links to the full-size crop.
-- Each localized `choose` and `preview` image shows the complete extension popup. The header uses the extension icon directly.
+- Each language has light and dark posters. At up to 640 CSS pixels, the README selects the 1160×756 `hero-narrow` variant. It keeps both windows at the same scale and reduces the side margins of the 1800×756 desktop layout. The first step shows the blank editor and the popup's shortcut from other pages. Capture the shortcut with the link unfocused, without changing the extension's keyboard styles.
+- The `choose` illustration shows the complete popup just before the pointer enters it. The renderer adds the actual 64×64 PNG on a transparent checkerboard and illustrates pointer movement. Click the illustration to see the corresponding `drop` view. The localized drop prompt appears in response to real extension event handlers receiving a simulated file drag. The renderer releases the same file and captures the resulting `preview`. The header uses the existing extension icon.
 - [The editor illustration](editor.ts) applies [presentation styles](editor.css) only to the isolated browser fixture. It uses the project's existing Skindex logo and sample controls. The blank editor and the final Save view are shared across languages.
 - The Draw illustration shows one capture of the extension's successful state over the editor that received that draw. The renderer compares all 200×200 canvas pixels with the corresponding 8×8 preview blocks before capturing either result. It then removes the popup and hovers over the fixture’s Save control without clicking. No live page, account or browser toolbar appears in the images.
 
