@@ -18,6 +18,6 @@ lint-staged passes staged paths to Biome, temporarily hides unstaged portions of
 
 See [the CI contract](repository-governance.md#ci) for job scope, identity, retention and security checks.
 
-## Future repository Ruleset (instructions only)
+## Main branch protection
 
-See [proposed protection](repository-governance.md#future-repository-ruleset-instructions-only) for prerequisites and authorization.
+See [the active merge requirements](repository-governance.md#main-branch-protection) for required checks, squash merging and dependent branches.
