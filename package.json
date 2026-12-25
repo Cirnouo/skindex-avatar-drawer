@@ -14,6 +14,7 @@
     "build:e2e": "wxt build --config wxt.e2e.config.ts",
     "zip": "wxt zip && pnpm check:manifest",
     "package:build": "pnpm check:repo && node tooling/package-cli.ts --build",
+    "release:check": "pnpm check:repo && node tooling/release-cli.ts",
     "verify:package": "node tooling/package-cli.ts",
     "postinstall": "wxt prepare",
     "prepare": "husky",

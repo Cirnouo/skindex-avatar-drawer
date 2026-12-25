@@ -72,9 +72,23 @@ export function auditVersions(versions: {
 }
 
 export function auditChangelog(markdown: string, version: string): string[] {
-  const headings = markdown
-    .split(/\r?\n/)
-    .filter((line) => line.startsWith("## "));
+  const headings: string[] = [];
+  const entries = new Set<string>();
+  let fence = "";
+  for (const line of markdown.split(/\r?\n/)) {
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence) {
+      if (marker?.startsWith(fence) && line.trim() === marker) fence = "";
+      continue;
+    }
+    if (marker) {
+      fence = marker;
+      continue;
+    }
+    if (line.startsWith("## ")) headings.push(line);
+    const heading = headings.at(-1);
+    if (heading && /^- \S/.test(line)) entries.add(heading);
+  }
   const seen = new Set<string>();
   if (
     headings.shift() !== "## [Unreleased]" ||
@@ -91,6 +105,7 @@ export function auditChangelog(markdown: string, version: string): string[] {
     const release = match?.[1],
       date = match?.[2];
     if (
+      !entries.has(line) ||
       !release ||
       seen.has(release) ||
       !date ||
