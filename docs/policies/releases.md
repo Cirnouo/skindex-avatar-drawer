@@ -4,7 +4,7 @@ Use Semantic Versioning 2.0.0 with canonical `MAJOR.MINOR.PATCH` and no leading 
 
 ## Establish the comparison
 
-Check authoritative published [GitHub Releases](https://github.com/Cirnouo/skindex-avatar-uploader/releases) and the actual distribution channel. Exclude drafts and prereleases. Confirm the latest stable version and its source revision before editing notes. Resolve ambiguous or unavailable evidence first. Dated entries, local tags and build artifacts alone do not prove publication. The historical `[0.1.0] - 2026-09-15` entry records the original packaged implementation.
+Check authoritative published [GitHub Releases](https://github.com/Cirnouo/skindex-avatar-drawer/releases) and the actual distribution channel. Exclude drafts and prereleases. Confirm the latest stable version and its source revision before editing notes. Resolve ambiguous or unavailable evidence first. Dated entries, local tags and build artifacts alone do not prove publication. The historical `[0.1.0] - 2026-09-15` entry records the original packaged implementation.
 
 Compare the final user-visible behavior with that stable revision. For a confirmed first release, describe the initial shipped behavior. Consolidate experiments, omit reverted changes and keep published sections intact. Record the source of the comparison in the PR. Keep `## [Unreleased]` first, followed by unique `## [VERSION] - YYYY-MM-DD` headings, newest first. Use meaningful bullet entries under the applicable Keep a Changelog categories Added, Changed, Deprecated, Removed, Fixed and Security. Review this judgment manually.
 
