@@ -31,7 +31,7 @@ Use the round controls at the top right to change the theme or language without 
 | What happened                                 | Next step                                                                                                                                               |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The file is rejected or unreadable            | Check the size and dimensions. Export a real static PNG. Renaming a JPEG cannot convert it. Try a different skin in a current supported Chrome version. |
-| The active page changed                       | Return to the editor and reopen the popup. If page access was lost during Draw, choose the file again after the check succeeds.                        |
+| The active page changed                       | Return to the editor and reopen the popup. If page access was lost during Draw, choose the file again after the check succeeds.                         |
 | The editor cannot be reached                  | Wait for the page to finish loading. Check the current canvas before retrying if a draw was in progress.                                                |
 | This editor version is unsupported            | The initial compatibility check stopped drawing. Use the website editor directly until a compatible update is available.                                |
 | The previous canvas and history were restored | The extension verified restoration. Click **Draw on canvas** again after the button resets.                                                             |
