@@ -48,6 +48,8 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   const busy = () =>
     state === "checking-page" || state === "decoding" || state === "drawing";
   const t = (key: MessageKey) => translate(locale, key);
+  const nextTheme = () =>
+    preferences.getSnapshot().theme === "light" ? "dark" : "light";
   function render() {
     if (disposed) return;
     root.dataset.state = state;
@@ -146,10 +148,13 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     get("warning").hidden = !warning;
     get("warning").textContent = warning ? t(`error.${warning}`) : "";
     get<HTMLSelectElement>("language").value = snapshot.language;
-    get("theme").setAttribute("aria-label", t(`theme.${snapshot.theme}`));
+    const action = t(`theme.switchTo.${nextTheme()}`);
+    const theme = get<HTMLButtonElement>("theme");
+    theme.title = action;
+    theme.setAttribute("aria-label", action);
     view.appearance(snapshot.language, snapshot.theme);
     get<HTMLSelectElement>("language").disabled = !initialized;
-    get<HTMLButtonElement>("theme").disabled = !initialized;
+    theme.disabled = !initialized;
   }
   function transition(next: PopupState) {
     state = next;
@@ -338,10 +343,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     );
   });
   listen(get("theme"), "click", () => {
-    const current = preferences.getSnapshot().theme;
-    void saveChoice(
-      preferences.setTheme(current === "light" ? "dark" : "light"),
-    );
+    void saveChoice(preferences.setTheme(nextTheme()));
   });
   function dispose() {
     if (disposed) return;

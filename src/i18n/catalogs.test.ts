@@ -38,8 +38,8 @@ const controls: MessageKey[] = [
   "page.missing",
   "privacy.draw",
   "privacy.local",
-  "theme.dark",
-  "theme.light",
+  "theme.switchTo.dark",
+  "theme.switchTo.light",
 ];
 const states = [
   "checking-page",

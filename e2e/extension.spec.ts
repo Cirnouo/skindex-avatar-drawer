@@ -529,7 +529,8 @@ test("one-click theme remembers the first system value and shows the current sta
     const html = h.popup.locator("html");
     await expect(h.popup.locator("select#theme")).toHaveCount(0);
     await expect(button.locator("svg path")).toHaveCount(1);
-    await expect(button).toHaveAccessibleName("当前为深色主题，切换到浅色主题");
+    await expect(button).toHaveAccessibleName("切换到浅色");
+    await expect(button).toHaveAttribute("title", "切换到浅色");
     await h.popup.emulateMedia({ colorScheme: "light" });
     await expect(html).toHaveAttribute("data-theme", "dark");
     await h.popup.reload();
@@ -538,7 +539,8 @@ test("one-click theme remembers the first system value and shows the current sta
     await button.click();
     await expect(html).toHaveAttribute("data-theme", "light");
     await expect(button.locator("svg circle")).toHaveCount(1);
-    await expect(button).toHaveAccessibleName("当前为浅色主题，切换到深色主题");
+    await expect(button).toHaveAccessibleName("切换到深色");
+    await expect(button).toHaveAttribute("title", "切换到深色");
     await h.popup.emulateMedia({ colorScheme: "dark" });
     await h.popup.reload();
     await expect(button).toBeEnabled();

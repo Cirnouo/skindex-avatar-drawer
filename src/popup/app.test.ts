@@ -178,7 +178,7 @@ describe("popup composition", () => {
     expect(h.root.querySelectorAll(".trio svg")).toHaveLength(3);
     expect(h.get<HTMLSelectElement>("#language").options.length).toBe(6);
     expect(h.get("button#theme").getAttribute("aria-label")).toBe(
-      translate("en", "theme.light"),
+      translate("en", "theme.switchTo.dark"),
     );
     await h.choose();
     const input = h.get<HTMLInputElement>("#skin-file");
@@ -643,6 +643,18 @@ describe("popup composition", () => {
       expect(h.root.textContent).not.toContain("private error");
     },
   );
+  it("labels the theme button and tooltip with only the next action", async () => {
+    const h = setup({ browserLanguage: "zh-CN", stored: { theme: "light" } });
+    await h.app.ready;
+    const button = h.get<HTMLButtonElement>("button#theme");
+    expect(button.title).toBe("切换到深色");
+    expect(button.getAttribute("aria-label")).toBe(button.title);
+    button.click();
+    expect(button.title).toBe("切换到浅色");
+    expect(button.getAttribute("aria-label")).toBe(button.title);
+    await h.preferences.setLanguage("en");
+    expect(button.title).toBe("Switch to light mode");
+  });
   it("shows the current theme, switches in one click and stops on teardown", async () => {
     const h = setup({ stored: { theme: "auto" } });
     await h.app.ready;
@@ -657,7 +669,7 @@ describe("popup composition", () => {
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(h.root.querySelector("#theme-symbol svg circle")).toBeNull();
     expect(button.getAttribute("aria-label")).toBe(
-      translate("zh-CN", "theme.dark"),
+      translate("zh-CN", "theme.switchTo.light"),
     );
     h.app.dispose();
     await h.preferences.setTheme("light");
