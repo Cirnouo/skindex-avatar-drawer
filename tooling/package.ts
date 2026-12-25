@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import {
+  appendFileSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -109,6 +110,21 @@ export async function verifyPackage(root: string) {
     zip: zipName,
     sha256: createHash("sha256").update(bytes).digest("hex"),
   };
+}
+
+export function writeOutputs(
+  result: { zip: string; sha256: string },
+  env: NodeJS.ProcessEnv,
+) {
+  if (!env.GITHUB_OUTPUT) {
+    if (env.GITHUB_ACTIONS === "true")
+      throw new Error("Missing GITHUB_OUTPUT for verified package");
+    return;
+  }
+  appendFileSync(
+    env.GITHUB_OUTPUT,
+    `zip=.output/${result.zip}\nsha256=${result.sha256}\n`,
+  );
 }
 
 export async function buildPackage(

@@ -105,13 +105,58 @@ describe("workflow enforcement", () => {
     with?: Record<string, string>;
     "continue-on-error"?: boolean;
   };
-  it("uploads only the verified pair from the hidden production directory", () => {
+  it("keeps complete gates on pushes and main PRs", () => {
+    expect(ci.on.pull_request.branches).toEqual(["main"]);
+    expect(ci.on.push).toBeNull();
+    expect(ci.concurrency["cancel-in-progress"]).toBe(true);
+    expect(ci.concurrency.group).toContain("github.event.pull_request.number");
+    for (const job of Object.values(ci.jobs) as {
+      steps: Step[];
+      "timeout-minutes": number;
+    }[]) {
+      expect(job["timeout-minutes"]).toBeGreaterThan(0);
+      expect(job.steps[0]?.with?.["persist-credentials"]).toBe(false);
+      expect(job).not.toHaveProperty("if");
+      expect(job).not.toHaveProperty("permissions");
+      for (const step of job.steps.filter((step) => step.run)) {
+        expect(step.if).toBeUndefined();
+        expect(step["continue-on-error"]).toBeUndefined();
+      }
+    }
+    const commands = (name: string) =>
+      ci.jobs[name].steps
+        .filter((step: Step) => step.run)
+        .map((step: Step) => step.run);
+    const install = "pnpm install --frozen-lockfile";
+    expect(commands("commits")).toEqual([
+      install,
+      "pnpm check:commits -- --ci",
+    ]);
+    expect(commands("quality")).toEqual([
+      install,
+      "pnpm check:repo",
+      "pnpm format:check",
+      "pnpm lint",
+      "pnpm typecheck",
+      "pnpm test:coverage --reporter=default --reporter=json --outputFile.json=unit-results.json",
+      "pnpm build",
+    ]);
+    expect(commands("browser")).toEqual([
+      install,
+      "pnpm exec playwright install --with-deps chromium",
+      "pnpm build:e2e",
+      "xvfb-run --auto-servernum pnpm test:e2e",
+      "pnpm package:build",
+    ]);
+  });
+  it("uploads only this verified pair with attempt-specific failure evidence", () => {
     const uploads = (job: string): Step[] =>
       ci.jobs[job].steps.filter((s: Step) =>
         s.uses?.startsWith("actions/upload-artifact@"),
       );
     const delivery = uploads("browser").find((s) => !s.if);
     expect(uploads("browser")).toHaveLength(2);
+    expect(uploads("quality")).toHaveLength(1);
     expect(delivery?.with?.path?.trim().split("\n")).toEqual([
       ".output/chrome-mv3/",
       "${{ steps.production.outputs.zip }}",
@@ -127,5 +172,66 @@ describe("workflow enforcement", () => {
     );
     expect(verified).toBeGreaterThan(0);
     expect(steps[verified + 1]).toBe(delivery);
+    for (const step of [...uploads("quality"), ...uploads("browser")]) {
+      for (const key of ["sha", "run_id", "run_attempt"])
+        expect(step.with?.name).toContain("${{ github." + key + " }}");
+      if (step !== delivery) expect(step.if).toBe("failure()");
+    }
+    expect(uploads("browser").find((s) => s.if)?.with?.path).toContain(
+      "playwright-report/",
+    );
+    expect(uploads("quality")[0]?.with?.path).toContain("coverage/");
+    expect(uploads("quality")[0]?.with?.path).toContain("unit-results.json");
+  });
+  it("runs a fail-closed scheduled and manual dependency audit", () => {
+    const audit = parse(
+      readFileSync(".github/workflows/dependencies.yml", "utf8"),
+    );
+    expect(audit.permissions).toEqual({ contents: "read" });
+    expect(audit.on.schedule[0].cron).toBeTruthy();
+    expect(audit.on).toHaveProperty("workflow_dispatch");
+    const job = audit.jobs.audit;
+    expect(job["timeout-minutes"]).toBeGreaterThan(0);
+    expect(job.steps[0].with["persist-credentials"]).toBe(false);
+    expect(
+      job.steps.filter((s: Step) => s.run).map((s: Step) => s.run),
+    ).toEqual([
+      "pnpm install --frozen-lockfile --ignore-scripts",
+      "pnpm audit --audit-level high",
+    ]);
+    expect(job).not.toHaveProperty("continue-on-error");
+    for (const step of job.steps) {
+      if (step.uses) expect(step.uses).toMatch(/@[0-9a-f]{40}$/);
+      expect(step).not.toHaveProperty("continue-on-error");
+    }
+  });
+  it("isolates code scanning permissions and analyzes both maintained languages", () => {
+    const workflow = parse(
+      readFileSync(".github/workflows/codeql.yml", "utf8"),
+    );
+    expect(workflow.permissions).toEqual({ contents: "read" });
+    expect(workflow.on.push.branches).toEqual(["main"]);
+    expect(workflow.on.pull_request.branches).toEqual(["main"]);
+    const job = workflow.jobs.analyze;
+    expect(job.permissions).toEqual({
+      contents: "read",
+      "security-events": "write",
+    });
+    expect(job.strategy.matrix.language).toEqual([
+      "javascript-typescript",
+      "actions",
+    ]);
+    expect(job["timeout-minutes"]).toBeGreaterThan(0);
+    expect(job.steps[0].with["persist-credentials"]).toBe(false);
+    expect(job.steps.map((step: Step) => step.uses?.split("@")[0])).toEqual([
+      "actions/checkout",
+      "github/codeql-action/init",
+      "github/codeql-action/analyze",
+    ]);
+    expect(job.steps[1].with).toEqual({
+      languages: "${{ matrix.language }}",
+      "build-mode": "none",
+    });
+    for (const step of job.steps) expect(step.uses).toMatch(/@[0-9a-f]{40}$/);
   });
 });

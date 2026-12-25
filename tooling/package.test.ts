@@ -13,6 +13,7 @@ import {
   buildPackage,
   canonicalZip,
   verifyPackage,
+  writeOutputs,
   zipName,
 } from "./package.ts";
 
@@ -70,6 +71,18 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe("production identity", () => {
+  it("emits both verified outputs and fails if Actions omitted its output file", async () => {
+    await stage(root);
+    const result = await verifyPackage(root);
+    const output = join(root, "outputs");
+    expect(() => writeOutputs(result, { GITHUB_ACTIONS: "true" })).toThrow(
+      /GITHUB_OUTPUT/,
+    );
+    writeOutputs(result, { GITHUB_ACTIONS: "true", GITHUB_OUTPUT: output });
+    expect(readFileSync(output, "utf8")).toBe(
+      `zip=.output/${zipName}\nsha256=${result.sha256}\n`,
+    );
+  });
   it("verifies the current WXT pair without rebuilding", async () => {
     await stage(root);
     await expect(verifyPackage(root)).resolves.toMatchObject({

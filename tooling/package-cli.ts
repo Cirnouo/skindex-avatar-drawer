@@ -1,7 +1,6 @@
-import { appendFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { zip } from "wxt";
-import { buildPackage, verifyPackage } from "./package.ts";
+import { buildPackage, verifyPackage, writeOutputs } from "./package.ts";
 
 const args = process.argv.slice(2);
 if (args.length && (args.length !== 1 || args[0] !== "--build"))
@@ -14,8 +13,4 @@ const result = fresh
 console.log(
   `${fresh ? "Built and verified" : "Inspected existing"} ${result.zip} SHA-256 ${result.sha256}`,
 );
-if (fresh && process.env.GITHUB_OUTPUT)
-  appendFileSync(
-    process.env.GITHUB_OUTPUT,
-    `zip=.output/${result.zip}\nsha256=${result.sha256}\n`,
-  );
+if (fresh) writeOutputs(result, process.env);

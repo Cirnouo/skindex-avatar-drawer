@@ -10,7 +10,7 @@ Governance maintainers own `governance.ts` (shared commit/type/scope and branch 
 
 Run `pnpm check:commits -- --message "feat(popup): add preview"`, `pnpm check:commits -- --branch codex/build-avatar-uploader`, `pnpm check:commits -- --range main..HEAD`, or `pnpm check:commits -- --ci`. Use `pnpm check:repo` after staging structural changes and `pnpm check:manifest` after production build. The CI adapter consumes event JSON and Git history without evaluating message text as shell code.
 
-`configuration.test.ts` also loads the isolated `wxt.e2e.config.ts` and proves its fixed public identity/target-host permission are rejected by the production audit, while the production configuration remains clean. `pnpm build:e2e` writes only `.output/e2e/chrome-mv3`. Rebuild with `pnpm build && pnpm zip` before delivery; CI checks the extracted ZIP manifest and complete file contents against `.output/chrome-mv3`.
+`configuration.test.ts` also loads the isolated `wxt.e2e.config.ts` and proves its fixed public identity/target-host permission are rejected by the production audit, while the production configuration remains clean. `pnpm build:e2e` writes only `.output/e2e/chrome-mv3`. Run `pnpm package:build` before delivery to verify the production pair.
 
 Production maintainers own `package.ts` and `package-cli.ts`. Run `pnpm package:build` after browser tests. WXT builds and zips in a new directory under this checkout, verifies the sole pair, then replaces the current production pair. `pnpm verify:package` inspects the retained pair without claiming a fresh build. Repository checks ignore old output unless `--manifest` is requested.
 
@@ -31,3 +31,6 @@ pnpm test:focus --browser e2e/extension.spec.ts -g "Draw"
 `feedback.ts` owns change selection, filter validation and cleanup. `feedback-cli.ts` records each invocation under ignored `.reports/` and delegates to the existing scripts. `feedback.test.ts` uses disposable repositories. Each run records HEAD, working changes, selection, command arguments, exit status and pending steps. A stopped step may remain running. Treat it and all unexecuted steps as outstanding. Keep native reports with that directory. Use the original arguments to repeat a step, or select the failed file and case shown by Vitest. To repeat browser failures and unfinished cases, copy the run’s `last-run.json` to `.reports/retry.json` and run `pnpm test:e2e --last-failed --last-failed-file .reports/retry.json`. Rebuild the test extension before a direct browser rerun. A focused pass covers only that selection.
 
 `pnpm clean` removes only WXT's generated types, development build and isolated browser build in this checkout. It preserves production, coverage, reports, test results and dependencies. Stop the dev server first.
+
+
+Release maintainers own `release.ts`, `release-cli.ts` and `release.test.ts` for [offline candidate verification](../docs/policies/releases.md). These checks inspect an existing pair without rebuilding, contacting GitHub or publishing anything.

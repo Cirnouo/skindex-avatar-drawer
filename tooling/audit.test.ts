@@ -149,19 +149,38 @@ describe("release history", () => {
   it("accepts a new dated release above preserved history", () =>
     expect(
       auditChangelog(
-        ["## [Unreleased]", heading, "## [0.1.0] - 2026-09-15"].join("\n"),
+        [
+          "## [Unreleased]",
+          heading,
+          "- Current",
+          "## [0.1.0] - 2026-09-15",
+          "- Historical",
+        ].join("\n"),
         "1.2.3",
       ),
     ).toEqual([]));
   it.each([
     "",
-    heading + "\n" + heading,
+    heading + "\n- Valid\n" + heading + "\n- Duplicate",
     "note " + heading,
-    heading.replace("03-02", "02-30"),
+    heading.replace("03-02", "02-30") + "\n- Invalid day",
     "## [1.2.4] - 2027-03-04\n" + heading,
   ])("rejects stale or invalid %s", (value) =>
     expect(
       auditChangelog("## [Unreleased]\n" + value, "1.2.3").length,
     ).toBeGreaterThan(0),
   );
+});
+
+describe("release notes evidence", () => {
+  const title = "## [1.2.3] - 2027-03-02";
+  it.each([
+    title,
+    "~~~md\n" + title + "\n~~~",
+    "\x60\x60\x60\n" + title + "\n- fake\n\x60\x60\x60",
+  ])("rejects an empty or quoted release %s", (value) => {
+    expect(
+      auditChangelog("## [Unreleased]\n" + value, "1.2.3").length,
+    ).toBeGreaterThan(0);
+  });
 });
