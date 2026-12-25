@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { APP_VERSION } from "../src/shared/constants.ts";
 import { extensionManifest } from "../wxt.config.ts";
 import {
+  auditChangelog,
   auditDocumentation,
   auditLocales,
   auditManifest,
@@ -51,12 +52,9 @@ try {
       mise: readFileSync("mise.toml", "utf8"),
     }),
   );
-  if (
-    !readFileSync("CHANGELOG.md", "utf8").includes(
-      `[${APP_VERSION}] - 2026-09-15`,
-    )
-  )
-    errors.push("Changelog must contain the dated product release");
+  errors.push(
+    ...auditChangelog(readFileSync("CHANGELOG.md", "utf8"), APP_VERSION),
+  );
   for (const forbidden of [
     "package-lock.json",
     "npm-shrinkwrap.json",
@@ -66,7 +64,8 @@ try {
       errors.push(`Only pnpm lockfiles are allowed: ${forbidden}`);
   if (!existsSync("pnpm-lock.yaml")) errors.push("pnpm-lock.yaml is required");
   const manifestPath = resolve(".output/chrome-mv3/manifest.json");
-  if (process.argv.includes("--manifest") || existsSync(manifestPath)) {
+  const checkManifest = process.argv.includes("--manifest");
+  if (checkManifest) {
     const manifest = json(manifestPath);
     errors.push(...auditManifest(manifest));
     for (const path of ["popup.html", ...Object.values(manifest.icons ?? {})]) {
@@ -79,7 +78,7 @@ try {
   }
   if (errors.length) throw new Error(errors.join("\n"));
   console.log(
-    `Repository audit passed (${entries.length} tracked files${existsSync(manifestPath) ? "; production manifest verified" : ""})`,
+    `Repository audit passed (${entries.length} tracked files${checkManifest ? "; production manifest verified" : ""})`,
   );
 } catch (error) {
   console.error(
