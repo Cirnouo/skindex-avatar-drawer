@@ -24,7 +24,7 @@ describe("preference sync storage", () => {
   it("accepts the actual browser sync-storage interface", () => {
     expectTypeOf<typeof browser.storage.sync>().toExtend<SyncStorage>();
   });
-  it.each(["auto", "en", "zh-CN"] as const)(
+  it.each(["auto", "en", "zh-CN", "ja", "ko", "ru"] as const)(
     "loads language %s",
     async (language) => {
       const fake = memoryStorage({ language, theme: "dark", secret: "ignore" });
@@ -65,7 +65,7 @@ describe("preference sync storage", () => {
     expect(await store.load()).toEqual({ warning: "storage-read-failed" });
     expect(store.getSnapshot()).toEqual({ language: "auto", theme: "auto" });
   });
-  it.each(["auto", "en", "zh-CN"] as const)(
+  it.each(["auto", "en", "zh-CN", "ja", "ko", "ru"] as const)(
     "persists exact language %s",
     async (language) => {
       const fake = memoryStorage();

@@ -45,6 +45,7 @@ export function createView(root: HTMLElement) {
       <p class="hint">${text("settings.description")}</p>
       <div class="setting"><label for="language">${text("language.label")}</label><select id="language" aria-describedby="language-hint" disabled>
         <option value="auto" data-text="language.auto"></option><option value="en" data-text="language.en"></option><option value="zh-CN" data-text="language.zh-CN"></option>
+        <option value="ja" lang="ja">日本語</option><option value="ko" lang="ko">한국어</option><option value="ru" lang="ru">Русский</option>
       </select></div><p id="language-hint" class="hint">${text("language.hint")}</p>
       <div class="setting"><label for="theme">${text("theme.label")}</label><select id="theme" aria-describedby="theme-hint" disabled>
         <option value="auto" data-text="theme.auto"></option><option value="light" data-text="theme.light"></option><option value="dark" data-text="theme.dark"></option>

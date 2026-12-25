@@ -12,7 +12,7 @@ import {
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { APP_VERSION } from "../src/shared/constants.ts";
-import { auditManifest } from "./audit.ts";
+import { auditManifest, metadataLocales } from "./audit.ts";
 
 export const zipName = `skindex-avatar-uploader-${APP_VERSION}-chrome.zip`;
 const directory = "chrome-mv3";
@@ -72,8 +72,7 @@ function checkFiles(files: Map<string, Buffer>) {
     "LICENSE",
     "icons/icon.svg",
     ...[16, 32, 48, 128].map((size) => `icons/icon-${size}.png`),
-    "_locales/en/messages.json",
-    "_locales/zh_CN/messages.json",
+    ...metadataLocales.map((locale) => `_locales/${locale}/messages.json`),
   ];
   for (const name of assets) {
     const source = name === "LICENSE" ? name : join("public", name);

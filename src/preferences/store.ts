@@ -1,4 +1,4 @@
-import { STORAGE_KEYS } from "../shared/constants.ts";
+import { LOCALES, STORAGE_KEYS } from "../shared/constants.ts";
 import type {
   AppErrorCode,
   LanguagePreference,
@@ -72,8 +72,7 @@ export function createPreferenceStore(storage: SyncStorage): PreferenceStore {
           const language = values[STORAGE_KEYS.language];
           const theme = values[STORAGE_KEYS.theme];
           apply({
-            language:
-              language === "en" || language === "zh-CN" ? language : "auto",
+            language: LOCALES.find((key) => key === language) ?? "auto",
             theme: theme === "light" || theme === "dark" ? theme : "auto",
           });
         }

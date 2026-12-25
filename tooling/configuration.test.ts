@@ -95,6 +95,15 @@ describe("parsed build and quality configuration", () => {
   it("loads metadata with exact key parity", () => {
     expect(
       auditLocales({
+        ja: JSON.parse(
+          readFileSync("public/_locales/ja/messages.json", "utf8"),
+        ),
+        ko: JSON.parse(
+          readFileSync("public/_locales/ko/messages.json", "utf8"),
+        ),
+        ru: JSON.parse(
+          readFileSync("public/_locales/ru/messages.json", "utf8"),
+        ),
         en: JSON.parse(
           readFileSync("public/_locales/en/messages.json", "utf8"),
         ),

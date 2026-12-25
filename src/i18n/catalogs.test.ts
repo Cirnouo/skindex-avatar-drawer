@@ -63,7 +63,7 @@ const states = [
 ] as const satisfies readonly PopupState[];
 
 describe("complete runtime catalogs", () => {
-  it.each(["en", "zh-CN"] as const)(
+  it.each(["en", "zh-CN", "ja", "ko", "ru"] as const)(
     "provides nonempty %s text for all planned controls, states, and structured errors",
     (locale) => {
       const required: MessageKey[] = [
@@ -104,7 +104,7 @@ describe("complete runtime catalogs", () => {
   });
   it("maps every failure to fixed localized text without exception interpolation slots", () => {
     for (const error of APP_ERROR_CODES) {
-      for (const locale of ["en", "zh-CN"] as const) {
+      for (const locale of ["en", "zh-CN", "ja", "ko", "ru"] as const) {
         const text = translate(locale, `error.${error}`);
         expect(text).not.toMatch(/\{[^}]*\}|%s|\$\d/);
         expect(text).not.toBe(error);
@@ -112,7 +112,7 @@ describe("complete runtime catalogs", () => {
     }
   });
   it("keeps Chrome metadata to exactly the three nonempty packaging keys", () => {
-    for (const locale of ["en", "zh_CN"]) {
+    for (const locale of ["en", "zh_CN", "ja", "ko", "ru"]) {
       const messages: Record<string, { message: string }> = JSON.parse(
         readFileSync(
           new URL(

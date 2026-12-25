@@ -1,4 +1,5 @@
 export const APP_VERSION = "0.1.0";
+export const LOCALES = ["zh-CN", "en", "ja", "ko", "ru"] as const;
 export const TARGET_URL = "https://www.minecraftskins.com/avatar-maker/";
 export const TARGET_PROTOCOL = "https:";
 export const TARGET_HOSTNAME = "www.minecraftskins.com";

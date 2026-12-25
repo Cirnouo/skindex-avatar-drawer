@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { APP_VERSION } from "../src/shared/constants.ts";
 import { extensionManifest } from "../wxt.config.ts";
@@ -11,10 +11,14 @@ import {
 
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 try {
-  const errors = auditLocales({
-    en: json("public/_locales/en/messages.json"),
-    zh_CN: json("public/_locales/zh_CN/messages.json"),
-  });
+  const errors = auditLocales(
+    Object.fromEntries(
+      readdirSync("public/_locales").map((locale) => [
+        locale,
+        json(`public/_locales/${locale}/messages.json`),
+      ]),
+    ),
+  );
   const pkg = json("package.json");
   errors.push(
     ...auditVersions({

@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Редактор аватаров Skindex"
+  },
+  "extensionDescription": {
+    "message": "Посмотрите, как выглядит лицо скина Minecraft, и перенесите его на холст Skindex. Аватар можно сохранить на сайте."
+  },
+  "actionTitle": {
+    "message": "Открыть редактор аватаров"
+  }
+}

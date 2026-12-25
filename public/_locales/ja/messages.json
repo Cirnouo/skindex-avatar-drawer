@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Skindex アバター作成ツール"
+  },
+  "extensionDescription": {
+    "message": "Minecraft スキンの顔をプレビューし、Skindex のキャンバスに描画します。保存はウェブページで行います。"
+  },
+  "actionTitle": {
+    "message": "アバター作成ツールを開く"
+  }
+}

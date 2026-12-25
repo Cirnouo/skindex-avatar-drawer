@@ -31,6 +31,9 @@ function sample() {
     "icons/icon.svg",
     ...Object.values(manifest.icons),
     "_locales/en/messages.json",
+    "_locales/ja/messages.json",
+    "_locales/ko/messages.json",
+    "_locales/ru/messages.json",
     "_locales/zh_CN/messages.json",
   ])
     files.set(name, readFileSync(join("public", name)));
@@ -87,6 +90,9 @@ describe("production identity", () => {
   it.each([
     "LICENSE",
     "icons/icon-16.png",
+    "_locales/ja/messages.json",
+    "_locales/ko/messages.json",
+    "_locales/ru/messages.json",
     "_locales/zh_CN/messages.json",
     "chunks/popup-a1.js",
     "manifest.json",
