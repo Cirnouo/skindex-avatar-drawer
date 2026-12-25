@@ -6,7 +6,7 @@ Governance maintainers own `governance.ts` (shared commit/type/scope and branch 
 
 `generate-icons.ps1` deterministically exports the original four-tile SVG design to the four PNG sizes on Windows using System.Drawing; the checked-in PNG files are build inputs on every platform.
 
-`pnpm-workspace.yaml` records pnpm's exact-version release-age exceptions for the requested Vitest 5.0.1 packages. They avoid a broad supply-chain age override and remain limited to the pinned versions.
+`pnpm-workspace.yaml` limits a security override to the `htmlparser2@10.1.0` dependency on `domutils` used by WXT through `linkedom`. The declared 3.x range lacks fixes for [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf) and [GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr). Recheck the override on parser updates and remove it when the upstream range includes a patched release. Verify the frozen install, browser fixtures, production package and `pnpm audit` after any change to this chain.
 
 Run `pnpm check:commits -- --message "feat(popup): add preview"`, `pnpm check:commits -- --branch feat/avatar-uploader`, `pnpm check:commits -- --range main..HEAD`, or `pnpm check:commits -- --ci`. Use `pnpm check:repo` after staging structural changes and `pnpm check:manifest` after production build. The CI adapter consumes event JSON and Git history without evaluating message text as shell code.
 
@@ -31,6 +31,5 @@ pnpm test:focus --browser e2e/extension.spec.ts -g "Draw"
 `feedback.ts` owns change selection, filter validation and cleanup. `feedback-cli.ts` records each invocation under ignored `.reports/` and delegates to the existing scripts. `feedback.test.ts` uses disposable repositories. Each run records HEAD, working changes, selection, command arguments, exit status and pending steps. A stopped step may remain running. Treat it and all unexecuted steps as outstanding. Keep native reports with that directory. Use the original arguments to repeat a step, or select the failed file and case shown by Vitest. To repeat browser failures and unfinished cases, copy the run’s `last-run.json` to `.reports/retry.json` and run `pnpm test:e2e --last-failed --last-failed-file .reports/retry.json`. Rebuild the test extension before a direct browser rerun. A focused pass covers only that selection.
 
 `pnpm clean` removes only WXT's generated types, development build and isolated browser build in this checkout. It preserves production, coverage, reports, test results and dependencies. Stop the dev server first.
-
 
 Release maintainers own `release.ts`, `release-cli.ts` and `release.test.ts` for [offline candidate verification](../docs/policies/releases.md). These checks inspect an existing pair without rebuilding, contacting GitHub or publishing anything.

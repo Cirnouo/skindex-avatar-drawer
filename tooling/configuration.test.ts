@@ -107,6 +107,38 @@ describe("workflow enforcement", () => {
     with?: Record<string, string>;
     "continue-on-error"?: boolean;
   };
+  it("uses the package toolchain in all CI and dependency audit jobs", () => {
+    const audit = parse(
+      readFileSync(".github/workflows/dependencies.yml", "utf8"),
+    );
+    expect(pkg).not.toHaveProperty("volta.node");
+    expect(pkg).not.toHaveProperty("devEngines.runtime");
+    for (const job of [...Object.values(ci.jobs), audit.jobs.audit] as {
+      steps: Step[];
+    }[]) {
+      const setup = job.steps.slice(0, 3);
+      expect(setup.map((step) => step.uses?.split("@")[0])).toEqual([
+        "actions/checkout",
+        "pnpm/action-setup",
+        "actions/setup-node",
+      ]);
+      expect(setup[1]?.with).toBeUndefined();
+      expect(setup[2]?.with).toEqual({
+        "node-version-file": "package.json",
+        cache: "pnpm",
+      });
+    }
+  });
+  it("keeps the compiler and test tool dependencies aligned", () => {
+    const deps = pkg.devDependencies;
+    expect(deps["@vitest/coverage-v8"]).toBe(deps.vitest);
+    expect(deps["@types/node"].split(".")[0]).toBe(
+      pkg.engines.node.split(".")[0],
+    );
+    expect(biome.$schema).toBe(
+      `https://biomejs.dev/schemas/${deps["@biomejs/biome"]}/schema.json`,
+    );
+  });
   it("keeps complete gates on pushes and main PRs", () => {
     expect(ci.on.pull_request.branches).toEqual(["main"]);
     expect(ci.on.push).toBeNull();

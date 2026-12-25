@@ -5,8 +5,7 @@ import type {
 } from "../shared/types.ts";
 
 export type RequiredMessageKey =
-  | `error.${AppErrorCode}`
-  | `state.${PopupState}`;
+  `error.${AppErrorCode}` | `state.${PopupState}`;
 export type MessageKey =
   | RequiredMessageKey
   | "app.title"

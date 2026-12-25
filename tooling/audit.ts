@@ -62,7 +62,7 @@ export function auditVersions(versions: {
     versions.manifestVersion !== APP_VERSION
   )
     errors.push("Package, manifest, and APP_VERSION must agree");
-  if (versions.node !== "24.21.0" || versions.pnpm !== "pnpm@12.4.2")
+  if (versions.node !== "26.15.1" || versions.pnpm !== "pnpm@12.30.1")
     errors.push("Node/pnpm must use the exact approved pins");
   // Support the repository's simple table layout. Avoid competing tool sources.
   const sections = versions.mise.split(/(?=^[ \t]*\[)/m);
@@ -72,7 +72,7 @@ export function auditVersions(versions: {
     ) ?? "";
   if (
     versions.pnpmOverride !== undefined ||
-    !/^node\s*=\s*"24\.21\.0"\s*$/m.test(table("tools")) ||
+    /^node\s*=\s*"([^"]+)"\s*$/m.exec(table("tools"))?.[1] !== versions.node ||
     !/^idiomatic_version_file_enable_tools\s*=\s*\[\s*"pnpm"\s*\]\s*$/m.test(
       table("settings"),
     ) ||

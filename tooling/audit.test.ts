@@ -82,36 +82,36 @@ describe("Chrome metadata locales", () => {
 const versions = {
   packageVersion: APP_VERSION,
   manifestVersion: APP_VERSION,
-  node: "24.21.0",
-  pnpm: "pnpm@12.4.2",
-  mise: '[tools]\nnode = "24.21.0"\n\n[settings]\nidiomatic_version_file_enable_tools = ["pnpm"]\n',
+  node: "26.15.1",
+  pnpm: "pnpm@12.30.1",
+  mise: '[tools]\nnode = "26.15.1"\n\n[settings]\nidiomatic_version_file_enable_tools = ["pnpm"]\n',
 };
 describe("version consistency", () => {
   it("accepts matching exact pins", () =>
     expect(auditVersions(versions)).toEqual([]));
   it.each([
     { manifestVersion: "invalid" },
-    { node: "24" },
+    { node: "26" },
     { pnpm: "pnpm@12" },
-    { pnpm: "yarn@12.4.2" },
-    { pnpm: "pnpm@12.4.3" },
-    { pnpmOverride: { name: "pnpm", version: "12.4.3" } },
-    { mise: versions.mise.replace("24.21.0", "24") },
+    { pnpm: "yarn@12.30.1" },
+    { pnpm: "pnpm@12.30.2" },
+    { pnpmOverride: { name: "pnpm", version: "12.30.2" } },
+    { mise: versions.mise.replace("26.15.1", "26") },
     { mise: versions.mise.replace('"pnpm"', '"yarn"') },
     { mise: versions.mise.replace("[settings]", "[tasks.dev]") },
     {
-      mise: versions.mise.replace("[settings]", 'pnpm = "12.4.2"\n[settings]'),
+      mise: versions.mise.replace("[settings]", 'pnpm = "12.30.1"\n[settings]'),
     },
     {
       mise: versions.mise.replace(
         "[settings]",
-        '"pnpm" = "12.4.2"\n[settings]',
+        '"pnpm" = "12.30.1"\n[settings]',
       ),
     },
-    { mise: versions.mise + '[tools.pnpm]\nversion = "12.4.2"\n' },
-    { mise: 'tools.pnpm = "12.4.2"\n' + versions.mise },
-    { mise: versions.mise + '[tasks.dev]\ntools = { pnpm = "12.4.2" }\n' },
-    { mise: '[tools]\nnode = "24.21.0"\npnpm = "12.4.2"\n' },
+    { mise: versions.mise + '[tools.pnpm]\nversion = "12.30.1"\n' },
+    { mise: 'tools.pnpm = "12.30.1"\n' + versions.mise },
+    { mise: versions.mise + '[tasks.dev]\ntools = { pnpm = "12.30.1" }\n' },
+    { mise: '[tools]\nnode = "26.15.1"\npnpm = "12.30.1"\n' },
   ])("rejects inconsistent pins %j", (change) =>
     expect(auditVersions({ ...versions, ...change }).length).toBeGreaterThan(0),
   );

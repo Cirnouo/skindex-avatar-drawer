@@ -1,5 +1,3 @@
-minimumReleaseAgeExclude:
-  - '@vitest/coverage-v8@5.0.1'
-  - '@vitest/mocker@5.0.1'
-  - '@vitest/spy@5.0.1'
-  - vitest@5.0.1
+# Keep the HTML parser on its supported API while replacing the affected DOM helpers.
+overrides:
+  "htmlparser2@10.1.0>domutils": 4.1.2

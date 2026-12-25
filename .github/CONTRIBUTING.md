@@ -15,21 +15,21 @@ mise tasks
 
 `mise install` installs Node from `mise.toml` and pnpm from `package.json`’s `packageManager` field. Check the pnpm source with `mise ls --current pnpm --json`.
 
-`mise run setup` installs dependencies from the frozen lockfile, prepares WXT and the local hooks, and checks the tracked checkout. Without mise, use Node 24.21.0 and pnpm 12.4.2 and run `pnpm install --frozen-lockfile` followed by `pnpm check:repo`. Preserve the lockfile. Install Playwright’s Chromium once before browser checks with `mise run browser:install`. Repeat after a Playwright upgrade. On a bare Linux runner use `pnpm exec playwright install --with-deps chromium` with suitable system permissions.
+`mise run setup` installs dependencies from the frozen lockfile, prepares WXT and the local hooks, and checks the tracked checkout. Without mise, use Node 26.15.1 and pnpm 12.30.1 and run `pnpm install --frozen-lockfile` followed by `pnpm check:repo`. Preserve the lockfile. Install Playwright’s Chromium once before browser checks with `mise run browser:install`. Repeat after a Playwright upgrade. On a bare Linux runner use `pnpm exec playwright install --with-deps chromium` with suitable system permissions.
 
 ## Iterate
 
-| Task | What to expect |
-| --- | --- |
-| `mise run dev` | Start WXT locally. Keep the development server off public or shared networks. |
-| `mise run build` | Build and audit production without running the browser suite. |
-| `mise run test:list` | Discover case names and browser specs. |
-| `mise run test:focus -- --unit src/popup/app.test.ts -t "accessible preview"` | Run a named group of unit cases. |
-| `mise run test:focus -- --browser e2e/extension.spec.ts -g "explicit Draw"` | Build an isolated test extension and run matching fixture cases. |
-| `mise run check -- --base HEAD~2` | Run static and affected checks. Omit the option for automatic selection. |
-| `mise run test` | Run static checks, coverage, isolated E2E and fresh production packaging. |
-| `mise run package:build` / `mise run verify:package` | Build a verified pair or inspect the retained pair. |
-| `mise run clean` | Remove generated intermediates while keeping packages and reports. |
+| Task                                                                          | What to expect                                                                |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `mise run dev`                                                                | Start WXT locally. Keep the development server off public or shared networks. |
+| `mise run build`                                                              | Build and audit production without running the browser suite.                 |
+| `mise run test:list`                                                          | Discover case names and browser specs.                                        |
+| `mise run test:focus -- --unit src/popup/app.test.ts -t "accessible preview"` | Run a named group of unit cases.                                              |
+| `mise run test:focus -- --browser e2e/extension.spec.ts -g "explicit Draw"`   | Build an isolated test extension and run matching fixture cases.              |
+| `mise run check -- --base HEAD~2`                                             | Run static and affected checks. Omit the option for automatic selection.      |
+| `mise run test`                                                               | Run static checks, coverage, isolated E2E and fresh production packaging.     |
+| `mise run package:build` / `mise run verify:package`                          | Build a verified pair or inspect the retained pair.                           |
+| `mise run clean`                                                              | Remove generated intermediates while keeping packages and reports.            |
 
 The [tooling guide](../tooling/README.md) explains selection, evidence and reruns. Use [browser fixtures](../e2e/README.md) for visual checks, including English/light and Chinese/dark screenshots. Only use synthetic inputs. Keep accounts, website actions and private data out of testing. Never distribute the E2E or dev build.
 
