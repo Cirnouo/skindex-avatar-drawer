@@ -77,6 +77,21 @@ describe("parsed build and quality configuration", () => {
       }),
     ).toEqual([]);
   });
+  it("reserves mise for checkout and browser provisioning", () => {
+    const mise = readFileSync("mise.toml", "utf8");
+    const tasks = [...mise.matchAll(/^\[tasks\.(.+)\]$/gm)].map(([, key]) =>
+      key?.replace(/^["']|["']$/g, ""),
+    );
+    expect(tasks.sort()).toEqual(["browser:install", "setup"]);
+    for (const name of tasks)
+      expect(pkg.scripts).not.toHaveProperty(name ?? "");
+    for (const command of Object.values(pkg.scripts)) {
+      expect(command).not.toMatch(/\bmise\b/);
+    }
+    const guide = readFileSync(".github/CONTRIBUTING.md", "utf8");
+    for (const [, name] of guide.matchAll(/\bmise run ([\w:-]+)/g))
+      expect(tasks).toContain(name);
+  });
   it("loads metadata with exact key parity", () => {
     expect(
       auditLocales({

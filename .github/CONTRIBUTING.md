@@ -4,34 +4,44 @@ Use the [installation and usage guide](../README.md) for the extension itself. R
 
 ## Prepare a checkout
 
-Use Git with symbolic links enabled. On Windows, enable Developer Mode or obtain permission to create links **before** checkout. Clone with `git clone -c core.symlinks=true <repository-url>`. Each worktree needs its own dependencies and generated Husky scripts. Review [mise.toml](../mise.toml) and the [pnpm scripts](../package.json) before trusting them. In the checkout root, run the following commands with [mise](https://mise.jdx.dev/).
+Use **mise for the development environment** and **pnpm for project commands**. List the two provisioning tasks with `mise tasks`. List the [project scripts](../package.json) with `pnpm run`. Hooks and CI also call pnpm directly.
+
+Enable Git symbolic links before checkout. On Windows, enable Developer Mode or obtain permission to create links, then clone with `git clone -c core.symlinks=true <repository-url>`. Review [mise.toml](../mise.toml) and the project scripts before trusting the checkout. Run the following commands from its root.
 
 ```sh
 mise trust
 mise install
 mise run setup
-mise tasks
 ```
 
-`mise install` installs Node from `mise.toml` and pnpm from `package.json`’s `packageManager` field. Check the pnpm source with `mise ls --current pnpm --json`.
+- `mise install` installs Node from `mise.toml` and pnpm from the `packageManager` field in `package.json`. Stop here if you only need the tools. Check the pnpm source with `mise ls --current pnpm --json`.
+- `mise run setup` initializes each worktree. It installs frozen dependencies, generates WXT types, installs Husky hooks and runs `pnpm check:repo` to check the checkout. Without mise, use the exact Node and pnpm versions from `package.json`, then run `pnpm install --frozen-lockfile` and `pnpm check:repo`.
+- Use the [mise shell integration](https://mise.jdx.dev/getting-started.html) or shims to pick up the tools in your terminal. In an unconfigured shell, prefix a command with `mise exec --`, for example `mise exec -- pnpm test`.
 
-`mise run setup` installs dependencies from the frozen lockfile, prepares WXT and the local hooks, and checks the tracked checkout. Without mise, use Node 26.15.1 and pnpm 12.30.1 and run `pnpm install --frozen-lockfile` followed by `pnpm check:repo`. Preserve the lockfile. Install Playwright’s Chromium once before browser checks with `mise run browser:install`. Repeat after a Playwright upgrade. On a bare Linux runner use `pnpm exec playwright install --with-deps chromium` with suitable system permissions.
+## When to install Chromium
 
-## Iterate
+Skip the browser download for setup, unit tests, listing cases, building, packaging and `pnpm verify:push`. Before running browser tests for the first time, run `mise run browser:install`. Repeat after upgrading Playwright. Without mise, run `pnpm exec playwright install chromium`. On a bare Linux runner, use `pnpm exec playwright install --with-deps chromium` with suitable system permissions.
 
-| Task                                                                          | What to expect                                                                |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `mise run dev`                                                                | Start WXT locally. Keep the development server off public or shared networks. |
-| `mise run build`                                                              | Build and audit production without running the browser suite.                 |
-| `mise run test:list`                                                          | Discover case names and browser specs.                                        |
-| `mise run test:focus -- --unit src/popup/app.test.ts -t "accessible preview"` | Run a named group of unit cases.                                              |
-| `mise run test:focus -- --browser e2e/extension.spec.ts -g "explicit Draw"`   | Build an isolated test extension and run matching fixture cases.              |
-| `mise run check -- --base HEAD~2`                                             | Run static and affected checks. Omit the option for automatic selection.      |
-| `mise run test`                                                               | Run static checks, coverage, isolated E2E and fresh production packaging.     |
-| `mise run package:build` / `mise run verify:package`                          | Build a verified pair or inspect the retained pair.                           |
-| `mise run clean`                                                              | Remove generated intermediates while keeping packages and reports.            |
+[Playwright’s Chromium](https://playwright.dev/docs/chrome-extensions) loads the test extension in a temporary browser profile and exercises native image decoding, canvas and extension APIs. The [browser fixtures](../e2e/README.md) use synthetic inputs and intercept site requests locally. `pnpm check` currently selects browser cases for every supported change, including its fallback to both suites. Browser focus, E2E and full verification also require Chromium.
 
-The [tooling guide](../tooling/README.md) explains selection, evidence and reruns. Use [browser fixtures](../e2e/README.md) for visual checks, including English/light and Chinese/dark screenshots. Only use synthetic inputs. Keep accounts, website actions and private data out of testing. Never distribute the E2E or dev build.
+## Project commands
+
+| Command                                                                | Scope                                                                                    |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm dev`                                                             | Start WXT locally. Keep the development server off public or shared networks.            |
+| `pnpm build`                                                           | Build and audit the production extension.                                                |
+| `pnpm check --base HEAD~2`                                             | Run static and affected checks. Omit the option for automatic selection.                 |
+| `pnpm test`                                                            | Run the Vitest unit suite.                                                               |
+| `pnpm test:list`                                                       | Discover unit cases and browser specs.                                                   |
+| `pnpm test:focus --unit src/popup/app.test.ts -t "accessible preview"` | Run matching unit cases.                                                                 |
+| `pnpm test:focus --browser e2e/extension.spec.ts -g "explicit Draw"`   | Build the isolated test extension and run matching browser cases.                        |
+| `pnpm test:full`                                                       | Run static checks, coverage, isolated E2E and fresh production packaging.                |
+| `pnpm package:build`                                                   | Create a verified production directory and ZIP.                                          |
+| `pnpm verify:package`                                                  | Inspect an existing pair without rebuilding.                                             |
+| `pnpm release:check COMMIT ZIP_SHA256 PREVIOUS_VERSION`                | Check a [release candidate](../docs/policies/releases.md) offline. This never publishes. |
+| `pnpm clean`                                                           | Remove generated intermediates while keeping packages and reports.                       |
+
+The [tooling guide](../tooling/README.md) explains selection, evidence and reruns. Keep accounts, website actions and private data out of testing. Never distribute the E2E or dev build.
 
 ## Troubleshoot
 
