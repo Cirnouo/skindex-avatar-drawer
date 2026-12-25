@@ -28,16 +28,10 @@ function sample() {
   const files = new Map<string, Buffer>();
   for (const name of [
     "LICENSE",
-    "README.md",
-    "icons/README.md",
     "icons/icon.svg",
     ...Object.values(manifest.icons),
-    "_locales/README.md",
-    ...["en", "zh_CN"].flatMap((locale) =>
-      ["README.md", "messages.json"].map(
-        (file) => `_locales/${locale}/${file}`,
-      ),
-    ),
+    "_locales/en/messages.json",
+    "_locales/zh_CN/messages.json",
   ])
     files.set(name, readFileSync(join("public", name)));
   files.set("manifest.json", Buffer.from(JSON.stringify(manifest)));
@@ -107,6 +101,8 @@ describe("production identity", () => {
     "icons/icon-32.png",
     "_locales/en/messages.json",
     "extra.js",
+    "README.md",
+    "_locales/en/README.md",
   ])("rejects unexpected content in both copies of %s", async (name) => {
     const files = sample();
     files.set(name, Buffer.from("unexpected"));
