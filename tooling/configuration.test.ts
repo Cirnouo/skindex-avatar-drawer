@@ -112,6 +112,7 @@ describe("parsed build and quality configuration", () => {
 });
 
 describe("workflow enforcement", () => {
+  const expression = (value: string) => `\${{ ${value} }}`;
   const ci = parse(readFileSync(".github/workflows/ci.yml", "utf8"));
   type Step = {
     name?: string;
@@ -208,10 +209,10 @@ describe("workflow enforcement", () => {
     expect(uploads("quality")).toHaveLength(1);
     expect(delivery?.with?.path?.trim().split("\n")).toEqual([
       ".output/chrome-mv3/",
-      "${{ steps.production.outputs.zip }}",
+      expression("steps.production.outputs.zip"),
     ]);
     expect(delivery?.with?.name).toContain(
-      "${{ steps.production.outputs.sha256 }}",
+      expression("steps.production.outputs.sha256"),
     );
     expect(delivery?.with?.["include-hidden-files"]).toBe(true);
     expect(delivery?.with?.["if-no-files-found"]).toBe("error");
@@ -223,7 +224,7 @@ describe("workflow enforcement", () => {
     expect(steps[verified + 1]).toBe(delivery);
     for (const step of [...uploads("quality"), ...uploads("browser")]) {
       for (const key of ["sha", "run_id", "run_attempt"])
-        expect(step.with?.name).toContain("${{ github." + key + " }}");
+        expect(step.with?.name).toContain(expression(`github.${key}`));
       if (step !== delivery) expect(step.if).toBe("failure()");
     }
     expect(uploads("browser").find((s) => s.if)?.with?.path).toContain(
@@ -278,7 +279,7 @@ describe("workflow enforcement", () => {
       "github/codeql-action/analyze",
     ]);
     expect(job.steps[1].with).toEqual({
-      languages: "${{ matrix.language }}",
+      languages: expression("matrix.language"),
       "build-mode": "none",
     });
     for (const step of job.steps) expect(step.uses).toMatch(/@[0-9a-f]{40}$/);

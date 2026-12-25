@@ -51,7 +51,7 @@ function inventory(
     const relative = prefix + name;
     const file = join(root, relative);
     const stat = refuseLink(file);
-    if (stat?.isDirectory()) inventory(root, relative + "/", files);
+    if (stat?.isDirectory()) inventory(root, `${relative}/`, files);
     else if (stat?.isFile() && stat.size > 0)
       files.set(relative, readFileSync(file));
     else throw new Error(`Invalid or empty file: ${file}`);
