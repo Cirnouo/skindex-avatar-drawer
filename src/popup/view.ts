@@ -7,7 +7,8 @@ import type {
   ResolvedTheme,
 } from "../shared/types.ts";
 
-import { artwork, flag, icon, sky, wordmark } from "./artwork.ts";
+import { artwork, flag, icon, sky } from "./artwork.ts";
+import wordmark from "./skindex_logo.svg?inline";
 
 const languageNames: Record<ResolvedLocale, string> = {
   "zh-CN": "简体中文",
@@ -25,7 +26,10 @@ export function createView(root: HTMLElement) {
   root.innerHTML = `
     <header>
       ${sky}
-      <h1 id="heading">${wordmark}${text("app.title")}</h1>
+      <h1 id="heading">
+        <img class="wordmark" alt="" aria-hidden="true" src="${wordmark}">
+        ${text("app.title")}
+      </h1>
       <div class="control">
         <span id="theme-symbol" aria-hidden="true">${icon("moon")}</span>
         <select id="theme" ${label("theme.label")} disabled>

@@ -28,16 +28,6 @@ export const sky = `<svg class="sky" viewBox="0 0 396 52" preserveAspectRatio="n
   <path fill="#d1f6ff" d="M0 0H396V8h-16v4h-20V8h-12V4h-20v5h-8v4h-16V8h-8v5h-16V9h-28V5h-12v5h-8v4h-20V9h-16V5h-24v4h-16v5h-20V9h-12V5H96v4H80v4H64V9H52V5H36v4H24V5H0Z"/>
 </svg>`;
 
-// Local vector rendition of the site wordmark from the supplied reference.
-export const wordmark = `<svg class="wordmark" aria-hidden="true" viewBox="0 0 250 60">
-  <path fill="none" stroke="#e94e1b" stroke-width="1.8" d="M0 5.5h10M5 5v14m9-14v14m0-7.5h8M22 5v14m14-13.5h-8v13h8m-8-7h7"/>
-  <path fill="#e94e1b" fill-rule="evenodd" d="M22 30l-3 5q-4-3-8-3-4 0-4 3c0 6 17 2 17 14q0 11-13 11-6 0-11-4l3-5q4 3 9 3t5-4C17 44 1 49 1 36q0-10 11-10 6 0 10 4ZM30 27h6v14l12-14h8L43 42l13 17h-8L39 46l-3 4v9h-6ZM60 27h7v32h-7ZM74 27h6l13 21V27h6v32h-6L80 38v21h-6ZM106 27h13q11 0 11 12v8q0 12-11 12h-13Zm6 5.5v21h6q6 0 6-7v-7q0-7-6-7ZM136 27h22v5.5h-15.5V40H156v5.5h-13.5V54H158v5h-22ZM161 27h7l6 11 6-11h7l-9.5 16L187 59h-7l-6-11-6 11h-7l9.5-16Z"/>
-  <path fill="#f6921e" d="M208 4l4-4q9 5 12 13c18-2 26 8 26 23 0 14-11 24-27 24-19 0-29-9-29-25q0-16 21-20-1-6-7-11Z"/>
-  <path fill="#db761f" d="M238 15q12 5 12 21 0 21-25 24 21-7 13-45Z"/>
-  <path fill="white" d="M199 40l16 6c-7 9-14 6-16-6Zm23 6 14-5c-2 12-9 13-14 5Z"/>
-  <path fill="#469a32" d="M205 42l5 2q-1 6-4 3Zm20 3 5-2-1 4q-3 2-4-2Z"/>
-</svg>`;
-
 // The three illustrations are decorative. They cannot be selected as skins.
 export const artwork = `<div class="trio" aria-hidden="true">
 <span><svg viewBox="0 0 8 8" shape-rendering="crispEdges">

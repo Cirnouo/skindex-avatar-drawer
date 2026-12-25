@@ -151,9 +151,14 @@ h1 {
   font-size: 16px;
   letter-spacing: -0.025em;
 }
+h1 span {
+  flex: none;
+  white-space: nowrap;
+}
 .wordmark {
   width: clamp(84px, 28vw, 112px);
-  flex: none;
+  min-width: 68px;
+  height: auto;
   margin-bottom: 6px;
 }
 header :focus-visible {

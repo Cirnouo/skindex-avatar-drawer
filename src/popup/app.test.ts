@@ -176,7 +176,8 @@ describe("popup composition", () => {
     const h = setup({ browserLanguage: "zh-CN" });
     await h.app.ready;
     expect(h.get("h1 .wordmark").getAttribute("aria-hidden")).toBe("true");
-    expect(h.root.querySelector("header img")).toBeNull();
+    expect(h.root.querySelectorAll("header img")).toHaveLength(1);
+    expect(h.get("header img").classList.contains("wordmark")).toBe(true);
     expect(h.get("h1 span").textContent).toBe("头像绘制助手");
     expect(h.get("h1").getAttribute("aria-label")).toBe("Skindex 头像绘制助手");
     await h.preferences.setLanguage("en");

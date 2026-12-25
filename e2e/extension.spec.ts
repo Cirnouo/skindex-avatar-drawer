@@ -750,7 +750,12 @@ for (const locale of ["zh-CN", "en", "ja", "ko", "ru"] as const) {
         path: test.info().outputPath(`home-${locale}.png`),
       });
       await h.popup.setViewportSize({ width: 320, height: 532 });
-      await expect(app.locator("h1 .wordmark")).toBeVisible();
+      const logo = app.locator("h1 img.wordmark");
+      await expect(logo).toBeVisible();
+      await expect(logo).toHaveAttribute("src", /^data:image\/svg\+xml/);
+      await expect
+        .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
       await expect(app.locator("h1")).toHaveAccessibleName(/Skindex/);
       expect(
         await app.locator("h1 span").evaluate((label) => {
