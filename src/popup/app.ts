@@ -161,7 +161,10 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     if (next === "unavailable") get("check-again").focus();
     if (next === "error" && !matrix) get("choose").focus();
   }
+  const preview = get("preview");
+  const hideCue = () => preview.classList.remove("show-cue");
   function clearWorkflow() {
+    hideCue();
     clearTimeout(feedback);
     feedback = undefined;
     dimensions = undefined;
@@ -211,6 +214,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   async function draw() {
     if (disposed || !matrix || state !== "ready") return;
     error = undefined;
+    hideCue();
     transition("drawing");
     const result = await editor.draw(matrix);
     if (disposed) return;
@@ -246,8 +250,16 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     type: string,
     listener: EventListener,
   ) => element.addEventListener(type, listener, { signal: events.signal });
+  // A stationary pointer after the picker closes must leave the new face clear.
+  listen(preview, "pointermove", (event) => {
+    if ((event as PointerEvent).pointerType === "mouse" && matrix && !busy())
+      preview.classList.add("show-cue");
+  });
+  listen(preview, "pointerleave", hideCue);
+  listen(preview, "pointercancel", hideCue);
   for (const id of ["choose", "replace"])
     listen(get(id), "click", () => {
+      hideCue();
       if (!busy() && state !== "unavailable")
         get<HTMLInputElement>("skin-file").click();
     });

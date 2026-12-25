@@ -66,6 +66,7 @@ export function createView(root: HTMLElement) {
         <button type="button" id="replace" ${label("file.reselect")} hidden>
           <span id="preview" hidden>
             <canvas id="avatar-preview" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" role="img" ${label("a11y.preview")}></canvas>
+            <span class="reselect-cue" aria-hidden="true">${icon("folder")}</span>
           </span>
           <span id="issue" hidden>
             ${icon("error")}

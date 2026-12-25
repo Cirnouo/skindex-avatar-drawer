@@ -357,12 +357,32 @@ canvas {
   border-radius: 3px;
 }
 #preview {
+  position: relative;
   background:
     repeating-conic-gradient(var(--check) 0 25%, var(--tile) 0 50%) 0 0 / 24px
     24px;
 }
 canvas {
   image-rendering: pixelated;
+}
+.reselect-cue {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  color: white;
+  background: radial-gradient(ellipse at center, #0b1019a8, #0b101960);
+}
+.reselect-cue .icon {
+  width: 46px;
+  height: 46px;
+  stroke-width: 1.7;
+  filter: drop-shadow(0 2px 3px #0005);
+}
+#replace:enabled .show-cue .reselect-cue {
+  opacity: 1;
 }
 .swap {
   position: absolute;
@@ -437,6 +457,9 @@ canvas {
   opacity: 0.85;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .reselect-cue {
+    transition: opacity 180ms ease;
+  }
   #loading .icon,
   #app[data-state="drawing"] #draw .icon {
     animation: turn 1s infinite linear;

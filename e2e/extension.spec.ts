@@ -519,6 +519,52 @@ test("losing target eligibility before Draw clears the workflow and offers reche
   }
 });
 
+test("avatar hover hints at reselection without obscuring the next skin", async () => {
+  const h = await launch({ language: "zh-CN", theme: "dark" });
+  try {
+    const app = h.popup.locator("#app");
+    const preview = app.locator("#preview");
+    const cue = preview.locator(".reselect-cue");
+    await h.popup.setViewportSize({ width: 320, height: 532 });
+    await app.screenshot({ path: test.info().outputPath("home-compact.png") });
+    await h.popup.locator("#skin-file").setInputFiles({
+      ...skin,
+      buffer: png({ portrait: true }),
+    });
+    await expect(app).toHaveAttribute("data-state", "ready");
+    await expect(cue).toHaveCSS("opacity", "0");
+    await preview.hover();
+    await expect(cue).toHaveCSS("opacity", "1");
+    await expect(cue).toHaveCSS("pointer-events", "none");
+    await expect(cue.locator("svg")).toBeVisible();
+    expect(await cue.boundingBox()).toEqual(
+      await preview.locator("canvas").boundingBox(),
+    );
+    await app.screenshot({ path: test.info().outputPath("hover-zh-CN.png") });
+    await h.popup.mouse.move(8, 8);
+    await expect(cue).toHaveCSS("opacity", "0");
+    await h.popup.emulateMedia({ reducedMotion: "reduce" });
+    await preview.hover();
+    await expect(cue).toHaveCSS("transition-duration", "0s");
+    await expect(cue).toHaveCSS("opacity", "1");
+    const picker = h.popup.waitForEvent("filechooser");
+    await preview.click();
+    await (await picker).setFiles(skin);
+    await expect(app).toHaveAttribute("data-state", "ready");
+    await expect(cue).toHaveCSS("opacity", "0");
+    await h.popup.locator("#skin-file").setInputFiles({
+      ...skin,
+      buffer: png({ width: 64, height: 32 }),
+    });
+    await expect(app).toHaveAttribute("data-state", "error");
+    await app.locator("#issue").hover();
+    await expect(cue).toBeHidden();
+    expect((await snapshot(h.target)).counters.writes).toBe(0);
+  } finally {
+    await h.context.close();
+  }
+});
+
 test("native keyboard activation opens the picker and same-file reselection remains possible", async () => {
   const h = await launch();
   try {
