@@ -17,10 +17,27 @@ export function chunk(type: string, data: Buffer): Buffer {
   return result;
 }
 
+const fox = [
+  ".D....D.",
+  ".OD..DO.",
+  ".WOOOOW.",
+  "OOOOOOOO",
+  "OODOODOO",
+  "OWWDDWWO",
+  ".WWWWWW.",
+  "..WWWW..",
+] as const;
+const palette: Record<string, number[]> = {
+  D: [36, 45, 55, 255],
+  O: [242, 137, 62, 255],
+  W: [255, 238, 201, 255],
+};
+
 export function png(
   options: {
     width?: number;
     height?: number;
+    portrait?: boolean;
     animated?: boolean;
     brokenDeflate?: boolean;
     truncatedDeflate?: boolean;
@@ -42,6 +59,11 @@ export function png(
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       const offset = y * (width * 4 + 1) + 1 + x * 4;
+      if (options.portrait) {
+        const color = palette[fox[y - 8]?.[x - 8] ?? ""];
+        if (color) scanlines.set(color, offset);
+        continue;
+      }
       if (x >= 8 && x < 16 && y >= 8 && y < 16)
         scanlines.set(
           options.lowAlpha ? [1, 255, 128, 1] : [0, 0, 255, 128],

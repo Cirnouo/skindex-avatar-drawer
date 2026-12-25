@@ -10,6 +10,18 @@ Coverage includes English/light and Chinese/dark picker → preview → explicit
 
 The low-alpha preview regression uses the existing in-memory PNG fixture and checks every one of the 8×8 RGBA pixels equals `[1, 255, 128, 1]`, verifies actual float16/sRGB context attributes, and proves that selection leaves the target's pixels/history/counters unchanged with no Save, POST, or navigation. No low-precision rendering fallback is accepted.
 
-After E2E run `pnpm package:build` to build and verify a fresh production directory and its canonical ZIP. CI runs the same [package verification](../tooling/README.md) before upload. Neither `.output/e2e` nor its test-only key/host grant is a deliverable. Real logged-in Chrome verification is separate and must never invoke webpage Save or upload.
+After browser verification, run `pnpm package:build` to build and verify a fresh production directory and its canonical ZIP. CI runs the same [package verification](../tooling/README.md) before upload. Neither `.output/e2e` nor its test-only key/host grant is a deliverable. Real logged-in Chrome verification is separate and must never invoke webpage Save or upload.
 
 `skin-conversion.spec.ts` verifies the real browser File/decode/canvas boundary with PNG fixtures generated in memory. It bundles the adapter without writing build output and executes it in an empty Chromium page. It covers exact dimensions, byte limits, MIME/signature/CRC/truncation failures, animation rejection, contiguous IDAT, and partial/low-alpha RGBA preservation. It does not exercise the extension popup or editor transaction.
+
+## Guide screenshots
+
+After [installing Chromium](../.github/CONTRIBUTING.md#when-to-install-chromium), run the two offline cases from the repository root.
+
+```sh
+pnpm test:focus --browser e2e/extension.spec.ts -g "guide preview"
+```
+
+The [PNG fixture](fixtures/png.ts) draws an original fox on a transparent skin. Each case checks the popup language, theme, selected pixels and enabled Draw control, captures the ready state and verifies that page state and request counters stayed unchanged. The script prints the run directory. Find `guide-en-light.png` and `guide-zh-CN-dark.png` under its `browser/` results.
+
+Inspect the full images for clipping, contrast, translated labels and transparent pixels. Copy only reviewed captures into `docs/assets/` under their existing names. Use synthetic inputs throughout. System fonts can change rasterization across platforms.

@@ -1,28 +1,5 @@
 import { APP_VERSION } from "../src/shared/constants.ts";
 
-const excluded =
-  /^(?:node_modules|\.git|\.wxt|\.output|\.superpowers|coverage|playwright-report|test-results)(?:\/|$)|^\.husky\/_\//;
-export function auditDocumentation(paths: readonly string[]): string[] {
-  const tracked = new Set(paths);
-  const directories = new Set<string>();
-  for (const path of paths) {
-    if (excluded.test(path)) continue;
-    const parts = path.split("/");
-    for (let depth = 1; depth < parts.length; depth++)
-      directories.add(parts.slice(0, depth).join("/"));
-  }
-  return [...directories]
-    .sort()
-    .filter((directory) => !tracked.has(`${directory}/README.md`))
-    .map((directory) => `Missing README.md: ${directory}`);
-}
-
-export function auditSymlink(mode: string, target: string): string[] {
-  return mode === "120000" && target === "AGENTS.md"
-    ? []
-    : ["CLAUDE.md must be a Git 120000 symlink targeting AGENTS.md"];
-}
-
 const metadataKeys = ["actionTitle", "extensionDescription", "extensionName"];
 export function auditLocales(
   locales: Record<string, Record<string, unknown>>,

@@ -70,16 +70,10 @@ function checkFiles(files: Map<string, Buffer>) {
   if (errors.length) throw new Error(errors.join("\n"));
   const assets = [
     "LICENSE",
-    "README.md",
-    "icons/README.md",
     "icons/icon.svg",
     ...[16, 32, 48, 128].map((size) => `icons/icon-${size}.png`),
-    "_locales/README.md",
-    ...["en", "zh_CN"].flatMap((locale) =>
-      ["README.md", "messages.json"].map(
-        (name) => `_locales/${locale}/${name}`,
-      ),
-    ),
+    "_locales/en/messages.json",
+    "_locales/zh_CN/messages.json",
   ];
   for (const name of assets) {
     const source = name === "LICENSE" ? name : join("public", name);

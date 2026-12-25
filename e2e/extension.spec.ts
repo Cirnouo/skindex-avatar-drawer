@@ -131,6 +131,56 @@ for (const [language, theme] of [
   ["en", "light"],
   ["zh-CN", "dark"],
 ] as const) {
+  test(`guide preview keeps the pixel pattern and leaves the page untouched (${language}, ${theme})`, async () => {
+    const h = await launch({ language, theme });
+    try {
+      const before = await snapshot(h.target);
+      await h.popup.locator("#skin-file").setInputFiles({
+        ...skin,
+        name: "fox.png",
+        buffer: png({ portrait: true }),
+      });
+      await expect(h.popup.locator("#app")).toHaveAttribute(
+        "data-state",
+        "ready",
+      );
+      await expect(h.popup.locator("html")).toHaveAttribute("lang", language);
+      await expect(h.popup.locator("html")).toHaveAttribute(
+        "data-theme",
+        theme,
+      );
+      const pixels = await h.popup
+        .locator("canvas")
+        .evaluate((canvas: HTMLCanvasElement) => {
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("Missing preview");
+          return (
+            [
+              [0, 0],
+              [3, 2],
+              [2, 4],
+              [3, 6],
+            ] as const
+          ).map(([x, y]) => Array.from(ctx.getImageData(x, y, 1, 1).data));
+        });
+      expect(pixels).toEqual([
+        [0, 0, 0, 0],
+        [242, 137, 62, 255],
+        [36, 45, 55, 255],
+        [255, 238, 201, 255],
+      ]);
+      await expect(h.popup.locator("#draw")).toBeEnabled();
+      await h.popup.locator("#app").screenshot({
+        path: test.info().outputPath(`guide-${language}-${theme}.png`),
+      });
+      expect(await snapshot(h.target)).toEqual(before);
+      expect(h.posts).toEqual([]);
+      expect(h.network).toEqual([`GET ${TARGET_URL}`]);
+    } finally {
+      await h.context.close();
+    }
+  });
+
   test(`extension preview → explicit Draw → manual native Save (${language}, ${theme})`, async () => {
     const testInfo = test.info();
     const h = await launch({ language, theme });

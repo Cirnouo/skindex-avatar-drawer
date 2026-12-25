@@ -1,47 +1,20 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, readFileSync, readlinkSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { APP_VERSION } from "../src/shared/constants.ts";
 import { extensionManifest } from "../wxt.config.ts";
 import {
   auditChangelog,
-  auditDocumentation,
   auditLocales,
   auditManifest,
-  auditSymlink,
   auditVersions,
 } from "./audit.ts";
 
-const git = (...args: string[]): string =>
-  execFileSync("git", args, { encoding: "utf8" }).trim();
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 try {
-  const entries = git("ls-files", "--stage", "-z")
-    .split("\0")
-    .filter(Boolean)
-    .map((entry) => {
-      const [metadata = "", path = ""] = entry.split("\t");
-      return { mode: metadata.split(" ")[0] ?? "", path };
-    });
-  const errors = auditDocumentation(entries.map(({ path }) => path));
-  const symlink = entries.find(({ path }) => path === "CLAUDE.md");
-  errors.push(...auditSymlink(symlink?.mode ?? "", git("show", ":CLAUDE.md")));
-  if (
-    !lstatSync("CLAUDE.md").isSymbolicLink() ||
-    readlinkSync("CLAUDE.md") !== "AGENTS.md"
-  )
-    errors.push("Working-tree CLAUDE.md must be a real relative symlink");
-  if (
-    process.platform === "win32" &&
-    git("config", "--local", "core.symlinks") !== "true"
-  )
-    errors.push("Windows checkout requires local core.symlinks=true");
-  errors.push(
-    ...auditLocales({
-      en: json("public/_locales/en/messages.json"),
-      zh_CN: json("public/_locales/zh_CN/messages.json"),
-    }),
-  );
+  const errors = auditLocales({
+    en: json("public/_locales/en/messages.json"),
+    zh_CN: json("public/_locales/zh_CN/messages.json"),
+  });
   const pkg = json("package.json");
   errors.push(
     ...auditVersions({
@@ -79,7 +52,9 @@ try {
   }
   if (errors.length) throw new Error(errors.join("\n"));
   console.log(
-    `Repository audit passed (${entries.length} tracked files${checkManifest ? "; production manifest verified" : ""})`,
+    checkManifest
+      ? "Repository audit passed (production manifest verified)"
+      : "Repository audit passed",
   );
 } catch (error) {
   console.error(

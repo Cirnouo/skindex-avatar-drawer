@@ -1,12 +1,12 @@
 # Contributing
 
-Use the [installation and usage guide](../README.md) for the extension itself. Read the [contributor index](../AGENTS.md) and the affected domain’s README, glossary and rules before changing behavior. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+Use the [installation and usage guide](../README.md) for the extension itself. Use the [documentation map](../docs/README.md) to find the owner of a change. Read the [contributor instructions](../AGENTS.md) and the affected [domain specifications](../docs/README.md#context-map) before changing behavior. Follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Prepare a checkout
 
 Use **mise for the development environment** and **pnpm for project commands**. List the two provisioning tasks with `mise tasks`. List the [project scripts](../package.json) with `pnpm run`. Hooks and CI also call pnpm directly.
 
-Enable Git symbolic links before checkout. On Windows, enable Developer Mode or obtain permission to create links, then clone with `git clone -c core.symlinks=true <repository-url>`. Review [mise.toml](../mise.toml) and the project scripts before trusting the checkout. Run the following commands from its root.
+Review [mise.toml](../mise.toml) and the project scripts before trusting the checkout. Run the following commands from its root.
 
 ```sh
 mise trust
@@ -41,13 +41,11 @@ Skip the browser download for setup, unit tests, listing cases, building, packag
 | `pnpm release:check COMMIT ZIP_SHA256 PREVIOUS_VERSION`                | Check a [release candidate](../docs/policies/releases.md) offline. This never publishes. |
 | `pnpm clean`                                                           | Remove generated intermediates while keeping packages and reports.                       |
 
-The [tooling guide](../tooling/README.md) explains selection, evidence and reruns. Keep accounts, website actions and private data out of testing. Never distribute the E2E or dev build.
+Use the [verification policy](../docs/policies/verification.md) to choose scope and the [tooling guide](../tooling/README.md#local-verification) to rerun failures. For deliverables, check the [production pair](../docs/specs/build-and-release.md). Keep accounts, website actions and private data out of testing. Never distribute the E2E or dev build.
 
 ## Troubleshoot
 
 - If versions disagree, compare `mise current`, `mise exec -- node --version` and `mise exec -- pnpm --version` from the worktree root. Recheck trust, install the pinned versions and repeat setup.
-- If the link audit fails, inspect `git ls-files -s CLAUDE.md` and `git show :CLAUDE.md`. Expect mode `120000` and target `AGENTS.md`. On Windows check `git config --local core.symlinks` and `Get-Item CLAUDE.md` in PowerShell. Preserve any edits before making a fresh link-capable checkout.
-- If a new directory fails the audit, add its ownership README and stage the files together. The audit reads the Git index.
 - If browser startup fails, check the bundled Chromium installation. Inspect the current run's HTML report and trace. Keep the previous failure evidence when rerunning.
 - If package comparison fails, check the current version and output inventory. Rebuild from reviewed sources and use the matching unpacked directory. Keep older releases separate.
 
@@ -55,4 +53,4 @@ The [tooling guide](../tooling/README.md) explains selection, evidence and rerun
 
 Choose a [focused branch and conventional subject](../docs/policies/commits-and-branches.md). Write a failing behavior test, implement the change and rerun the relevant checks. Update the [owning documentation](../docs/policies/documentation.md). Follow [quality and hooks](../docs/policies/quality-and-hooks.md) and review the staged diff after automatic fixes.
 
-Use the [PR template](PULL_REQUEST_TEMPLATE.md) to identify the tested revision, results, limitations and outstanding checks. Only include sanitized evidence. See [support](SUPPORT.md) for ordinary reports and [security](SECURITY.md) for private concerns. Contributions use the [MIT license](../LICENSE).
+Check [repository governance](../docs/policies/repository-governance.md#review-a-change) before opening a PR. Use the [PR template](PULL_REQUEST_TEMPLATE.md) to identify the tested revision, results, limitations and outstanding checks. Only include sanitized evidence. See [support](SUPPORT.md) for ordinary reports and [security](SECURITY.md) for private concerns. Contributions use the [MIT license](../LICENSE).
