@@ -8,6 +8,7 @@ import type {
 } from "../shared/types.ts";
 
 import { artwork, flag, icon } from "./artwork.ts";
+import wordmark from "./skindex_logo.svg?inline";
 
 const languageNames: Record<ResolvedLocale, string> = {
   "zh-CN": "简体中文",
@@ -24,8 +25,10 @@ const label = (key: MessageKey) => `data-label="${key}"`;
 export function createView(root: HTMLElement) {
   root.innerHTML = `
     <header>
-      <img src="/icons/icon.svg" alt="" width="28" height="28">
-      <h1>${text("app.title")}</h1>
+      <h1 id="heading">
+        <img class="wordmark" alt="" aria-hidden="true" src="${wordmark}">
+        ${text("app.title")}
+      </h1>
       <div class="control">
         <span id="theme-symbol" aria-hidden="true">${icon("moon")}</span>
         <select id="theme" ${label("theme.label")} disabled>

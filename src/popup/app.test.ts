@@ -172,6 +172,20 @@ function setup(
 }
 
 describe("popup composition", () => {
+  it("pairs the Skindex wordmark with a localized, accessible full name", async () => {
+    const h = setup({ browserLanguage: "zh-CN" });
+    await h.app.ready;
+    expect(h.get("h1 .wordmark").getAttribute("aria-hidden")).toBe("true");
+    expect(h.root.querySelectorAll("header img")).toHaveLength(1);
+    expect(h.get("header img").classList.contains("wordmark")).toBe(true);
+    expect(h.get("h1 span").textContent).toBe("头像绘制助手");
+    expect(h.get("h1").getAttribute("aria-label")).toBe("Skindex 头像绘制助手");
+    await h.preferences.setLanguage("en");
+    expect(document.title).toBe("Skindex Avatar Drawer");
+    expect(h.get("h1").getAttribute("aria-label")).toBe(document.title);
+    await h.preferences.setLanguage("ru");
+    expect(document.title).toBe("Редактор аватаров Skindex");
+  });
   it("keeps the preview through cancellation and live appearance changes", async () => {
     const h = setup();
     await h.app.ready;

@@ -424,7 +424,7 @@ test("non-target popup centers a blocking overlay and opens only the foreground 
     );
     expect(h.network).toEqual([
       "GET https://example.test/",
-      "GET " + TARGET_URL,
+      `GET ${TARGET_URL}`,
     ]);
     expect(h.posts).toEqual([]);
   } finally {
@@ -733,6 +733,14 @@ for (const locale of ["zh-CN", "en", "ja", "ko", "ru"] as const) {
         (await h.popup.locator(selector).boundingBox())?.y;
       const first = await top("#choose");
       await expect(h.popup.locator("html")).toHaveAttribute("lang", locale);
+      await expect(h.popup.locator("body")).toHaveCSS(
+        "background-color",
+        "rgb(22, 24, 28)",
+      );
+      await expect(app.locator("header")).toHaveCSS(
+        "background-color",
+        "rgb(22, 24, 28)",
+      );
       await expect(h.popup.locator("#choose")).toHaveCSS(
         "background-color",
         "rgb(255, 162, 101)",
@@ -740,10 +748,37 @@ for (const locale of ["zh-CN", "en", "ja", "ko", "ru"] as const) {
       await app.screenshot({
         path: test.info().outputPath(`home-${locale}.png`),
       });
+      await h.popup.setViewportSize({ width: 320, height: 532 });
+      const logo = app.locator("h1 img.wordmark");
+      await expect(logo).toBeVisible();
+      await expect(logo).toHaveAttribute("src", /^data:image\/svg\+xml/);
+      await expect
+        .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+      await expect(app.locator("h1")).toHaveAccessibleName(/Skindex/);
+      expect(
+        await app.locator("h1 span").evaluate((label) => {
+          const controls = document.querySelector(".control");
+          const bounds = label.getBoundingClientRect();
+          return (
+            controls &&
+            bounds.height <= 24 &&
+            bounds.right <= controls.getBoundingClientRect().left
+          );
+        }),
+      ).toBe(true);
+      await app.screenshot({
+        path: test.info().outputPath(`compact-${locale}.png`),
+      });
+      await h.popup.setViewportSize({ width: 396, height: 600 });
       await h.popup.locator("#skin-file").setInputFiles(skin);
       await expect(app).toHaveAttribute("data-state", "ready");
       expect(await top("#draw")).toBe(first);
       await h.popup.locator("#theme").selectOption("light");
+      await expect(h.popup.locator("body")).toHaveCSS(
+        "background-color",
+        "rgb(235, 235, 235)",
+      );
       await expect(h.popup.locator("#draw")).toHaveCSS(
         "background-color",
         "rgb(246, 144, 77)",

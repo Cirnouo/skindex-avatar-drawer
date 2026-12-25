@@ -24,7 +24,7 @@ Only a trusted click or keyboard activation of the fixed editor link opens an ac
 
 Preview rendering requests a float16 sRGB 2D backing store and verifies the returned runtime attributes. The validated matrix becomes one 8×8 byte ImageData buffer, written once with `putImageData`. CSS color parsing and blending are not used for data pixels. This preserves low-alpha RGB values that a default 8-bit backing store loses during premultiplication. Missing, rejected, malformed, or throwing precision APIs fail closed to the localized decode error and withhold Draw. Retry remains explicit. Happy DOM tests model the native canvas boundary, while compiled Chromium tests verify all 256 low-alpha preview bytes.
 
-Both themes use apricot accents and the toolbar pixel fox. Decorative artwork uses local SVG. No external fonts or assets are fetched.
+Both themes use apricot actions and a subtle field of dots that fades out before the header. The toolbar keeps the pixel fox. The popup header pairs the supplied [Skindex wordmark](../../src/popup/skindex_logo.svg), bundled inline, with the localized title. The accessible heading and document title include the full name. Decorative artwork uses local SVG. No external fonts or assets are fetched.
 
 ## When changing this domain
 

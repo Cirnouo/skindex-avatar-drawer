@@ -111,22 +111,32 @@ header {
   height: 52px;
   display: flex;
   align-items: center;
-  padding: 0 11px 0 8px;
+  padding: 0 11px 0 12px;
   gap: 5px;
   position: relative;
   z-index: 3;
   background: var(--page);
 }
-header img {
-  image-rendering: pixelated;
-}
 h1 {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   text-align: left;
-  margin-left: 3px;
   line-height: 1.2;
   font-size: 16px;
   letter-spacing: -0.025em;
+}
+h1 span {
+  flex: none;
+  white-space: nowrap;
+}
+.wordmark {
+  width: clamp(84px, 28vw, 112px);
+  min-width: 68px;
+  height: auto;
+  margin-bottom: 6px;
 }
 .control {
   width: 36px;
@@ -420,6 +430,16 @@ canvas {
 #issue strong {
   font-size: 15px;
 }
+#drop-overlay .icon {
+  width: 50px;
+  height: 50px;
+  color: var(--accent-text);
+  stroke-width: 1.7;
+}
+#target-address .icon {
+  width: 15px;
+  height: 15px;
+}
 #issue .icon {
   width: 30px;
   height: 30px;
@@ -511,12 +531,6 @@ canvas {
   border: 2px dashed var(--accent-text);
   border-radius: 16px;
 }
-#drop-overlay .icon {
-  width: 50px;
-  height: 50px;
-  color: var(--accent-text);
-  stroke-width: 1.7;
-}
 #unavailable {
   position: absolute;
   inset: 0;
@@ -541,10 +555,6 @@ canvas {
   align-items: center;
   min-height: 26px;
   font-weight: 600;
-}
-#target-address .icon {
-  width: 15px;
-  height: 15px;
 }
 #target-address[aria-disabled="true"] {
   cursor: default;
@@ -590,7 +600,13 @@ a {
     font-size: 20px;
   }
   h1 {
+    gap: 6px;
     font-size: 15px;
+  }
+  h1:lang(ja),
+  h1:lang(ko),
+  h1:lang(ru) {
+    font-size: 13px;
   }
   #intro:lang(ru) h2 {
     font-size: 18px;
@@ -605,6 +621,10 @@ a {
   }
 }
 @media (pointer: coarse) {
+  header {
+    padding-inline: 7px;
+    gap: 2px;
+  }
   .control {
     width: 44px;
     height: 44px;
