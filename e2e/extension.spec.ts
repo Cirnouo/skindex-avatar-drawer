@@ -424,7 +424,7 @@ test("non-target popup centers a blocking overlay and opens only the foreground 
     );
     expect(h.network).toEqual([
       "GET https://example.test/",
-      "GET " + TARGET_URL,
+      `GET ${TARGET_URL}`,
     ]);
     expect(h.posts).toEqual([]);
   } finally {
