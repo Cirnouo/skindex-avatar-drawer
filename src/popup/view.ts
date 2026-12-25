@@ -1,6 +1,21 @@
 import { type MessageKey, translate } from "../i18n/catalogs.ts";
-import { AVATAR_SIZE, TARGET_URL } from "../shared/constants.ts";
-import type { AvatarMatrix, ResolvedLocale } from "../shared/types.ts";
+import { AVATAR_SIZE, LOCALES, TARGET_URL } from "../shared/constants.ts";
+import type {
+  AvatarMatrix,
+  LanguagePreference,
+  ResolvedLocale,
+  ResolvedTheme,
+} from "../shared/types.ts";
+
+import { artwork, flag, icon } from "./artwork.ts";
+
+const languageNames: Record<ResolvedLocale, string> = {
+  "zh-CN": "简体中文",
+  en: "English",
+  ja: "日本語",
+  ko: "한국어",
+  ru: "Русский",
+};
 
 // Only fixed catalog keys enter markup. File names and all runtime data use textContent.
 const text = (key: MessageKey) => `<span data-text="${key}"></span>`;
@@ -8,51 +23,68 @@ const label = (key: MessageKey) => `data-label="${key}"`;
 
 export function createView(root: HTMLElement) {
   root.innerHTML = `
-    <header class="masthead">
-      <img class="app-mark" src="/icons/icon.svg" alt="" width="32" height="32">
-      <div><h1>${text("app.title")}</h1><p class="subtitle">${text("app.subtitle")}</p></div>
+    <header>
+      <img src="/icons/icon.svg" alt="" width="28" height="28">
+      <h1>${text("app.title")}</h1>
+      <div class="control">
+        <span id="theme-symbol" aria-hidden="true">${icon("moon")}</span>
+        <select id="theme" ${label("theme.label")} disabled>
+          <option value="auto" data-text="theme.auto"></option>
+          <option value="light" data-text="theme.light"></option>
+          <option value="dark" data-text="theme.dark"></option>
+        </select>
+      </div>
+      <div class="control">
+        <span id="language-symbol" aria-hidden="true">${icon("globe")}</span>
+        <select id="language" ${label("language.label")} disabled>
+          <option value="auto" data-text="language.auto"></option>
+          ${LOCALES.map((locale) => `<option lang="${locale}" value="${locale}">${languageNames[locale]}</option>`).join("")}
+        </select>
+      </div>
     </header>
-    <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" ${label("a11y.status")}>
-      <span id="status-icon" class="status-icon" aria-hidden="true"></span>
-      <div><p id="status-text"></p><p id="save-instruction" hidden>${text("applied.manualSave")}</p></div>
-    </div>
-    <section id="unavailable" class="unavailable" hidden>
-      <p>${text("page.explanation")}</p>
-      <p class="eyebrow">${text("page.addressLabel")}</p>
-      <a id="target-address" href="${TARGET_URL}">${TARGET_URL}</a>
-      <button id="check-again" type="button" class="secondary">${text("action.checkAgain")}</button>
+    <p id="status" class="sr-only" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" ${label("a11y.status")}></p>
+    <section id="unavailable" hidden aria-labelledby="page-heading">
+      <div class="prompt">
+        ${icon("globe")}
+        <h3 id="page-heading">${text("state.unavailable")}</h3>
+        <p>${text("page.explanation")}</p>
+        <a id="target-address" href="${TARGET_URL}">${TARGET_URL}</a>
+        <button id="check-again" type="button" class="primary">${icon("return")}${text("action.checkAgain")}</button>
+      </div>
     </section>
     <div id="workbench" hidden>
       <input id="skin-file" type="file" accept="image/png" hidden ${label("a11y.fileInput")}>
-      <button id="choose" type="button" class="file-zone" aria-describedby="requirements drop-hint" ${label("a11y.dropZone")}>
-        <span class="file-symbol" aria-hidden="true">＋</span>
-        <span id="choose-text"></span><span id="requirements">${text("file.requirements")}</span>
+      <div class="stage">
+        <div id="intro">
+          ${artwork}
+          <h2>${text("app.subtitle")}</h2>
+          <p id="drop-hint">${text("file.dropHint")}</p>
+        </div>
+        <div id="loading" hidden>${icon("spinner")}${text("state.decoding")}</div>
+        <button type="button" id="replace" ${label("file.reselect")} hidden>
+          <span id="preview" hidden>
+            <canvas id="avatar-preview" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" role="img" ${label("a11y.preview")}></canvas>
+          </span>
+          <span id="issue" hidden>
+            ${icon("error")}
+            <strong id="issue-title"></strong>
+            <span id="dimensions"></span>
+            <span id="reason"></span>
+          </span>
+          <span class="swap">${icon("swap")}</span>
+        </button>
+      </div>
+      <button id="choose" type="button" class="primary" aria-describedby="requirements drop-hint">
+        ${icon("folder")}<span id="choose-text"></span>
       </button>
-      <p id="drop-hint" class="hint">${text("file.dropHint")}</p>
-      <section id="preview" class="preview" aria-labelledby="preview-title" hidden>
-        <div class="preview-heading"><h2 id="preview-title">${text("preview.title")}</h2><span class="eyebrow">${text("preview.dimensions")}</span></div>
-        <div class="preview-stage"><canvas id="avatar-preview" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" role="img" ${label("a11y.preview")} aria-describedby="preview-description"></canvas></div>
-        <p id="preview-description" class="hint">${text("preview.transparency")}</p>
-        <dl class="file-metadata"><div><dt>${text("file.name")}</dt><dd id="file-name"></dd></div><div><dt>${text("file.size")}</dt><dd id="file-size"></dd></div><div><dt>${text("file.dimensions")}</dt><dd id="file-dimensions"></dd></div></dl>
-      </section>
-      <button id="draw" class="primary" type="button" ${label("a11y.draw")} hidden><span aria-hidden="true">↗</span>${text("action.draw")}</button>
+      <button id="draw" type="button" class="primary" hidden>
+        <span id="draw-symbol" aria-hidden="true"></span><span id="draw-label"></span>
+      </button>
+      <p id="requirements"></p>
+      <footer>${icon("shield")}<span id="privacy"></span></footer>
     </div>
-    <p id="error" class="error" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1" ${label("a11y.error")} hidden></p>
-    <button id="retry" type="button" class="secondary" hidden>${text("action.retry")}</button>
-    <p id="warning" class="warning" role="status" aria-live="polite" ${label("a11y.warning")} hidden></p>
-    <details id="settings" class="settings">
-      <summary>${text("settings.title")}<span aria-hidden="true">＋</span></summary>
-      <p class="hint">${text("settings.description")}</p>
-      <div class="setting"><label for="language">${text("language.label")}</label><select id="language" aria-describedby="language-hint" disabled>
-        <option value="auto" data-text="language.auto"></option><option value="en" data-text="language.en"></option><option value="zh-CN" data-text="language.zh-CN"></option>
-        <option value="ja" lang="ja">日本語</option><option value="ko" lang="ko">한국어</option><option value="ru" lang="ru">Русский</option>
-      </select></div><p id="language-hint" class="hint">${text("language.hint")}</p>
-      <div class="setting"><label for="theme">${text("theme.label")}</label><select id="theme" aria-describedby="theme-hint" disabled>
-        <option value="auto" data-text="theme.auto"></option><option value="light" data-text="theme.light"></option><option value="dark" data-text="theme.dark"></option>
-      </select></div><p id="theme-hint" class="hint">${text("theme.hint")}</p>
-      <p class="hint">${text("privacy.settings")}</p>
-    </details>
-    <footer><p class="privacy-heading"><span aria-hidden="true">◇</span>${text("privacy.title")}</p><p>${text("privacy.local")}</p><p>${text("privacy.draw")}</p></footer>`;
+    <p id="error" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1" hidden></p>
+    <p id="warning" role="status" aria-live="polite" ${label("a11y.warning")} hidden></p>`;
 
   function get<T extends HTMLElement = HTMLElement>(id: string): T {
     const element = root.querySelector<T>(`#${id}`);
@@ -61,6 +93,15 @@ export function createView(root: HTMLElement) {
   }
   return {
     get,
+    appearance(language: LanguagePreference, theme: ResolvedTheme) {
+      get("theme-symbol").innerHTML = icon(theme === "dark" ? "sun" : "moon");
+      get("language-symbol").innerHTML =
+        language === "auto" ? icon("globe") : flag(language);
+    },
+    drawLabel(symbol: "pen" | "spinner" | "tick" | "close", value: string) {
+      get("draw-symbol").innerHTML = icon(symbol);
+      get("draw-label").textContent = value;
+    },
     clear() {
       // Reset the raster as well as hiding it, so an unavailable page retains
       // neither the selected file metadata nor the previous preview pixels.
