@@ -1,0 +1,203 @@
+/* Styles for the isolated editor fixture during README capture only. */
+body {
+  margin: 0;
+  background: #f3f4f5;
+  color: #242628;
+  font:
+    16px "Segoe UI",
+    sans-serif;
+  --line: #a6a9ac;
+  --tool: #707274;
+  --orange: #ed501b;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #242729;
+    color: #fafafa;
+    --line: #8d9193;
+    --tool: #565656;
+  }
+}
+header {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-left: 20px;
+  font-size: 20px;
+  color: #203441;
+  font-weight: 700;
+  background: linear-gradient(#dbf6fe 28%, #88def6 28% 67%, #53b6d3 67%);
+  position: relative;
+  isolation: isolate;
+}
+header:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #88def6 12%, transparent 12% 78%, #88def6 78%) 0 11px
+    / 108px 14px repeat-x,
+    linear-gradient(
+      90deg,
+      #53b6d3 20%,
+      transparent 20% 50%,
+      #53b6d3 50% 62%,
+      transparent 62%
+    )
+    0 35px / 82px 16px repeat-x;
+}
+header img {
+  width: 156px;
+}
+aside {
+  position: absolute;
+  left: 18px;
+  top: 85px;
+  display: grid;
+  width: 48px;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+aside svg {
+  box-sizing: border-box;
+  background: var(--tool);
+  padding: 11px;
+  stroke: white;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 2;
+  fill: none;
+  width: 48px;
+  grid-column: span 2;
+}
+.presets svg {
+  width: 36px;
+}
+aside svg:first-child {
+  box-shadow: inset 0 0 0 3px var(--orange);
+}
+aside svg:nth-last-child(-n + 2) {
+  grid-column: span 1;
+  width: 23px;
+  height: 30px;
+  padding: 3px;
+}
+#avatarCanvas,
+#gridCanvas {
+  position: absolute;
+  left: 109px;
+  top: 128px;
+  image-rendering: pixelated;
+}
+#gridCanvas {
+  visibility: hidden;
+}
+body:has(#success:not([src])) avatar-canvas:after {
+  content: "";
+  position: absolute;
+  left: 109px;
+  top: 128px;
+  width: 200px;
+  height: 200px;
+  background:
+    linear-gradient(to right, #0002 1px, transparent 1px),
+    linear-gradient(#0002 1px, transparent 1px);
+  background-size: 25px 25px;
+}
+section {
+  position: absolute;
+  left: 364px;
+  top: 84px;
+  width: 210px;
+  border: 1px solid var(--line);
+  box-sizing: border-box;
+  padding: 10px;
+}
+.color {
+  height: 78px;
+  background:
+    linear-gradient(transparent, #000), linear-gradient(90deg, white, #007fff);
+}
+.hue {
+  margin-top: 6px;
+  height: 12px;
+  background: linear-gradient(90deg, red, #ff0, #0f0, #0ff, #00f, #f0f, red);
+}
+.swatch {
+  position: absolute;
+  top: 14px;
+  left: 69px;
+  width: 66px;
+  line-height: 66px;
+  border-radius: 50%;
+  color: white;
+  border: 2px solid #111;
+  background: #123456;
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+}
+.presets {
+  top: 211px;
+  padding-top: 6px;
+}
+.presets div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  justify-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+span,
+button {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  background: var(--orange);
+  color: white;
+  border: none;
+  font:
+    600 16px "Segoe UI",
+    sans-serif;
+  line-height: 34px;
+  padding: 0 15px;
+}
+span {
+  right: 94px;
+}
+#native-save:hover:before,
+#native-save:hover:after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  bottom: -10px;
+  width: 22px;
+  height: 27px;
+  background: #17212b;
+  clip-path: polygon(
+    0 0,
+    95% 53%,
+    63% 62%,
+    85% 94%,
+    62% 100%,
+    42% 68%,
+    14% 92%
+  );
+}
+#native-save:hover:after {
+  background: white;
+  transform: scale(0.75);
+}
+#success {
+  position: absolute;
+  right: 15px;
+  top: 79px;
+  border-radius: 7px;
+  width: 237px;
+  max-height: 302px;
+  object-fit: contain;
+  box-shadow: 0 6px 22px #0005;
+  outline: 1px solid #80808066;
+}
