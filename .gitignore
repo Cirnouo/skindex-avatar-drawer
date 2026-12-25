@@ -1,0 +1,14 @@
+.idea/
+node_modules/
+.wxt/
+.output/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.superpowers/

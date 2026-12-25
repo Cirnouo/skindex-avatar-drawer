@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 16 16" role="img" aria-labelledby="icon-title">
+  <title id="icon-title">Four pixel tiles</title>
+  <path fill="#172B35" d="M0 0h16v16H0z"/>
+  <path fill="#90DFBF" d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3z"/>
+  <path fill="#F3BC6D" d="M9 9h4v4H9z"/>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "extensionName": { "message": "Skindex Avatar Uploader" },
+  "extensionDescription": {
+    "message": "Preview a Minecraft skin head and draw it in the Skindex Avatar Maker. You choose when to save."
+  },
+  "actionTitle": { "message": "Open Avatar Uploader" }
+}

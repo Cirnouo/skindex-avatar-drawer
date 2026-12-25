@@ -1,0 +1,7 @@
+{
+  "extensionName": { "message": "Skindex 头像绘制助手" },
+  "extensionDescription": {
+    "message": "预览 Minecraft 皮肤头像并绘制到 Skindex 头像编辑器，由你决定何时保存。"
+  },
+  "actionTitle": { "message": "打开头像绘制助手" }
+}

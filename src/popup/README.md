@@ -1,0 +1,15 @@
+# popup
+
+User-facing popup composition, state, accessibility, and design.
+
+The popup domain maintainers own `CONTEXT.md` (glossary), `AGENTS.md` (implementation/test constraints), `app.ts` (eight-state composition and lifecycle), `view.ts` (fixed typed-catalog markup and 8×8 raster preview), `style.css` (semantic tokens and responsive-state workbench styling), and `app.test.ts` (real Happy DOM interactions with injected domain/browser boundaries).
+
+`mountPopup(root, dependencies)` returns startup `ready` and idempotent `dispose()`. Startup loads preferences, resolves language/theme, and checks active-page eligibility. `pagehide` disposes media, preference, and DOM listeners; late asynchronous completions cannot render after disposal. The production entrypoint supplies the real conversion, editor, and storage boundaries.
+
+Eligible input transitions empty/error/applied → decoding → ready/error. Only an explicit Draw transitions ready/error → drawing → applied/error/unavailable. Selection clears obsolete preview/errors, resets the native input for same-file selection, and never writes to the page. An unsupported-page Draw result, whether a transaction status or structured operation error, clears the selected file, matrix, metadata, preview raster, and retry before becoming unavailable. Settings, the target explanation/address, and recheck stay usable; a successful recheck starts empty. Other Draw failures keep the preview for explicit retry; conversion failure keeps the selected file for explicit decode retry. Unavailable/checking hide all workflow controls. The target address is inspectable/copyable; popup clicks never navigate.
+
+The native button drop zone supports Enter/Space without synthetic keyboard emulation. Status and errors have text plus an icon, live regions, and focused outcomes. Settings update in place so language changes retain focus. Filenames are text data; all user-facing and accessibility labels come from typed catalogs. Preference failures show independent localized warnings while current session choices remain active.
+
+Preview rendering requests a float16 sRGB 2D backing store and verifies the returned runtime attributes. The validated matrix becomes one 8×8 byte ImageData buffer, written once with `putImageData`; CSS color parsing and blending are not used for data pixels. This preserves low-alpha RGB values that a default 8-bit backing store loses during premultiplication. Missing, rejected, malformed, or throwing precision APIs fail closed to the localized decode error and withhold Draw; retry remains explicit. Happy DOM tests model the native canvas boundary, while compiled Chromium tests verify all 256 low-alpha preview bytes.
+
+Visual direction: a restrained pixel workbench with warm paper/ink surfaces, original four-tile mark, Bahnschrift-led local typography, monospaced measurements, square outlines, and a dominant nearest-neighbor preview. Both themes share semantic color/space/size tokens. The popup scrolls within Chrome's height limit; no external fonts or assets are fetched.

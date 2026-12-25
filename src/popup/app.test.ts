@@ -1,0 +1,726 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { translate } from "../i18n/catalogs.ts";
+import {
+  createPreferenceStore,
+  type SyncStorage,
+} from "../preferences/store.ts";
+import type { ThemeChange } from "../preferences/theme.ts";
+import { TARGET_URL } from "../shared/constants.ts";
+import type {
+  AppErrorCode,
+  AvatarMatrix,
+  EditorDrawResult,
+} from "../shared/types.ts";
+import type { ConversionResult } from "../skin-conversion/result.ts";
+import {
+  createEditorAdapter,
+  type EditorBrowser,
+  type EditorOperation,
+} from "../skindex-editor/adapter.ts";
+import { mountPopup } from "./app.ts";
+
+const matrix = Array.from({ length: 8 }, () =>
+  Array(8).fill("#227766FF"),
+) as unknown as AvatarMatrix;
+const file = () =>
+  new File([new Uint8Array(80)], "skin.png", { type: "image/png" });
+const cleanups: (() => void)[] = [];
+// Happy DOM's DragEvent constructor does not populate dataTransfer.
+function dropEvent(dataTransfer: DataTransfer) {
+  const event = new DragEvent("drop", { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "dataTransfer", { value: dataTransfer });
+  return event;
+}
+afterEach(() => {
+  for (const cleanup of cleanups.splice(0)) cleanup();
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+});
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+function setup(
+  options: {
+    target?: boolean;
+    browserLanguage?: string;
+    stored?: Record<string, unknown>;
+    readFails?: boolean;
+    writeFails?: boolean;
+    loadResult?: Promise<Record<string, unknown>>;
+  } = {},
+) {
+  const root = document.createElement("main");
+  document.body.append(root);
+  // Happy DOM has no raster backend. Keep the real DOM/view and replace only
+  // the native canvas boundary; Chromium E2E checks the actual pixel buffer.
+  const rasterWrites: {
+    bytes: number[];
+    width: number;
+    height: number;
+    x: number;
+    y: number;
+  }[] = [];
+  const nativeContext = {
+    imageSmoothingEnabled: true,
+    getContextAttributes() {
+      return { colorType: "float16", colorSpace: "srgb" };
+    },
+    createImageData(width: number, height: number) {
+      return {
+        width,
+        height,
+        data: new Uint8ClampedArray(width * height * 4),
+        colorSpace: "srgb",
+      } as ImageData;
+    },
+    putImageData(image: ImageData, x: number, y: number) {
+      rasterWrites.push({
+        bytes: Array.from(image.data),
+        width: image.width,
+        height: image.height,
+        x,
+        y,
+      });
+    },
+  };
+  const canvasBoundary = vi
+    .spyOn(HTMLCanvasElement.prototype, "getContext")
+    .mockReturnValue(nativeContext as unknown as CanvasRenderingContext2D);
+  const storage: SyncStorage = {
+    async get() {
+      if (options.readFails) throw new Error("private error");
+      return options.loadResult ?? options.stored ?? {};
+    },
+    async set() {
+      if (options.writeFails) throw new Error("private error");
+    },
+  };
+  const preferences = createPreferenceStore(storage);
+  const convert = vi
+    .fn<(file: File) => Promise<ConversionResult<AvatarMatrix>>>()
+    .mockResolvedValue({ ok: true, value: matrix });
+  const editor = {
+    checkTarget: vi
+      .fn<() => Promise<EditorOperation<boolean>>>()
+      .mockResolvedValue({ ok: true, value: options.target ?? true }),
+    draw: vi
+      .fn<(matrix: unknown) => Promise<EditorOperation<EditorDrawResult>>>()
+      .mockResolvedValue({ ok: true, value: { status: "applied" } }),
+  };
+  const mediaListeners = new Set<(event: ThemeChange) => void>();
+  const media = {
+    matches: false,
+    addEventListener: (
+      _type: "change",
+      listener: (event: ThemeChange) => void,
+    ) => {
+      mediaListeners.add(listener);
+    },
+    removeEventListener: (
+      _type: "change",
+      listener: (event: ThemeChange) => void,
+    ) => {
+      mediaListeners.delete(listener);
+    },
+  };
+  const app = mountPopup(root, {
+    preferences,
+    convert,
+    editor,
+    getBrowserLanguage: () => options.browserLanguage ?? "en-US",
+    matchMedia: () => media,
+  });
+  cleanups.push(app.dispose);
+  const get = <T extends HTMLElement = HTMLElement>(selector: string) => {
+    const element = root.querySelector<T>(selector);
+    if (!element) throw new Error(`Missing ${selector}`);
+    return element;
+  };
+  async function choose(value = file()) {
+    const input = get<HTMLInputElement>("#skin-file");
+    const files = new DataTransfer();
+    files.items.add(value);
+    input.files = files.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    await vi.waitFor(() => expect(root.dataset.state).not.toBe("decoding"));
+  }
+  return {
+    root,
+    app,
+    get,
+    choose,
+    preferences,
+    convert,
+    editor,
+    media,
+    mediaListeners,
+    nativeContext,
+    canvasBoundary,
+    rasterWrites,
+  };
+}
+
+describe("popup composition", () => {
+  it("checks eligibility before offering any file workflow and keeps unavailable settings usable", async () => {
+    const h = setup({ target: false });
+    expect(h.root.dataset.state).toBe("checking-page");
+    expect(h.get("#workbench").hidden).toBe(true);
+    await h.app.ready;
+    expect(h.root.dataset.state).toBe("unavailable");
+    expect(h.get("#workbench").hidden).toBe(true);
+    expect(h.get("#preview").hidden).toBe(true);
+    expect(h.get("#draw").hidden).toBe(true);
+    expect(h.get<HTMLSelectElement>("#language").disabled).toBe(false);
+    expect(h.get<HTMLAnchorElement>("#target-address").href).toBe(TARGET_URL);
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    h.get("#target-address").dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(h.get("#status").getAttribute("aria-live")).toBe("polite");
+  });
+  it("treats a failed target lookup as unavailable with a localized reason", async () => {
+    const h = setup();
+    h.editor.checkTarget.mockResolvedValue({
+      ok: false,
+      error: "tab-unavailable",
+    });
+    await h.app.ready;
+    expect(h.root.dataset.state).toBe("unavailable");
+    expect(h.get("#error").textContent).toContain(
+      translate("en", "error.tab-unavailable"),
+    );
+  });
+  it("decodes a chosen file, shows metadata and an accessible preview, and waits for explicit Draw", async () => {
+    const h = setup();
+    await h.app.ready;
+    await h.choose();
+    expect(h.root.dataset.state).toBe("ready");
+    expect(h.get("#file-name").textContent).toBe("skin.png");
+    expect(h.get("#preview").hidden).toBe(false);
+    expect(h.get<HTMLCanvasElement>("#avatar-preview").width).toBe(8);
+    expect(h.get<HTMLCanvasElement>("#avatar-preview").height).toBe(8);
+    expect(h.get("#avatar-preview").getAttribute("aria-label")).toBe(
+      translate("en", "a11y.preview"),
+    );
+    expect(h.get("#preview").textContent).toContain(
+      translate("en", "preview.transparency"),
+    );
+    expect(h.editor.draw).not.toHaveBeenCalled();
+    h.get<HTMLButtonElement>("#draw").click();
+    await vi.waitFor(() => expect(h.root.dataset.state).toBe("applied"));
+    expect(h.editor.draw).toHaveBeenCalledExactlyOnceWith(matrix);
+    expect(h.get("#status").textContent).toContain(
+      translate("en", "applied.manualSave"),
+    );
+    expect(document.activeElement).toBe(h.get("#status"));
+    expect(h.root.isConnected).toBe(true);
+  });
+  it("clears the file input so selecting the same file again starts a new decode", async () => {
+    const h = setup();
+    await h.app.ready;
+    const skin = file();
+    await h.choose(skin);
+    expect(h.get<HTMLInputElement>("#skin-file").value).toBe("");
+    await h.choose(skin);
+    expect(h.convert).toHaveBeenCalledTimes(2);
+    expect(h.editor.draw).not.toHaveBeenCalled();
+  });
+  it("uses the native picker button for keyboard activation and accepts a single file drop", async () => {
+    const h = setup();
+    await h.app.ready;
+    const input = h.get<HTMLInputElement>("#skin-file");
+    const picker = vi.spyOn(input, "click");
+    h.get<HTMLButtonElement>("#choose").click();
+    expect(picker).toHaveBeenCalledOnce();
+    expect(h.get("#choose").tagName).toBe("BUTTON");
+    expect(h.get("#choose").getAttribute("aria-describedby")).toContain(
+      "requirements",
+    );
+    const data = new DataTransfer();
+    data.items.add(file());
+    const drop = dropEvent(data);
+    h.get("#choose").dispatchEvent(drop);
+    expect(drop.defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(h.root.dataset.state).toBe("ready"));
+    expect(h.convert).toHaveBeenCalledOnce();
+    const drag = new DragEvent("dragover", { bubbles: true, cancelable: true });
+    document.body.dispatchEvent(drag);
+    expect(drag.defaultPrevented).toBe(true);
+  });
+  it("rejects multiple dropped files without decoding and clears the obsolete preview", async () => {
+    const h = setup();
+    await h.app.ready;
+    await h.choose();
+    const data = new DataTransfer();
+    data.items.add(file());
+    data.items.add(file());
+    h.get("#choose").dispatchEvent(dropEvent(data));
+    expect(h.root.dataset.state).toBe("error");
+    expect(h.get("#error").textContent).toContain(
+      translate("en", "file.multiple"),
+    );
+    expect(h.get("#preview").hidden).toBe(true);
+    expect(h.convert).toHaveBeenCalledOnce();
+  });
+  it("disables duplicate decode and draw interactions and exposes aria-busy", async () => {
+    const h = setup();
+    await h.app.ready;
+    const pending = deferred<ConversionResult<AvatarMatrix>>();
+    h.convert.mockReturnValue(pending.promise);
+    const choose = h.choose();
+    expect(h.root.dataset.state).toBe("decoding");
+    expect(h.root.getAttribute("aria-busy")).toBe("true");
+    expect(h.get<HTMLButtonElement>("#choose").disabled).toBe(true);
+    const data = new DataTransfer();
+    data.items.add(file());
+    h.get("#choose").dispatchEvent(dropEvent(data));
+    expect(h.convert).toHaveBeenCalledOnce();
+    pending.resolve({ ok: true, value: matrix });
+    await choose;
+    const drawing = deferred<EditorOperation<EditorDrawResult>>();
+    h.editor.draw.mockReturnValue(drawing.promise);
+    h.get<HTMLButtonElement>("#draw").click();
+    h.get<HTMLButtonElement>("#draw").click();
+    h.get("#draw").dispatchEvent(new Event("click"));
+    expect(h.root.dataset.state).toBe("drawing");
+    expect(h.get<HTMLButtonElement>("#draw").disabled).toBe(true);
+    expect(h.editor.draw).toHaveBeenCalledOnce();
+    drawing.resolve({ ok: true, value: { status: "applied" } });
+    await vi.waitFor(() =>
+      expect(h.root.getAttribute("aria-busy")).toBe("false"),
+    );
+  });
+  it.each([
+    "invalid-file-type",
+    "file-too-large",
+    "invalid-png-signature",
+    "decode-failed",
+    "invalid-dimensions",
+    "invalid-pixel",
+    "invalid-matrix",
+  ] as const)(
+    "localizes conversion %s, focuses the error and retries the selected file",
+    async (error) => {
+      const h = setup();
+      await h.app.ready;
+      h.convert.mockResolvedValueOnce({ ok: false, error });
+      await h.choose();
+      expect(h.root.dataset.state).toBe("error");
+      expect(h.get("#error").textContent).toBe(
+        translate("en", `error.${error}`),
+      );
+      expect(document.activeElement).toBe(h.get("#error"));
+      expect(h.get("#error").getAttribute("role")).toBe("alert");
+      h.get<HTMLButtonElement>("#retry").click();
+      await vi.waitFor(() => expect(h.root.dataset.state).toBe("ready"));
+      expect(h.get("#error").hidden).toBe(true);
+      expect(h.editor.draw).not.toHaveBeenCalled();
+    },
+  );
+  it.each([
+    "tab-unavailable",
+    "script-failed",
+    "contract-mismatch",
+    "draw-failed-rolled-back",
+    "rollback-failed",
+  ] as const)(
+    "localizes draw %s and requires an explicit retry",
+    async (error) => {
+      const h = setup();
+      await h.app.ready;
+      await h.choose();
+      h.editor.draw.mockResolvedValueOnce(
+        error === "tab-unavailable" || error === "script-failed"
+          ? { ok: false, error }
+          : { ok: true, value: { status: error } },
+      );
+      h.get<HTMLButtonElement>("#draw").click();
+      await vi.waitFor(() => expect(h.root.dataset.state).toBe("error"));
+      expect(h.get("#error").textContent).toBe(
+        translate("en", `error.${error}`),
+      );
+      expect(h.get("#workbench").hidden).toBe(false);
+      expect(h.get("#preview").hidden).toBe(false);
+      expect(h.get("#file-name").textContent).toBe("skin.png");
+      expect(h.get("#unavailable").hidden).toBe(true);
+      expect(h.editor.draw).toHaveBeenCalledOnce();
+      h.get<HTMLButtonElement>("#retry").click();
+      await vi.waitFor(() => expect(h.root.dataset.state).toBe("applied"));
+      expect(h.get("#error").hidden).toBe(true);
+    },
+  );
+  it.each(["fresh target check", "transaction status", "transport error"])(
+    "clears the workflow and becomes unavailable after unsupported Draw from %s",
+    async (source) => {
+      const query = vi
+        .fn<EditorBrowser["tabs"]["query"]>()
+        .mockResolvedValue([{ id: 42, url: TARGET_URL }]);
+      const executeScript = vi
+        .fn<EditorBrowser["scripting"]["executeScript"]>()
+        .mockResolvedValue([
+          { frameId: 0, result: { status: "unsupported-page" } },
+        ]);
+      const adapter = createEditorAdapter({
+        tabs: { query },
+        scripting: { executeScript },
+      });
+      const h = setup();
+      h.editor.checkTarget.mockImplementation(adapter.checkTarget);
+      h.editor.draw.mockImplementation(adapter.draw);
+      await h.app.ready;
+      await h.choose();
+      if (source === "fresh target check")
+        query.mockResolvedValue([{ id: 42, url: "https://example.test/" }]);
+      if (source === "transport error")
+        h.editor.draw.mockResolvedValueOnce({
+          ok: false,
+          error: "unsupported-page",
+        });
+
+      h.get<HTMLButtonElement>("#draw").click();
+      await vi.waitFor(() => expect(h.root.dataset.state).toBe("unavailable"));
+      expect(h.root.getAttribute("aria-busy")).toBe("false");
+      expect(h.get("#workbench").hidden).toBe(true);
+      expect(h.get("#preview").hidden).toBe(true);
+      expect(h.get("#draw").hidden).toBe(true);
+      expect(h.get("#retry").hidden).toBe(true);
+      expect(h.get("#file-name").textContent).toBe("");
+      expect(h.get("#file-size").textContent).toBe("");
+      expect(h.get("#file-dimensions").textContent).toBe("");
+      expect(h.get<HTMLInputElement>("#skin-file").value).toBe("");
+      expect(h.get("#choose-text").textContent).toBe(
+        translate("en", "file.choose"),
+      );
+      expect(h.get("#unavailable").hidden).toBe(false);
+      expect(h.get("#unavailable").textContent).toContain(
+        translate("en", "page.explanation"),
+      );
+      expect(h.get<HTMLAnchorElement>("#target-address").href).toBe(TARGET_URL);
+      expect(h.get<HTMLButtonElement>("#check-again").disabled).toBe(false);
+      expect(document.activeElement).toBe(h.get("#status"));
+      if (source === "fresh target check") {
+        expect(query).toHaveBeenCalledTimes(2);
+        expect(executeScript).not.toHaveBeenCalled();
+      }
+
+      const language = h.get<HTMLSelectElement>("#language");
+      const theme = h.get<HTMLSelectElement>("#theme");
+      expect(language.disabled).toBe(false);
+      expect(theme.disabled).toBe(false);
+      language.value = "zh-CN";
+      language.dispatchEvent(new Event("change"));
+      theme.value = "dark";
+      theme.dispatchEvent(new Event("change"));
+      expect(document.documentElement.lang).toBe("zh-CN");
+      expect(document.documentElement.dataset.theme).toBe("dark");
+      expect(h.get("#unavailable").textContent).toContain(
+        translate("zh-CN", "page.explanation"),
+      );
+
+      // Hidden controls and stale retry state must not reuse the old matrix/file.
+      h.get<HTMLButtonElement>("#retry").click();
+      h.get<HTMLButtonElement>("#draw").click();
+      expect(h.editor.draw).toHaveBeenCalledOnce();
+      expect(h.convert).toHaveBeenCalledOnce();
+      query.mockResolvedValue([{ id: 42, url: TARGET_URL }]);
+      h.get<HTMLButtonElement>("#check-again").click();
+      await vi.waitFor(() => expect(h.root.dataset.state).toBe("empty"));
+      expect(h.get("#preview").hidden).toBe(true);
+      expect(h.get("#draw").hidden).toBe(true);
+      expect(h.get("#retry").hidden).toBe(true);
+      expect(h.get("#error").hidden).toBe(true);
+      expect(h.get("#file-name").textContent).toBe("");
+    },
+  );
+  it("reselection clears applied and failed draw state", async () => {
+    const h = setup();
+    await h.app.ready;
+    await h.choose();
+    h.get<HTMLButtonElement>("#draw").click();
+    await vi.waitFor(() => expect(h.root.dataset.state).toBe("applied"));
+    await h.choose(new File(["PNG"], "other.png", { type: "image/png" }));
+    expect(h.root.dataset.state).toBe("ready");
+    expect(h.get("#save-instruction").hidden).toBe(true);
+    expect(h.get("#file-name").textContent).toBe("other.png");
+  });
+  it.each(["en", "zh-CN"] as const)(
+    "resolves %s and applies settings live without replacing focused controls",
+    async (language) => {
+      const h = setup({ browserLanguage: language, stored: { theme: "dark" } });
+      await h.app.ready;
+      expect(document.documentElement.lang).toBe(language);
+      expect(document.documentElement.dataset.theme).toBe("dark");
+      const select = h.get<HTMLSelectElement>("#language");
+      select.focus();
+      select.value = language === "en" ? "zh-CN" : "en";
+      select.dispatchEvent(new Event("change"));
+      expect(document.documentElement.lang).toBe(select.value);
+      expect(document.activeElement).toBe(select);
+      const theme = h.get<HTMLSelectElement>("#theme");
+      theme.value = "light";
+      theme.dispatchEvent(new Event("change"));
+      expect(document.documentElement.dataset.theme).toBe("light");
+      expect(h.get("#status").textContent).toContain(
+        translate(select.value as "en" | "zh-CN", "state.empty"),
+      );
+    },
+  );
+  it.each(["storage-read-failed", "storage-write-failed"] as const)(
+    "keeps %s nonblocking and session settings active",
+    async (error: AppErrorCode) => {
+      const h = setup({
+        readFails: error === "storage-read-failed",
+        writeFails: error === "storage-write-failed",
+      });
+      await h.app.ready;
+      if (error === "storage-write-failed") {
+        const language = h.get<HTMLSelectElement>("#language");
+        language.value = "zh-CN";
+        language.dispatchEvent(new Event("change"));
+      }
+      await vi.waitFor(() => expect(h.get("#warning").hidden).toBe(false));
+      expect(h.get("#warning").textContent).toContain(
+        translate(
+          error === "storage-write-failed" ? "zh-CN" : "en",
+          `error.${error}`,
+        ),
+      );
+      expect(h.root.dataset.state).toBe("empty");
+      await h.choose();
+      expect(h.root.dataset.state).toBe("ready");
+      expect(h.root.textContent).not.toContain("private error");
+    },
+  );
+  it("follows OS appearance in auto and removes media and preference subscriptions on teardown", async () => {
+    const h = setup();
+    await h.app.ready;
+    h.media.matches = true;
+    for (const listener of h.mediaListeners) listener({ matches: true });
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    h.app.dispose();
+    expect(h.mediaListeners.size).toBe(0);
+    await h.preferences.setTheme("light");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    const drag = new DragEvent("dragover", { cancelable: true });
+    document.dispatchEvent(drag);
+    expect(drag.defaultPrevented).toBe(false);
+  });
+  it("rechecks an unavailable page and ignores empty picker cancellation", async () => {
+    const h = setup({ target: false });
+    await h.app.ready;
+    h.editor.checkTarget.mockResolvedValue({ ok: true, value: true });
+    h.get<HTMLButtonElement>("#check-again").click();
+    await vi.waitFor(() => expect(h.root.dataset.state).toBe("empty"));
+    h.get("#skin-file").dispatchEvent(new Event("change"));
+    expect(h.root.dataset.state).toBe("empty");
+    expect(h.convert).not.toHaveBeenCalled();
+  });
+  it("does not register listeners or render after the popup closes during startup", async () => {
+    const loading = deferred<Record<string, unknown>>();
+    const h = setup({ loadResult: loading.promise });
+    expect(h.get<HTMLSelectElement>("#language").disabled).toBe(true);
+    window.dispatchEvent(new Event("pagehide"));
+    loading.resolve({ language: "zh-CN", theme: "dark" });
+    await h.app.ready;
+    expect(h.root.dataset.state).toBe("checking-page");
+    expect(h.mediaListeners.size).toBe(0);
+    expect(h.editor.checkTarget).not.toHaveBeenCalled();
+  });
+  it("ignores decode completion after teardown instead of showing a stale preview", async () => {
+    const h = setup();
+    await h.app.ready;
+    const pending = deferred<ConversionResult<AvatarMatrix>>();
+    h.convert.mockReturnValue(pending.promise);
+    const data = new DataTransfer();
+    data.items.add(file());
+    h.get("#choose").dispatchEvent(dropEvent(data));
+    expect(h.root.dataset.state).toBe("decoding");
+    h.app.dispose();
+    pending.resolve({ ok: true, value: matrix });
+    await pending.promise;
+    expect(h.root.dataset.state).toBe("decoding");
+    expect(h.get("#preview").hidden).toBe(true);
+    expect(h.editor.draw).not.toHaveBeenCalled();
+  });
+  it.each(["missing", "throws"])(
+    "does not offer Draw when the preview context %s",
+    async (failure) => {
+      const h = setup();
+      await h.app.ready;
+      vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+        () => {
+          if (failure === "throws") throw new Error("private canvas error");
+          return null;
+        },
+      );
+      await h.choose();
+      expect(h.root.dataset.state).toBe("error");
+      expect(h.get("#error").textContent).toBe(
+        translate("en", "error.decode-failed"),
+      );
+      expect(h.get("#preview").hidden).toBe(true);
+      expect(h.get("#draw").hidden).toBe(true);
+      expect(h.root.textContent).not.toContain("private canvas error");
+    },
+  );
+  it("writes the matrix once as raw row-major bytes to a requested float16 sRGB preview", async () => {
+    const h = setup();
+    await h.app.ready;
+    const pixels = Array.from({ length: 8 }, () => Array(8).fill("#01FF8001"));
+    pixels[0] = ["#01FF8001", "#12345678", ...Array(6).fill("#01FF8001")];
+    pixels[7] = [...Array(7).fill("#01FF8001"), "#00000000"];
+    h.convert.mockResolvedValue({
+      ok: true,
+      value: pixels as unknown as AvatarMatrix,
+    });
+    await h.choose();
+    expect(h.root.dataset.state).toBe("ready");
+    expect(h.canvasBoundary).toHaveBeenCalledExactlyOnceWith("2d", {
+      colorType: "float16",
+      colorSpace: "srgb",
+      willReadFrequently: true,
+    });
+    expect(h.rasterWrites).toHaveLength(1);
+    expect(h.rasterWrites[0]).toMatchObject({
+      width: 8,
+      height: 8,
+      x: 0,
+      y: 0,
+    });
+    const expected = Array.from({ length: 64 }, () => [1, 255, 128, 1]).flat();
+    expected.splice(4, 4, 18, 52, 86, 120);
+    expected.splice(252, 4, 0, 0, 0, 0);
+    expect(h.rasterWrites[0]?.bytes).toEqual(expected);
+    expect(h.editor.draw).not.toHaveBeenCalled();
+  });
+  it.each([
+    [
+      "unorm8 backing",
+      {
+        getContextAttributes: () => ({
+          colorType: "unorm8",
+          colorSpace: "srgb",
+        }),
+      },
+    ],
+    [
+      "different color space",
+      {
+        getContextAttributes: () => ({
+          colorType: "float16",
+          colorSpace: "display-p3",
+        }),
+      },
+    ],
+    ["missing attributes method", { getContextAttributes: undefined }],
+    [
+      "missing colorType",
+      { getContextAttributes: () => ({ colorSpace: "srgb" }) },
+    ],
+    ["null attributes", { getContextAttributes: () => null }],
+    [
+      "throwing attributes",
+      {
+        getContextAttributes: () => {
+          throw new Error("private canvas error");
+        },
+      },
+    ],
+    ["missing ImageData factory", { createImageData: undefined }],
+    [
+      "throwing ImageData factory",
+      {
+        createImageData: () => {
+          throw new Error("private canvas error");
+        },
+      },
+    ],
+    [
+      "short byte buffer",
+      {
+        createImageData: () => ({
+          width: 8,
+          height: 8,
+          data: new Uint8ClampedArray(4),
+          colorSpace: "srgb",
+        }),
+      },
+    ],
+    [
+      "non-byte ImageData",
+      {
+        createImageData: () => ({
+          width: 8,
+          height: 8,
+          data: new Float32Array(256),
+          colorSpace: "srgb",
+        }),
+      },
+    ],
+    [
+      "wrong ImageData dimensions",
+      {
+        createImageData: () => ({
+          width: 4,
+          height: 16,
+          data: new Uint8ClampedArray(256),
+          colorSpace: "srgb",
+        }),
+      },
+    ],
+    [
+      "wrong ImageData color space",
+      {
+        createImageData: () => ({
+          width: 8,
+          height: 8,
+          data: new Uint8ClampedArray(256),
+          colorSpace: "display-p3",
+        }),
+      },
+    ],
+    ["missing putImageData", { putImageData: undefined }],
+    [
+      "throwing putImageData",
+      {
+        putImageData: () => {
+          throw new Error("private canvas error");
+        },
+      },
+    ],
+  ])(
+    "fails closed for %s and recovers through an explicit retry",
+    async (_name, overrides) => {
+      const h = setup();
+      await h.app.ready;
+      h.canvasBoundary.mockReturnValue({
+        ...h.nativeContext,
+        ...overrides,
+      } as unknown as CanvasRenderingContext2D);
+      await h.choose();
+      expect(h.root.dataset.state).toBe("error");
+      expect(h.get("#error").textContent).toBe(
+        translate("en", "error.decode-failed"),
+      );
+      expect(h.get("#preview").hidden).toBe(true);
+      expect(h.get("#draw").hidden).toBe(true);
+      expect(h.root.textContent).not.toContain("private canvas error");
+      expect(h.rasterWrites).toHaveLength(0);
+      expect(h.editor.draw).not.toHaveBeenCalled();
+      h.canvasBoundary.mockReturnValue(
+        h.nativeContext as unknown as CanvasRenderingContext2D,
+      );
+      h.get<HTMLButtonElement>("#retry").click();
+      await vi.waitFor(() => expect(h.root.dataset.state).toBe("ready"));
+      expect(h.get("#error").hidden).toBe(true);
+      expect(h.rasterWrites).toHaveLength(1);
+      expect(h.editor.draw).not.toHaveBeenCalled();
+    },
+  );
+});

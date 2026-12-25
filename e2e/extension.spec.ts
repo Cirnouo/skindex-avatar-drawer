@@ -1,0 +1,518 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { chromium, expect, type Page, test } from "@playwright/test";
+import { TARGET_URL } from "../src/shared/constants.ts";
+import { png } from "./fixtures/png.ts";
+
+const extensionPath = resolve(".output/e2e/chrome-mv3");
+const fixture = readFileSync(
+  new URL("./fixtures/editor.html", import.meta.url),
+  "utf8",
+);
+const skin = { name: "local-skin.png", mimeType: "image/png", buffer: png() };
+
+async function snapshot(page: Page) {
+  return page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("#avatarCanvas");
+    const grid = document.querySelector<HTMLCanvasElement>("#gridCanvas");
+    const state = (
+      window as unknown as {
+        fixture: {
+          canvasVm: { cPushArray: string[]; cStep: number };
+          presetsVm: { cPushArray: string[]; cStep: number };
+          counters: { push: number; save: number; writes: number };
+        };
+      }
+    ).fixture;
+    return {
+      canvas: canvas?.toDataURL("image/png", 1),
+      grid: grid?.toDataURL(),
+      history: [...state.canvasVm.cPushArray],
+      canvasStep: state.canvasVm.cStep,
+      presetsStep: state.presetsVm.cStep,
+      shared: state.canvasVm.cPushArray === state.presetsVm.cPushArray,
+      counters: { ...state.counters },
+      pixel: Array.from(
+        canvas?.getContext("2d")?.getImageData(0, 0, 1, 1).data ?? [],
+      ),
+    };
+  });
+}
+
+async function launch(
+  options: {
+    target?: boolean;
+    mismatch?: boolean;
+    language?: "en" | "zh-CN";
+    theme?: "light" | "dark";
+  } = {},
+) {
+  const manifest = JSON.parse(
+    readFileSync(resolve(extensionPath, "manifest.json"), "utf8"),
+  );
+  expect(manifest.background).toBeUndefined();
+  expect(manifest.host_permissions).toEqual([
+    "https://www.minecraftskins.com/*",
+  ]);
+  const id = createHash("sha256")
+    .update(Buffer.from(manifest.key, "base64"))
+    .digest("hex")
+    .slice(0, 32)
+    .replace(/[0-9a-f]/g, (digit) =>
+      String.fromCharCode(97 + parseInt(digit, 16)),
+    );
+  const context = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    args: [
+      `--disable-extensions-except=${extensionPath}`,
+      `--load-extension=${extensionPath}`,
+    ],
+    locale: options.language ?? "en-US",
+    colorScheme: options.theme ?? "light",
+  });
+  const posts: string[] = [];
+  const network: string[] = [];
+  await context.route("**/*", async (route) => {
+    const request = route.request();
+    if (request.url().startsWith("chrome-extension://")) {
+      await route.continue();
+      return;
+    }
+    network.push(`${request.method()} ${request.url()}`);
+    if (request.url() === TARGET_URL)
+      await route.fulfill({ contentType: "text/html", body: fixture });
+    else if (
+      request.url() === "https://www.minecraftskins.com/fixture-avatar-save" &&
+      request.method() === "POST"
+    ) {
+      posts.push(request.postData() ?? "");
+      await route.fulfill({
+        contentType: "application/json",
+        body: '{"ok":true}',
+      });
+    } else if (request.url() === "https://example.test/")
+      await route.fulfill({
+        contentType: "text/html",
+        body: "<title>Non-target fixture</title><p>Local ordinary page</p>",
+      });
+    else await route.abort();
+  });
+  const target = await context.newPage();
+  await target.goto(
+    options.target === false ? "https://example.test/" : TARGET_URL,
+  );
+  if (options.mismatch)
+    await target.evaluate(() => {
+      document.querySelector("avatar-presets")?.remove();
+    });
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 396, height: 600 });
+  await target.bringToFront();
+  await popup.goto(`chrome-extension://${id}/popup.html`);
+  await expect(popup.locator("#app")).toHaveAttribute(
+    "data-state",
+    options.target === false ? "unavailable" : "empty",
+  );
+  // Settings are real product UI; no test hooks or fake product adapters are bundled.
+  if (options.language || options.theme) {
+    await popup.locator("summary").click();
+    if (options.language)
+      await popup.locator("#language").selectOption(options.language);
+    if (options.theme)
+      await popup.locator("#theme").selectOption(options.theme);
+    await popup.locator("summary").click();
+  }
+  return { context, popup, target, posts, network };
+}
+
+for (const [language, theme] of [
+  ["en", "light"],
+  ["zh-CN", "dark"],
+] as const) {
+  test(`extension preview → explicit Draw → manual native Save (${language}, ${theme})`, async () => {
+    const testInfo = test.info();
+    const h = await launch({ language, theme });
+    try {
+      const before = await snapshot(h.target);
+      const url = h.target.url();
+      await h.popup.locator("#skin-file").setInputFiles(skin);
+      await expect(h.popup.locator("#app")).toHaveAttribute(
+        "data-state",
+        "ready",
+      );
+      await expect(h.popup.locator("html")).toHaveAttribute("lang", language);
+      await expect(h.popup.locator("html")).toHaveAttribute(
+        "data-theme",
+        theme,
+      );
+      expect(await snapshot(h.target)).toEqual(before);
+      expect(h.posts).toHaveLength(0);
+      expect(
+        await h.popup
+          .locator("canvas")
+          .evaluate((canvas: HTMLCanvasElement) => ({
+            width: canvas.width,
+            height: canvas.height,
+            pixel: Array.from(
+              canvas.getContext("2d")?.getImageData(0, 0, 1, 1).data ?? [],
+            ),
+            smoothing: getComputedStyle(canvas).imageRendering,
+          })),
+      ).toEqual({
+        width: 8,
+        height: 8,
+        pixel: [170, 0, 85, 192],
+        smoothing: "pixelated",
+      });
+      await expect(h.popup.locator("#draw")).toBeInViewport();
+      await h.popup.locator("#app").screenshot({
+        path: testInfo.outputPath(`preview-${language}-${theme}.png`),
+      });
+      await h.target.bringToFront();
+      await h.popup.locator("#draw").click();
+      await expect(h.popup.locator("#app")).toHaveAttribute(
+        "data-state",
+        "applied",
+      );
+      const after = await snapshot(h.target);
+      expect(after.canvas).not.toBe(before.canvas);
+      expect(after.grid).toBe(before.grid);
+      expect(after.history).toEqual([before.canvas, after.canvas]);
+      expect(after.pixel).toEqual([170, 0, 85, 192]);
+      expect(after.shared).toBe(true);
+      expect([after.canvasStep, after.presetsStep]).toEqual([1, 1]);
+      expect(after.counters).toEqual({ push: 1, save: 0, writes: 1 });
+      expect(h.posts).toEqual([]);
+      expect(h.target.url()).toBe(url);
+      expect(h.network).toEqual([`GET ${TARGET_URL}`]);
+      await expect(h.popup.locator("#status")).toBeFocused();
+      await expect(h.popup.locator("#save-instruction")).toContainText("Save");
+      const saveCanvas = await h.target
+        .locator("#avatarCanvas")
+        .evaluate((canvas: HTMLCanvasElement) =>
+          canvas.toDataURL("image/png", 1),
+        );
+      expect(after.history[after.canvasStep]).toBe(saveCanvas);
+      // This is the user pressing the fixture's native Save; the extension never does it.
+      await h.target.locator("#native-save").click();
+      await expect.poll(() => h.posts.length).toBe(1);
+      expect(JSON.parse(h.posts[0] ?? "{}")).toEqual({ avatar: saveCanvas });
+      expect((await snapshot(h.target)).counters.save).toBe(1);
+    } finally {
+      await h.context.close();
+    }
+  });
+}
+
+test("fixture native Save reads the current canvas independently of the history entry", async () => {
+  const h = await launch();
+  try {
+    await h.popup.locator("#skin-file").setInputFiles(skin);
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "ready",
+    );
+    await h.target.bringToFront();
+    await h.popup.locator("#draw").click();
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "applied",
+    );
+    const drawn = await snapshot(h.target);
+    // Deliberately change only the local fixture canvas. History remains a
+    // different, valid PNG so a history-sourced Save cannot satisfy this test.
+    const currentCanvas = await h.target
+      .locator("#avatarCanvas")
+      .evaluate((canvas: HTMLCanvasElement) => {
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Missing fixture canvas context");
+        context.fillStyle = "#123456";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/png", 1);
+      });
+    const beforeSave = await snapshot(h.target);
+    expect(beforeSave.pixel).toEqual([18, 52, 86, 255]);
+    expect(beforeSave.canvas).toBe(currentCanvas);
+    expect(beforeSave.history).toEqual(drawn.history);
+    expect(beforeSave.history[beforeSave.presetsStep]).not.toBe(currentCanvas);
+    expect([beforeSave.canvasStep, beforeSave.presetsStep]).toEqual([1, 1]);
+    expect(beforeSave.counters.save).toBe(0);
+    expect(h.posts).toEqual([]);
+    await h.target.locator("#native-save").click();
+    await expect.poll(() => h.posts.length).toBe(1);
+    const saved = JSON.parse(h.posts[0] ?? "{}");
+    expect(saved).toEqual({ avatar: currentCanvas });
+    expect(saved.avatar).not.toBe(beforeSave.history[beforeSave.presetsStep]);
+    expect((await snapshot(h.target)).history).toEqual(drawn.history);
+  } finally {
+    await h.context.close();
+  }
+});
+
+for (const [name, length, step] of [
+  ["history length", 1, 1],
+  ["history step", 2, 0],
+] as const) {
+  test(`fixture native Save preserves the ${name} eligibility gate`, async () => {
+    const h = await launch();
+    try {
+      await h.target.evaluate(
+        async ({ length, step }) => {
+          const state = (
+            window as unknown as {
+              fixture: {
+                presetsVm: {
+                  cPushArray: string[];
+                  cStep: number;
+                  saveAvatar(): Promise<void>;
+                };
+              };
+            }
+          ).fixture.presetsVm;
+          if (length === 2) state.cPushArray.push(state.cPushArray[0] ?? "");
+          state.cStep = step;
+          // Only the locally routed fixture is present in this context.
+          await state.saveAvatar();
+        },
+        { length, step },
+      );
+      expect((await snapshot(h.target)).counters.save).toBe(1);
+      expect(h.posts).toEqual([]);
+      expect(h.network).toEqual([`GET ${TARGET_URL}`]);
+    } finally {
+      await h.context.close();
+    }
+  });
+}
+
+test("non-target popup hides file/preview/draw controls while settings remain live", async () => {
+  const testInfo = test.info();
+  const h = await launch({ target: false });
+  try {
+    await expect(h.popup.locator("#workbench")).toBeHidden();
+    await expect(h.popup.locator("#draw")).toBeHidden();
+    await expect(h.popup.locator("#target-address")).toHaveAttribute(
+      "href",
+      TARGET_URL,
+    );
+    const pages = h.context.pages().length;
+    await h.popup.locator("#target-address").click();
+    expect(h.context.pages()).toHaveLength(pages);
+    expect(h.target.url()).toBe("https://example.test/");
+    await h.popup.locator("summary").click();
+    await h.popup.locator("#language").selectOption("zh-CN");
+    await h.popup.locator("#theme").selectOption("dark");
+    await expect(h.popup.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(h.popup.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(h.popup.locator("#unavailable")).toContainText("头像编辑器");
+    await h.popup.locator("#app").screenshot({
+      path: testInfo.outputPath("unavailable-zh-dark.png"),
+    });
+    expect(h.posts).toEqual([]);
+  } finally {
+    await h.context.close();
+  }
+});
+
+test("private-contract mismatch makes zero partial writes and exposes a focused error", async () => {
+  const h = await launch({ mismatch: true });
+  try {
+    const before = await snapshot(h.target);
+    await h.popup.locator("#skin-file").setInputFiles(skin);
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "ready",
+    );
+    await h.target.bringToFront();
+    await h.popup.locator("#draw").click();
+    await expect(h.popup.locator("#error")).toContainText(
+      "canvas was not changed",
+    );
+    await expect(h.popup.locator("#error")).toBeFocused();
+    expect(await snapshot(h.target)).toEqual(before);
+    expect(h.posts).toEqual([]);
+  } finally {
+    await h.context.close();
+  }
+});
+
+test("losing target eligibility before Draw clears the workflow and offers recheck", async () => {
+  const h = await launch();
+  try {
+    const before = await snapshot(h.target);
+    await h.popup.locator("#skin-file").setInputFiles(skin);
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "ready",
+    );
+    const ordinary = await h.context.newPage();
+    await ordinary.goto("https://example.test/");
+    await ordinary.bringToFront();
+    await h.popup.locator("#draw").click();
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "unavailable",
+    );
+    for (const selector of ["#choose", "#preview", "#draw", "#retry"])
+      await expect(h.popup.locator(selector)).toBeHidden();
+    await expect(h.popup.locator("#file-name")).toBeEmpty();
+    await expect(h.popup.locator("#file-size")).toBeEmpty();
+    await expect(h.popup.locator("#file-dimensions")).toBeEmpty();
+    await expect(h.popup.locator("#skin-file")).toHaveValue("");
+    expect(
+      await h.popup
+        .locator("#avatar-preview")
+        .evaluate((canvas: HTMLCanvasElement) =>
+          Array.from(
+            canvas.getContext("2d")?.getImageData(0, 0, 8, 8).data ?? [],
+          ),
+        ),
+    ).toEqual(Array(256).fill(0));
+    await expect(h.popup.locator("#unavailable")).toBeVisible();
+    await expect(h.popup.locator("#target-address")).toHaveAttribute(
+      "href",
+      TARGET_URL,
+    );
+    await expect(h.popup.locator("#check-again")).toBeEnabled();
+    await expect(h.popup.locator("#status")).toBeFocused();
+    await h.popup.locator("summary").click();
+    await h.popup.locator("#language").selectOption("zh-CN");
+    await h.popup.locator("#theme").selectOption("dark");
+    await expect(h.popup.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(h.popup.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(h.popup.locator("#unavailable")).toContainText("头像编辑器");
+    expect(await snapshot(h.target)).toEqual(before);
+    expect(h.posts).toEqual([]);
+    expect(ordinary.url()).toBe("https://example.test/");
+
+    await h.target.bringToFront();
+    await h.popup.locator("#check-again").click();
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "empty",
+    );
+    await expect(h.popup.locator("#choose")).toBeVisible();
+    await expect(h.popup.locator("#preview")).toBeHidden();
+    await expect(h.popup.locator("#draw")).toBeHidden();
+    await expect(h.popup.locator("#retry")).toBeHidden();
+    expect(await snapshot(h.target)).toEqual(before);
+  } finally {
+    await h.context.close();
+  }
+});
+
+test("native keyboard activation opens the picker and same-file reselection remains possible", async () => {
+  const h = await launch();
+  try {
+    for (const key of ["Enter", "Space"]) {
+      await h.popup.locator("#choose").focus();
+      const picker = h.popup.waitForEvent("filechooser");
+      await h.popup.locator("#choose").press(key);
+      await (await picker).setFiles(skin);
+      await expect(h.popup.locator("#app")).toHaveAttribute(
+        "data-state",
+        "ready",
+      );
+      await expect(h.popup.locator("#skin-file")).toHaveValue("");
+    }
+    expect((await snapshot(h.target)).counters).toEqual({
+      push: 0,
+      save: 0,
+      writes: 0,
+    });
+  } finally {
+    await h.context.close();
+  }
+});
+
+test("low-alpha preview preserves every RGBA byte without automatic Draw or Save", async () => {
+  const h = await launch();
+  try {
+    const before = await snapshot(h.target);
+    await h.popup.locator("#skin-file").setInputFiles({
+      name: "low-alpha.png",
+      mimeType: "image/png",
+      buffer: png({ lowAlpha: true }),
+    });
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "ready",
+    );
+    const preview = await h.popup
+      .locator("canvas")
+      .evaluate((canvas: HTMLCanvasElement) => {
+        const context = canvas.getContext("2d");
+        const attributes: unknown = context?.getContextAttributes();
+        return {
+          width: canvas.width,
+          height: canvas.height,
+          bytes: Array.from(context?.getImageData(0, 0, 8, 8).data ?? []),
+          attributes,
+          smoothing: getComputedStyle(canvas).imageRendering,
+        };
+      });
+    expect(await snapshot(h.target)).toEqual(before);
+    expect(before.counters).toEqual({ push: 0, save: 0, writes: 0 });
+    expect(h.posts).toEqual([]);
+    expect(h.network).toEqual([`GET ${TARGET_URL}`]);
+    expect(preview.bytes).toEqual(
+      Array.from({ length: 64 }, () => [1, 255, 128, 1]).flat(),
+    );
+    expect([preview.width, preview.height]).toEqual([8, 8]);
+    expect(preview.attributes).toMatchObject({
+      colorType: "float16",
+      colorSpace: "srgb",
+    });
+    expect(preview.smoothing).toBe("pixelated");
+  } finally {
+    await h.context.close();
+  }
+});
+
+test("known precision limitation: low-alpha Draw rolls back an existing unorm8 canvas", async () => {
+  const h = await launch();
+  try {
+    const before = await snapshot(h.target);
+    const attributes = await h.target
+      .locator("#avatarCanvas")
+      .evaluate((canvas: HTMLCanvasElement) =>
+        canvas.getContext("2d")?.getContextAttributes(),
+      );
+    expect(attributes).toMatchObject({
+      colorType: "unorm8",
+      colorSpace: "srgb",
+    });
+    await h.popup.locator("#skin-file").setInputFiles({
+      name: "low-alpha.png",
+      mimeType: "image/png",
+      buffer: png({ lowAlpha: true }),
+    });
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "ready",
+    );
+    await h.target.bringToFront();
+    await h.popup.locator("#draw").click();
+    // This characterizes the unresolved full-RGBA limitation. Safe rollback is
+    // required, but this is explicitly not a successful low-alpha Draw test.
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "error",
+    );
+    await expect(h.popup.locator("#error")).toContainText(
+      "previous canvas and edit history were restored",
+    );
+    await expect(h.popup.locator("#save-instruction")).toBeHidden();
+    expect(await snapshot(h.target)).toEqual({
+      ...before,
+      counters: { push: 1, save: 0, writes: 2 },
+    });
+    expect(h.posts).toEqual([]);
+    expect(h.network).toEqual([`GET ${TARGET_URL}`]);
+    expect(h.target.url()).toBe(TARGET_URL);
+  } finally {
+    await h.context.close();
+  }
+});

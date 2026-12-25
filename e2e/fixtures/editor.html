@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8"><title>Local Avatar Maker contract fixture</title></head>
+  <body>
+    <h1>Local editor fixture</h1>
+    <avatar-canvas><canvas id="avatarCanvas" width="200" height="200"></canvas><canvas id="gridCanvas" width="200" height="200"></canvas></avatar-canvas>
+    <avatar-presets><button id="native-save" type="button">Save</button></avatar-presets>
+    <script>
+      const canvas = document.querySelector("#avatarCanvas");
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#EEEEEE";
+      context.fillRect(0, 0, 200, 200);
+      const grid = document.querySelector("#gridCanvas");
+      const gridContext = grid.getContext("2d");
+      gridContext.fillStyle = "#223344";
+      gridContext.fillRect(0, 0, 200, 1);
+      const history = [canvas.toDataURL("image/png", 1)];
+      const counters = { push: 0, save: 0, writes: 0 };
+      const nativePutImageData = context.putImageData.bind(context);
+      context.putImageData = (...args) => { counters.writes++; return nativePutImageData(...args); };
+      const canvasVm = {
+        cPushArray: history,
+        cStep: 0,
+        cPush() {
+          counters.push++;
+          const data = canvas.toDataURL("image/png", 1);
+          if (this.cPushArray[this.cStep] === data) return;
+          this.cStep++;
+          if (this.cStep < this.cPushArray.length) this.cPushArray.splice(this.cStep, this.cPushArray.length - this.cStep);
+          this.cPushArray.push(data);
+        }
+      };
+      const presetsVm = {
+        cPushArray: history,
+        cStep: 0,
+        async saveAvatar() {
+          counters.save++;
+          if (this.cPushArray.length <= 1 || this.cStep <= 0) return;
+          await fetch("/fixture-avatar-save", { method: "POST", body: JSON.stringify({ avatar: canvas.toDataURL("image/png", 1) }), headers: { "Content-Type": "application/json" } });
+        }
+      };
+      const define = () => undefined;
+      define.modules = { "can-view-model": (element) => element.localName === "avatar-canvas" ? canvasVm : element.localName === "avatar-presets" ? presetsVm : undefined };
+      window._define = define;
+      window.fixture = { canvasVm, presetsVm, counters };
+      document.querySelector("#native-save").addEventListener("click", () => { void presetsVm.saveAvatar(); });
+    </script>
+  </body>
+</html>
