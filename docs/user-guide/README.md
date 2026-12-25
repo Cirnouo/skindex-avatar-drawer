@@ -14,7 +14,7 @@ Use Chrome 148 or newer. Follow [Install in Chrome](../../README.md#install-in-c
 
 ![English light popup showing the fox preview, transparent corners and enabled Draw on canvas button](../assets/guide-en-light.png)
 
-At this point the page is unchanged. Hover over the avatar to see the folder icon. Click the avatar or its swap icon, press Enter or Space on the focused preview, or drop a new file. Cancelling keeps the preview. You can choose the same file again. If an image fails validation, its error replaces the preview. Choose a valid file to resume.
+At this point the page is unchanged. Hover over the avatar to see the folder icon. Click the avatar or its swap icon, press Enter or Space on the focused preview, or drop a new file. Dragging a file over the popup shows **Drop a skin here**. Move it out to keep the current preview or release it to choose the new file. Cancelling the picker also keeps the preview. You can choose the same file again. If an image fails validation, its error replaces the preview. Choose a valid file to resume.
 
 ## Draw, inspect and decide whether to save
 

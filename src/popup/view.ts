@@ -43,6 +43,9 @@ export function createView(root: HTMLElement) {
       </div>
     </header>
     <p id="status" class="sr-only" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" ${label("a11y.status")}></p>
+    <div id="drop-overlay" role="status" hidden>
+      ${icon("drop")}${text("file.dropHere")}
+    </div>
     <section id="unavailable" hidden aria-labelledby="page-heading">
       <div class="prompt">
         ${icon("globe")}

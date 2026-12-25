@@ -27,8 +27,8 @@ const file = () =>
   new File([new Uint8Array(80)], "skin.png", { type: "image/png" });
 const cleanups: (() => void)[] = [];
 // Happy DOM's DragEvent constructor does not populate dataTransfer.
-function dropEvent(dataTransfer: DataTransfer) {
-  const event = new DragEvent("drop", { bubbles: true, cancelable: true });
+function dropEvent(dataTransfer: DataTransfer, type = "drop") {
+  const event = new DragEvent(type, { bubbles: true, cancelable: true });
   Object.defineProperty(event, "dataTransfer", { value: dataTransfer });
   return event;
 }
@@ -258,6 +258,8 @@ describe("popup composition", () => {
     expect(h.get("#workbench").hidden).toBe(false);
     const data = new DataTransfer();
     data.items.add(file());
+    h.get("#workbench").dispatchEvent(dropEvent(data, "dragenter"));
+    expect(h.get("#drop-overlay").hidden).toBe(true);
     h.get("#workbench").dispatchEvent(dropEvent(data));
     expect(h.convert).not.toHaveBeenCalled();
     h.get<HTMLButtonElement>("#check-again").click();
@@ -318,6 +320,54 @@ describe("popup composition", () => {
     expect(h.convert).toHaveBeenCalledTimes(2);
     expect(h.editor.draw).not.toHaveBeenCalled();
   });
+  it("shows a file drop overlay only while the popup can accept files", async () => {
+    const h = setup();
+    await h.app.ready;
+    const overlay = h.get("#drop-overlay");
+    const files = new DataTransfer();
+    files.items.add(file());
+    const text = new DataTransfer();
+    text.setData("text/plain", "no skin");
+    const enter = (data: DataTransfer) =>
+      h.root.dispatchEvent(dropEvent(data, "dragenter"));
+    enter(text);
+    expect(overlay.hidden).toBe(true);
+    enter(files);
+    expect(overlay.hidden).toBe(false);
+    expect(overlay.textContent).toContain("Drop a skin here");
+    expect(h.convert).not.toHaveBeenCalled();
+    h.get("#choose").dispatchEvent(dropEvent(files, "dragenter"));
+    h.root.dispatchEvent(dropEvent(files, "dragleave"));
+    expect(overlay.hidden).toBe(false);
+    h.get("#choose").dispatchEvent(dropEvent(files, "dragleave"));
+    expect(overlay.hidden).toBe(true);
+    // Before the operating system releases a file, only the types are public.
+    const protectedData = new DataTransfer();
+    Object.defineProperty(protectedData, "types", { value: ["Files"] });
+    const over = dropEvent(protectedData, "dragover");
+    h.get("header").dispatchEvent(over);
+    expect(over.defaultPrevented).toBe(true);
+    expect(protectedData.files).toHaveLength(0);
+    expect(protectedData.dropEffect).toBe("copy");
+    expect(overlay.hidden).toBe(false);
+    window.dispatchEvent(new Event("blur"));
+    expect(overlay.hidden).toBe(true);
+    enter(files);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(overlay.hidden).toBe(true);
+    enter(files);
+    h.root.dispatchEvent(dropEvent(files));
+    expect(overlay.hidden).toBe(true);
+    enter(files);
+    expect(overlay.hidden).toBe(true);
+    await vi.waitFor(() => expect(h.root.dataset.state).toBe("ready"));
+    enter(files);
+    expect(overlay.hidden).toBe(false);
+    document.dispatchEvent(new Event("dragend"));
+    expect(overlay.hidden).toBe(true);
+    expect(h.convert).toHaveBeenCalledOnce();
+    expect(h.editor.draw).not.toHaveBeenCalled();
+  });
   it("uses the native picker button for keyboard activation and accepts a single file drop", async () => {
     const h = setup();
     await h.app.ready;
@@ -376,6 +426,10 @@ describe("popup composition", () => {
     h.get<HTMLButtonElement>("#draw").click();
     h.get("#draw").dispatchEvent(new Event("click"));
     expect(h.root.dataset.state).toBe("drawing");
+    h.root.dispatchEvent(dropEvent(data, "dragover"));
+    expect(h.get("#drop-overlay").hidden).toBe(true);
+    h.root.dispatchEvent(dropEvent(data));
+    expect(h.convert).toHaveBeenCalledOnce();
     expect(h.get<HTMLButtonElement>("#draw").disabled).toBe(true);
     expect(h.editor.draw).toHaveBeenCalledOnce();
     drawing.resolve({ ok: true, value: { status: "applied" } });

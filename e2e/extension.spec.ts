@@ -519,6 +519,50 @@ test("losing target eligibility before Draw clears the workflow and offers reche
   }
 });
 
+test("file drop overlay covers the popup and restores the preview on exit", async () => {
+  const h = await launch({ language: "zh-CN", theme: "dark" });
+  try {
+    const app = h.popup.locator("#app");
+    const overlay = app.locator("#drop-overlay");
+    const dataTransfer = await h.popup.evaluateHandle(
+      (bytes) => {
+        const data = new DataTransfer();
+        data.items.add(
+          new File([new Uint8Array(bytes)], "fox.png", { type: "image/png" }),
+        );
+        return data;
+      },
+      Array.from(png({ portrait: true })),
+    );
+    await h.popup.setViewportSize({ width: 320, height: 532 });
+    await app.dispatchEvent("dragenter", { dataTransfer });
+    await app.dispatchEvent("dragover", { dataTransfer });
+    await expect(overlay).toHaveText("拖放到此处");
+    await expect(overlay).toBeVisible();
+    expect(await overlay.boundingBox()).toEqual(await app.boundingBox());
+    await expect(overlay).toHaveCSS("pointer-events", "none");
+    await app.screenshot({ path: test.info().outputPath("drop-zh-CN.png") });
+    await app.dispatchEvent("drop", { dataTransfer });
+    await expect(overlay).toBeHidden();
+    await expect(app).toHaveAttribute("data-state", "ready");
+    await h.popup.locator("#theme").selectOption("light");
+    await h.popup.locator("#language").selectOption("en");
+    const avatar = app.locator("#avatar-preview");
+    await avatar.dispatchEvent("dragenter", { dataTransfer });
+    await expect(overlay).toHaveText("Drop a skin here");
+    await expect(overlay).toBeVisible();
+    await app.screenshot({ path: test.info().outputPath("drop-en-light.png") });
+    await avatar.dispatchEvent("dragleave", { dataTransfer });
+    await expect(overlay).toBeHidden();
+    await expect(avatar).toBeVisible();
+    await expect(app.locator("#draw")).toBeEnabled();
+    expect((await snapshot(h.target)).counters.writes).toBe(0);
+    await dataTransfer.dispose();
+  } finally {
+    await h.context.close();
+  }
+});
+
 test("avatar hover hints at reselection without obscuring the next skin", async () => {
   const h = await launch({ language: "zh-CN", theme: "dark" });
   try {
