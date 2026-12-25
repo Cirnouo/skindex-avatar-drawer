@@ -32,6 +32,7 @@ Skip the browser download for setup, unit tests, listing cases, building, packag
 | `pnpm build`                                                           | Build and audit the production extension.                                                |
 | `pnpm check --base HEAD~2`                                             | Run static and affected checks. Omit the option for automatic selection.                 |
 | `pnpm test`                                                            | Run the Vitest unit suite.                                                               |
+| `pnpm tools:readme`                                                    | Render [README images](../tooling/readme/README.md) offline. Preview with `--stage`.     |
 | `pnpm test:list`                                                       | Discover unit cases and browser specs.                                                   |
 | `pnpm test:focus --unit src/popup/app.test.ts -t "accessible preview"` | Run matching unit cases.                                                                 |
 | `pnpm test:focus --browser e2e/extension.spec.ts -g "explicit Draw"`   | Build the isolated test extension and run matching browser cases.                        |
