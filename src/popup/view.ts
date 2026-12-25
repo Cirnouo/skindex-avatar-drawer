@@ -52,7 +52,6 @@ export function createView(root: HTMLElement) {
         <a id="target-address" href="${TARGET_URL}" rel="noopener noreferrer" target="_blank" ${label("page.addressLabel")} aria-describedby="page-hint"><span>${TARGET_URL.replace("https://", "")}</span>${icon("link")}</a>
         <p id="page-hint">${text("page.hint")}</p>
         <p id="page-note" role="status" hidden></p>
-        <button id="check-again" type="button" class="primary">${icon("return")}${text("action.checkAgain")}</button>
       </div>
     </section>
     <div id="workbench" hidden>

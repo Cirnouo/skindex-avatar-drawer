@@ -263,12 +263,10 @@ describe("popup composition", () => {
     expect(h.get("#drop-overlay").hidden).toBe(true);
     h.get("#workbench").dispatchEvent(dropEvent(data));
     expect(h.convert).not.toHaveBeenCalled();
-    h.get<HTMLButtonElement>("#check-again").click();
-    await vi.waitFor(() => expect(h.root.dataset.state).toBe("unavailable"));
-    expect(h.get("#page-note").textContent).toBe(
-      translate("en", "page.missing"),
-    );
-    expect(h.editor.checkTarget).toHaveBeenCalledTimes(2);
+    expect(h.root.querySelector("#unavailable button")).toBeNull();
+    expect(h.get("#page-note").hidden).toBe(true);
+    expect(document.activeElement).toBe(h.get("#target-address"));
+    expect(h.editor.checkTarget).toHaveBeenCalledOnce();
     expect(h.openEditor).not.toHaveBeenCalled();
     expect(h.get("#status").getAttribute("aria-live")).toBe("polite");
   });
@@ -553,8 +551,8 @@ describe("popup composition", () => {
         translate("en", "page.explanation"),
       );
       expect(h.get<HTMLAnchorElement>("#target-address").href).toBe(TARGET_URL);
-      expect(h.get<HTMLButtonElement>("#check-again").disabled).toBe(false);
-      expect(document.activeElement).toBe(h.get("#check-again"));
+      expect(h.root.querySelector("#unavailable button")).toBeNull();
+      expect(document.activeElement).toBe(h.get("#target-address"));
       if (source === "fresh target check") {
         expect(query).toHaveBeenCalledTimes(2);
         expect(executeScript).not.toHaveBeenCalled();
@@ -573,13 +571,11 @@ describe("popup composition", () => {
         translate("zh-CN", "page.explanation"),
       );
 
-      // Hidden controls and stale retry state must not reuse the old matrix/file.
+      // The hidden workflow cannot reuse the old matrix or file.
       h.get<HTMLButtonElement>("#draw").click();
       expect(h.editor.draw).toHaveBeenCalledOnce();
       expect(h.convert).toHaveBeenCalledOnce();
-      query.mockResolvedValue([{ id: 42, url: TARGET_URL }]);
-      h.get<HTMLButtonElement>("#check-again").click();
-      await vi.waitFor(() => expect(h.root.dataset.state).toBe("empty"));
+      expect(h.root.dataset.state).toBe("unavailable");
       expect(h.get("#preview").hidden).toBe(true);
       expect(h.get("#draw").hidden).toBe(true);
       expect(h.get("#error").hidden).toBe(true);
@@ -678,12 +674,9 @@ describe("popup composition", () => {
     document.dispatchEvent(drag);
     expect(drag.defaultPrevented).toBe(false);
   });
-  it("rechecks an unavailable page and ignores empty picker cancellation", async () => {
-    const h = setup({ target: false });
+  it("ignores empty picker cancellation after a fresh page check", async () => {
+    const h = setup();
     await h.app.ready;
-    h.editor.checkTarget.mockResolvedValue({ ok: true, value: true });
-    h.get<HTMLButtonElement>("#check-again").click();
-    await vi.waitFor(() => expect(h.root.dataset.state).toBe("empty"));
     h.get("#skin-file").dispatchEvent(new Event("change"));
     expect(h.root.dataset.state).toBe("empty");
     expect(h.get("#workbench").inert).toBe(false);

@@ -13,7 +13,6 @@ const symbols = {
   close: '<path d="M6 6l12 12M6 18 18 6"/>',
   swap: '<path d="M4 7h16l-4-4M20 17H4l4 4"/>',
   link: '<path d="M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M14 3h7v7M21 3 10 14"/>',
-  return: '<path d="M3 4v6h6M3 10a9 9 0 1 1 .6 6"/>',
   error:
     '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m3 17 6-6 4 4 3-3 5 5M8 7h1v1H8z"/>',
   spinner: '<path d="M21 12a9 9 0 1 1-9-9"/>',

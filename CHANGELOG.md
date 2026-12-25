@@ -6,7 +6,7 @@ All notable changes are recorded here using Keep a Changelog categories and Sema
 
 ### Fixed
 
-- A page that becomes unsupported before Draw now clears the selected workflow and shows the unavailable explanation and recheck control while keeping settings usable.
+- A page that becomes unsupported before Draw now clears the selected workflow and offers a link to the editor while keeping settings usable.
 - The live Avatar Maker's callable CanJS module registry is accepted while its nested module and editor contracts remain fail-closed.
 
 ## [0.1.0] - 2026-09-15
