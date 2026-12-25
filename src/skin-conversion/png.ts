@@ -116,7 +116,11 @@ export function validatePng(bytes: Uint8Array): ConversionResult<ValidatedPng> {
       if (type === "IEND") {
         if (length !== 0 || !imageData || end !== bytes.length) return invalid;
         if (width !== SKIN_SIZE || height !== SKIN_SIZE)
-          return { ok: false, error: "invalid-dimensions" };
+          return {
+            ok: false,
+            error: "invalid-dimensions",
+            dimensions: { width, height },
+          };
         const layout = { width, height, bitDepth, colorType, interlace };
         return {
           ok: true,
