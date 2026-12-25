@@ -24,6 +24,7 @@ export type MessageKey =
   | "file.again"
   | "file.choose"
   | "file.dimensions"
+  | "file.dropHere"
   | "file.dropHint"
   | "file.issue"
   | "file.multiple"
@@ -65,6 +66,7 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.again": "Choose again",
     "file.choose": "Choose skin",
     "file.dimensions": "Wrong dimensions",
+    "file.dropHere": "Drop a skin here",
     "file.dropHint": "Choose a skin to preview its 8 × 8 avatar.",
     "file.issue": "Can’t use this skin",
     "file.multiple": "Choose or drop just one skin.",
@@ -140,6 +142,7 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.again": "重新选择",
     "file.choose": "选择皮肤",
     "file.dimensions": "皮肤尺寸不符",
+    "file.dropHere": "拖放到此处",
     "file.dropHint": "选择一张皮肤，预览合成后的 8 × 8 头像。",
     "file.issue": "无法使用此皮肤",
     "file.multiple": "一次只能选择一张皮肤。",
@@ -207,6 +210,7 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.again": "選び直す",
     "file.choose": "スキンを選択",
     "file.dimensions": "サイズが違います",
+    "file.dropHere": "ここにドロップ",
     "file.dropHint": "スキンを選んで、8 × 8 の顔をプレビュー。",
     "file.issue": "使用できないスキン",
     "file.multiple": "PNG ファイルを1枚ずつ選択してください。",
@@ -278,6 +282,7 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.again": "다시 선택",
     "file.choose": "스킨 선택",
     "file.dimensions": "크기가 맞지 않아요",
+    "file.dropHere": "여기에 놓기",
     "file.dropHint": "스킨을 선택해 8 × 8 아바타를 미리 보세요.",
     "file.issue": "사용할 수 없는 스킨",
     "file.multiple": "PNG 파일을 한 번에 하나만 선택하세요.",
@@ -347,6 +352,7 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.again": "Выбрать заново",
     "file.choose": "Выбрать скин",
     "file.dimensions": "Неверный размер",
+    "file.dropHere": "Перетащите скин сюда",
     "file.dropHint": "Выберите скин для просмотра аватара 8 × 8.",
     "file.issue": "Скин не подходит",
     "file.multiple": "Выберите только один PNG-файл.",

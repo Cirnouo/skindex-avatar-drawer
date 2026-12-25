@@ -22,6 +22,7 @@ const controls: MessageKey[] = [
   "file.again",
   "file.choose",
   "file.dimensions",
+  "file.dropHere",
   "file.dropHint",
   "file.issue",
   "file.multiple",

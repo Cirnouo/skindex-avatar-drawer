@@ -161,9 +161,16 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     if (next === "unavailable") get("check-again").focus();
     if (next === "error" && !matrix) get("choose").focus();
   }
+  const dropOverlay = get("drop-overlay");
+  let dragDepth = 0;
+  function hideDrop() {
+    dragDepth = 0;
+    dropOverlay.hidden = true;
+  }
   const preview = get("preview");
   const hideCue = () => preview.classList.remove("show-cue");
   function clearWorkflow() {
+    hideDrop();
     hideCue();
     clearTimeout(feedback);
     feedback = undefined;
@@ -214,6 +221,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   async function draw() {
     if (disposed || !matrix || state !== "ready") return;
     error = undefined;
+    hideDrop();
     hideCue();
     transition("drawing");
     const result = await editor.draw(matrix);
@@ -269,9 +277,37 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     input.value = "";
     select(files);
   });
-  listen(document, "dragover", (event) => event.preventDefault());
+  function showDrop(event: Event) {
+    event.preventDefault();
+    const data = (event as DragEvent).dataTransfer;
+    if (busy() || state === "unavailable" || !data) return;
+    // Drag data is protected until drop. Inspect types, never the file itself.
+    if (
+      !data.types.includes("Files") &&
+      !Array.from(data.items).some((item) => item.kind === "file")
+    )
+      return;
+    data.dropEffect = "copy";
+    if (event.type === "dragenter") dragDepth++;
+    if (dropOverlay.hidden) {
+      hideCue();
+      dropOverlay.hidden = false;
+    }
+  }
+  listen(document, "dragenter", showDrop);
+  listen(document, "dragover", showDrop);
+  listen(document, "dragleave", () => {
+    // Entering a descendant fires its dragenter before its parent's dragleave.
+    if (--dragDepth <= 0) hideDrop();
+  });
+  listen(document, "dragend", hideDrop);
+  listen(document, "keydown", (event) => {
+    if ((event as KeyboardEvent).key === "Escape") hideDrop();
+  });
+  if (document.defaultView) listen(document.defaultView, "blur", hideDrop);
   listen(document, "drop", (event) => {
     event.preventDefault();
+    hideDrop();
     select(Array.from((event as DragEvent).dataTransfer?.files ?? []));
   });
   listen(get("draw"), "click", () => {

@@ -10,6 +10,8 @@ The current implementation is in [`app.ts`](../../src/popup/app.ts), [`view.ts`]
 
 The window keeps its identity and two circular preference controls throughout the workflow. The language control uses a globe for automatic mode and a local flag alongside the selected language's accessible name for manual mode. Keyboard and pointer users can select a single file, drop one, or choose the same file again by activating the preview. Mouse movement over the preview fades in a folder icon on a translucent layer confined to the pixels. A stationary pointer after file selection leaves the new face clear. The cue never covers conversion errors. Reduced motion disables the fade. Cancelling retains the preview. Only a matrix may enable Draw. A new selection clears earlier pixels and timers. Conversion failures show the localized problem in the same square and require fresh input.
 
+When a file enters an eligible popup, show a full-window drop prompt above the header. Inspect only drag types until drop. Moving between controls keeps the prompt visible. Leaving the popup, cancelling or dropping removes it. Text and link drags, unavailable pages and busy states never show the prompt. Dropped files follow the same validation as the picker.
+
 Draw writes once per explicit activation and cannot repeat during progress or feedback. Success lasts two seconds and failure lasts three, measured from the result, then the same button returns to ready. Keep the matrix for a retry. Distinguish a confirmed rollback from an uncertain result. An unsupported page clears all work and permits rechecking the current tab. Settings changes retain the preview. Disposal cancels timers and late responses.
 
 ## Editor access
