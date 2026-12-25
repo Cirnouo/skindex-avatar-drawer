@@ -114,6 +114,13 @@ button:disabled {
   outline: var(--space-tiny) solid var(--color-focus);
   outline-offset: var(--space-xs);
 }
+summary {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-sm) var(--space-none);
+  list-style: none;
+  font-weight: var(--weight-medium);
+}
 button:hover:not(:disabled),
 summary:hover {
   background: var(--color-accent-wash);
@@ -327,13 +334,6 @@ dd {
   margin-top: var(--space-lg);
   border-top: var(--space-hair) solid var(--color-line);
   border-bottom: var(--space-hair) solid var(--color-line);
-}
-summary {
-  display: flex;
-  justify-content: space-between;
-  padding: var(--space-sm) var(--space-none);
-  list-style: none;
-  font-weight: var(--weight-medium);
 }
 summary::-webkit-details-marker {
   display: none;
