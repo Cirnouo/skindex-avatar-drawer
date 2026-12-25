@@ -7,7 +7,7 @@ import type {
   ResolvedTheme,
 } from "../shared/types.ts";
 
-import { artwork, flag, icon, sky } from "./artwork.ts";
+import { artwork, flag, icon } from "./artwork.ts";
 import wordmark from "./skindex_logo.svg?inline";
 
 const languageNames: Record<ResolvedLocale, string> = {
@@ -25,7 +25,6 @@ const label = (key: MessageKey) => `data-label="${key}"`;
 export function createView(root: HTMLElement) {
   root.innerHTML = `
     <header>
-      ${sky}
       <h1 id="heading">
         <img class="wordmark" alt="" aria-hidden="true" src="${wordmark}">
         ${text("app.title")}

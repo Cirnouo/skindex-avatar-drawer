@@ -1,14 +1,14 @@
 :root {
   color-scheme: light;
-  --page: #f4f7f8;
-  --panel: #fff;
+  --page: #ebebeb;
+  --panel: #f8f8f8;
   --elevated: #fff;
-  --border: #cad9de;
-  --heading: #20282d;
-  --body: #405059;
-  --accent: #e94e1b;
-  --accent-text: #00657e;
-  --ink: #111315;
+  --border: #d8dbdd;
+  --heading: #1a202c;
+  --body: #49535c;
+  --accent: #f6904d;
+  --accent-text: #93410d;
+  --ink: #30190d;
   --failure: #bd3244;
   --failure-text: white;
   --tile: #f8f9fa;
@@ -16,13 +16,14 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #24272a;
-  --panel: #333639;
-  --elevated: #414447;
-  --border: #575756;
+  --page: #16181c;
+  --panel: #27292e;
+  --elevated: #34363c;
+  --border: #42444a;
   --heading: #fff;
-  --body: #c4cbd0;
-  --accent-text: #76d8f2;
+  --body: #b0bac5;
+  --accent: #ffa265;
+  --accent-text: #ffa265;
   --failure: #ff8587;
   --failure-text: #351013;
   --tile: #464952;
@@ -51,22 +52,8 @@ body {
 #app {
   position: relative;
   min-height: 424px;
-  padding-bottom: 9px;
   isolation: isolate;
   text-align: center;
-}
-#app::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 9px;
-  background: linear-gradient(
-    #e8b35e 0 2px,
-    #7ccc57 2px 5px,
-    #7bba5e 5px 7px,
-    #67a24d 7px
-  );
-  pointer-events: none;
 }
 h1,
 h2,
@@ -128,16 +115,7 @@ header {
   gap: 5px;
   position: relative;
   z-index: 3;
-  background: #4db2d1;
-  color: #18272d;
-}
-.sky {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  pointer-events: none;
+  background: var(--page);
 }
 h1 {
   display: flex;
@@ -145,7 +123,6 @@ h1 {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  color: inherit;
   text-align: left;
   line-height: 1.2;
   font-size: 16px;
@@ -161,9 +138,6 @@ h1 span {
   height: auto;
   margin-bottom: 6px;
 }
-header :focus-visible {
-  outline-color: #18272d;
-}
 .control {
   width: 36px;
   height: 36px;
@@ -174,7 +148,8 @@ header :focus-visible {
 }
 .control:hover,
 .control:has(select:open) {
-  background: #ffffff70;
+  background: var(--panel);
+  color: var(--heading);
 }
 footer .icon {
   width: 15px;
@@ -268,14 +243,14 @@ option {
 .stage::before {
   background: radial-gradient(
     ellipse 50% 41% at 50% 42%,
-    color-mix(in srgb, var(--accent-text) 12%, transparent),
+    color-mix(in srgb, var(--accent) 13%, transparent),
     transparent
   );
 }
 .stage::after {
   background:
     radial-gradient(
-      color-mix(in srgb, var(--accent-text) 34%, transparent) 0.9px,
+      color-mix(in srgb, var(--accent) 34%, transparent) 0.9px,
       transparent 1px
     )
     center / 9px 9px;
@@ -375,7 +350,7 @@ footer {
   font-size: 12px;
   line-height: 18px;
   gap: 6px;
-  margin-top: 29px;
+  margin-top: 38px;
   text-wrap: balance;
 }
 #replace,

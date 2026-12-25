@@ -22,12 +22,6 @@ export function icon(name: keyof typeof symbols) {
   return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">${symbols[name]}</svg>`;
 }
 
-export const sky = `<svg class="sky" viewBox="0 0 396 52" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
-  <path fill="#4dccef" d="M0 0H396V35h-12v4h-12v6h-12v-6h-8v-5h-12v-5h-12v6h-12v5h-8v-5h-16v6h-8v6h-12v-5h-8v-6h-16v4h-20v-9h-12v5h-8v4h-12v5h-12v-5h-20v-6h-8v5h-8v5h-12v-5h-8v-6h-16v7h-8v4H92v-7H80v-6H68v5H56v7H44v-5H32v-6H20v4H8v5H0Z"/>
-  <path fill="#93dcf3" d="M0 0H396V19H384v5h-8v6h-12v-6h-12v-4h-12v6h-16v-5h-12v-5h-8v6h-12v7h-12v-5h-8v-4h-24v6h-12v-5h-16v-6h-12v6h-8v5h-20v-5h-16v7h-8v4h-12v-6h-12v-5h-12v5h-16v-5H92v-4H80v5H64v7H48v-5H36v-4H20v6H8v-4H0Z"/>
-  <path fill="#d1f6ff" d="M0 0H396V8h-16v4h-20V8h-12V4h-20v5h-8v4h-16V8h-8v5h-16V9h-28V5h-12v5h-8v4h-20V9h-16V5h-24v4h-16v5h-20V9h-12V5H96v4H80v4H64V9H52V5H36v4H24V5H0Z"/>
-</svg>`;
-
 // The three illustrations are decorative. They cannot be selected as skins.
 export const artwork = `<div class="trio" aria-hidden="true">
 <span><svg viewBox="0 0 8 8" shape-rendering="crispEdges">

@@ -735,16 +735,15 @@ for (const locale of ["zh-CN", "en", "ja", "ko", "ru"] as const) {
       await expect(h.popup.locator("html")).toHaveAttribute("lang", locale);
       await expect(h.popup.locator("body")).toHaveCSS(
         "background-color",
-        "rgb(36, 39, 42)",
+        "rgb(22, 24, 28)",
       );
       await expect(app.locator("header")).toHaveCSS(
         "background-color",
-        "rgb(77, 178, 209)",
+        "rgb(22, 24, 28)",
       );
-      await expect(app.locator("header .sky")).toBeVisible();
       await expect(h.popup.locator("#choose")).toHaveCSS(
         "background-color",
-        "rgb(233, 78, 27)",
+        "rgb(255, 162, 101)",
       );
       await app.screenshot({
         path: test.info().outputPath(`home-${locale}.png`),
@@ -778,11 +777,11 @@ for (const locale of ["zh-CN", "en", "ja", "ko", "ru"] as const) {
       await h.popup.locator("#theme").selectOption("light");
       await expect(h.popup.locator("body")).toHaveCSS(
         "background-color",
-        "rgb(244, 247, 248)",
+        "rgb(235, 235, 235)",
       );
       await expect(h.popup.locator("#draw")).toHaveCSS(
         "background-color",
-        "rgb(233, 78, 27)",
+        "rgb(246, 144, 77)",
       );
       await h.popup
         .locator("#skin-file")
