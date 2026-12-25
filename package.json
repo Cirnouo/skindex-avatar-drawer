@@ -28,6 +28,11 @@
     "check:repo": "node tooling/audit-cli.ts",
     "check:manifest": "node tooling/audit-cli.ts --manifest",
     "check:commits": "node tooling/validate-git.ts",
+    "check": "node tooling/feedback-cli.ts check",
+    "test:full": "node tooling/feedback-cli.ts full",
+    "test:list": "vitest list && playwright test --list",
+    "test:focus": "node tooling/feedback-cli.ts focus",
+    "clean": "node tooling/feedback-cli.ts clean",
     "verify:push": "pnpm check:repo && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
