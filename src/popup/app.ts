@@ -92,24 +92,41 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     get("choose-text").textContent = t(issue ? "file.again" : "file.choose");
     get("choose").setAttribute(
       "aria-describedby",
-      issue ? "error requirements" : "requirements drop-hint",
+      issue ? "dimensions error requirements" : "requirements drop-hint",
     );
     get<HTMLInputElement>("skin-file").disabled = busy() || locked;
     get<HTMLButtonElement>("check-again").disabled = busy();
     get("requirements").textContent = t(
       matrix ? "file.replaceHint" : "file.requirements",
     );
-    get("privacy").textContent = t(matrix ? "privacy.draw" : "privacy.local");
+    const uncertain =
+      error === "error.rollback-failed" || error === "error.script-failed";
+    get("privacy").textContent = t(
+      uncertain && matrix
+        ? "error.rollback-failed"
+        : matrix && !error
+          ? "privacy.draw"
+          : "privacy.local",
+    );
+    get("replace").setAttribute(
+      "aria-describedby",
+      issue ? "dimensions error" : "avatar-preview",
+    );
 
     const button = get<HTMLButtonElement>("draw");
+    if (matrix && error) {
+      button.setAttribute("aria-describedby", "error");
+      button.title = t(error);
+    } else {
+      button.removeAttribute("aria-describedby");
+      button.removeAttribute("title");
+    }
     button.hidden = !matrix;
     button.disabled = drawing;
     button.setAttribute("aria-disabled", String(drawing || done || failed));
     if (drawing) view.drawLabel("spinner", t("action.drawing"));
     else if (done) view.drawLabel("tick", t("applied.title"));
     else if (failed) {
-      const uncertain =
-        error === "error.rollback-failed" || error === "error.script-failed";
       view.drawLabel(
         "close",
         t(uncertain ? "action.uncertain" : "action.failed"),
@@ -128,7 +145,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     state = next;
     render();
     if (next === "unavailable") get("status").focus();
-    if (next === "error" && !matrix) get("error").focus();
+    if (next === "error" && !matrix) get("choose").focus();
   }
   function clearWorkflow() {
     clearTimeout(feedback);
@@ -176,6 +193,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   }
   async function draw() {
     if (disposed || !matrix || state !== "ready") return;
+    error = undefined;
     transition("drawing");
     const result = await editor.draw(matrix);
     if (disposed) return;
@@ -190,7 +208,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     get("draw").focus();
     feedback = setTimeout(
       () => {
-        error = undefined;
+        // Keep a failed draw description available until the next user action.
         transition("ready");
         feedback = undefined;
       },

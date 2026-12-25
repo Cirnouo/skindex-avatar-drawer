@@ -376,7 +376,7 @@ describe("popup composition", () => {
     "invalid-pixel",
     "invalid-matrix",
   ] as const)(
-    "localizes conversion %s, focuses the error and allows another selection",
+    "localizes conversion %s, focuses Choose again and associates the reason",
     async (error) => {
       const h = setup();
       await h.app.ready;
@@ -386,7 +386,10 @@ describe("popup composition", () => {
       expect(h.get("#error").textContent).toBe(
         translate("en", `error.${error}`),
       );
-      expect(document.activeElement).toBe(h.get("#error"));
+      expect(document.activeElement).toBe(h.get("#choose"));
+      expect(h.get("#choose").getAttribute("aria-describedby")).toContain(
+        "dimensions",
+      );
       expect(h.get("#error").getAttribute("role")).toBe("alert");
       expect(h.get("#draw").hidden).toBe(true);
       await h.choose();
@@ -428,6 +431,10 @@ describe("popup composition", () => {
       );
       expect(h.get("#unavailable").hidden).toBe(true);
       expect(h.editor.draw).toHaveBeenCalledOnce();
+      expect(h.get("#privacy").textContent).not.toContain(
+        "Save on the webpage",
+      );
+      expect(h.get("#draw").getAttribute("aria-describedby")).toBe("error");
       h.get<HTMLButtonElement>("#draw").click();
       expect(h.editor.draw).toHaveBeenCalledOnce();
     },
