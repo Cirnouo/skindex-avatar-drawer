@@ -12,9 +12,7 @@ Run `pnpm check:commits -- --message "feat(popup): add preview"`, `pnpm check:co
 
 `configuration.test.ts` also loads the isolated `wxt.e2e.config.ts` and proves its fixed public identity/target-host permission are rejected by the production audit, while the production configuration remains clean. `pnpm build:e2e` writes only `.output/e2e/chrome-mv3`. Run `pnpm package:build` before delivery to verify the production pair.
 
-Production maintainers own `package.ts` and `package-cli.ts`. Run `pnpm package:build` after browser tests. WXT builds and zips in a new directory under this checkout, verifies the sole pair, then replaces the current production pair. `pnpm verify:package` inspects the retained pair without claiming a fresh build. Repository checks ignore old output unless `--manifest` is requested.
-
-The verifier checks manifest policy, public assets, the root license and both referenced popup bundles. It rebuilds the exact sorted, level-9 ZIP in memory using WXT's locked deterministic encoder. Byte equality covers headers, names, multiplicity and payloads without extracting archive paths. Repacked archives are intentionally rejected. Revisit this contract and the negative fixtures in `package.test.ts` when upgrading WXT or changing the output layout.
+See the [build contract](../docs/specs/build-and-release.md) for the difference between a fresh build and inspection, the accepted inventory and the ZIP comparison. When changing `package.ts` or `package-cli.ts`, run the positive and negative cases in `package.test.ts` and build a fresh pair after browser verification. Repository checks ignore old output unless `--manifest` is requested.
 
 ## Local verification
 

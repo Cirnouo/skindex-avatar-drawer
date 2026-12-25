@@ -1,0 +1,19 @@
+# Verification policy
+
+Choose the smallest check that can expose the mistake while developing. Use [Contributing](../../.github/CONTRIBUTING.md#project-commands) for commands and [local verification](../../tooling/README.md#local-verification) for exact reruns.
+
+## Match evidence to the change
+
+| Change | Evidence |
+| --- | --- |
+| Product behavior | Observe a focused failure first. Cover pure algorithms with Vitest, visible interactions at the DOM boundary, and native decoding or extension APIs with the [Chromium fixture](../../e2e/README.md). |
+| Validator or workflow | Include valid and invalid examples. Read the actual configuration and exercise failure exits. Keep a missing service or unexecuted workflow visible in the result. |
+| Documentation or media | Check links, anchors, commands and localized controls in context. Review captures against the documented state. Use the [documentation policy](documentation.md) for language and ownership. |
+| Dependencies or packaging | Install from the frozen lockfile, review dependency audit results, exercise both browser and production outputs and confirm the [production pair](../specs/build-and-release.md). |
+
+## Check the final revision
+
+- A focused run covers only the named selection. Reject malformed filters and empty matches. Inspect the printed base, paths and reasons for `pnpm check`. An unusable baseline, shared input or unknown path requires broad coverage.
+- The [pre-push hook](quality-and-hooks.md#local-hooks) includes production checks and excludes Chromium. Use `pnpm test:full` to check formatting, lint, types, all units with coverage, the isolated browser build and suite, then a fresh verified pair. Inspect uncovered failure paths. Repeat affected checks after edits.
+- Preserve the run directory, revision, worktree fingerprint, invocation and raw reports. A failed step stops later work. Count interrupted, skipped and unexecuted steps separately. Preserve the first failure and the precise rerun scope. Rebuild the isolated browser extension if its inputs changed.
+- Record the exact tested revision, outcomes and remaining limitations in the [PR template](../../.github/PULL_REQUEST_TEMPLATE.md). Share only sanitized evidence. Local selection never reduces [PR or main CI](repository-governance.md#ci). Keep browser fixture results separate from live-site observations and release authorization.
