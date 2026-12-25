@@ -1,3 +1,9 @@
 # Workflows
 
-CI maintainers own `ci.yml`, with Commit messages, Quality, and Browser E2E jobs. This README describes the directory; workflow YAML is executed by GitHub Actions.
+CI maintainers own the following workflows.
+
+- `ci.yml` validates commit policy, quality, the browser fixture and production artifacts.
+- `codeql.yml` scans JavaScript/TypeScript and Actions on main, pull requests to main and a weekly schedule.
+- `dependencies.yml` audits all locked dependencies weekly and on request.
+
+See [quality and hooks](../../docs/policies/quality-and-hooks.md) for evidence and enforcement, and [release preparation](../../docs/policies/releases.md) for the limits of a verified build.

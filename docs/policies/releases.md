@@ -10,7 +10,7 @@ Compare the final user-visible behavior with that stable revision. For a confirm
 
 ## Inspect an existing candidate offline
 
-1. Require successful complete validation for the exact main commit and review the security checks. Identify the successful Browser E2E job, its run ID and attempt. Retrieve that attempt’s production artifact and record the **inner WXT ZIP** SHA-256 from the job output. The artifact container has a different digest. Never substitute an earlier attempt or rebuild a candidate after approval.
+1. Require successful complete validation for the exact main commit and review the security checks. Pause publication on high or critical audit findings or an unavailable audit service. Identify the successful Browser E2E job, its run ID and attempt. Take both the commit and digest from that same artifact name. Retrieve that attempt’s production artifact and record the **inner WXT ZIP** SHA-256 from the job output. The artifact container has a different digest. Never substitute an earlier attempt or rebuild a candidate after approval.
 2. In a clean checkout of the same full commit, install frozen dependencies. Put the verified `chrome-mv3/` folder and its matching versioned ZIP directly under `.output/`. Keep the ZIP unchanged. Run `pnpm release:check COMMIT ZIP_SHA256 PREVIOUS_VERSION` with the full lowercase identifiers. Supply `first` as the last argument only after confirming no stable publication exists.
 3. The command checks repository policy, version progression, clean HEAD, inventory and digest locally. It trusts the supplied evidence for publication history and provenance. It cannot establish CI success or authorize a release. Preserve the MIT license and copyright. Deliver only the approved production pair.
 
