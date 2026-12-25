@@ -18,8 +18,20 @@ Security checks run independently. [CodeQL](../../.github/workflows/codeql.yml) 
 
 Pin actions by full commit SHA. Review upstream revisions, workflow permissions and [configuration tests](../../tooling/configuration.test.ts) together on updates.
 
-GitHub Actions runs after GitHub receives a push. The local pre-push hook is the before-send check. A Ruleset can enforce required checks at merge time. CI starts after GitHub receives commits.
+GitHub Actions starts when GitHub receives a push. The local pre-push hook runs before anything is sent.
 
-## Future repository Ruleset (instructions only)
+## Main branch protection
 
-After successful real PR and main runs confirm the exact check contexts, the proposed configuration is to set the `main` Ruleset to require a PR, an up-to-date branch, linear history, and all three named status checks strictly: `Commit messages`, `Quality`, `Browser E2E`. Review additional checks separately after successful runs. Disable force pushes and branch deletion. Enable only squash merging, with the PR title as the conventional commit subject. Do not apply these settings during local implementation; changing repository settings requires an explicit owner request.
+The [main governance ruleset](https://github.com/Cirnouo/skindex-avatar-drawer/rules/30501598) requires a pull request, linear history and an up-to-date branch. It blocks force pushes and deletion of `main`. The repository and ruleset allow only **Squash and merge**. Use the conventional PR title as the subject, retaining the PR number. Each merged PR adds one commit to `main`.
+
+All five GitHub Actions checks must pass on the current revision.
+
+- `Commit messages`
+- `Quality`
+- `Browser E2E`
+- `CodeQL (javascript-typescript)`
+- `CodeQL (actions)`
+
+Code scanning also requires CodeQL results and blocks security alerts of high or critical severity. The ruleset has no bypass actors. Changing repository settings requires an explicit owner request.
+
+For stacked changes, save the original tip of the preceding branch. After its squash reaches `main` and passes CI, replay only the next topic's commits onto the updated base. Verify the resulting diff, signatures and checks again. Squashing creates a new commit, so the original signed commits remain on the task branch.
