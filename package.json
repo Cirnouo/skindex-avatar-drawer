@@ -13,6 +13,8 @@
     "build": "wxt build && pnpm check:manifest",
     "build:e2e": "wxt build --config wxt.e2e.config.ts",
     "zip": "wxt zip && pnpm check:manifest",
+    "package:build": "pnpm check:repo && node tooling/package-cli.ts --build",
+    "verify:package": "node tooling/package-cli.ts",
     "postinstall": "wxt prepare",
     "prepare": "husky",
     "format": "biome format --write .",

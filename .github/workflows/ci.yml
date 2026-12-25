@@ -73,20 +73,15 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build:e2e
       - run: xvfb-run --auto-servernum pnpm test:e2e
-      - run: pnpm build && pnpm zip
-      - run: pnpm check:manifest
-      - name: Verify extracted production ZIP
-        run: |
-          package_dir=$(mktemp -d)
-          unzip -q .output/skindex-avatar-uploader-0.1.0-chrome.zip -d "$package_dir"
-          diff -qr .output/chrome-mv3 "$package_dir"
-          node --input-type=module -e 'import { readFileSync } from "node:fs"; import { auditManifest } from "./tooling/audit.ts"; const errors = auditManifest(JSON.parse(readFileSync(process.argv[1], "utf8"))); if (errors.length) throw new Error(errors.join("\n")); console.log("Extracted production ZIP manifest verified");' "$package_dir/manifest.json"
+      - id: production
+        run: pnpm package:build
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: chrome-extension
+          name: chrome-extension-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.production.outputs.sha256 }}
           path: |
             .output/chrome-mv3/
-            .output/*.zip
+            ${{ steps.production.outputs.zip }}
+          include-hidden-files: true
           if-no-files-found: error
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: failure()

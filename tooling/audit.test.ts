@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { APP_VERSION } from "../src/shared/constants.ts";
 import {
+  auditChangelog,
   auditDocumentation,
   auditLocales,
   auditManifest,
@@ -78,8 +80,8 @@ describe("Chrome metadata locales", () => {
 });
 
 const versions = {
-  packageVersion: "0.1.0",
-  manifestVersion: "0.1.0",
+  packageVersion: APP_VERSION,
+  manifestVersion: APP_VERSION,
   node: "24.21.0",
   pnpm: "pnpm@12.4.2",
   mise: '[tools]\nnode = "24.21.0"\npnpm = "12.4.2"\n',
@@ -88,7 +90,7 @@ describe("version consistency", () => {
   it("accepts matching exact pins", () =>
     expect(auditVersions(versions)).toEqual([]));
   it.each([
-    { manifestVersion: "0.2.0" },
+    { manifestVersion: "invalid" },
     { node: "24" },
     { pnpm: "pnpm@12" },
     { mise: '[tools]\nnode = "24"\npnpm = "12.4.2"' },
@@ -99,7 +101,7 @@ describe("version consistency", () => {
 
 const productionManifest = {
   manifest_version: 3,
-  version: "0.1.0",
+  version: APP_VERSION,
   minimum_chrome_version: "148",
   name: "__MSG_extensionName__",
   description: "__MSG_extensionDescription__",
@@ -119,6 +121,7 @@ describe("production manifest policy", () => {
   it.each([
     { permissions: ["activeTab", "scripting", "storage", "tabs"] },
     { permissions: ["activeTab", "storage"] },
+    { permissions: ["activeTab,scripting,storage"] },
     { permissions: ["activeTab", "scripting", "storage", "storage"] },
     { host_permissions: [] },
     { content_scripts: [] },
@@ -129,7 +132,7 @@ describe("production manifest policy", () => {
     { key: "test-only-key" },
     { manifest_version: 2 },
     { minimum_chrome_version: "147" },
-    { version: "0.2.0" },
+    { version: "invalid" },
     { name: "Unlocalized" },
     { default_locale: "zh_CN" },
     { action: { default_popup: "popup.html" } },
@@ -137,6 +140,28 @@ describe("production manifest policy", () => {
   ])("rejects production policy drift %j", (change) =>
     expect(
       auditManifest({ ...productionManifest, ...change }).length,
+    ).toBeGreaterThan(0),
+  );
+});
+
+describe("release history", () => {
+  const heading = "## [1.2.3] - 2027-03-02";
+  it("accepts a new dated release above preserved history", () =>
+    expect(
+      auditChangelog(
+        ["## [Unreleased]", heading, "## [0.1.0] - 2026-09-15"].join("\n"),
+        "1.2.3",
+      ),
+    ).toEqual([]));
+  it.each([
+    "",
+    heading + "\n" + heading,
+    "note " + heading,
+    heading.replace("03-02", "02-30"),
+    "## [1.2.4] - 2027-03-04\n" + heading,
+  ])("rejects stale or invalid %s", (value) =>
+    expect(
+      auditChangelog("## [Unreleased]\n" + value, "1.2.3").length,
     ).toBeGreaterThan(0),
   );
 });

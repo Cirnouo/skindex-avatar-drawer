@@ -71,12 +71,47 @@ export function auditVersions(versions: {
   return errors;
 }
 
+export function auditChangelog(markdown: string, version: string): string[] {
+  const headings = markdown
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith("## "));
+  const seen = new Set<string>();
+  if (
+    headings.shift() !== "## [Unreleased]" ||
+    !headings[0]?.startsWith(`## [${version}] - `)
+  )
+    return [
+      "Changelog must start with Unreleased and the current dated version",
+    ];
+  for (const line of headings) {
+    const match =
+      /^## \[((?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2})\] - (\d{4}-\d{2}-\d{2})$/.exec(
+        line,
+      );
+    const release = match?.[1],
+      date = match?.[2];
+    if (
+      !release ||
+      seen.has(release) ||
+      !date ||
+      !Number.isFinite(Date.parse(date)) ||
+      new Date(date).toISOString().slice(0, 10) !== date
+    )
+      return [`Invalid or duplicate release heading: ${line}`];
+    seen.add(release);
+  }
+  return [];
+}
+
 export function auditManifest(manifest: Record<string, unknown>): string[] {
   const errors: string[] = [];
   const permissions = manifest.permissions;
   if (
     !Array.isArray(permissions) ||
-    [...permissions].sort().join() !== "activeTab,scripting,storage"
+    permissions.length !== 3 ||
+    !["activeTab", "scripting", "storage"].every((permission) =>
+      permissions.includes(permission),
+    )
   )
     errors.push(
       "Production permissions must be exactly activeTab, scripting, storage",

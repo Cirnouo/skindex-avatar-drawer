@@ -93,3 +93,39 @@ describe("parsed build and quality configuration", () => {
     expect(playwright.testDir).toBe("./e2e");
   });
 });
+
+describe("workflow enforcement", () => {
+  const ci = parse(readFileSync(".github/workflows/ci.yml", "utf8"));
+  type Step = {
+    name?: string;
+    id?: string;
+    uses?: string;
+    run?: string;
+    if?: string;
+    with?: Record<string, string>;
+    "continue-on-error"?: boolean;
+  };
+  it("uploads only the verified pair from the hidden production directory", () => {
+    const uploads = (job: string): Step[] =>
+      ci.jobs[job].steps.filter((s: Step) =>
+        s.uses?.startsWith("actions/upload-artifact@"),
+      );
+    const delivery = uploads("browser").find((s) => !s.if);
+    expect(uploads("browser")).toHaveLength(2);
+    expect(delivery?.with?.path?.trim().split("\n")).toEqual([
+      ".output/chrome-mv3/",
+      "${{ steps.production.outputs.zip }}",
+    ]);
+    expect(delivery?.with?.name).toContain(
+      "${{ steps.production.outputs.sha256 }}",
+    );
+    expect(delivery?.with?.["include-hidden-files"]).toBe(true);
+    expect(delivery?.with?.["if-no-files-found"]).toBe("error");
+    const steps: Step[] = ci.jobs.browser.steps;
+    const verified = steps.findIndex(
+      (s) => s.id === "production" && s.run === "pnpm package:build",
+    );
+    expect(verified).toBeGreaterThan(0);
+    expect(steps[verified + 1]).toBe(delivery);
+  });
+});
