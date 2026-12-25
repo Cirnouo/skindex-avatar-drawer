@@ -59,7 +59,9 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     root.dataset.state = state;
     root.setAttribute("aria-busy", String(busy()));
     document.documentElement.lang = locale;
-    document.title = t("app.title");
+    const title = t("app.title");
+    document.title = locale === "ru" ? `${title} Skindex` : `Skindex ${title}`;
+    get("heading").setAttribute("aria-label", document.title);
     document.documentElement.dataset.theme = theme?.getTheme() ?? "light";
     view.localize(locale);
     const locked = state === "unavailable" || state === "checking-page";

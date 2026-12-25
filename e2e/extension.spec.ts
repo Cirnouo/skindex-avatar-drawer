@@ -733,20 +733,51 @@ for (const locale of ["zh-CN", "en", "ja", "ko", "ru"] as const) {
         (await h.popup.locator(selector).boundingBox())?.y;
       const first = await top("#choose");
       await expect(h.popup.locator("html")).toHaveAttribute("lang", locale);
+      await expect(h.popup.locator("body")).toHaveCSS(
+        "background-color",
+        "rgb(36, 39, 42)",
+      );
+      await expect(app.locator("header")).toHaveCSS(
+        "background-color",
+        "rgb(77, 178, 209)",
+      );
+      await expect(app.locator("header .sky")).toBeVisible();
       await expect(h.popup.locator("#choose")).toHaveCSS(
         "background-color",
-        "rgb(255, 162, 101)",
+        "rgb(233, 78, 27)",
       );
       await app.screenshot({
         path: test.info().outputPath(`home-${locale}.png`),
       });
+      await h.popup.setViewportSize({ width: 320, height: 532 });
+      await expect(app.locator("h1 .wordmark")).toBeVisible();
+      await expect(app.locator("h1")).toHaveAccessibleName(/Skindex/);
+      expect(
+        await app.locator("h1 span").evaluate((label) => {
+          const controls = document.querySelector(".control");
+          const bounds = label.getBoundingClientRect();
+          return (
+            controls &&
+            bounds.height <= 24 &&
+            bounds.right <= controls.getBoundingClientRect().left
+          );
+        }),
+      ).toBe(true);
+      await app.screenshot({
+        path: test.info().outputPath(`compact-${locale}.png`),
+      });
+      await h.popup.setViewportSize({ width: 396, height: 600 });
       await h.popup.locator("#skin-file").setInputFiles(skin);
       await expect(app).toHaveAttribute("data-state", "ready");
       expect(await top("#draw")).toBe(first);
       await h.popup.locator("#theme").selectOption("light");
+      await expect(h.popup.locator("body")).toHaveCSS(
+        "background-color",
+        "rgb(244, 247, 248)",
+      );
       await expect(h.popup.locator("#draw")).toHaveCSS(
         "background-color",
-        "rgb(246, 144, 77)",
+        "rgb(233, 78, 27)",
       );
       await h.popup
         .locator("#skin-file")
