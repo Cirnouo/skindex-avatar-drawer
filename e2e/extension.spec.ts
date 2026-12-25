@@ -65,9 +65,14 @@ async function launch(
   const context = await chromium.launchPersistentContext("", {
     channel: "chromium",
     headless: true,
+    offline: true,
     args: [
       `--disable-extensions-except=${extensionPath}`,
       `--load-extension=${extensionPath}`,
+      // Browser-created tabs may start a request before Playwright attaches.
+      "--host-resolver-rules=MAP * ~NOTFOUND",
+      "--disable-background-networking",
+      "--proxy-server=http://127.0.0.1:1",
     ],
     locale: options.language ?? "en-US",
     colorScheme: options.theme ?? "light",
@@ -372,15 +377,46 @@ test("non-target popup centers a blocking overlay and opens only the foreground 
       path: testInfo.outputPath("unavailable-zh-dark.png"),
     });
     expect(await centered()).toBe(true);
+    // Capture the production request at the browser API, but never let the
+    // first document of a new tab be a live URL. Bind routing before loading
+    // the synthetic editor. No test code is bundled with the extension.
+    const launches = await h.popup.evaluateHandle(() => {
+      type Request = { url: string; active: boolean };
+      const { tabs } = (
+        globalThis as unknown as {
+          chrome: {
+            tabs: {
+              create(options: Request): Promise<{ active: boolean }>;
+            };
+          };
+        }
+      ).chrome;
+      const create = tabs.create.bind(tabs);
+      const calls: Request[] = [];
+      const isolated = (options: Request) => {
+        calls.push({ ...options });
+        return create({ url: "about:blank", active: options.active });
+      };
+      tabs.create = isolated;
+      if (tabs.create !== isolated)
+        throw new Error("Cannot isolate new tab navigation");
+      return calls;
+    });
     const next = h.context.waitForEvent("page");
     await h.popup.locator("#target-address").click();
     const tab = await next;
-    await tab.waitForURL(TARGET_URL);
+    await tab.waitForURL("about:blank");
+    expect(await launches.jsonValue()).toEqual([
+      { url: TARGET_URL, active: true },
+    ]);
+    await launches.dispose();
     expect(h.context.pages()).toHaveLength(pages + 1);
     expect(h.target.url()).toBe("https://example.test/");
     await expect
       .poll(() => tab.evaluate(() => document.visibilityState))
       .toBe("visible");
+    await tab.goto(TARGET_URL);
+    await expect(tab.locator("#avatarCanvas")).toBeAttached();
     await h.popup.reload();
     await expect(h.popup.locator("#app")).toHaveAttribute(
       "data-state",
