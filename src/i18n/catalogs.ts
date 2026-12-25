@@ -40,10 +40,8 @@ export type MessageKey =
   | "page.missing"
   | "privacy.draw"
   | "privacy.local"
-  | "theme.auto"
-  | "theme.dark"
-  | "theme.label"
-  | "theme.light";
+  | "theme.switchTo.dark"
+  | "theme.switchTo.light";
 export type Catalog = Readonly<Record<MessageKey, string>>;
 
 export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
@@ -83,10 +81,8 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.missing": "Editor not detected. Check the active tab.",
     "privacy.draw": "Processed locally. Save on the webpage.",
     "privacy.local": "Your file stays on this device.",
-    "theme.auto": "System default",
-    "theme.dark": "Dark",
-    "theme.label": "Theme",
-    "theme.light": "Light",
+    "theme.switchTo.dark": "Switch to dark mode",
+    "theme.switchTo.light": "Switch to light mode",
     "state.checking-page": "Checking the active page…",
     "state.unavailable": "Open the Avatar Maker first",
     "state.empty": "Choose a skin to get started.",
@@ -158,10 +154,8 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.missing": "仍未检测到头像编辑器，请检查当前页面。",
     "privacy.draw": "图片仅在本地处理，请在网页上保存",
     "privacy.local": "仅在本地处理，不上传或保存图片",
-    "theme.auto": "跟随系统",
-    "theme.dark": "深色",
-    "theme.label": "主题",
-    "theme.light": "浅色",
+    "theme.switchTo.dark": "切换到深色",
+    "theme.switchTo.light": "切换到浅色",
     "state.checking-page": "正在检查当前页面…",
     "state.unavailable": "请先打开头像编辑器",
     "state.empty": "选择一个皮肤文件以开始。",
@@ -228,10 +222,8 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.missing": "エディターが見つかりません。タブを確認してください。",
     "privacy.draw": "端末内で処理。保存はウェブページで。",
     "privacy.local": "端末内で処理し、送信も保存もしません",
-    "theme.auto": "システム設定に従う",
-    "theme.dark": "ダーク",
-    "theme.label": "テーマ",
-    "theme.light": "ライト",
+    "theme.switchTo.dark": "ダークテーマに切り替え",
+    "theme.switchTo.light": "ライトテーマに切り替え",
     "state.checking-page": "ページを確認中…",
     "state.unavailable": "アバターエディターを開いてください",
     "state.empty": "スキンを選択してください。",
@@ -298,10 +290,8 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.missing": "편집기를 찾지 못했습니다. 현재 탭을 확인하세요.",
     "privacy.draw": "기기에서만 처리됩니다. 웹페이지에서 저장하세요.",
     "privacy.local": "기기에서만 처리하며 업로드하거나 저장하지 않습니다",
-    "theme.auto": "시스템 설정 따르기",
-    "theme.dark": "다크",
-    "theme.label": "테마",
-    "theme.light": "라이트",
+    "theme.switchTo.dark": "어두운 테마로 전환",
+    "theme.switchTo.light": "밝은 테마로 전환",
     "state.checking-page": "페이지 확인 중…",
     "state.unavailable": "아바타 편집기를 열어 주세요",
     "state.empty": "스킨을 선택하세요.",
@@ -370,10 +360,8 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.missing": "Редактор не найден. Проверьте текущую вкладку.",
     "privacy.draw": "Обработка на устройстве. Сохраните на сайте.",
     "privacy.local": "Без отправки и сохранения файла",
-    "theme.auto": "Как в системе",
-    "theme.dark": "Тёмная",
-    "theme.label": "Тема",
-    "theme.light": "Светлая",
+    "theme.switchTo.dark": "Переключить на тёмную тему",
+    "theme.switchTo.light": "Переключить на светлую тему",
     "state.checking-page": "Проверка страницы…",
     "state.unavailable": "Откройте редактор аватаров",
     "state.empty": "Выберите скин.",

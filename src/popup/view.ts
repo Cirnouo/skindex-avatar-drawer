@@ -29,14 +29,9 @@ export function createView(root: HTMLElement) {
         <img class="wordmark" alt="" aria-hidden="true" src="${wordmark}">
         ${text("app.title")}
       </h1>
-      <div class="control">
-        <span id="theme-symbol" aria-hidden="true">${icon("moon")}</span>
-        <select id="theme" ${label("theme.label")} disabled>
-          <option value="auto" data-text="theme.auto"></option>
-          <option value="light" data-text="theme.light"></option>
-          <option value="dark" data-text="theme.dark"></option>
-        </select>
-      </div>
+      <button type="button" id="theme" class="control" disabled>
+        <span id="theme-symbol" aria-hidden="true"></span>
+      </button>
       <div class="control">
         <span id="language-symbol" aria-hidden="true">${icon("globe")}</span>
         <select id="language" ${label("language.label")} disabled>
@@ -103,7 +98,7 @@ export function createView(root: HTMLElement) {
   return {
     get,
     appearance(language: LanguagePreference, theme: ResolvedTheme) {
-      get("theme-symbol").innerHTML = icon(theme === "dark" ? "sun" : "moon");
+      get("theme-symbol").innerHTML = icon(theme === "dark" ? "moon" : "sun");
       get("language-symbol").innerHTML =
         language === "auto" ? icon("globe") : flag(language);
     },

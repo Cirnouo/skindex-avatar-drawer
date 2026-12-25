@@ -23,8 +23,8 @@
 
 ## Preferences and language
 
-- **Language preference** — `auto`, `en` or `zh-CN`.
-- **Theme preference** — `auto`, `light` or `dark`.
+- **Language preference** — `auto`, `en`, `zh-CN`, `ja`, `ko` or `ru`.
+- **Theme preference** — `light` or `dark`.
 - **Session choice** — A preference applied in memory for the current popup.
 - **Sync warning** — A persistence problem that leaves the session choice active.
 - **Runtime catalog** — The complete typed set of popup strings for one language.

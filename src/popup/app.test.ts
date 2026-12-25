@@ -5,7 +5,6 @@ import {
   createPreferenceStore,
   type SyncStorage,
 } from "../preferences/store.ts";
-import type { ThemeChange } from "../preferences/theme.ts";
 import { TARGET_URL } from "../shared/constants.ts";
 import type {
   AppErrorCode,
@@ -115,22 +114,8 @@ function setup(
       .fn<(matrix: unknown) => Promise<EditorOperation<EditorDrawResult>>>()
       .mockResolvedValue({ ok: true, value: { status: "applied" } }),
   };
-  const mediaListeners = new Set<(event: ThemeChange) => void>();
-  const media = {
-    matches: false,
-    addEventListener: (
-      _type: "change",
-      listener: (event: ThemeChange) => void,
-    ) => {
-      mediaListeners.add(listener);
-    },
-    removeEventListener: (
-      _type: "change",
-      listener: (event: ThemeChange) => void,
-    ) => {
-      mediaListeners.delete(listener);
-    },
-  };
+  const media = { matches: false };
+  const matchMedia = vi.fn(() => media);
   const openEditor = vi.fn(async () => {});
   const app = mountPopup(root, {
     openEditor,
@@ -138,7 +123,7 @@ function setup(
     convert,
     editor,
     getBrowserLanguage: () => options.browserLanguage ?? "en-US",
-    matchMedia: () => media,
+    matchMedia,
   });
   cleanups.push(app.dispose);
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => {
@@ -164,7 +149,7 @@ function setup(
     convert,
     editor,
     media,
-    mediaListeners,
+    matchMedia,
     nativeContext,
     canvasBoundary,
     rasterWrites,
@@ -192,7 +177,9 @@ describe("popup composition", () => {
     expect(h.get("h2").textContent).toBe("Draw a Skindex avatar");
     expect(h.root.querySelectorAll(".trio svg")).toHaveLength(3);
     expect(h.get<HTMLSelectElement>("#language").options.length).toBe(6);
-    expect(h.get<HTMLSelectElement>("#theme").value).toBe("auto");
+    expect(h.get("button#theme").getAttribute("aria-label")).toBe(
+      translate("en", "theme.switchTo.dark"),
+    );
     await h.choose();
     const input = h.get<HTMLInputElement>("#skin-file");
     const picker = vi.spyOn(input, "click");
@@ -574,13 +561,12 @@ describe("popup composition", () => {
       }
 
       const language = h.get<HTMLSelectElement>("#language");
-      const theme = h.get<HTMLSelectElement>("#theme");
+      const theme = h.get<HTMLButtonElement>("#theme");
       expect(language.disabled).toBe(false);
       expect(theme.disabled).toBe(false);
       language.value = "zh-CN";
       language.dispatchEvent(new Event("change"));
-      theme.value = "dark";
-      theme.dispatchEvent(new Event("change"));
+      theme.click();
       expect(document.documentElement.lang).toBe("zh-CN");
       expect(document.documentElement.dataset.theme).toBe("dark");
       expect(h.get("#unavailable").textContent).toContain(
@@ -623,9 +609,8 @@ describe("popup composition", () => {
       select.dispatchEvent(new Event("change"));
       expect(document.documentElement.lang).toBe(select.value);
       expect(document.activeElement).toBe(select);
-      const theme = h.get<HTMLSelectElement>("#theme");
-      theme.value = "light";
-      theme.dispatchEvent(new Event("change"));
+      const theme = h.get<HTMLButtonElement>("#theme");
+      theme.click();
       expect(document.documentElement.dataset.theme).toBe("light");
       expect(h.get("#status").textContent).toContain(
         translate(select.value as "en" | "zh-CN", "state.empty"),
@@ -658,14 +643,35 @@ describe("popup composition", () => {
       expect(h.root.textContent).not.toContain("private error");
     },
   );
-  it("follows OS appearance in auto and removes media and preference subscriptions on teardown", async () => {
-    const h = setup();
+  it("labels the theme button and tooltip with only the next action", async () => {
+    const h = setup({ browserLanguage: "zh-CN", stored: { theme: "light" } });
     await h.app.ready;
+    const button = h.get<HTMLButtonElement>("button#theme");
+    expect(button.title).toBe("切换到深色");
+    expect(button.getAttribute("aria-label")).toBe(button.title);
+    button.click();
+    expect(button.title).toBe("切换到浅色");
+    expect(button.getAttribute("aria-label")).toBe(button.title);
+    await h.preferences.setLanguage("en");
+    expect(button.title).toBe("Switch to light mode");
+  });
+  it("shows the current theme, switches in one click and stops on teardown", async () => {
+    const h = setup({ stored: { theme: "auto" } });
+    await h.app.ready;
+    const button = h.get<HTMLButtonElement>("button#theme");
+    expect(h.root.querySelector("select#theme")).toBeNull();
+    expect(h.get("#theme-symbol svg circle")).toBeTruthy();
     h.media.matches = true;
-    for (const listener of h.mediaListeners) listener({ matches: true });
+    await h.preferences.setLanguage("zh-CN");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(h.matchMedia).toHaveBeenCalledOnce();
+    button.click();
     expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(h.root.querySelector("#theme-symbol svg circle")).toBeNull();
+    expect(button.getAttribute("aria-label")).toBe(
+      translate("zh-CN", "theme.switchTo.light"),
+    );
     h.app.dispose();
-    expect(h.mediaListeners.size).toBe(0);
     await h.preferences.setTheme("light");
     expect(document.documentElement.dataset.theme).toBe("dark");
     const drag = new DragEvent("dragover", { cancelable: true });
@@ -692,7 +698,7 @@ describe("popup composition", () => {
     loading.resolve({ language: "zh-CN", theme: "dark" });
     await h.app.ready;
     expect(h.root.dataset.state).toBe("checking-page");
-    expect(h.mediaListeners.size).toBe(0);
+    expect(h.matchMedia).not.toHaveBeenCalled();
     expect(h.editor.checkTarget).not.toHaveBeenCalled();
   });
   it("ignores decode completion after teardown instead of showing a stale preview", async () => {

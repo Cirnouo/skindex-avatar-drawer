@@ -2,12 +2,13 @@ import { LOCALES, STORAGE_KEYS } from "../shared/constants.ts";
 import type {
   AppErrorCode,
   LanguagePreference,
-  ThemePreference,
+  ResolvedTheme,
 } from "../shared/types.ts";
+import { type MatchMedia, readSystemTheme } from "./theme.ts";
 
 export interface Preferences {
   readonly language: LanguagePreference;
-  readonly theme: ThemePreference;
+  readonly theme: ResolvedTheme;
 }
 export interface SyncStorage {
   get(keys: string[]): Promise<Record<string, unknown>>;
@@ -22,17 +23,18 @@ export interface StorageResult {
 }
 export interface PreferenceStore {
   getSnapshot(): Preferences;
-  load(): Promise<StorageResult>;
+  load(matchMedia?: MatchMedia): Promise<StorageResult>;
   setLanguage(value: LanguagePreference): Promise<StorageResult>;
-  setTheme(value: ThemePreference): Promise<StorageResult>;
+  setTheme(value: ResolvedTheme): Promise<StorageResult>;
   subscribe(listener: (preferences: Preferences) => void): () => void;
 }
 export function createPreferenceStore(storage: SyncStorage): PreferenceStore {
   let snapshot: Preferences = Object.freeze({
     language: "auto",
-    theme: "auto",
+    theme: "light",
   });
   let generation = 0;
+  let readFailed = false;
   let pending: Promise<StorageResult> = Promise.resolve({ warning: null });
   const listeners = new Set<(preferences: Preferences) => void>();
 
@@ -41,16 +43,25 @@ export function createPreferenceStore(storage: SyncStorage): PreferenceStore {
     for (const listener of listeners) listener(snapshot);
   }
 
-  function save(value: Preferences): Promise<StorageResult> {
+  function save(
+    value: Preferences,
+    changed: keyof Preferences,
+  ): Promise<StorageResult> {
     generation++;
     apply(value);
+    // After a failed read the other field may only be a temporary fallback.
+    if (readFailed) return persist({ [STORAGE_KEYS[changed]]: value[changed] });
+    return persist({
+      [STORAGE_KEYS.language]: value.language,
+      [STORAGE_KEYS.theme]: value.theme,
+    });
+  }
+
+  function persist(values: Record<string, unknown>): Promise<StorageResult> {
     // Serialize writes so an older request cannot persist after a newer choice.
     pending = pending.then(async () => {
       try {
-        await storage.set({
-          [STORAGE_KEYS.language]: value.language,
-          [STORAGE_KEYS.theme]: value.theme,
-        });
+        await storage.set(values);
         return { warning: null };
       } catch {
         return { warning: "storage-write-failed" };
@@ -61,7 +72,7 @@ export function createPreferenceStore(storage: SyncStorage): PreferenceStore {
 
   return {
     getSnapshot: () => snapshot,
-    async load() {
+    async load(matchMedia) {
       const loadingGeneration = ++generation;
       try {
         const values = await storage.get([
@@ -69,20 +80,27 @@ export function createPreferenceStore(storage: SyncStorage): PreferenceStore {
           STORAGE_KEYS.theme,
         ]);
         if (generation === loadingGeneration) {
+          readFailed = false;
           const language = values[STORAGE_KEYS.language];
-          const theme = values[STORAGE_KEYS.theme];
+          const stored = values[STORAGE_KEYS.theme];
+          const saved = stored === "light" || stored === "dark";
+          const theme = saved ? stored : readSystemTheme(matchMedia);
           apply({
             language: LOCALES.find((key) => key === language) ?? "auto",
-            theme: theme === "light" || theme === "dark" ? theme : "auto",
+            theme,
           });
+          // Migrate missing, invalid and legacy auto values without touching language.
+          if (!saved && generation === loadingGeneration)
+            return persist({ [STORAGE_KEYS.theme]: theme });
         }
         return { warning: null };
       } catch {
+        if (generation === loadingGeneration) readFailed = true;
         return { warning: "storage-read-failed" };
       }
     },
-    setLanguage: (language) => save({ ...snapshot, language }),
-    setTheme: (theme) => save({ ...snapshot, theme }),
+    setLanguage: (language) => save({ ...snapshot, language }, "language"),
+    setTheme: (theme) => save({ ...snapshot, theme }, "theme"),
     subscribe(listener) {
       listeners.add(listener);
       return () => {
