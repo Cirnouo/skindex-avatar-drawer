@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
+import englishMetadata from "../../public/_locales/en/messages.json";
 import { APP_ERROR_CODES } from "../shared/constants.ts";
 import type { PopupState } from "../shared/types.ts";
 import { catalogs, type MessageKey, translate } from "./catalogs.ts";
@@ -107,6 +108,12 @@ describe("complete runtime catalogs", () => {
       }
     }
   });
+  it("names Avatar Drawer consistently in English in Chrome and the popup", () => {
+    expect(englishMetadata.extensionName.message).toBe("Skindex Avatar Drawer");
+    expect(englishMetadata.actionTitle.message).toBe("Open Avatar Drawer");
+    expect(translate("en", "app.title")).toBe("Avatar Drawer");
+  });
+
   it("keeps Chrome metadata to exactly the three nonempty packaging keys", () => {
     for (const locale of ["en", "zh_CN", "ja", "ko", "ru"]) {
       const messages: Record<string, { message: string }> = JSON.parse(

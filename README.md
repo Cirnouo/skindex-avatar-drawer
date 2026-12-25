@@ -1,4 +1,4 @@
-# Skindex Avatar Uploader
+# Skindex Avatar Drawer
 
 **English** · [简体中文](docs/README.zh-CN.md) · [User guide](docs/user-guide/README.md) · [Support](.github/SUPPORT.md)
 

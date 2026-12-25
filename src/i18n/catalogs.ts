@@ -58,7 +58,7 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "action.failed": "Draw failed",
     "action.uncertain": "Check canvas",
     "app.subtitle": "Draw a Skindex avatar",
-    "app.title": "Avatar Uploader",
+    "app.title": "Avatar Drawer",
     "applied.manualSave":
       "Your avatar is on the webpage canvas. Click Save on the webpage when you are ready to save it.",
     "applied.title": "Drawn",

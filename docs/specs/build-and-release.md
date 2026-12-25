@@ -15,7 +15,7 @@ The baseline is the current [package scripts and pins](../../package.json), [pro
 
 ## What makes a valid pair
 
-[The packaging adapter](../../tooling/package-cli.ts) runs WXT in a new directory inside this worktree. [The verifier](../../tooling/package.ts) requires exactly `chrome-mv3/` and `skindex-avatar-uploader-<version>-chrome.zip` in that staging directory. It verifies them before moving the pair into place. On promotion failure it attempts to restore the previous pair. Preserve staging data for recovery if that restoration fails.
+[The packaging adapter](../../tooling/package-cli.ts) runs WXT in a new directory inside this worktree. [The verifier](../../tooling/package.ts) requires exactly `chrome-mv3/` and `skindex-avatar-drawer-<version>-chrome.zip` in that staging directory. It verifies them before moving the pair into place. On promotion failure it attempts to restore the previous pair. Preserve staging data for recovery if that restoration fails.
 
 - The [manifest audit](../../tooling/audit.ts) checks Chrome MV3, minimum version 148, version, popup, icon paths, localized metadata and [capability limits](../policies/security-and-privacy.md).
 - The root license, original SVG, four PNG icons and five Chrome locale catalogs must match their sources byte for byte. The popup HTML must reference one matching script and stylesheet. Those files, HTML and manifest complete the inventory. Keep documentation outside `public/` because WXT copies its contents into the extension.

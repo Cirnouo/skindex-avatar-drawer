@@ -8,7 +8,7 @@ Use Chrome 148 or newer. Follow [Install in Chrome](../../README.md#install-in-c
 
 ## Preview the face
 
-1. Open [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/) yourself. Wait for the editor, then open **Avatar Uploader** from the toolbar. On other pages, click the editor link to switch to a new tab. Your original tab stays open. Click the fox again on the new tab. **Retry** only checks the current tab.
+1. Open [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/) yourself. Wait for the editor, then open **Avatar Drawer** from the toolbar. On other pages, click the editor link to switch to a new tab. Your original tab stays open. Click the fox again on the new tab. **Retry** only checks the current tab.
 2. Click **Choose skin**, drop a single file, or focus the picker and press Enter or Space. Use a static 64×64 Minecraft skin no larger than 5 MiB. Animation and older 64×32 skins are unsupported.
 3. Check the 8×8 face. The preview combines the base and overlay and shows a checkerboard through transparent areas. The extension checks file constraints and reads the two face regions. It cannot tell whether the rest of the image follows the Minecraft skin layout.
 

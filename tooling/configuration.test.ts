@@ -8,6 +8,7 @@ import playwright from "../playwright.config.ts";
 import wxt, { extensionManifest } from "../wxt.config.ts";
 import e2e, { e2eManifest } from "../wxt.e2e.config.ts";
 import { auditLocales, auditManifest, auditVersions } from "./audit.ts";
+import { zipName } from "./package.ts";
 
 describe("parsed build and quality configuration", () => {
   it("parses the three-job CI graph with frozen installs and full history", () => {
@@ -63,6 +64,10 @@ describe("parsed build and quality configuration", () => {
     ]);
     expect(extensionManifest).not.toHaveProperty("host_permissions");
     expect(extensionManifest).not.toHaveProperty("key");
+  });
+  it("uses the Drawer package name for the production archive", () => {
+    expect(pkg.name).toBe("skindex-avatar-drawer");
+    expect(zipName).toBe(`${pkg.name}-${pkg.version}-chrome.zip`);
   });
   it("keeps package, manifest, and mise pins in agreement", () => {
     expect(

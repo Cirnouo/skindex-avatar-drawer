@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { APP_VERSION } from "../src/shared/constants.ts";
 import { auditManifest, metadataLocales } from "./audit.ts";
 
-export const zipName = `skindex-avatar-uploader-${APP_VERSION}-chrome.zip`;
+export const zipName = `skindex-avatar-drawer-${APP_VERSION}-chrome.zip`;
 const directory = "chrome-mv3";
 
 // Compare the entire deterministic WXT encoding. Never extract untrusted paths.
