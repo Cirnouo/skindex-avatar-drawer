@@ -1,59 +1,36 @@
 # Skindex Avatar Uploader
 
-A small Chrome extension for previewing the head from a 64×64 Minecraft PNG skin and drawing it in the [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/).
+**English** · [简体中文](docs/README.zh-CN.md) · [User guide](docs/user-guide/README.md) · [Support](.github/SUPPORT.md)
 
-Choose a local skin, inspect its 8×8 head preview, and explicitly draw it on the page. Drawing and saving are separate choices: the extension never presses Save or uploads your avatar.
+Preview the face from a Minecraft skin in Chrome, then draw it in [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/). **Your PNG stays on your device.** You choose when to draw and whether to save on the website.
 
 ## Install in Chrome
 
-Use Chrome **148 or newer**. Extract the supplied Chrome ZIP to a folder you will keep, or use the supplied unpacked `chrome-mv3` folder.
-
-1. Open Chrome's Extensions page (`chrome://extensions`).
-2. Enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`.
-3. Pin **Avatar Uploader** from Chrome's extensions menu for easy access.
-
-Keep the folder in place. After replacing an installed version, use **Reload** on its Extensions card. This is an unpacked installation; no Chrome Web Store publication is implied.
+Use **Chrome 148 or newer**. Extract the supplied Chrome ZIP into a folder you can keep, or use the unpacked `chrome-mv3` directory. Open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked** and choose the folder containing `manifest.json`. Pin the extension for easy access.
 
 ## Draw your avatar
 
-1. Open exactly [https://www.minecraftskins.com/avatar-maker/](https://www.minecraftskins.com/avatar-maker/). The extension works only on this HTTPS host and page.
-2. Click the extension's toolbar icon. Choose or drop **one static 64×64 PNG skin, at most 5 MiB**. The picker also works with Enter or Space. Legacy 64×32 skins, animated PNGs, and other dimensions are unsupported.
-3. Review the enlarged **8×8 preview**. It combines the base front of the head with the head overlay and preserves transparency; the checkerboard shows transparent pixels. Choosing a file changes only this preview.
-4. Choose **Draw on canvas** (or **绘制到画布**). The extension updates the webpage's avatar canvas and edit history, and keeps the popup open with a confirmation.
-5. Inspect the result. **Click the webpage's own Save button yourself when you want to save/upload it.** Closing the popup does not save it. Any account or saving requirements belong to the webpage.
+1. Open [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/) and click the extension’s toolbar icon.
+2. Choose or drop **one static 64×64 PNG skin up to 5 MiB**. Check the enlarged 8×8 preview. It combines the face and overlay. The checkerboard shows transparent pixels.
+3. Choose **Draw on canvas** to update the editor and its history. Inspect the result on the page.
+4. Only if you want to save or upload the result, click the website’s own **Save** button. The extension never clicks it.
 
-You can choose the same file again or select another skin. On other pages the popup shows the supported address and settings; copy the address or open the page yourself. Clicking the displayed address does not navigate for you.
+[See the illustrated walkthrough](docs/user-guide/README.md#preview-the-face) for keyboard controls, changing skins and recovery.
 
 ## Language and appearance
 
-Open **Settings / 设置** for English, Simplified Chinese, or automatic browser language. Auto supports Simplified Chinese browser locales and otherwise falls back to English. Choose light, dark, or automatic system appearance; automatic appearance follows system changes while the popup is open. Changes take effect immediately.
-
-Only these two preferences are saved using Chrome sync storage. If storage is unavailable, the popup shows a localized warning and retains your choice for the current session.
+Open **Settings** to switch between English, Simplified Chinese and automatic browser language. Choose light, dark or automatic system appearance. Changes apply immediately.
 
 ## Privacy and permissions
 
-Skin processing stays in your browser. The extension does not upload, persist, or export skin images; it makes no network requests and has no analytics, telemetry, remote images, or external fonts. Chrome may sync language/theme preferences through its own storage service.
-
-Its three permissions are:
-
-- `activeTab`: inspect the active page after your toolbar interaction.
-- `scripting`: draw only when you explicitly request it on the supported page.
-- `storage`: remember language and theme choices.
-
-There is no background worker, automatic content script, persistent website access, or public extension resource. Your separate click on the webpage's Save button is governed by Skindex's own behavior and privacy policy.
+Chrome grants `activeTab` for temporary access after you click the toolbar icon, `scripting` for the draw operation and `storage` for language and theme. Chrome may sync those two settings. The extension makes no network requests, collects no analytics and never stores or uploads the image. The website handles its own Save action.
 
 ## If something goes wrong
 
-- **Choose a PNG / 请选择 PNG:** use a real static PNG, not a renamed JPEG. Check the exact dimensions and 5 MiB limit.
-- **PNG could not be read / 无法读取此 PNG:** the file may be corrupt or animated, or your browser may lack the required decoder precision. Try another skin and an up-to-date supported Chrome version.
-- **Active tab or editor unavailable / 无法访问当前标签页或连接编辑器:** reopen the popup from its toolbar icon on the supported page and wait for the editor to finish loading.
-- **Editor version not supported / 不支持此编辑器版本:** the page's private editor interface has changed. No drawing is applied when the initial contract check fails; use the site's editor normally until a compatible extension update is available.
-- **Drawing failed, restored / 绘制失败，已恢复:** the previous canvas and history were restored and verified. You may explicitly retry.
-- **Restoration could not be verified / 无法确认是否恢复成功:** inspect the webpage canvas before saving or retrying. Do not assume the prior image is intact.
-- **Settings could not be saved / 无法保存设置:** your choice still applies for this session; it may reset next time.
-
-This extension depends on the website's current editor interface, so future website changes can require an update. This independent project is not affiliated with Minecraft or Skindex.
+If the editor is unavailable, check the address and reopen the popup. If restoration could not be verified, inspect the page **before** saving or retrying. See [recovery by symptom](docs/user-guide/README.md#recover-from-a-problem). Changes to the website’s editor may require an extension update.
 
 ## License
 
-[MIT](LICENSE), copyright 2026 Cirnouo.
+[MIT](LICENSE), copyright 2026 Cirnouo. This independent project is unaffiliated with Minecraft or Skindex.
+
+[Development and contributions](.github/CONTRIBUTING.md) · [Documentation map](docs/README.md) · [Changelog](CHANGELOG.md)
