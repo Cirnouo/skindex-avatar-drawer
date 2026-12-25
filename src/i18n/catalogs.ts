@@ -34,6 +34,9 @@ export type MessageKey =
   | "language.label"
   | "page.addressLabel"
   | "page.explanation"
+  | "page.failed"
+  | "page.hint"
+  | "page.missing"
   | "privacy.draw"
   | "privacy.local"
   | "theme.auto"
@@ -70,9 +73,12 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.reselect": "Change skin",
     "language.auto": "System default",
     "language.label": "Language",
-    "page.addressLabel": "Supported page address",
-    "page.explanation":
-      "This tool works only on the Skindex Avatar Maker page at the address below. Open that page yourself, then reopen this popup.",
+    "page.addressLabel": "Open Skindex Avatar Maker in a new tab",
+    "page.explanation": "Use this extension on the Skindex Avatar Maker page.",
+    "page.failed": "Could not open a new tab. Click the link above again.",
+    "page.hint":
+      "Opens in a new tab. Click the extension icon there to continue.",
+    "page.missing": "Editor not detected. Check the active tab.",
     "privacy.draw": "Processed locally. Save on the webpage.",
     "privacy.local": "Your file stays on this device.",
     "theme.auto": "System default",
@@ -142,9 +148,11 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.reselect": "更换皮肤",
     "language.auto": "跟随系统",
     "language.label": "语言",
-    "page.addressLabel": "支持的页面地址",
-    "page.explanation":
-      "此工具仅适用于下方地址的 Skindex 头像编辑器。请自行打开该页面，然后重新打开此弹窗。",
+    "page.addressLabel": "在新标签页打开 Skindex 头像编辑器",
+    "page.explanation": "此功能仅在 Skindex 头像编辑器中可用。",
+    "page.failed": "未能打开新标签页，请再次点击上方链接。",
+    "page.hint": "在新标签页打开后，请再次点击扩展图标。",
+    "page.missing": "仍未检测到头像编辑器，请检查当前页面。",
     "privacy.draw": "图片仅在本地处理，请在网页上保存",
     "privacy.local": "仅在本地处理，不上传或保存图片",
     "theme.auto": "跟随系统",
@@ -207,9 +215,13 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.reselect": "スキンを変更",
     "language.auto": "システム設定に従う",
     "language.label": "言語",
-    "page.addressLabel": "対象ページのアドレス",
-    "page.explanation":
-      "Skindex のアバターエディターを開き、拡張機能のアイコンをもう一度クリックしてください。",
+    "page.addressLabel": "新しいタブでエディターを開く",
+    "page.explanation": "Skindex のアバターエディターでのみ使用できます。",
+    "page.failed":
+      "新しいタブを開けませんでした。上のリンクをもう一度クリックしてください。",
+    "page.hint":
+      "新しいタブで拡張機能のアイコンをもう一度クリックしてください。",
+    "page.missing": "エディターが見つかりません。タブを確認してください。",
     "privacy.draw": "端末内で処理。保存はウェブページで。",
     "privacy.local": "端末内で処理し、送信も保存もしません",
     "theme.auto": "システム設定に従う",
@@ -274,9 +286,11 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.reselect": "스킨 바꾸기",
     "language.auto": "시스템 설정 따르기",
     "language.label": "언어",
-    "page.addressLabel": "지원 페이지 주소",
-    "page.explanation":
-      "Skindex 아바타 편집기를 열고 확장 프로그램 아이콘을 다시 클릭하세요.",
+    "page.addressLabel": "새 탭에서 아바타 편집기 열기",
+    "page.explanation": "Skindex 아바타 편집기에서만 사용할 수 있습니다.",
+    "page.failed": "새 탭을 열 수 없습니다. 위 링크를 다시 클릭하세요.",
+    "page.hint": "새 탭에서 확장 프로그램 아이콘을 다시 클릭하세요.",
+    "page.missing": "편집기를 찾지 못했습니다. 현재 탭을 확인하세요.",
     "privacy.draw": "기기에서만 처리됩니다. 웹페이지에서 저장하세요.",
     "privacy.local": "기기에서만 처리하며 업로드하거나 저장하지 않습니다",
     "theme.auto": "시스템 설정 따르기",
@@ -341,9 +355,13 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.reselect": "Сменить скин",
     "language.auto": "Как в системе",
     "language.label": "Язык",
-    "page.addressLabel": "Адрес редактора",
+    "page.addressLabel": "Открыть редактор Skindex в новой вкладке",
     "page.explanation":
-      "Откройте редактор аватаров Skindex и снова нажмите на значок расширения.",
+      "Расширение работает только в редакторе аватаров Skindex.",
+    "page.failed":
+      "Не удалось открыть вкладку. Нажмите на ссылку выше ещё раз.",
+    "page.hint": "В новой вкладке снова нажмите на значок расширения.",
+    "page.missing": "Редактор не найден. Проверьте текущую вкладку.",
     "privacy.draw": "Обработка на устройстве. Сохраните на сайте.",
     "privacy.local": "Без отправки и сохранения файла",
     "theme.auto": "Как в системе",

@@ -65,9 +65,14 @@ async function launch(
   const context = await chromium.launchPersistentContext("", {
     channel: "chromium",
     headless: true,
+    offline: true,
     args: [
       `--disable-extensions-except=${extensionPath}`,
       `--load-extension=${extensionPath}`,
+      // Browser-created tabs may start a request before Playwright attaches.
+      "--host-resolver-rules=MAP * ~NOTFOUND",
+      "--disable-background-networking",
+      "--proxy-server=http://127.0.0.1:1",
     ],
     locale: options.language ?? "en-US",
     colorScheme: options.theme ?? "light",
@@ -335,18 +340,31 @@ for (const [name, length, step] of [
   });
 }
 
-test("non-target popup hides file/preview/draw controls while settings remain live", async () => {
+test("non-target popup centers a blocking overlay and opens only the foreground editor tab", async () => {
   const testInfo = test.info();
   const h = await launch({ target: false });
   try {
-    await expect(h.popup.locator("#workbench")).toBeHidden();
+    await expect(h.popup.locator("#workbench")).toHaveJSProperty("inert", true);
     await expect(h.popup.locator("#draw")).toBeHidden();
     await expect(h.popup.locator("#target-address")).toHaveAttribute(
       "href",
       TARGET_URL,
     );
     const pages = h.context.pages().length;
-    await h.popup.locator("#target-address").click();
+    const centered = () =>
+      h.popup.locator(".prompt").evaluate((panel) => {
+        const p = panel.getBoundingClientRect();
+        const root = document.querySelector("#app")?.getBoundingClientRect();
+        return (
+          !!root &&
+          Math.abs(p.x + p.width / 2 - root.x - root.width / 2) < 1 &&
+          Math.abs(p.y + p.height / 2 - root.y - root.height / 2) < 1
+        );
+      });
+    expect(await centered()).toBe(true);
+    await h.popup.locator("#check-again").click();
+    await expect(h.popup.locator("#page-note")).toBeVisible();
+    expect(await centered()).toBe(true);
     expect(h.context.pages()).toHaveLength(pages);
     expect(h.target.url()).toBe("https://example.test/");
 
@@ -358,6 +376,56 @@ test("non-target popup hides file/preview/draw controls while settings remain li
     await h.popup.locator("#app").screenshot({
       path: testInfo.outputPath("unavailable-zh-dark.png"),
     });
+    expect(await centered()).toBe(true);
+    // Capture the production request at the browser API, but never let the
+    // first document of a new tab be a live URL. Bind routing before loading
+    // the synthetic editor. No test code is bundled with the extension.
+    const launches = await h.popup.evaluateHandle(() => {
+      type Request = { url: string; active: boolean };
+      const { tabs } = (
+        globalThis as unknown as {
+          chrome: {
+            tabs: {
+              create(options: Request): Promise<{ active: boolean }>;
+            };
+          };
+        }
+      ).chrome;
+      const create = tabs.create.bind(tabs);
+      const calls: Request[] = [];
+      const isolated = (options: Request) => {
+        calls.push({ ...options });
+        return create({ url: "about:blank", active: options.active });
+      };
+      tabs.create = isolated;
+      if (tabs.create !== isolated)
+        throw new Error("Cannot isolate new tab navigation");
+      return calls;
+    });
+    const next = h.context.waitForEvent("page");
+    await h.popup.locator("#target-address").click();
+    const tab = await next;
+    await tab.waitForURL("about:blank");
+    expect(await launches.jsonValue()).toEqual([
+      { url: TARGET_URL, active: true },
+    ]);
+    await launches.dispose();
+    expect(h.context.pages()).toHaveLength(pages + 1);
+    expect(h.target.url()).toBe("https://example.test/");
+    await expect
+      .poll(() => tab.evaluate(() => document.visibilityState))
+      .toBe("visible");
+    await tab.goto(TARGET_URL);
+    await expect(tab.locator("#avatarCanvas")).toBeAttached();
+    await h.popup.reload();
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "empty",
+    );
+    expect(h.network).toEqual([
+      "GET https://example.test/",
+      "GET " + TARGET_URL,
+    ]);
     expect(h.posts).toEqual([]);
   } finally {
     await h.context.close();
@@ -403,7 +471,7 @@ test("losing target eligibility before Draw clears the workflow and offers reche
       "data-state",
       "unavailable",
     );
-    for (const selector of ["#choose", "#preview", "#draw"])
+    for (const selector of ["#preview", "#draw"])
       await expect(h.popup.locator(selector)).toBeHidden();
     await expect(h.popup.locator("#skin-file")).toHaveValue("");
     expect(
@@ -421,7 +489,7 @@ test("losing target eligibility before Draw clears the workflow and offers reche
       TARGET_URL,
     );
     await expect(h.popup.locator("#check-again")).toBeEnabled();
-    await expect(h.popup.locator("#status")).toBeFocused();
+    await expect(h.popup.locator("#check-again")).toBeFocused();
 
     await h.popup.locator("#language").selectOption("zh-CN");
     await h.popup.locator("#theme").selectOption("dark");
@@ -441,7 +509,10 @@ test("losing target eligibility before Draw clears the workflow and offers reche
     await expect(h.popup.locator("#choose")).toBeVisible();
     await expect(h.popup.locator("#preview")).toBeHidden();
     await expect(h.popup.locator("#draw")).toBeHidden();
-    await expect(h.popup.locator("#retry")).toBeHidden();
+    await expect(h.popup.locator("#workbench")).toHaveJSProperty(
+      "inert",
+      false,
+    );
     expect(await snapshot(h.target)).toEqual(before);
   } finally {
     await h.context.close();

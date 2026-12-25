@@ -10,7 +10,7 @@ Use **Chrome 148 or newer**. Extract the supplied Chrome ZIP into a folder you c
 
 ## Draw your avatar
 
-1. Open [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/) and click the extension’s toolbar icon.
+1. Open [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/) and click the extension’s toolbar icon. From any other page, click the editor link in the popup, then click the fox again in the new tab.
 2. Choose or drop **one static 64×64 PNG skin up to 5 MiB**. Check the enlarged 8×8 preview. It combines the face and overlay. The checkerboard shows transparent pixels.
 3. Choose **Draw on canvas** to update the editor and its history. Inspect the result on the page.
 4. Only if you want to save or upload the result, click the website’s own **Save** button. The extension never clicks it.

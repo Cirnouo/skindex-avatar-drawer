@@ -12,6 +12,12 @@ The window keeps its identity and two circular preference controls throughout th
 
 Draw writes once per explicit activation and cannot repeat during progress or feedback. Success lasts two seconds and failure lasts three, measured from the result, then the same button returns to ready. Keep the matrix for a retry. Distinguish a confirmed rollback from an uncertain result. An unsupported page clears all work and permits rechecking the current tab. Settings changes retain the preview. Disposal cancels timers and late responses.
 
+## Editor access
+
+Center the notice over the entire popup when the current tab is ineligible. Make the underlying workflow inert, including drop handlers. Leave the two header controls available. Retry checks eligibility in place. An unsuccessful retry leaves the notice visible and a successful check returns to a fresh picker.
+
+Only a trusted click or keyboard activation of the fixed editor link opens an active new tab. The destination comes from the shared constant, never from page data. No permission changes or automatic writes occur. The user must click the extension again there. The [browser fixtures](../../e2e/README.md) isolate this navigation and do not model the browser toolbar grant.
+
 ## Preview precision
 
 Preview rendering requests a float16 sRGB 2D backing store and verifies the returned runtime attributes. The validated matrix becomes one 8×8 byte ImageData buffer, written once with `putImageData`. CSS color parsing and blending are not used for data pixels. This preserves low-alpha RGB values that a default 8-bit backing store loses during premultiplication. Missing, rejected, malformed, or throwing precision APIs fail closed to the localized decode error and withhold Draw. Retry remains explicit. Happy DOM tests model the native canvas boundary, while compiled Chromium tests verify all 256 low-alpha preview bytes.

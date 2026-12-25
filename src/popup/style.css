@@ -32,8 +32,8 @@
 * {
   box-sizing: border-box;
 }
-[hidden] {
-  display: none !important;
+#app [hidden] {
+  display: none;
 }
 body {
   margin: 0;
@@ -140,6 +140,15 @@ h1 {
 .control:has(select:open) {
   background: var(--panel);
   color: var(--heading);
+}
+footer .icon {
+  width: 15px;
+  height: 15px;
+}
+.prompt > .icon {
+  width: 26px;
+  height: 26px;
+  color: var(--accent-text);
 }
 .control .icon {
   width: 20px;
@@ -334,10 +343,6 @@ footer {
   margin-top: 38px;
   text-wrap: balance;
 }
-footer .icon {
-  width: 15px;
-  height: 15px;
-}
 #replace,
 #preview,
 #issue,
@@ -400,13 +405,13 @@ canvas {
   height: 30px;
   color: var(--failure);
 }
-#dimensions:empty {
-  display: none;
-}
 #dimensions {
   font-size: 14px;
   color: var(--failure);
   font-weight: 700;
+}
+#dimensions:empty {
+  display: none;
 }
 #loading {
   display: grid;
@@ -458,7 +463,47 @@ canvas {
   border-radius: 10px;
   font-size: 12px;
 }
+#unavailable {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background: color-mix(in srgb, var(--page) 72%, transparent);
+  backdrop-filter: blur(4px);
+}
+#page-hint,
+#page-note {
+  font-size: 12px;
+  text-wrap: balance;
+}
+#page-note {
+  color: var(--accent-text);
+}
+#target-address {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 26px;
+  font-weight: 600;
+}
+#target-address .icon {
+  width: 15px;
+  height: 15px;
+}
+#target-address[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.65;
+}
+#app:has(#unavailable:not([hidden])) #warning {
+  position: relative;
+  z-index: 3;
+  margin-bottom: 0;
+}
 .prompt {
+  width: 100%;
+  box-shadow: 0 8px 28px #0002;
   max-width: 332px;
   margin: auto;
   padding: 20px 14px 16px;
@@ -466,19 +511,8 @@ canvas {
   border-radius: 16px;
   background: var(--panel);
   display: grid;
-  gap: 10px;
+  gap: 7px;
   justify-items: center;
-}
-.prompt .icon,
-a {
-  color: var(--accent-text);
-}
-.prompt .primary .icon {
-  color: inherit;
-}
-.prompt > .icon {
-  width: 26px;
-  height: 26px;
 }
 h3 {
   font-size: 17px;
@@ -486,6 +520,7 @@ h3 {
   text-wrap: balance;
 }
 a {
+  color: var(--accent-text);
   font-size: 12px;
   overflow-wrap: anywhere;
   text-underline-offset: 3px;

@@ -46,9 +46,11 @@ export function createView(root: HTMLElement) {
     <section id="unavailable" hidden aria-labelledby="page-heading">
       <div class="prompt">
         ${icon("globe")}
-        <h3 id="page-heading">${text("state.unavailable")}</h3>
+        <h3 id="page-heading"></h3>
         <p>${text("page.explanation")}</p>
-        <a id="target-address" href="${TARGET_URL}">${TARGET_URL}</a>
+        <a id="target-address" href="${TARGET_URL}" rel="noopener noreferrer" target="_blank" ${label("page.addressLabel")} aria-describedby="page-hint"><span>${TARGET_URL.replace("https://", "")}</span>${icon("link")}</a>
+        <p id="page-hint">${text("page.hint")}</p>
+        <p id="page-note" role="status" hidden></p>
         <button id="check-again" type="button" class="primary">${icon("return")}${text("action.checkAgain")}</button>
       </div>
     </section>

@@ -22,6 +22,7 @@ export interface PopupDependencies {
   editor: ReturnType<typeof createEditorAdapter>;
   convert: typeof convertSkinFile;
   getBrowserLanguage: () => unknown;
+  openEditor: () => Promise<void>;
   matchMedia?: MatchMedia;
 }
 
@@ -46,6 +47,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   let theme: ThemeController | undefined;
   let initialized = false;
   let disposed = false;
+  let opening = false;
   let settingGeneration = 0;
   const subscriptions: (() => void)[] = [];
 
@@ -66,8 +68,20 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     const progress = state === "decoding";
     const drawing = state === "drawing";
     const done = state === "applied";
-    get("workbench").hidden = locked;
-    get("unavailable").hidden = state !== "unavailable";
+    get("workbench").hidden = false;
+    get("workbench").inert = locked;
+    get("unavailable").hidden = !locked;
+    get("page-heading").textContent = t(
+      state === "checking-page" ? "state.checking-page" : "state.unavailable",
+    );
+    const message = locked && error ? t(error) : "";
+    get("page-note").hidden = !message;
+    get("page-note").textContent = message;
+    get("target-address").setAttribute(
+      "aria-disabled",
+      String(busy() || opening),
+    );
+    get("target-address").tabIndex = busy() || opening ? -1 : 0;
     get("intro").hidden = !!matrix || issue || progress;
     get("loading").hidden = !progress;
     get("preview").hidden = !matrix;
@@ -95,7 +109,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
       issue ? "dimensions error requirements" : "requirements drop-hint",
     );
     get<HTMLInputElement>("skin-file").disabled = busy() || locked;
-    get<HTMLButtonElement>("check-again").disabled = busy();
+    get<HTMLButtonElement>("check-again").disabled = busy() || opening;
     get("requirements").textContent = t(
       matrix ? "file.replaceHint" : "file.requirements",
     );
@@ -144,7 +158,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   function transition(next: PopupState) {
     state = next;
     render();
-    if (next === "unavailable") get("status").focus();
+    if (next === "unavailable") get("check-again").focus();
     if (next === "error" && !matrix) get("choose").focus();
   }
   function clearWorkflow() {
@@ -158,12 +172,15 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   }
   async function checkPage() {
     if (disposed) return;
+    const rechecking = state === "unavailable";
     clearWorkflow();
     transition("checking-page");
     const result = await editor.checkTarget();
     if (disposed) return;
     if (!result.ok) error = `error.${result.error}`;
+    else if (!result.value && rechecking) error = "page.missing";
     transition(result.ok && result.value ? "empty" : "unavailable");
+    if (rechecking && result.ok && result.value) get("choose").focus();
   }
   async function decode(file: File) {
     transition("decoding");
@@ -249,10 +266,25 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     void draw();
   });
   listen(get("check-again"), "click", () => {
-    if (state === "unavailable") void checkPage();
+    if (state === "unavailable" && !opening) void checkPage();
   });
-  // An address users can inspect/copy, never a popup-triggered navigation.
-  listen(get("target-address"), "click", (event) => event.preventDefault());
+  // A direct pointer or keyboard activation is the sole navigation exception.
+  listen(get("target-address"), "click", async (event) => {
+    event.preventDefault();
+    if (!event.isTrusted || state !== "unavailable" || opening || disposed)
+      return;
+    opening = true;
+    error = undefined;
+    render();
+    try {
+      await dependencies.openEditor();
+    } catch {
+      error = "page.failed";
+    } finally {
+      opening = false;
+      render();
+    }
+  });
   listen(get("target-address"), "auxclick", (event) => event.preventDefault());
   listen(get("language"), "change", () => {
     void saveChoice(
