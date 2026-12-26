@@ -65,12 +65,12 @@ function strip(width: number, height: number, content: string) {
   );
 }
 
+function popupImage(shot: Capture["ready"]) {
+  return `<image href="${shot.src}" width="${shot.width}" height="${shot.height}"/>`;
+}
+
 export function detail(shot: Capture["ready"]) {
-  return strip(
-    shot.width,
-    shot.height,
-    `<image href="${shot.src}" width="${shot.width}" height="${shot.height}"/>`,
-  );
+  return strip(shot.width, shot.height, popupImage(shot));
 }
 
 /** A captured popup plus the file thumbnail and pointer that browser screenshots omit. */
@@ -79,19 +79,20 @@ export function skinDrag(
   phase: "choose" | "drop",
 ) {
   const floating = phase === "choose";
-  const { src, width, height } = capture[phase];
+  const { width, height } = capture[phase];
   const dark = capture.theme === "dark";
-  const frame = floating ? 12 : 0;
-  // Use 4 or 3 output pixels per skin texel and leave the drop label clear.
-  const scale = floating ? 1 : 0.75;
-  const x = floating ? width - 66 : width / 2 - 72 * scale;
-  const y = floating ? 66 : height - 146;
-  const pointer = floating ? "412 182" : `${x + 86} ${y + 65}`;
-  const surface = capture.choose.background;
+  // Keep the file in the gap beside the animal cards, then below the drop label.
+  // At 2× resolution each skin texel spans exactly two or three output pixels.
+  const scale = floating ? 0.5 : 0.75;
+  const x = floating ? width - 84 : width / 2 - 72 * scale;
+  const y = floating ? 76 : height - 146;
+  const pointer = floating
+    ? `translate(${x + 34} ${y + 48}) scale(0.8)`
+    : `translate(${x + 86} ${y + 65})`;
   const line = dark ? "#ffa15f" : "#a64b11";
   return strip(
-    width + (floating ? 92 : 0),
-    height + frame * 2,
+    width,
+    height,
     `
  <defs>
  <pattern id="squares" width="16" height="16" patternUnits="userSpaceOnUse">
@@ -99,15 +100,13 @@ export function skinDrag(
  <path d="M0 0h8v8H0zM8 8h8v8H8z" fill="white" opacity=".22"/>
  </pattern>
  <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#091222" flood-opacity=".34"/></filter>
- <clipPath id="popup"><rect x="${frame}" y="${frame}" width="${width}" height="${height}" rx="10"/></clipPath>
  </defs>
- <rect width="100%" height="100%" fill="${surface}"/>
- <image href="${src}" x="${frame}" y="${frame}" width="${width}" height="${height}" clip-path="url(#popup)"/>
+ ${popupImage(capture[phase])}
  ${
    floating
-     ? `<g fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
- <path d="M437 230Q433 285 315 298" stroke-dasharray="5 9"/>
- <path d="M327 284 310 298l21 9"/></g>`
+     ? `<g fill="none" stroke="${line}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M369 166C389 230 373 290 295 301" stroke-dasharray="4 8"/>
+ <path d="M304 289 290 302l18 7"/></g>`
      : ""
  }
  <g transform="translate(${x} ${y}) scale(${scale})">
@@ -115,7 +114,7 @@ export function skinDrag(
  <rect x="8" y="8" width="128" height="128" rx="4" fill="url(#squares)"/>
  <image href="${capture.texture}" x="8" y="8" width="128" height="128" style="image-rendering:pixelated"/>
  </g>
- <g transform="translate(${pointer})">
+ <g transform="${pointer}">
  <path d="M0 0 3 34 11 26 19 41 26 37 18 22 30 21Z" fill="#17202c" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
  <circle cx="30" cy="30" r="9.5" fill="#288146" stroke="white" stroke-width="2"/>
  <path d="M25 30h10M30 25v10" stroke="white" stroke-width="2.4"/>

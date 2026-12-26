@@ -16,18 +16,19 @@ import { assetNames, outputRoot, pair, publish } from "./assets.ts";
 
 describe("README media", () => {
   it.each(["light", "dark"] as const)(
-    "extends the actual %s popup color under the floating skin",
+    "keeps the %s popup at its captured bounds throughout the drag",
     (theme) => {
       const shot = { src: "popup", width: 396, height: 424 };
-      const background =
-        theme === "light" ? "rgb(230, 230, 230)" : "rgb(32, 32, 32)";
-      const art = skinDrag(
-        { theme, choose: { ...shot, background }, drop: shot, texture: "skin" },
-        "choose",
-      );
-      expect(art.source).toContain(
-        `<rect width="100%" height="100%" fill="${background}"/>`,
-      );
+      const capture = { theme, choose: shot, drop: shot, texture: "skin" };
+      for (const phase of ["choose", "drop"] as const) {
+        const art = skinDrag(capture, phase);
+        expect(art.width).toBe(shot.width * 2);
+        expect(art.height).toBe(shot.height * 2);
+        expect(art.source).toContain(
+          '<image href="popup" width="396" height="424"/>',
+        );
+        expect(art.source).toContain('<image href="skin"');
+      }
     },
   );
 

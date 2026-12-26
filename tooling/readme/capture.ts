@@ -108,12 +108,7 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
     await expect(page.locator("#choose")).toHaveText(
       translate(locale, "file.choose"),
     );
-    const choose = {
-      ...(await shot(page)),
-      background: await page.evaluate(
-        () => getComputedStyle(document.body).backgroundColor,
-      ),
-    };
+    const choose = await shot(page);
     const buffer = guideSkin(theme);
     const drop = await dropSkin(page, locale, skins[theme], buffer);
     const texture = `data:image/png;base64,${buffer.toString("base64")}`;
