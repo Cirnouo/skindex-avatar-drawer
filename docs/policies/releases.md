@@ -38,6 +38,7 @@ Keep build details in the Actions summary. The online draft embeds a hidden dige
 
 ## Recover without replacing files
 
+- After GitHub confirms a draft creation or an upload, the workflow checks the draft by ID and reads the lists immediately. If only the new draft or the last confirmed file is missing from its list, it repeats the reads after 1, 2, 4, 8 and 16 seconds at most. It rechecks the source and draft after a delay before continuing. Conflicts, API errors and timeouts stop the run. The workflow never repeats a write.
 - A complete matching draft is reused. A partial draft, changed baseline, unexpected tag, altered notes, wrong digest or ambiguous result stops the workflow. Inspect the release, tags and attachments using a maintainer account. A timeout can leave an incomplete upload. Do not blindly retry, overwrite or delete anything. Any cleanup needs separate owner approval.
 - If a run was partial, rerun all jobs in the affected workflow. If its artifacts expired, obtain a fresh complete CI run on the same reviewed main SHA. Review the new evidence before dispatch. A different main SHA requires a new review.
 - If the audit, scanning, repository setting or artifact service cannot be checked, resolve that failure and repeat the affected checks. Do not substitute a previous successful run.
