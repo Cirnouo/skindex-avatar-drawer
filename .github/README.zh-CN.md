@@ -4,11 +4,11 @@
   <p><b>将 Minecraft 皮肤的头像一键绘制到 <a href="https://www.minecraftskins.com/avatar-maker/">Skindex 头像编辑器</a> 的画布上</b></p>
   <p><a href="../README.md">English</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-4f6279" alt="尚未发布正式版" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-30648a" alt="GitHub 发布附件下载量为 0" /></a>
-    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="行覆盖率 91.76%" title="Vitest V8 · 行覆盖率 91.76%" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="main 分支 CI 状态" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="MIT" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-526478?labelColor=30363D" alt="尚未发布正式版" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-526478?labelColor=30363D" alt="GitHub 发布附件下载量为 0" /></a>
+    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A&amp;labelColor=30363D" alt="行覆盖率 91.76%" title="Vitest V8 · 行覆盖率 91.76%" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=C9D1D9&amp;labelColor=30363D" alt="main 分支 CI 状态" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/badge/MIT-30363D" alt="MIT" /></a>
   </p>
   <a href="../docs/assets/zh-CN/hero-light.webp#gh-light-mode-only">
     <picture>
@@ -110,10 +110,10 @@
 ## 从源码构建
 
 <p>
-  <a href="../docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-a6491d" alt="WebExtension · MV3" /></a>
-  <a href="../mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-3b7244" alt="Node.js 26.15.1" /></a>
-  <a href="../package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-935d10" alt="pnpm 12.30.1" /></a>
-  <a href="../package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-247362" alt="WXT 0.21.5" /></a>
+  <a href="../docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-526478?labelColor=30363D" alt="WebExtension · MV3" /></a>
+  <a href="../mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-526478?labelColor=30363D" alt="Node.js 26.15.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-526478?labelColor=30363D" alt="pnpm 12.30.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-526478?labelColor=30363D" alt="WXT 0.21.5" /></a>
 </p>
 
 克隆仓库，按[构建指南](CONTRIBUTING.md#prepare-a-checkout)安装并配置 mise，然后在仓库根目录运行
@@ -137,9 +137,5 @@ mise run build:firefox  # .output/firefox-mv3/
 用 `mise run verify:package` 复核已有的三套包。
 
 </details>
-
-## 许可证
-
-本项目采用 [MIT 许可证](../LICENSE)。
 
 > 本项目与 Minecraft 和 Skindex 均无关联。

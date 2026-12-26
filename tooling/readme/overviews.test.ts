@@ -18,22 +18,23 @@ describe.each(LOCALES)("README in %s", (locale) => {
       ),
       (match) => match[1],
     );
+    expect(html.match(/\bLICENSE\b/g)).toHaveLength(1);
     expect(badges).toEqual([
-      "Release-Unreleased-4f6279",
-      "Downloads-0-30648a",
-      "codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A",
-      "License-MIT-655783",
-      "WebExtension-MV3-a6491d",
-      `Node.js-${pkg.engines.node}-3b7244`,
-      `pnpm-${pkg.packageManager.split("@")[1]}-935d10`,
-      `WXT-${pkg.devDependencies.wxt}-247362`,
+      "Release-Unreleased-526478?labelColor=30363D",
+      "Downloads-0-526478?labelColor=30363D",
+      "codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A&amp;labelColor=30363D",
+      "MIT-30363D",
+      "WebExtension-MV3-526478?labelColor=30363D",
+      `Node.js-${pkg.engines.node}-526478?labelColor=30363D`,
+      `pnpm-${pkg.packageManager.split("@")[1]}-526478?labelColor=30363D`,
+      `WXT-${pkg.devDependencies.wxt}-526478?labelColor=30363D`,
     ]);
   });
 
   it("links the live CI badge to main pushes and identifies the coverage source", () => {
     const [header = ""] = html.split("</div>");
     expect(header).toContain(
-      '<a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="',
+      '<a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=C9D1D9&amp;labelColor=30363D" alt="',
     );
     expect(header).toMatch(
       /<img src="[^"]+logo=codecov[^"]*" alt="[^"]*91\.76%" title="Vitest V8[^"]+"/,

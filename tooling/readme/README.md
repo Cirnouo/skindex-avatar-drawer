@@ -27,19 +27,19 @@ The samples illustrate two different skins. Changing the theme in the extension 
 
 ## Installation links
 
-The five overviews link to manual setup instructions for Chrome and Edge, and temporary loading for Firefox. The [localized button generator](install.ts) uses the browser application icons from the Windows distributions of Chrome, Microsoft Edge and Mozilla Firefox. These marks identify their respective browsers. They are separate from store badges and are never packaged with the extension.
+Each browser button links to a row in the installation table. Keep the three row anchors and browser minimums in sync across all five overviews. Chrome and Edge load a folder. Firefox temporarily loads its manifest. The [localized button generator](install.ts) uses the browser application icons from the Windows distributions of Chrome, Microsoft Edge and Mozilla Firefox. These marks identify their respective browsers. They are separate from store badges and are never packaged with the extension.
 
 Use a matching GitHub theme fragment on each outer link, picture source and image. The two theme-specific links for the Choose step each open the matching drop image.
 
 ## README badges
 
-All five overviews use [Shields.io static badges](https://shields.io/badges/static-badge) for the release, downloads, line coverage, license and build information. Only the documentation links to Shields.io. The renderer, tests and extension work offline. Keep the build labels and their alt text aligned with [package.json](../../package.json) and the manifest.
+All five overviews use [Shields.io static badges](https://shields.io/badges/static-badge) for the release, downloads, line coverage, license and build information. The label color is #30363D. Neutral values use #526478, while coverage and CI retain their status colors. A single MIT badge links to the license. Only the documentation links to Shields.io. The renderer, tests and extension work offline. Keep the build labels and their alt text aligned with [package.json](../../package.json) and the manifest.
 
 The line coverage badge displays a snapshot from Vitest with V8. It uses the Codecov logo for styling. No coverage data is sent to Codecov. Run `mise run test:coverage` and use the **All files** value in **% Lines**. The current report covers 1,059 of 1,154 lines (91.76%). When refreshing it, update the badge URL, each translated alt text and title, this count and the [overview check](overviews.test.ts) together. The badge links back to this section.
 
 The [GitHub Actions status badge](https://shields.io/badges/git-hub-actions-workflow-status) tracks CI on pushes to the main branch. Its link opens the [matching runs](https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush). The Quality job logs the coverage table.
 
-Before the first public release, show **Unreleased** and **0**. Once a stable release is public, replace those two static sources in all five files with the [latest release](https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&color=4f6279) and [total asset downloads](https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&color=30648a) endpoints. Update the localized alt text and [overview assertions](overviews.test.ts) together. Creating a draft does not change these badges.
+Before the first public release, show **Unreleased** and **0**. Once a stable release is public, replace those two static sources in all five files with the [latest release](https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&color=526478&labelColor=30363D) and [total asset downloads](https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&color=526478&labelColor=30363D) endpoints. Update the localized alt text and [overview assertions](overviews.test.ts) together. Creating a draft does not change these badges.
 
 ## Review and recovery
 

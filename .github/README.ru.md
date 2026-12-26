@@ -4,11 +4,11 @@
   <p><b>Перенесите лицо со скина Minecraft на холст в <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> одним нажатием.</b></p>
   <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <b>Русский</b></p>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-4f6279" alt="Пока нет релизов" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-30648a" alt="0 скачиваний файлов релизов на GitHub" /></a>
-    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="Покрытие строк 91.76%" title="Vitest V8 · Покрытие строк 91.76%" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="Статус CI в ветке main" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="MIT" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-526478?labelColor=30363D" alt="Пока нет релизов" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-526478?labelColor=30363D" alt="0 скачиваний файлов релизов на GitHub" /></a>
+    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A&amp;labelColor=30363D" alt="Покрытие строк 91.76%" title="Vitest V8 · Покрытие строк 91.76%" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=C9D1D9&amp;labelColor=30363D" alt="Статус CI в ветке main" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/badge/MIT-30363D" alt="MIT" /></a>
   </p>
   <a href="../docs/assets/ru/hero-light.webp#gh-light-mode-only">
     <picture>
@@ -112,10 +112,10 @@
 ## Сборка из исходного кода
 
 <p>
-  <a href="../docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-a6491d" alt="WebExtension · MV3" /></a>
-  <a href="../mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-3b7244" alt="Node.js 26.15.1" /></a>
-  <a href="../package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-935d10" alt="pnpm 12.30.1" /></a>
-  <a href="../package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-247362" alt="WXT 0.21.5" /></a>
+  <a href="../docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-526478?labelColor=30363D" alt="WebExtension · MV3" /></a>
+  <a href="../mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-526478?labelColor=30363D" alt="Node.js 26.15.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-526478?labelColor=30363D" alt="pnpm 12.30.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-526478?labelColor=30363D" alt="WXT 0.21.5" /></a>
 </p>
 
 Клонируйте репозиторий и настройте mise по [инструкции на английском языке](CONTRIBUTING.md#prepare-a-checkout). В корне проекта выполните команды ниже.
@@ -139,9 +139,5 @@ mise run build:firefox  # .output/firefox-mv3/
 Команда `mise run verify:package` проверяет все три пакета без повторной сборки.
 
 </details>
-
-## Лицензия
-
-Проект распространяется по [лицензии MIT](../LICENSE).
 
 > Проект не связан с Minecraft или Skindex.
