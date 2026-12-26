@@ -89,7 +89,11 @@ describe.each(LOCALES)("README in %s", (locale) => {
     const edgeUrl =
       "https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb";
     expect(links.match(/microsoftedge\.microsoft\.com/g)).toHaveLength(1);
-    const published = "v0.1.1";
+    // The public release may lag behind the next version in package.json.
+    const published = readFileSync("README.md", "utf8").match(
+      /\/releases\/download\/(v\d+\.\d+\.\d+)\//,
+    )?.[1];
+    expect(published).toBeTruthy();
     const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? "";
     const rows = table.split("<tbody>")[1]?.match(/<tr>[\s\S]*?<\/tr>/g) ?? [];
     expect(table.match(/<th\b/g)).toHaveLength(3);
@@ -98,7 +102,9 @@ describe.each(LOCALES)("README in %s", (locale) => {
       /chrome:\/\/|edge:\/\/|about:debugging|manifest\.json/,
     );
     for (const [index, browser] of browsers.entries()) {
-      const asset = `skindex-avatar-drawer-${published}-${browser}.zip`;
+      const suffix =
+        published === "v0.1.1" || browser === "firefox" ? browser : "chromium";
+      const asset = `skindex-avatar-drawer-${published}-${suffix}.zip`;
       const download = `https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/${published}/${asset}`;
       const target = browser === "edge" ? edgeUrl : download;
       const cells = Array.from(
@@ -113,7 +119,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
         );
       else expect(cells[1]).toMatch(/^[^<>]+$/);
       expect(cells[2]).toBe(
-        `<a href="${download}" title="${asset}">${browser}.zip</a>`,
+        `<a href="${download}" title="${asset}">${suffix}.zip</a>`,
       );
       const path = locale === "en" ? "" : "../";
       expect(links).toContain(

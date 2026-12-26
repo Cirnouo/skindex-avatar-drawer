@@ -176,6 +176,9 @@ describe("parsed build and quality configuration", () => {
     );
     const commands = (name: string) =>
       entries.find((task) => task.name === name)?.run;
+    expect(commands("tools:readme:downloads")).toEqual([
+      "node tooling/readme/downloads-cli.ts",
+    ]);
     expect(commands("tools:store")).toEqual([
       { task: "tools:readme", args: ["--stage"] },
       "node tooling/readme/store.ts",

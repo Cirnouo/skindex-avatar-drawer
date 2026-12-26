@@ -51,7 +51,11 @@ Review the four 1280×800 PNG files per language in `.reports/store/{en,zh-CN,ja
 
 Publishing a stable, immutable GitHub Release triggers [Release artwork](../../.github/workflows/artwork.yml). Publish the reviewed draft as a maintainer. GitHub suppresses most follow-up events caused by the repository's own `GITHUB_TOKEN`. For recovery, dispatch the workflow from `main` with the exact published tag. Releases through v0.1.1 predate `tools:store` and require the original local rendering process.
 
-The job verifies the tag, commit and package version before capturing the isolated extension. Download the matching `readme-` and `store-` artifacts from the same run within 30 days. Each name includes the tag, commit, run ID and attempt. Check both themes and all five languages. Review README replacements in a separate signed documentation PR. Upload store screenshots in Partner Center before submitting the version. The workflow has read-only repository access and cannot change a release, a branch or a store listing.
+The job verifies the tag, commit and package version before capturing the isolated extension. Download the matching `readme-`, `store-` and `downloads-` artifacts from the same run within 30 days. Each name includes the tag, commit, run ID and attempt. Check both themes and all five languages. Review README replacements in a separate signed documentation PR. Upload store screenshots in Partner Center before submitting the version. The workflow has read-only repository access and cannot change a release, a branch or a store listing.
+
+The `downloads-` artifact contains the five overviews at their repository paths and `README.patch`. The generator reads the published release metadata, checks the versioned Chromium and Firefox assets and preserves store links. It updates the two download badges and the three direct download cells in each language. For an offline rehearsal, pass the saved release JSON to `mise run tools:readme:downloads RELEASE.json` in a clean checkout at the published tag with no existing `.reports/downloads/`.
+
+Review the patch against the newest stable release. From a clean documentation branch, run `git apply --check PATH/README.patch`, then `git apply PATH/README.patch`. If the check fails or a newer release exists, reconcile the current overviews before applying any changes. Review all five languages alongside the new artwork, check the ZIP links and submit the changes in the same locally signed documentation PR. A workflow run never commits the files.
 
 ## Review and recovery
 

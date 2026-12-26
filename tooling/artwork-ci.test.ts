@@ -27,15 +27,18 @@ it("rebuilds media after stable publication with a manual recovery on main", () 
     "persist-credentials": false,
   });
   const commands = steps.map((s: { run?: string }) => s.run).filter(Boolean);
-  expect(commands.slice(-3)).toEqual([
+  expect(steps[0].run).toContain("$RUNNER_TEMP/skindex-release.json");
+  expect(commands.slice(-4)).toEqual([
     "mise run setup",
     "mise run browser:install --with-deps",
     "mise run tools:store",
+    'mise run tools:readme:downloads "$RUNNER_TEMP/skindex-release.json"',
   ]);
   expect(
-    steps.slice(-2).map((step: { with: { path: string } }) => step.with.path),
-  ).toEqual([".reports/readme/", ".reports/store/"]);
-  for (const step of steps.slice(-2)) {
+    steps.slice(-3).map((step: { with: { path: string } }) => step.with.path),
+  ).toEqual([".reports/readme/", ".reports/store/", ".reports/downloads/"]);
+  expect(steps.at(-1).with["include-hidden-files"]).toBe(true);
+  for (const step of steps.slice(-3)) {
     expect(step.uses).toMatch(/^actions\/upload-artifact@[a-f0-9]{40}$/);
     expect(step.with["if-no-files-found"]).toBe("error");
     expect(step.with.name).toContain(releaseSha);
