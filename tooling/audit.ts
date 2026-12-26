@@ -2,6 +2,40 @@ import { isDeepStrictEqual } from "node:util";
 import { APP_VERSION, FIREFOX_ID, LOCALES } from "../src/shared/constants.ts";
 import type { BrowserTarget } from "./targets.ts";
 
+// Keep the policy independent of the YAML reader. Release tooling also
+// imports this module in a checkout without installed dependencies.
+export function auditInstallPolicy(workspace: unknown): string[] {
+  if (!workspace || typeof workspace !== "object" || Array.isArray(workspace))
+    return ["Expected a pnpm workspace policy"];
+  const settings = workspace as Record<string, unknown>;
+  const errors: string[] = [];
+  const age = settings.minimumReleaseAge;
+  if (typeof age !== "number" || !Number.isSafeInteger(age) || age < 1440)
+    errors.push("minimumReleaseAge must be at least 1440 minutes");
+  for (const [key, required] of Object.entries({
+    minimumReleaseAgeStrict: true,
+    minimumReleaseAgeIgnoreMissingTime: false,
+    trustLockfile: false,
+    blockExoticSubdeps: true,
+    strictDepBuilds: true,
+  })) {
+    if (settings[key] !== required) errors.push(`Expected ${key}: ${required}`);
+  }
+  // No dependency currently requires a build or an advisory exception.
+  for (const key of [
+    "minimumReleaseAgeExclude",
+    "dangerouslyAllowAllBuilds",
+    "allowBuilds",
+    "permissions",
+    "audit",
+    "auditConfig",
+  ]) {
+    if (Object.hasOwn(settings, key))
+      errors.push(`Review pnpm exceptions before adding ${key}`);
+  }
+  return errors;
+}
+
 export const metadataLocales = LOCALES.map((locale) =>
   locale.replace("-", "_"),
 ).sort();
