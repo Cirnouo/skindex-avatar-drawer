@@ -6,7 +6,7 @@ Use the [installation and usage guide](../README.md) for the extension itself. U
 
 Use **mise** to provision the toolchain and run project tasks. Use **pnpm** to manage dependencies. List the available tasks with `mise tasks`.
 
-Review [mise.toml](../mise.toml) and its task commands before trusting the checkout. Run the following commands from its root.
+Review [package.json](../package.json), [mise.toml](../mise.toml) and the task commands before trusting the checkout. Run the following commands from its root.
 
 ```sh
 mise trust
@@ -14,7 +14,7 @@ mise install
 mise run setup
 ```
 
-- `mise install` installs Node from `mise.toml` and pnpm from the `packageManager` field in `package.json`. Stop here if you only need the tools. Check the pnpm source with `mise ls --current pnpm --json`.
+- `mise install` reads both versions from `package.json`. The mise template selects Node from `engines.node` and the pnpm integration reads `packageManager`. Stop here if you only need the tools. Check the pnpm source with `mise ls --current pnpm --json`.
 - `mise run setup` initializes each worktree. It installs frozen dependencies, generates WXT types, installs Husky hooks and runs `mise run check:repo` to check the checkout. A bare `pnpm install` only installs dependencies. Repeat setup after creating a worktree to initialize its generated files and hooks.
 - `mise run` selects the project toolchain. Tasks use `pnpm exec` for dependency binaries and `node` for the repository’s own tooling. Keep the `mise` executable on the PATH used by Git and your editor.
 

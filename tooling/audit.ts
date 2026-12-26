@@ -35,6 +35,7 @@ export function auditVersions(versions: {
   packageVersion: string;
   manifestVersion: string;
   node: string;
+  runtimeNode: string;
   pnpm: string;
   pnpmOverride?: unknown;
   mise: string;
@@ -45,16 +46,27 @@ export function auditVersions(versions: {
     versions.manifestVersion !== APP_VERSION
   )
     errors.push("Package, manifest, and APP_VERSION must agree");
-  if (versions.node !== "26.15.1" || versions.pnpm !== "pnpm@12.30.1")
-    errors.push("Node/pnpm must use the exact approved pins");
+  if (
+    typeof versions.node !== "string" ||
+    !/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(versions.node) ||
+    versions.runtimeNode !== versions.node
+  )
+    errors.push(
+      "The running Node version must match the exact engines.node pin",
+    );
+  if (versions.pnpm !== "pnpm@12.30.1")
+    errors.push("pnpm must use the exact approved pin");
   // Support the repository's simple table layout. Avoid competing tool sources.
   const sections = versions.mise.split(/(?=^[ \t]*\[)/m);
   const table = (name: string) =>
     sections.find((section) => section.trimStart().startsWith(`[${name}]`)) ??
     "";
+  const nodeSource = "{{ read_json(path='package.json')['engines']['node'] }}";
+  const declarations = table("tools").match(/^[ \t]*["']?node["']?\s*=.*$/gm);
   if (
     versions.pnpmOverride !== undefined ||
-    /^node\s*=\s*"([^"]+)"\s*$/m.exec(table("tools"))?.[1] !== versions.node ||
+    declarations?.length !== 1 ||
+    declarations[0]?.trim() !== `node = "${nodeSource}"` ||
     !/^idiomatic_version_file_enable_tools\s*=\s*\[\s*"pnpm"\s*\]\s*$/m.test(
       table("settings"),
     ) ||
@@ -63,7 +75,7 @@ export function auditVersions(versions: {
     )
   )
     errors.push(
-      "mise must pin Node and read pnpm from package.json#packageManager",
+      "mise must read engines.node and packageManager from package.json",
     );
   return errors;
 }

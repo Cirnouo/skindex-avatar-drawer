@@ -1,6 +1,6 @@
 # Toolchain and local hooks
 
-[package.json](../../package.json) pins Node, pnpm and every direct development dependency. Keep [mise.toml](../../mise.toml) aligned with `engines.node`. CI installs a pinned mise release and uses the same Node and `packageManager` pins as local checkouts. Keep Vitest and its coverage provider at the same version and align Node type definitions with the runtime major. Commit `pnpm-lock.yaml`, use frozen installs and keep npm and Yarn lockfiles out of the tree. Review [dependency exceptions](../../tooling/README.md) during upgrades.
+[package.json](../../package.json) pins Node, pnpm and every direct development dependency. [mise.toml](../../mise.toml) reads `engines.node` directly with `read_json`. Keep that field at one exact version. The repository audit checks the active Node runtime against it. CI installs a pinned mise release and uses the same Node and `packageManager` pins as local checkouts. Keep Vitest and its coverage provider at the same version and align Node type definitions with the runtime major. Commit `pnpm-lock.yaml`, use frozen installs and keep npm and Yarn lockfiles out of the tree. Review [dependency exceptions](../../tooling/README.md) during upgrades.
 
 Follow [checkout preparation](../../.github/CONTRIBUTING.md#prepare-a-checkout) in each worktree and [verification](verification.md) when selecting tests.
 
