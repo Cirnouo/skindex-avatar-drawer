@@ -2,4 +2,4 @@ merge_head_path=$(git rev-parse --git-path MERGE_HEAD) || exit 1
 if [ -s "$merge_head_path" ] && git rev-parse --verify --quiet 'MERGE_HEAD^{commit}' >/dev/null; then
   exit 0
 fi
-pnpm exec commitlint --edit "$1"
+mise run hook:message "$1"

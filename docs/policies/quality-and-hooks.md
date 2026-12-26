@@ -6,11 +6,11 @@ Follow [checkout preparation](../../.github/CONTRIBUTING.md#prepare-a-checkout) 
 
 ## Local hooks
 
-`mise run setup` installs frozen dependencies, prepares WXT, runs `husky` and checks the repository. Each worktree needs its own setup. Git's shell runs the POSIX-compatible hooks on Windows.
+`mise run setup` installs frozen dependencies, prepares WXT, runs `husky` and checks the repository. Each worktree needs its own setup. Git's shell runs the POSIX-compatible hooks on Windows. Make sure Git can find mise even when you commit from an editor.
 
-- `commit-msg`: skip only when Git's resolved `MERGE_HEAD` file is nonempty and identifies a commit for an in-progress merge; otherwise run `pnpm exec commitlint --edit "$1"`. Resolve the file with `git rev-parse --git-path MERGE_HEAD` so linked worktrees and paths containing spaces work. Commitlint itself has no text-based merge exemption and its default ignores are disabled.
-- `pre-commit`: `pnpm exec lint-staged`, applying only safe Biome staged fixes.
-- `pre-push`: `mise run verify:push`, running repository audit, non-writing Biome, TypeScript, Vitest, and production build/manifest assertions. It excludes Playwright.
+- `commit-msg` runs `mise run hook:message "$1"` unless Git confirms an in-progress merge. Resolve `MERGE_HEAD` with `git rev-parse --git-path MERGE_HEAD` so linked worktrees and paths containing spaces work. The exemption requires a nonempty file identifying a commit. Commitlint has no text-based merge exemption and its default ignores remain disabled.
+- `pre-commit` runs `mise run hook:staged` to apply safe Biome fixes to staged files.
+- `pre-push` runs `mise run verify:push` for the repository audit, non-writing Biome checks, TypeScript, Vitest, production build and manifest assertions. It excludes Playwright.
 
 lint-staged passes staged paths to Biome, temporarily hides unstaged portions of partially staged files, and restores them afterward; it maintains a backup stash by default. Review the staged diff after fixes. If a restoration conflict occurs, inspect its instructions and backup stash before resolving; never discard the user's unstaged work. Do not disable its stash or hiding behavior. Leave hooks enabled. Local hooks depend on the contributor’s environment. A successful hook alone cannot establish remote acceptance.
 

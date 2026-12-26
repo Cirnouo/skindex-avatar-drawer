@@ -2,7 +2,7 @@
 
 Governance maintainers own `governance.ts` (shared commit/type/scope and branch validator), `validate-git.ts` (CLI for message/range/CI validation), `audit.ts` (pure structural checks), `audit-cli.ts` (repository/build adapter), and their `*.test.ts` behavior tests. Configuration parsing tests verify the loaded project configuration.
 
-`commit-hook.test.ts` exercises real commitlint and the POSIX commit-msg hook in temporary repositories and linked worktrees, proving that only an actual Git merge context bypasses message validation.
+`commit-hook.test.ts` runs the staged-file and commit-message hooks through mise in temporary Git repositories and linked worktrees. It checks that Biome fixes the staged version while preserving unstaged edits. Only a Git-confirmed merge may bypass commitlint.
 
 `generate-icons.ps1` deterministically exports the pixel fox SVG and the four PNG sizes on Windows using System.Drawing; the checked-in PNG files are build inputs on every platform.
 
