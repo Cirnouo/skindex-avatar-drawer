@@ -10,17 +10,17 @@ Governance maintainers own `governance.ts` (shared commit/type/scope and branch 
 
 Run `mise run check:commits --message "feat(popup): add preview"`, `mise run check:commits --branch feat/avatar-drawer`, `mise run check:commits --range main..HEAD`, or `mise run check:commits --ci`. Use `mise run check:repo` to check locales, toolchain pins, version and changelog consistency and `mise run check:manifest` after production build. The CI adapter consumes event JSON and Git history without evaluating message text as shell code.
 
-`configuration.test.ts` also loads the isolated `wxt.e2e.config.ts` and proves its fixed public identity/target-host permission are rejected by the production audit, while the production configuration remains clean. `mise run build:e2e` writes only `.output/e2e/chrome-mv3`. Run `mise run package:build` before delivery to verify the production pair.
+`configuration.test.ts` also loads the isolated `wxt.e2e.config.ts` and proves its fixed public identity/target-host permission are rejected by the production audit, while the production configuration remains clean. `mise run build:e2e` writes only `.output/e2e/chrome-mv3`. Run `mise run build` before delivery to verify all production pairs.
 
 See the [build contract](../docs/specs/build-and-release.md) for the difference between a fresh build and inspection, the accepted inventory and the ZIP comparison. When changing `package.ts` or `package-cli.ts`, run the positive and negative cases in `package.test.ts` and build a fresh pair after browser verification. Repository checks ignore old output unless `--manifest` is requested.
 
 ## Local verification
 
-Use `mise run package:build:all` to build independent Chrome, Edge and Firefox pairs. Recheck all three with `mise run verify:package:all`. The [build contract](../docs/specs/build-and-release.md) lists target-specific tasks. A failed target stops the batch. Keep each browser's ZIP, directory and digest together.
+Use `mise run build` to build independent Chrome, Edge and Firefox pairs. Recheck all three with `mise run verify:package`. The [build contract](../docs/specs/build-and-release.md) lists target-specific tasks. A failed target stops the batch. Keep each browser's ZIP, directory and digest together.
 
 `mise run check` runs source audit, lint and typecheck, then selects unit and browser suites from Git changes. Pass `--base <ref>` to choose a comparison. The default is the merge base with `origin/main`. An unavailable baseline, empty diff, shared input or unknown path selects both complete suites. A change inside a known product domain selects its units, downstream popup tests and the extension browser contract. Conversion changes include editor requests and browser decoding. Preferences also cover locale resolution. Check the printed reasons before relying on the result.
 
-`mise run test:full` runs static checks, all units with coverage, the isolated Chromium and Firefox suites and `mise run package:build:all`. Follow the [browser setup guide](../.github/CONTRIBUTING.md#when-to-install-chromium) before the first browser run. Use `mise run test:list` to find names. For a focused run, specify one unit file with optional `-t` regular expression, or one browser spec with optional `-g` regular expression.
+`mise run test:full` runs static checks, all units with coverage, the isolated Chromium and Firefox suites and `mise run build`. Follow the [browser setup guide](../.github/CONTRIBUTING.md#when-to-install-chromium) before the first browser run. Use `mise run test:list` to find names. For a focused run, specify one unit file with optional `-t` regular expression, or one browser spec with optional `-g` regular expression.
 
 ```sh
 mise run check --base HEAD~2

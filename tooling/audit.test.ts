@@ -131,7 +131,7 @@ describe("production manifest policy", () => {
     }
   });
   it("accepts the minimal localized MV3 popup manifest", () =>
-    expect(auditManifest(productionManifest)).toEqual([]));
+    expect(auditManifest(productionManifest, "chrome")).toEqual([]));
   it.each([
     { permissions: ["activeTab", "scripting", "storage", "tabs"] },
     { permissions: ["activeTab", "storage"] },
@@ -153,7 +153,7 @@ describe("production manifest policy", () => {
     { icons: {} },
   ])("rejects production policy drift %j", (change) =>
     expect(
-      auditManifest({ ...productionManifest, ...change }).length,
+      auditManifest({ ...productionManifest, ...change }, "chrome").length,
     ).toBeGreaterThan(0),
   );
 });

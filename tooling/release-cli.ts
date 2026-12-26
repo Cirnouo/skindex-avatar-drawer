@@ -7,14 +7,9 @@ import { browserTarget } from "./targets.ts";
 const args = process.argv.slice(2);
 if (args[0] === "--") args.shift();
 const [expectedCommit, expectedDigest, baseline, target] = args;
-if (
-  (args.length !== 3 && args.length !== 4) ||
-  !expectedCommit ||
-  !expectedDigest ||
-  !baseline
-)
+if (args.length !== 4 || !expectedCommit || !expectedDigest || !baseline)
   throw new Error(
-    "Use release:check COMMIT ZIP_SHA256 PREVIOUS_VERSION|first [browser]",
+    "Use release:check COMMIT ZIP_SHA256 PREVIOUS_VERSION|first BROWSER",
   );
 const browser = browserTarget(target);
 const git = (...args: string[]) =>

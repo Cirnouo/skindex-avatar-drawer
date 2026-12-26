@@ -17,9 +17,14 @@ run = [
 description = "Install Playwright Chromium and Firefox before browser checks"
 run = "pnpm exec playwright install chromium firefox"
 
-[tasks.dev]
-description = "Start the local WXT development server"
-run = "pnpm exec wxt"
+[tasks."dev:chrome"]
+run = "pnpm exec wxt -b chrome"
+
+[tasks."dev:edge"]
+run = "pnpm exec wxt -b edge"
+
+[tasks."dev:firefox"]
+run = "pnpm exec wxt -b firefox"
 
 [tasks."tools:readme"]
 description = "Render README images offline, optionally with --stage"
@@ -33,7 +38,21 @@ run = "node tooling/feedback-cli.ts check"
 run = "node tooling/audit-cli.ts"
 
 [tasks."check:manifest"]
-run = "node tooling/audit-cli.ts --manifest"
+description = "Audit the three production manifests"
+run = [
+  { task = "check:manifest:chrome" },
+  { task = "check:manifest:edge" },
+  { task = "check:manifest:firefox" },
+]
+
+[tasks."check:manifest:chrome"]
+run = "node tooling/audit-cli.ts --manifest chrome"
+
+[tasks."check:manifest:edge"]
+run = "node tooling/audit-cli.ts --manifest edge"
+
+[tasks."check:manifest:firefox"]
+run = "node tooling/audit-cli.ts --manifest firefox"
 
 [tasks."check:commits"]
 run = "node tooling/validate-git.ts"
@@ -81,66 +100,45 @@ run = [
   { task = "typecheck" },
   { task = "test" },
   { task = "build" },
+]
+
+[tasks.build]
+description = "Build and verify Chrome, Edge and Firefox directories and ZIPs"
+run = [
+  { task = "build:chrome" },
   { task = "build:edge" },
   { task = "build:firefox" },
 ]
 
-[tasks.build]
-description = "Build Chrome and audit the production manifest"
-run = ["pnpm exec wxt build", { task = "check:manifest" }]
+[tasks."build:chrome"]
+run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build chrome"]
 
 [tasks."build:edge"]
-description = "Build Microsoft Edge and audit its production manifest"
-run = ["pnpm exec wxt build -b edge", "node tooling/audit-cli.ts --manifest edge"]
+run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build edge"]
 
 [tasks."build:firefox"]
-description = "Build Firefox and audit its production manifest"
-run = ["pnpm exec wxt build -b firefox", "node tooling/audit-cli.ts --manifest firefox"]
+run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build firefox"]
 
 [tasks."build:e2e"]
 description = "Build the isolated Chromium test extension"
 run = "pnpm exec wxt build --config wxt.e2e.config.ts"
 
-[tasks.zip]
-run = ["pnpm exec wxt zip", { task = "check:manifest" }]
-
-[tasks."package:build"]
-description = "Build and verify a fresh Chrome production directory and ZIP"
-run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build"]
-
-[tasks."package:build:edge"]
-description = "Build and verify a fresh Edge production directory and ZIP"
-run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build edge"]
-
-[tasks."package:build:firefox"]
-description = "Build and verify a fresh Firefox production directory and ZIP"
-run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build firefox"]
-
-[tasks."package:build:all"]
-description = "Build and verify all three production packages"
+[tasks."verify:package"]
+description = "Verify all three existing packages without rebuilding"
 run = [
-  { task = "package:build" },
-  { task = "package:build:edge" },
-  { task = "package:build:firefox" },
+  { task = "verify:package:chrome" },
+  { task = "verify:package:edge" },
+  { task = "verify:package:firefox" },
 ]
 
-[tasks."verify:package"]
-description = "Inspect an existing Chrome production directory and ZIP"
-run = "node tooling/package-cli.ts"
+[tasks."verify:package:chrome"]
+run = "node tooling/package-cli.ts chrome"
 
 [tasks."verify:package:edge"]
 run = "node tooling/package-cli.ts edge"
 
 [tasks."verify:package:firefox"]
 run = "node tooling/package-cli.ts firefox"
-
-[tasks."verify:package:all"]
-description = "Inspect all three existing production packages"
-run = [
-  { task = "verify:package" },
-  { task = "verify:package:edge" },
-  { task = "verify:package:firefox" },
-]
 
 [tasks."release:check"]
 description = "Check an existing release candidate offline"

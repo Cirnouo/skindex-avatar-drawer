@@ -4,20 +4,19 @@ The baseline is the current [mise tasks](../../mise.toml), [package pins](../../
 
 ## Outputs by purpose
 
-Production targets are desktop Chrome 148+, Edge 148+ and Firefox 140+. The default is Chrome. Use `mise run build:edge` or `mise run build:firefox` for the other unpacked directories under `.output/<browser>-mv3/`. Each build audits its own manifest. The Firefox build supplies the stable Gecko identity required by sync storage and declares no data collection. All targets set MV3 explicitly and disable automatic source archives.
+Production targets are desktop Chrome 148+, Edge 148+ and Firefox 140+. Each target has an unpacked directory under `.output/<browser>-mv3/` and a matching ZIP. Every build checks the manifest, directory and archive. The Firefox build supplies the stable Gecko identity required by sync storage and declares no data collection. All targets set MV3 explicitly and disable automatic source archives.
 
 | Command                   | Result and limits                                                                                                                                          |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mise run build`          | Builds `.output/chrome-mv3/` and checks the manifest. It can replace an unpacked directory without updating an older ZIP.                                  |
+| `mise run build`          | Creates a fresh directory and ZIP for every target. Use `build:chrome`, `build:edge` or `build:firefox` for one browser.                                   |
 | `mise run build:e2e`      | Builds `.output/e2e/chrome-mv3/` with the test key and host permission. Use only with [local browser fixtures](../../e2e/README.md).                       |
-| `mise run zip`            | Runs WXT’s ZIP command and manifest checks. For a verified delivery, use `mise run package:build`.                                                         |
-| `mise run package:build`  | Creates a fresh verified production pair under `.output/` and reports the inner ZIP digest.                                                                |
-| `mise run verify:package` | Rechecks an existing production pair. A pass makes no claim about when it was built.                                                                       |
+| `mise run check:manifest` | Audits the production manifests in all three directories.                                                                                                  |
+| `mise run verify:package` | Checks the three existing directory and ZIP pairs without rebuilding.                                                                                      |
 | `mise run release:check`  | Checks a supplied revision, digest and version baseline offline. [Release preparation](../policies/releases.md) owns provenance and permission to publish. |
 
 ## What makes a valid pair
 
-Use `mise run package:build:all` for a fresh set or `mise run verify:package:all` to inspect an existing set. Use `:edge` or `:firefox` in place of `:all` for one target. Omit the suffix for Chrome. The commands report each inventory and inner ZIP digest. Chrome and Edge can have identical bytes.
+Append `:chrome`, `:edge` or `:firefox` to `build`, `check:manifest` or `verify:package` to select one target. The aggregate tasks run each browser once and stop on failure. The commands report each inventory and inner ZIP digest. Chrome and Edge can have identical bytes.
 
 [The packaging adapter](../../tooling/package-cli.ts) runs WXT in a new directory inside this worktree per target. [The verifier](../../tooling/package.ts) requires exactly `<browser>-mv3/` and `skindex-avatar-drawer-<version>-<browser>.zip` in that staging directory. It verifies them before moving the pair into place. On promotion failure it attempts to restore that target's previous pair. Preserve staging data for recovery if that restoration fails. Other targets remain independent. An interrupted batch can contain pairs from different revisions.
 

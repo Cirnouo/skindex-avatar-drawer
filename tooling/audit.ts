@@ -117,7 +117,7 @@ export function auditChangelog(markdown: string, version: string): string[] {
 
 export function auditManifest(
   manifest: Record<string, unknown>,
-  browser: BrowserTarget = "chrome",
+  browser: BrowserTarget,
 ): string[] {
   const errors: string[] = [];
   const permissions = manifest.permissions;

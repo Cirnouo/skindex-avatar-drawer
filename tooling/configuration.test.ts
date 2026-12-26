@@ -6,10 +6,13 @@ import biome from "../biome.json";
 import commitlint from "../commitlint.config.ts";
 import pkg from "../package.json";
 import playwright from "../playwright.config.ts";
-import wxt, { extensionManifest, manifestFor } from "../wxt.config.ts";
+import wxt, { commonManifest, manifestFor } from "../wxt.config.ts";
 import e2e, { e2eManifest } from "../wxt.e2e.config.ts";
 import { auditLocales, auditManifest, auditVersions } from "./audit.ts";
-import { zipName } from "./package.ts";
+import { packagePaths } from "./package.ts";
+import { browserTarget } from "./targets.ts";
+
+const extensionManifest = manifestFor("chrome");
 
 describe("parsed build and quality configuration", () => {
   it("parses the three-job CI graph with frozen installs and full history", () => {
@@ -41,11 +44,14 @@ describe("parsed build and quality configuration", () => {
   it("defines a minimal localized MV3 popup build", () => {
     expect(wxt.srcDir).toBe("src");
     expect(
-      auditManifest({
-        ...extensionManifest,
-        manifest_version: wxt.manifestVersion,
-        action: { ...extensionManifest.action, default_popup: "popup.html" },
-      }),
+      auditManifest(
+        {
+          ...extensionManifest,
+          manifest_version: wxt.manifestVersion,
+          action: { ...extensionManifest.action, default_popup: "popup.html" },
+        },
+        "chrome",
+      ),
     ).toEqual([]);
   });
   it.each(["chrome", "edge", "firefox"] as const)(
@@ -73,7 +79,8 @@ describe("parsed build and quality configuration", () => {
       ).not.toEqual([]);
     },
   );
-  it("rejects an unknown browser instead of defaulting to Chrome", () => {
+  it("rejects missing and unknown browser targets", () => {
+    expect(() => browserTarget(undefined)).toThrow(/browser/i);
     expect(() => manifestFor("unknown")).toThrow(/browser/i);
   });
   it("isolates the public test identity and exact-host grant from production", () => {
@@ -82,11 +89,14 @@ describe("parsed build and quality configuration", () => {
       "https://www.minecraftskins.com/*",
     ]);
     expect(
-      auditManifest({
-        ...e2eManifest,
-        manifest_version: 3,
-        action: { ...e2eManifest.action, default_popup: "popup.html" },
-      }),
+      auditManifest(
+        {
+          ...e2eManifest,
+          manifest_version: 3,
+          action: { ...e2eManifest.action, default_popup: "popup.html" },
+        },
+        "chrome",
+      ),
     ).toEqual([
       "Forbidden production manifest field: host_permissions",
       "Forbidden production manifest field: key",
@@ -96,13 +106,16 @@ describe("parsed build and quality configuration", () => {
   });
   it("uses the Drawer package name for the production archive", () => {
     expect(pkg.name).toBe("skindex-avatar-drawer");
-    expect(zipName).toBe(`${pkg.name}-${pkg.version}-chrome.zip`);
+    for (const browser of ["chrome", "edge", "firefox"] as const)
+      expect(packagePaths(browser).zip).toBe(
+        `${pkg.name}-${pkg.version}-${browser}.zip`,
+      );
   });
   it("keeps package, manifest, and mise pins in agreement", () => {
     expect(
       auditVersions({
         packageVersion: pkg.version,
-        manifestVersion: extensionManifest.version,
+        manifestVersion: commonManifest.version,
         node: pkg.engines.node,
         pnpm: pkg.packageManager,
         pnpmOverride: (pkg as { devEngines?: { packageManager?: unknown } })
@@ -124,7 +137,6 @@ describe("parsed build and quality configuration", () => {
       expect.arrayContaining([
         "setup",
         "browser:install",
-        "dev",
         "tools:readme",
         "check",
         "check:repo",
@@ -144,8 +156,6 @@ describe("parsed build and quality configuration", () => {
         "verify:push",
         "build",
         "build:e2e",
-        "zip",
-        "package:build",
         "verify:package",
         "release:check",
         "clean",
@@ -161,13 +171,26 @@ describe("parsed build and quality configuration", () => {
       "pnpm exec husky",
       { task: "check:repo" },
     ]);
-    expect(commands("build")).toEqual([
-      "pnpm exec wxt build",
-      { task: "check:manifest" },
-    ]);
-    for (const browser of ["edge", "firefox"]) {
+    const browsers = ["chrome", "edge", "firefox"];
+    expect(tasks.some((name) => name.startsWith("package:build"))).toBe(false);
+    for (const obsolete of ["zip", "verify:package:all", "build:all", "dev"])
+      expect(tasks).not.toContain(obsolete);
+    for (const command of ["build", "verify:package", "check:manifest"])
+      expect(commands(command)).toEqual(
+        browsers.map((browser) => ({ task: `${command}:${browser}` })),
+      );
+    for (const browser of browsers) {
+      expect(commands(`dev:${browser}`)).toEqual([
+        `pnpm exec wxt -b ${browser}`,
+      ]);
       expect(commands(`build:${browser}`)).toEqual([
-        `pnpm exec wxt build -b ${browser}`,
+        { task: "check:repo" },
+        `node tooling/package-cli.ts --build ${browser}`,
+      ]);
+      expect(commands(`verify:package:${browser}`)).toEqual([
+        `node tooling/package-cli.ts ${browser}`,
+      ]);
+      expect(commands(`check:manifest:${browser}`)).toEqual([
         `node tooling/audit-cli.ts --manifest ${browser}`,
       ]);
     }
@@ -177,24 +200,7 @@ describe("parsed build and quality configuration", () => {
       { task: "typecheck" },
       { task: "test" },
       { task: "build" },
-      { task: "build:edge" },
-      { task: "build:firefox" },
     ]);
-    for (const command of ["package:build", "verify:package"]) {
-      expect(commands(`${command}:all`)).toEqual(
-        ["", ":edge", ":firefox"].map((suffix) => ({ task: command + suffix })),
-      );
-      for (const target of ["edge", "firefox"]) {
-        expect(commands(`${command}:${target}`)).toEqual(
-          command === "package:build"
-            ? [
-                { task: "check:repo" },
-                `node tooling/package-cli.ts --build ${target}`,
-              ]
-            : [`node tooling/package-cli.ts ${target}`],
-        );
-      }
-    }
     expect(commands("hook:staged")).toEqual(["pnpm exec lint-staged"]);
     expect(commands("hook:message")).toEqual(["pnpm exec commitlint --edit"]);
     for (const entry of entries)
@@ -319,17 +325,15 @@ describe("workflow enforcement", () => {
       "mise run typecheck",
       "mise run test:coverage --reporter=default --reporter=json --outputFile.json=unit-results.json",
       "mise run build",
-      "mise run build:edge",
-      "mise run build:firefox",
     ]);
     expect(commands("browser")).toEqual([
       install,
       "mise run browser:install --with-deps",
       "mise run build:e2e",
       "xvfb-run --auto-servernum mise run test:e2e",
-      "mise run package:build",
-      "mise run package:build:edge",
-      "mise run package:build:firefox",
+      "mise run build:chrome",
+      "mise run build:edge",
+      "mise run build:firefox",
     ]);
   });
   it("uploads each verified pair with its own outputs and attempt-specific evidence", () => {
@@ -349,8 +353,7 @@ describe("workflow enforcement", () => {
       const delivery = deliveries.find((s) =>
         s.with?.name?.startsWith(`${browser}-extension-`),
       );
-      const suffix = browser === "chrome" ? "" : `:${browser}`;
-      const task = `mise run package:build${suffix}`;
+      const task = `mise run build:${browser}`;
       const verified = steps.findIndex(
         (s) => s.id === browser && s.run === task,
       );

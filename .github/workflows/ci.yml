@@ -48,8 +48,6 @@ jobs:
       - run: mise run typecheck
       - run: mise run test:coverage --reporter=default --reporter=json --outputFile.json=unit-results.json
       - run: mise run build
-      - run: mise run build:edge
-      - run: mise run build:firefox
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: failure()
         with:
@@ -78,11 +76,11 @@ jobs:
       - run: mise run build:e2e
       - run: xvfb-run --auto-servernum mise run test:e2e
       - id: chrome
-        run: mise run package:build
+        run: mise run build:chrome
       - id: edge
-        run: mise run package:build:edge
+        run: mise run build:edge
       - id: firefox
-        run: mise run package:build:firefox
+        run: mise run build:firefox
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: chrome-extension-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.chrome.outputs.sha256 }}

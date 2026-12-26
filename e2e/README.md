@@ -16,7 +16,7 @@ Coverage includes English/light and Chinese/dark picker → preview → explicit
 
 The low-alpha preview regression uses the existing in-memory PNG fixture and checks every one of the 8×8 RGBA pixels equals `[1, 255, 128, 1]`, verifies actual float16/sRGB context attributes, and proves that selection leaves the target's pixels/history/counters unchanged with no Save, POST, or navigation. No low-precision rendering fallback is accepted.
 
-After browser verification, run `mise run package:build:all` to build and verify each production directory and its canonical ZIP. CI runs the same [package verification](../tooling/README.md) per target before upload. Neither `.output/e2e` nor its test-only key/host grant is a deliverable. Production toolbar verification is separate and must never invoke webpage Save or upload.
+After browser verification, run `mise run build` to build and verify each production directory and its canonical ZIP. CI runs the same [package verification](../tooling/README.md) per target before upload. Neither `.output/e2e` nor its test-only key/host grant is a deliverable. Production toolbar verification is separate and must never invoke webpage Save or upload.
 
 `skin-conversion.spec.ts` verifies the real browser File/decode boundary with PNG fixtures generated in memory. It bundles the adapter without writing build output and executes it on an empty local page in Chromium and Firefox. It covers exact dimensions, byte limits, MIME/signature/CRC/truncation failures, animation rejection, contiguous IDAT, and partial/low-alpha RGBA preservation. It does not exercise the extension popup or editor transaction.
 

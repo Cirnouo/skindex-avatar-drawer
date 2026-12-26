@@ -2,7 +2,7 @@ import { defineConfig } from "wxt";
 import { APP_VERSION, FIREFOX_ID } from "./src/shared/constants.ts";
 import { browserTarget } from "./tooling/targets.ts";
 
-const commonManifest = {
+export const commonManifest = {
   version: APP_VERSION,
   name: "__MSG_extensionName__",
   description: "__MSG_extensionDescription__",
@@ -31,8 +31,6 @@ export function manifestFor(browser: string) {
     };
   return { ...commonManifest, minimum_chrome_version: "148" };
 }
-
-export const extensionManifest = manifestFor("chrome");
 
 export default defineConfig({
   srcDir: "src",

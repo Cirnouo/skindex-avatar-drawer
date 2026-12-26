@@ -96,7 +96,7 @@
 
 ```sh
 mise run setup
-mise run package:build
+mise run build
 ```
 
 [インストール手順](#インストール)に従って `.output/chrome-mv3/` を読み込みます。ZIP は `.output/` にあります。

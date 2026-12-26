@@ -6,7 +6,7 @@ import { browserTarget } from "./targets.ts";
 const args = process.argv.slice(2);
 const fresh = args[0] === "--build";
 if (fresh) args.shift();
-if (args.length > 1) throw new Error("Expected [--build] [browser]");
+if (args.length !== 1) throw new Error("Expected [--build] <browser>");
 const browser = browserTarget(args[0]);
 const root = resolve(".output");
 const result = fresh

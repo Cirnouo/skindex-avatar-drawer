@@ -23,8 +23,6 @@ export function packagePaths(value: BrowserTarget) {
   };
 }
 
-export const zipName = packagePaths("chrome").zip;
-
 // Compare the entire deterministic WXT encoding. Never extract untrusted paths.
 // Resolve the pinned encoder from its direct consumer under pnpm's isolated layout.
 export async function canonicalZip(entries: [string, Buffer][]) {
@@ -97,10 +95,7 @@ function checkFiles(files: Map<string, Buffer>, browser: BrowserTarget) {
     throw new Error("Unexpected production files");
 }
 
-export async function verifyPackage(
-  root: string,
-  browser: BrowserTarget = "chrome",
-) {
+export async function verifyPackage(root: string, browser: BrowserTarget) {
   const { directory, zip: zipName } = packagePaths(browser);
   refuseLink(root);
   const files = inventory(join(root, directory));
@@ -136,7 +131,7 @@ export function writeOutputs(
 export async function buildPackage(
   root: string,
   build: (dir: string) => Promise<unknown>,
-  browser: BrowserTarget = "chrome",
+  browser: BrowserTarget,
   move = renameSync,
 ) {
   const { directory, zip: zipName } = packagePaths(browser);

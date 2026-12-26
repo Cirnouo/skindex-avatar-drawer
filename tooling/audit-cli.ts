@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { APP_VERSION } from "../src/shared/constants.ts";
-import { extensionManifest } from "../wxt.config.ts";
+import { commonManifest } from "../wxt.config.ts";
 import {
   auditChangelog,
   auditLocales,
@@ -24,7 +24,7 @@ try {
   errors.push(
     ...auditVersions({
       packageVersion: pkg.version,
-      manifestVersion: extensionManifest.version,
+      manifestVersion: commonManifest.version,
       node: pkg.engines.node,
       pnpm: pkg.packageManager,
       pnpmOverride: pkg.devEngines?.packageManager,
@@ -44,8 +44,8 @@ try {
   if (!existsSync("pnpm-lock.yaml")) errors.push("pnpm-lock.yaml is required");
   const args = process.argv.slice(2);
   const checkManifest = args[0] === "--manifest";
-  if (args.length && (!checkManifest || args.length > 2))
-    throw new Error("Expected --manifest [browser]");
+  if (args.length && (!checkManifest || args.length !== 2))
+    throw new Error("Expected --manifest <browser>");
   if (checkManifest) {
     const browser = browserTarget(args[1]);
     const directory = resolve(".output", `${browser}-mv3`);
