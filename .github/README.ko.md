@@ -1,0 +1,108 @@
+<div align="center">
+  <a href="https://github.com/Cirnouo/skindex-avatar-drawer"><img src="../public/icons/icon-128.png" alt="Skindex 아바타 그리기 도우미" width="88" height="88" /></a>
+  <h1>Skindex 아바타 그리기 도우미</h1>
+  <p><b>클릭 한 번으로 Minecraft 스킨의 얼굴을 <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> 캔버스에 그려 보세요</b></p>
+  <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b> · <a href="README.ru.md">Русский</a></p>
+  <p>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/release.svg" alt="공개 릴리스 없음" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/downloads.svg" alt="GitHub 릴리스 다운로드 0회" /></a>
+    <a href="../LICENSE"><img src="../docs/assets/license.svg" alt="MIT" /></a>
+  </p>
+  <a href="../docs/assets/ko/hero-light.webp">
+    <picture>
+      <source media="(max-width: 640px)" srcset="../docs/assets/ko/hero-narrow-light.webp#gh-light-mode-only" />
+      <img src="../docs/assets/ko/hero-light.webp#gh-light-mode-only" width="100%" alt="밝은 테마와 어두운 테마의 팝업에서 서로 다른 스킨의 얼굴을 미리 보는 모습" />
+    </picture>
+  </a>
+  <a href="../docs/assets/ko/hero-dark.webp">
+    <picture>
+      <source media="(max-width: 640px)" srcset="../docs/assets/ko/hero-narrow-dark.webp#gh-dark-mode-only" />
+      <img src="../docs/assets/ko/hero-dark.webp#gh-dark-mode-only" width="100%" alt="밝은 테마와 어두운 테마의 팝업에서 서로 다른 스킨의 얼굴을 미리 보는 모습" />
+    </picture>
+  </a>
+  <p><a href="#설치">설치</a> · <a href="#사용-방법">사용 방법</a> · <a href="../docs/user-guide/README.md">사용자 가이드(영어)</a> · <a href="#소스에서-빌드">소스에서 빌드</a></p>
+</div>
+
+## 주요 기능
+
+- **미리 보기**  Minecraft 스킨을 선택하거나 끌어다 놓으면 8×8 아바타가 표시됩니다. 얼굴을 클릭하면 다른 스킨으로 바꿀 수 있습니다.
+- **한 번에 그리기**  직접 색상을 골라 64칸을 하나씩 칠할 필요가 없습니다. 그린 뒤에도 편집기에서 수정할 수 있습니다.
+- **지원 언어**  한국어, 简体中文, English, 日本語, Русский를 지원합니다.
+
+<a name="chrome에-설치하기"></a>
+
+## 설치
+
+| 브라우저    | 스토어 설치                        | 수동 설치                                          |
+| ----------- | ---------------------------------- | -------------------------------------------------- |
+| Chrome 148+ | Chrome 웹 스토어 (출시 예정)       | [소스에서 빌드](#소스에서-빌드) 또는 ZIP 압축 해제 |
+| Edge        | Microsoft Edge Add-ons (출시 예정) | 패키지 제공 예정                                   |
+| Firefox     | Firefox Add-ons (출시 예정)        | 패키지 제공 예정                                   |
+
+**Chrome 수동 설치**　`chrome://extensions`에서 **개발자 모드**를 켜고 **압축해제된 확장 프로그램을 로드합니다**를 클릭하세요. `manifest.json`이 바로 보이는 폴더를 선택하세요.
+
+## 사용 방법
+
+<table>
+  <thead>
+    <tr><th width="33%">편집기 열기</th><th width="33%">스킨 선택</th><th width="33%">미리 보기</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td valign="top">Skindex에 로그인하고 <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a>를 여세요. 다른 페이지에서는 팝업의 링크로 이동할 수 있습니다.</td>
+      <td valign="top"><b>스킨 선택</b>을 클릭하거나 5 MiB 이하의 64×64 정적 PNG 스킨을 끌어다 놓으세요.</td>
+      <td valign="top">선택한 스킨의 8×8 아바타가 팝업에 표시됩니다.</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><br /><a href="../docs/assets/ko/link-light.webp"><img src="../docs/assets/ko/link-light.webp#gh-light-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a><a href="../docs/assets/ko/link-dark.webp"><img src="../docs/assets/ko/link-dark.webp#gh-dark-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/drop-light.webp" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-light.webp#gh-light-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a><a href="../docs/assets/ko/drop-dark.webp" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-dark.webp#gh-dark-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/preview-light.webp"><img src="../docs/assets/ko/preview-light.webp#gh-light-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a><a href="../docs/assets/ko/preview-dark.webp"><img src="../docs/assets/ko/preview-dark.webp#gh-dark-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a></td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr><th width="50%">캔버스에 그리기</th><th width="50%">웹페이지에서 저장</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td valign="top"><b>캔버스에 그리기</b>를 클릭하면 미리 본 아바타가 캔버스에 그려집니다.</td>
+      <td valign="top">필요한 부분을 수정한 뒤 웹페이지에서 <b>Save</b>를 직접 클릭하세요.</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="../docs/assets/ko/draw-light.webp"><img src="../docs/assets/ko/draw-light.webp#gh-light-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a><a href="../docs/assets/ko/draw-dark.webp"><img src="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/save-light.webp"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="모의 편집기의 아바타와 오른쪽 아래 Save 버튼" width="100%" /></a><a href="../docs/assets/save-dark.webp"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="모의 편집기의 아바타와 오른쪽 아래 Save 버튼" width="100%" /></a></td>
+    </tr>
+  </tbody>
+</table>
+
+<sub>이미지는 Skindex 편집기를 재현한 화면입니다. 캔버스의 아바타는 확장 프로그램이 실제로 그린 결과입니다.</sub>
+
+## 참고 문서
+
+[사용자 가이드(영어)](../docs/user-guide/README.md) · [문제 해결(영어)](../docs/user-guide/README.md#recover-from-a-problem) · [지원(영어)](SUPPORT.md) · [개인정보 보호 및 권한(영어)](../docs/policies/security-and-privacy.md) · [변경 내역(영어)](../CHANGELOG.md)
+
+## 소스에서 빌드
+
+<p>
+  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="Chrome 확장 프로그램 · MV3" /></a>
+  <a href="../mise.toml"><img src="../docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
+  <a href="../package.json"><img src="../docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
+  <a href="../package.json"><img src="../docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
+</p>
+
+저장소를 복제하고 [설정 가이드(영어)](CONTRIBUTING.md#prepare-a-checkout)에 따라 mise를 준비한 뒤 저장소 루트에서 실행하세요.
+
+```sh
+mise run setup
+mise exec -- pnpm package:build
+```
+
+[설치 방법](#설치)에 따라 `.output/chrome-mv3/`를 로드하세요. ZIP 파일은 `.output/`에 있습니다.
+
+## 라이선스
+
+[MIT 라이선스](../LICENSE)에 따라 배포합니다.
+
+> 이 프로젝트는 Minecraft 및 Skindex와 관련이 없습니다.

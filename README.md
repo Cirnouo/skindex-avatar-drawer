@@ -1,36 +1,108 @@
-# Skindex Avatar Drawer
+<div align="center">
+  <a href="https://github.com/Cirnouo/skindex-avatar-drawer"><img src="public/icons/icon-128.png" alt="Skindex Avatar Drawer" width="88" height="88" /></a>
+  <h1>Skindex Avatar Drawer</h1>
+  <p><b>Draw your Minecraft skin’s avatar in <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> with one click.</b></p>
+  <p><b>English</b> · <a href=".github/README.zh-CN.md">简体中文</a> · <a href=".github/README.ja.md">日本語</a> · <a href=".github/README.ko.md">한국어</a> · <a href=".github/README.ru.md">Русский</a></p>
+  <p>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="docs/assets/release.svg" alt="No public release yet" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="docs/assets/downloads.svg" alt="0 GitHub release asset downloads" /></a>
+    <a href="LICENSE"><img src="docs/assets/license.svg" alt="MIT" /></a>
+  </p>
+  <a href="docs/assets/en/hero-light.webp">
+    <picture>
+      <source media="(max-width: 640px)" srcset="docs/assets/en/hero-narrow-light.webp#gh-light-mode-only" />
+      <img src="docs/assets/en/hero-light.webp#gh-light-mode-only" width="100%" alt="Two Minecraft faces in the light and dark themes of Skindex Avatar Drawer" />
+    </picture>
+  </a>
+  <a href="docs/assets/en/hero-dark.webp">
+    <picture>
+      <source media="(max-width: 640px)" srcset="docs/assets/en/hero-narrow-dark.webp#gh-dark-mode-only" />
+      <img src="docs/assets/en/hero-dark.webp#gh-dark-mode-only" width="100%" alt="Two Minecraft faces in the light and dark themes of Skindex Avatar Drawer" />
+    </picture>
+  </a>
+  <p><a href="#installation">Install</a> · <a href="#how-to-use">How to use</a> · <a href="docs/user-guide/README.md">User guide</a> · <a href="#build-from-source">Build</a></p>
+</div>
 
-**English** · [简体中文](docs/README.zh-CN.md) · [User guide](docs/user-guide/README.md) · [Support](.github/SUPPORT.md)
+## Features
 
-Preview the face from a Minecraft skin in Chrome, then draw it in [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/). **Your PNG stays on your device.** You choose when to draw and whether to save on the website.
+- **Preview**  Choose or drop in a Minecraft skin to see its 8×8 avatar. Click the preview to try another skin.
+- **One-click drawing**  Fill all 64 squares at once without picking colors by hand. You can still edit the result in Skindex.
+- **Languages**  English, 简体中文, 日本語, 한국어 and Русский.
 
-## Install in Chrome
+<a name="install-in-chrome"></a>
 
-Use **Chrome 148 or newer**. Extract the supplied Chrome ZIP into a folder you can keep, or use the unpacked `chrome-mv3` directory. Open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked** and choose the folder containing `manifest.json`. Pin the extension for easy access.
+## Installation
 
-## Draw your avatar
+| Browser     | Store                            | Manual install                                             |
+| ----------- | -------------------------------- | ---------------------------------------------------------- |
+| Chrome 148+ | Chrome Web Store (planned)       | [Build from source](#build-from-source) or extract the ZIP |
+| Edge        | Microsoft Edge Add-ons (planned) | Package planned                                            |
+| Firefox     | Firefox Add-ons (planned)        | Package planned                                            |
 
-1. Open [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/) and click the extension’s toolbar icon. From any other page, click the editor link in the popup, then click the fox again in the new tab.
-2. Choose or drop **one static 64×64 PNG skin up to 5 MiB**. Check the enlarged 8×8 preview. It combines the face and overlay. The checkerboard shows transparent pixels.
-3. Choose **Draw on canvas** to update the editor and its history. Inspect the result on the page.
-4. Only if you want to save or upload the result, click the website’s own **Save** button. The extension never clicks it.
+**Manual installation in Chrome**  Open `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select the folder that directly contains `manifest.json`.
 
-[See the illustrated walkthrough](docs/user-guide/README.md#preview-the-face) for keyboard controls, changing skins and recovery.
+## How to use
 
-## Language and appearance
+<table>
+  <thead>
+    <tr><th width="33%">Open the editor</th><th width="33%">Choose a skin</th><th width="33%">Preview the avatar</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td valign="top">Sign in to Skindex and open <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a>. On other pages, use the link in the popup.</td>
+      <td valign="top">Click <b>Choose skin</b> or drop in a static 64×64 PNG skin up to 5 MiB.</td>
+      <td valign="top">The popup shows the 8×8 avatar from your skin.</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="docs/assets/open-light.webp"><img src="docs/assets/open-light.webp#gh-light-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><a href="docs/assets/open-dark.webp"><img src="docs/assets/open-dark.webp#gh-dark-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><br /><a href="docs/assets/en/link-light.webp"><img src="docs/assets/en/link-light.webp#gh-light-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a><a href="docs/assets/en/link-dark.webp"><img src="docs/assets/en/link-dark.webp#gh-dark-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/drop-light.webp" title="View the drop target"><img src="docs/assets/en/choose-light.webp#gh-light-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a><a href="docs/assets/en/drop-dark.webp" title="View the drop target"><img src="docs/assets/en/choose-dark.webp#gh-dark-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/preview-light.webp"><img src="docs/assets/en/preview-light.webp#gh-light-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a><a href="docs/assets/en/preview-dark.webp"><img src="docs/assets/en/preview-dark.webp#gh-dark-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a></td>
+    </tr>
+  </tbody>
+</table>
 
-Use the round controls at the top right to change the theme or language without losing the preview. On first use the extension remembers the system theme. The sun indicates light mode and the moon indicates dark mode. Click once to switch and save the new theme. Language follows the Chrome interface by default. You can choose Simplified Chinese, English, Japanese, Korean or Russian.
+<table>
+  <thead>
+    <tr><th width="50%">Draw on the canvas</th><th width="50%">Save on Skindex</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td valign="top">Click <b>Draw on canvas</b>. The avatar in the preview appears on the editor canvas.</td>
+      <td valign="top">Make any final edits, then click <b>Save</b> on the website.</td>
+    </tr>
+    <tr>
+      <td align="center"><a href="docs/assets/en/draw-light.webp"><img src="docs/assets/en/draw-light.webp#gh-light-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a><a href="docs/assets/en/draw-dark.webp"><img src="docs/assets/en/draw-dark.webp#gh-dark-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/save-light.webp"><img src="docs/assets/save-light.webp#gh-light-mode-only" alt="The drawn avatar and the Save button in the simulated editor" width="100%" /></a><a href="docs/assets/save-dark.webp"><img src="docs/assets/save-dark.webp#gh-dark-mode-only" alt="The drawn avatar and the Save button in the simulated editor" width="100%" /></a></td>
+    </tr>
+  </tbody>
+</table>
 
-## Privacy and permissions
+<sub>The screenshots show a simulated Skindex editor. The extension drew the avatars on its canvas.</sub>
 
-Chrome grants `activeTab` for temporary access after you click the toolbar icon, `scripting` for the draw operation and `storage` for language and theme. Chrome may sync those two settings. The extension makes no network requests, collects no analytics and never stores or uploads the image. The website handles its own Save action.
+## Further reading
 
-## If something goes wrong
+[User guide](docs/user-guide/README.md) · [Troubleshooting](docs/user-guide/README.md#recover-from-a-problem) · [Support](.github/SUPPORT.md) · [Privacy and permissions](docs/policies/security-and-privacy.md) · [Changelog](CHANGELOG.md)
 
-If the editor is unavailable, check the address and reopen the popup. If restoration could not be verified, inspect the page **before** saving or retrying. See [recovery by symptom](docs/user-guide/README.md#recover-from-a-problem). Changes to the website’s editor may require an extension update.
+## Build from source
+
+<p>
+  <a href="docs/specs/build-and-release.md"><img src="docs/assets/chrome.svg" alt="Chrome Extension · MV3" /></a>
+  <a href="mise.toml"><img src="docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
+  <a href="package.json"><img src="docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
+  <a href="package.json"><img src="docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
+</p>
+
+Clone the repository and follow the [setup instructions](.github/CONTRIBUTING.md#prepare-a-checkout) for mise. Run these commands from the project root.
+
+```sh
+mise run setup
+mise exec -- pnpm package:build
+```
+
+[Load the extension](#installation) from `.output/chrome-mv3/`. The ZIP is in `.output/`.
 
 ## License
 
-[MIT](LICENSE), copyright 2026 Cirnouo. This independent project is unaffiliated with Minecraft or Skindex.
+Released under the [MIT License](LICENSE).
 
-[Development and contributions](.github/CONTRIBUTING.md) · [Documentation map](docs/README.md) · [Changelog](CHANGELOG.md)
+> This project is independent and unaffiliated with Minecraft or Skindex.

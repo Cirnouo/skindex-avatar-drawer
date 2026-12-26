@@ -1,10 +1,10 @@
 # 用 Minecraft 皮肤绘制 Skindex 头像
 
-[项目概览](../README.zh-CN.md) · [English](README.md) · **简体中文**
+[项目概览](../../.github/README.zh-CN.md) · [English](README.md) · **简体中文**
 
 ## 加载扩展
 
-使用 Chrome 148 或更高版本，按[安装步骤](../README.zh-CN.md#在-chrome-中安装)加载。如果 Chrome 找不到清单，请打开解压后的文件夹，选择直接包含 `manifest.json` 的那一层。保留这个目录。替换已安装版本的文件后，在扩展管理页点击该扩展的重新加载按钮。
+使用 Chrome 148 或更高版本，按[安装步骤](../../.github/README.zh-CN.md#在-chrome-中安装)加载。如果 Chrome 找不到清单，请打开解压后的文件夹，选择直接包含 `manifest.json` 的那一层。保留这个目录。替换已安装版本的文件后，在扩展管理页点击该扩展的重新加载按钮。
 
 ## 预览头像
 

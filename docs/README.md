@@ -1,6 +1,6 @@
 # Documentation map
 
-For installation and use, start with the [English overview](../README.md) or [简体中文概览](README.zh-CN.md). For a first change, start with [Contributing](../.github/CONTRIBUTING.md). Read [AGENTS](../AGENTS.md) before editing.
+For installation and use, start with the [English](../README.md), [简体中文](../.github/README.zh-CN.md), [日本語](../.github/README.ja.md), [한국어](../.github/README.ko.md) or [Русский](../.github/README.ru.md) overview. For a first change, start with [Contributing](../.github/CONTRIBUTING.md). Read [AGENTS](../AGENTS.md) before editing.
 
 | I want to…                                               | Start here                                                                                                                                            |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |

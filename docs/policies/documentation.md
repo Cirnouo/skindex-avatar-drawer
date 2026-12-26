@@ -10,7 +10,7 @@ Keep the common workflow, preservation rules, permission limits and authorizatio
 
 | Content                                  | Canonical home                                                                                                                                                                         |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First use and limitations                | [English overview](../../README.md) and [Simplified Chinese overview](../README.zh-CN.md).                                                                                             |
+| First use and limitations                | [English overview](../../README.md) and the four [localized overviews](../README.md) in `.github/`.                                                                                    |
 | User tasks and recovery                  | [Localized guides](../user-guide/README.md) with [offline screenshots](../../e2e/README.md#guide-screenshots)                                                                          |
 | Public help, conduct and private reports | [Support](../../.github/SUPPORT.md), [conduct](../../.github/CODE_OF_CONDUCT.md) and [security](../../.github/SECURITY.md)                                                             |
 | Terms and relationships                  | [Glossary](../glossary.md) for definitions and [context map](../README.md#context-map) for dependencies                                                                                |
@@ -25,9 +25,9 @@ Decision numbers are permanent. Retain the rationale and date. For a partial cha
 
 ## Maintain user guidance
 
-Keep both languages aligned by task and consequence. Check labels against the [runtime catalogs](../../src/i18n/catalogs.ts). Lead with a successful preview, explain the separate Draw and website Save actions, then cover settings and recovery. Distinguish a verified restoration from an uncertain page state. Keep implementation details in the specs.
+Keep all five overviews and both user guides aligned by task and consequence. Retain the English and Chinese installation anchors. Link every overview to the other four and name the language of any guide offered in a different language. Check labels against the [runtime catalogs](../../src/i18n/catalogs.ts). Lead with a successful preview, explain the separate Draw and website Save actions, then cover settings and recovery. Distinguish a verified restoration from an uncertain page state. Keep implementation details in the specs.
 
-Use matching language screenshots from the [capture procedure](../../e2e/README.md#guide-screenshots). Review the changed pages at narrow and wide widths, in light and dark themes. Check image decoding, alt text, tables, link targets, heading fragments and the language switch in both directions. Avoid promises about releases, account eligibility or current website behavior without supporting evidence.
+Use the [README renderer](../../tooling/readme/README.md) for overview artwork and the [capture procedure](../../e2e/README.md#guide-screenshots) for matching user guide screenshots. Review the changed pages at narrow and wide widths, in light and dark themes. Check image decoding, alt text, tables, link targets, heading fragments and the language switch in both directions. Avoid promises about releases, account eligibility or current website behavior without supporting evidence.
 
 ## When a README helps
 
