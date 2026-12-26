@@ -32,14 +32,14 @@ describe("release notes", () => {
   });
   it("promotes only a reviewed final contributor section", () => {
     const credit = "- @octocat made their first contribution in #12";
-    expect(notes(entry + "\n\n### New Contributors\n\n" + credit).body).toBe(
-      "### Added\n\n- A new feature.\n\n## New Contributors\n\n" + credit,
+    expect(notes(`${entry}\n\n### New Contributors\n\n${credit}`).body).toBe(
+      `### Added\n\n- A new feature.\n\n## New Contributors\n\n${credit}`,
     );
   });
   it.each([
-    entry + "\n### New Contributors",
-    entry + "\n### New Contributors\n- No account",
-    entry + "\n### New Contributors\n- @octocat\n### Security\n- Later",
+    `${entry}\n### New Contributors`,
+    `${entry}\n### New Contributors\n- No account`,
+    `${entry}\n### New Contributors\n- @octocat\n### Security\n- Later`,
     `${entry}\n${entry}`,
     entry.replace("A new feature.", " "),
     entry.replace("### Added", "### Misc"),

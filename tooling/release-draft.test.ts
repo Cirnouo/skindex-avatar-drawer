@@ -92,14 +92,13 @@ describe("draft-only releases", () => {
       target_commitish: evidence.sha,
       prerelease: false,
     });
-    expect(preview.body).toBe(
-      "## What's Changed\n\n### Added\n\n- Test\n\n" +
-        "**Full Changelog**: https://github.com/" +
-        repository +
-        "/commits/" +
-        notes.tag,
+    const changes = "## What's Changed\n\n### Added\n\n- Test";
+    const link = `**Full Changelog**: https://github.com/${repository}/commits/${notes.tag}`;
+    const receipt = digest(Buffer.from(JSON.stringify(evidence)));
+    expect(preview.body).toBe(`${changes}\n\n${link}`);
+    expect(request.body).toBe(
+      `${changes}\n\n<!-- verified-source: ${receipt} -->\n\n${link}`,
     );
-    expect(request.body.replace(/<!--[^>]*-->\n\n/, "")).toBe(preview.body);
     expect(request.body).not.toContain("Build verification");
     expect(request.body).not.toContain("actions/runs/");
     const summary = buildVerification(evidence, "first");
