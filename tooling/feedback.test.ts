@@ -151,6 +151,11 @@ describe("working copy selection", {
       paths: ["src/skin-conversion/values.ts"],
     });
     expect(scope.units).toContain("src/skindex-editor/");
+    expect(scope.browser).toContain("editor-raster.spec.ts");
+    expect(
+      select({ base: "abc", paths: ["src/skindex-editor/transaction.ts"] })
+        .browser,
+    ).toContain("editor-raster.spec.ts");
   });
   it("does not silently pass a clean diff or a deleted suite", () => {
     expect(select({ base: "abc", paths: [] }).all).toBe(true);
@@ -160,6 +165,7 @@ describe("working copy selection", {
         paths: ["src/skin-conversion/decode.ts"],
       }).browser.sort(),
     ).toEqual([
+      "editor-raster.spec.ts",
       "extension.spec.ts",
       "preview.spec.ts",
       "skin-conversion.spec.ts",

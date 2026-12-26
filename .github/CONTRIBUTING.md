@@ -30,6 +30,7 @@ Skip the browser download for setup, unit tests, listing cases, building, packag
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `mise run dev`                                                             | Start WXT locally. Keep the development server off public or shared networks.            |
 | `mise run build`                                                           | Build and audit the production extension.                                                |
+| `mise run build:edge` or `mise run build:firefox`                           | Build and audit one additional desktop target.                                           |
 | `mise run check --base HEAD~2`                                             | Run static and affected checks. Omit the option for automatic selection.                 |
 | `mise run test`                                                            | Run the Vitest unit suite.                                                               |
 | `mise run tools:readme`                                                    | Render [README images](../tooling/readme/README.md) offline. Preview with `--stage`.     |
@@ -38,11 +39,25 @@ Skip the browser download for setup, unit tests, listing cases, building, packag
 | `mise run test:focus --browser e2e/extension.spec.ts -g "explicit Draw"`   | Build the isolated test extension and run matching browser cases.                        |
 | `mise run test:full`                                                       | Run static checks, coverage, isolated E2E and fresh production packaging.                |
 | `mise run package:build`                                                   | Create a verified production directory and ZIP.                                          |
+| `mise run package:build:all`                                               | Create separate Chrome, Edge and Firefox pairs with SHA-256 digests.                      |
+| `mise run verify:package:all`                                              | Inspect all three existing pairs without rebuilding.                                     |
 | `mise run verify:package`                                                  | Inspect an existing pair without rebuilding.                                             |
 | `mise run release:check COMMIT ZIP_SHA256 PREVIOUS_VERSION`                | Check a [release candidate](../docs/policies/releases.md) offline. This never publishes. |
 | `mise run clean`                                                           | Remove generated intermediates while keeping packages and reports.                       |
 
 Use the [verification policy](../docs/policies/verification.md) to choose scope and the [tooling guide](../tooling/README.md#local-verification) to rerun failures. For deliverables, check the [production pair](../docs/specs/build-and-release.md). Keep accounts, website actions and private data out of testing. Never distribute the E2E or dev build.
+
+## Load a production package locally
+
+Use the verified unpacked directory or extract the matching ZIP from `.output/`. Use a fresh browser profile for each target. Load only a production directory, never a development or E2E build.
+
+| Browser | Manual loading |
+| --- | --- |
+| Chrome 148+ | At `chrome://extensions`, enable Developer mode and use **Load unpacked** on `chrome-mv3/`. |
+| Edge 148+ | At `edge://extensions`, enable Developer mode and use **Load unpacked** on `edge-mv3/`. |
+| Desktop Firefox 140+ | At `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select `firefox-mv3/manifest.json`. The unsigned extension must be loaded again after restart. |
+
+For browser acceptance, follow the [offline toolbar checks](../e2e/README.md#production-toolbar-checks). These local packages do not imply store availability.
 
 ## Troubleshoot
 

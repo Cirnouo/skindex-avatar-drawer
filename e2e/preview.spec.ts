@@ -7,6 +7,38 @@ test.beforeAll(async ({ browserName }) => {
   preview = await browserBundle(browserName, "src/popup/view.ts", "popupView");
 });
 test.beforeEach(async ({ page }) => offlinePage(page, preview));
+
+test("withholds an unverified preview when the precision API fails", async ({
+  page,
+}) => {
+  const result = await page.evaluate(async () => {
+    const { createView } = (
+      globalThis as unknown as {
+        popupView: typeof import("../src/popup/view.ts");
+      }
+    ).popupView;
+    const view = createView(document.body);
+    const image = view.get<HTMLCanvasElement | HTMLImageElement>(
+      "avatar-preview",
+    );
+    if (image instanceof HTMLImageElement) {
+      const copy = VideoFrame.prototype.copyTo;
+      VideoFrame.prototype.copyTo = async function (buffer, options) {
+        const layout = await copy.call(this, buffer, options);
+        if (buffer instanceof Uint8ClampedArray) buffer[0] = 0;
+        return layout;
+      };
+    } else {
+      Object.defineProperty(image, "getContext", { value: () => null });
+    }
+    const matrix = Array.from({ length: 8 }, () =>
+      Array(8).fill("#01FF8001"),
+    ) as unknown as AvatarMatrix;
+    const painted = await view.paint(matrix);
+    return { painted, source: image.getAttribute("src") };
+  });
+  expect(result).toEqual({ painted: false, source: null });
+});
 test("preserves the displayed source of all 64 low-alpha pixels", async ({
   page,
 }) => {

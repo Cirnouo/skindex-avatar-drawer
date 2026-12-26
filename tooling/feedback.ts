@@ -64,6 +64,8 @@ export function select(input: {
     if (!domain)
       return all(`${path}: shared or unmapped input, running both suites`);
     units.add(`src/${domain}/`);
+    if (domain === "skin-conversion" || domain === "skindex-editor")
+      browser.add("editor-raster.spec.ts");
     if (domain === "skin-conversion") {
       browser.add("skin-conversion.spec.ts");
       units.add("src/skindex-editor/");

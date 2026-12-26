@@ -239,6 +239,7 @@ describe("parsed build and quality configuration", () => {
     expect(firefox?.use?.browserName).toBe("firefox");
     expect("e2e/skin-conversion.spec.ts").toMatch(firefox?.testMatch as RegExp);
     expect("e2e/preview.spec.ts").toMatch(firefox?.testMatch as RegExp);
+    expect("e2e/editor-raster.spec.ts").toMatch(firefox?.testMatch as RegExp);
     expect("e2e/extension.spec.ts").not.toMatch(firefox?.testMatch as RegExp);
   });
 });

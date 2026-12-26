@@ -13,7 +13,7 @@ export default defineConfig({
       use: { browserName: "firefox" },
       // Only standalone, offline web APIs. The extension harness starts its
       // own Chromium profile with a test key and must never claim a Gecko pass.
-      testMatch: /(?:skin-conversion|preview)\.spec\.ts$/,
+      testMatch: /(?:skin-conversion|preview|editor-raster)\.spec\.ts$/,
     },
   ],
   reporter: [["list"], ["html", { open: "never" }]],

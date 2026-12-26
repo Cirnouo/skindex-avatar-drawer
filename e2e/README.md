@@ -20,6 +20,17 @@ After browser verification, run `mise run package:build` to build and verify a f
 
 `skin-conversion.spec.ts` verifies the real browser File/decode/canvas boundary with PNG fixtures generated in memory. It bundles the adapter without writing build output and executes it in an empty Chromium page. It covers exact dimensions, byte limits, MIME/signature/CRC/truncation failures, animation rejection, contiguous IDAT, and partial/low-alpha RGBA preservation. It does not exercise the extension popup or editor transaction.
 
+The [native editor raster cases](editor-raster.spec.ts) run the transaction directly in the Chromium and Firefox page realms against the synthetic editor. A dead proxy blocks external traffic and a route serves only the exact target URL. Firefox rejects HTTPS requests before interception in offline mode, so the context switches offline after the synthetic response. This checks real canvas round trips, history and rollback independently of extension permissions.
+
+## Production toolbar checks
+
+Use a disposable profile, [load the production package](../.github/CONTRIBUTING.md#load-a-production-package-locally), and isolate the browser from external traffic before opening any fixture. Fulfill only the exact target and a local non-target page. Use a synthetic skin and record the tested browser, revision and ZIP digest. Never invoke Save or upload.
+
+1. Activate the extension from the browser toolbar on the non-target page. Confirm that drawing is unavailable and settings persist on reopening. Only a direct editor-link activation may open a new foreground tab. The original tab must remain unchanged.
+2. Activate the toolbar again on the editor tab to obtain `activeTab`. Check file selection and drop, preview and low-alpha precision. Confirm no page writes before Draw.
+3. Draw a representable matrix and verify exactly one MAIN-world transaction, a single canvas write, a shared history entry, synchronized steps and an unchanged grid. Check undo and redraw. Reject private-interface drift without a write. On loss of low-alpha bytes verify restoration and the reported failure.
+4. Record missing or failed checks explicitly. Keep real toolbar results separate from page-only and test-grant results.
+
 ## Guide screenshots
 
 The following captures use the synthetic fox for the two user guides. Refresh the five localized project overviews separately with the [README renderer](../tooling/readme/README.md).
