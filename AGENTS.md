@@ -1,6 +1,6 @@
 # Contributor entry point
 
-Preserve unrelated edits, the lockfile and existing history. Check the branch, worktree and staged changes before editing. Use the exact Node and pnpm versions in [package.json](package.json). mise prepares the environment. pnpm owns project commands. Write a failing test for changed behavior, implement it, run the focused cases and follow the [verification policy](docs/policies/verification.md). Review the diff again after hooks.
+Preserve unrelated edits, the lockfile and existing history. Check the branch, worktree and staged changes before editing. Use the exact Node and pnpm versions in [package.json](package.json). Use [mise tasks](mise.toml) for project commands and pnpm for dependency management. Write a failing test for changed behavior, implement it, run the focused cases and follow the [verification policy](docs/policies/verification.md). Review the diff again after hooks.
 
 ## Before you start a task
 

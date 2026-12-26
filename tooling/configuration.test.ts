@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -30,9 +31,9 @@ describe("parsed build and quality configuration", () => {
         job.steps.find((step) => step.uses?.startsWith("actions/checkout@"))
           ?.with?.["fetch-depth"],
       ).toBe(0);
-      expect(
-        job.steps.some((step) => step.run === "pnpm install --frozen-lockfile"),
-      ).toBe(true);
+      expect(job.steps.some((step) => step.run === "mise run setup")).toBe(
+        true,
+      );
       for (const step of job.steps)
         if (step.uses) expect(step.uses).toMatch(/@[0-9a-f]{40}$/);
     }
@@ -82,21 +83,82 @@ describe("parsed build and quality configuration", () => {
       }),
     ).toEqual([]);
   });
-  it("reserves mise for checkout and browser provisioning", () => {
-    const mise = readFileSync("mise.toml", "utf8");
-    const tasks = [...mise.matchAll(/^\[tasks\.(.+)\]$/gm)].map(([, key]) =>
-      key?.replace(/^["']|["']$/g, ""),
+  it("runs package binaries via pnpm exec in mise tasks without package scripts", () => {
+    const entries: { name: string; run: (string | { task: string })[] }[] =
+      JSON.parse(
+        execFileSync("mise", ["tasks", "ls", "--no-global", "--json"], {
+          encoding: "utf8",
+        }),
+      );
+    const tasks = entries.map(({ name }) => name);
+    expect(pkg).not.toHaveProperty("scripts");
+    expect(tasks).toEqual(
+      expect.arrayContaining([
+        "setup",
+        "browser:install",
+        "dev",
+        "tools:readme",
+        "check",
+        "check:repo",
+        "check:manifest",
+        "check:commits",
+        "format",
+        "format:check",
+        "lint",
+        "typecheck",
+        "test",
+        "test:watch",
+        "test:list",
+        "test:focus",
+        "test:coverage",
+        "test:e2e",
+        "test:full",
+        "verify:push",
+        "build",
+        "build:e2e",
+        "zip",
+        "package:build",
+        "verify:package",
+        "release:check",
+        "clean",
+        "hook:staged",
+        "hook:message",
+      ]),
     );
-    expect(tasks.sort()).toEqual(["browser:install", "setup"]);
-    for (const name of tasks)
-      expect(pkg.scripts).not.toHaveProperty(name ?? "");
-    for (const command of Object.values(pkg.scripts)) {
-      expect(command).not.toMatch(/\bmise\b/);
-    }
+    const commands = (name: string) =>
+      entries.find((task) => task.name === name)?.run;
+    expect(commands("setup")).toEqual([
+      "pnpm install --frozen-lockfile",
+      "pnpm exec wxt prepare",
+      "pnpm exec husky",
+      { task: "check:repo" },
+    ]);
+    expect(commands("build")).toEqual([
+      "pnpm exec wxt build",
+      { task: "check:manifest" },
+    ]);
+    expect(commands("verify:push")).toEqual([
+      { task: "check:repo" },
+      { task: "lint" },
+      { task: "typecheck" },
+      { task: "test" },
+      { task: "build" },
+    ]);
+    expect(commands("hook:staged")).toEqual(["pnpm exec lint-staged"]);
+    expect(commands("hook:message")).toEqual(["pnpm exec commitlint --edit"]);
+    for (const entry of entries)
+      for (const line of entry.run)
+        if (typeof line === "string")
+          expect(line).toMatch(
+            /^(?:node tooling\/|pnpm (?:install|audit|exec) )/,
+          );
+    expect(readFileSync(".husky/pre-push", "utf8").trim()).toBe(
+      "mise run verify:push",
+    );
     const guide = readFileSync(".github/CONTRIBUTING.md", "utf8");
     for (const [, name] of guide.matchAll(/\bmise run ([\w:-]+)/g))
       expect(tasks).toContain(name);
-  });
+  }, 30_000);
   it("loads metadata with exact key parity", () => {
     expect(
       auditLocales({
@@ -146,17 +208,12 @@ describe("workflow enforcement", () => {
     for (const job of [...Object.values(ci.jobs), audit.jobs.audit] as {
       steps: Step[];
     }[]) {
-      const setup = job.steps.slice(0, 3);
+      const setup = job.steps.slice(0, 2);
       expect(setup.map((step) => step.uses?.split("@")[0])).toEqual([
         "actions/checkout",
-        "pnpm/action-setup",
-        "actions/setup-node",
+        "jdx/mise-action",
       ]);
-      expect(setup[1]?.with).toBeUndefined();
-      expect(setup[2]?.with).toEqual({
-        "node-version-file": "package.json",
-        cache: "pnpm",
-      });
+      expect(setup[1]?.with).toEqual({ version: "2026.12.17" });
     }
   });
   it("keeps the compiler and test tool dependencies aligned", () => {
@@ -191,26 +248,25 @@ describe("workflow enforcement", () => {
       ci.jobs[name].steps
         .filter((step: Step) => step.run)
         .map((step: Step) => step.run);
-    const install = "pnpm install --frozen-lockfile";
+    const install = "mise run setup";
     expect(commands("commits")).toEqual([
       install,
-      "pnpm check:commits -- --ci",
+      "mise run check:commits --ci",
     ]);
     expect(commands("quality")).toEqual([
       install,
-      "pnpm check:repo",
-      "pnpm format:check",
-      "pnpm lint",
-      "pnpm typecheck",
-      "pnpm test:coverage --reporter=default --reporter=json --outputFile.json=unit-results.json",
-      "pnpm build",
+      "mise run format:check",
+      "mise run lint",
+      "mise run typecheck",
+      "mise run test:coverage --reporter=default --reporter=json --outputFile.json=unit-results.json",
+      "mise run build",
     ]);
     expect(commands("browser")).toEqual([
       install,
-      "pnpm exec playwright install --with-deps chromium",
-      "pnpm build:e2e",
-      "xvfb-run --auto-servernum pnpm test:e2e",
-      "pnpm package:build",
+      "mise run browser:install --with-deps",
+      "mise run build:e2e",
+      "xvfb-run --auto-servernum mise run test:e2e",
+      "mise run package:build",
     ]);
   });
   it("uploads only this verified pair with attempt-specific failure evidence", () => {
@@ -232,7 +288,7 @@ describe("workflow enforcement", () => {
     expect(delivery?.with?.["if-no-files-found"]).toBe("error");
     const steps: Step[] = ci.jobs.browser.steps;
     const verified = steps.findIndex(
-      (s) => s.id === "production" && s.run === "pnpm package:build",
+      (s) => s.id === "production" && s.run === "mise run package:build",
     );
     expect(verified).toBeGreaterThan(0);
     expect(steps[verified + 1]).toBe(delivery);

@@ -115,21 +115,14 @@ const persist = () =>
   writeFileSync(join(folder, "run.json"), JSON.stringify(report, null, 2));
 persist();
 console.log(`Evidence: ${folder}`, scope.reasons);
-const pnpm = process.env.npm_execpath;
-if (!pnpm) throw new Error("Invoke through pnpm");
 for (const step of steps) {
   step.status = "running";
   persist();
-  console.log("pnpm", step.args);
-  const js = /\.[cm]?js$/.test(pnpm);
-  const processResult = spawnSync(
-    js ? process.execPath : pnpm,
-    js ? [pnpm, ...step.args] : step.args,
-    {
-      stdio: "inherit",
-      env: { ...process.env, PLAYWRIGHT_HTML_OUTPUT_DIR: join(folder, "html") },
-    },
-  );
+  console.log("mise run", step.args);
+  const processResult = spawnSync("mise", ["run", ...step.args], {
+    stdio: "inherit",
+    env: { ...process.env, PLAYWRIGHT_HTML_OUTPUT_DIR: join(folder, "html") },
+  });
   let code = processResult.status ?? 1;
   if (processResult.error) console.error(processResult.error.message);
   if (

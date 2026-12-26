@@ -4,11 +4,114 @@ node = "26.15.1"
 [settings]
 idiomatic_version_file_enable_tools = ["pnpm"]
 
-# Provision the environment here. List project commands with pnpm run.
 [tasks.setup]
 description = "Install frozen dependencies, prepare WXT and check the checkout"
-run = ["pnpm install --frozen-lockfile", "pnpm check:repo"]
+run = [
+  "pnpm install --frozen-lockfile",
+  "pnpm exec wxt prepare",
+  "pnpm exec husky",
+  { task = "check:repo" },
+]
 
 [tasks."browser:install"]
 description = "Install Playwright Chromium before browser checks"
 run = "pnpm exec playwright install chromium"
+
+[tasks.dev]
+description = "Start the local WXT development server"
+run = "pnpm exec wxt"
+
+[tasks."tools:readme"]
+description = "Render README images offline, optionally with --stage"
+run = [{ task = "build:e2e" }, "node tooling/readme/render.ts"]
+
+[tasks.check]
+description = "Run static and affected checks, optionally from --base REF"
+run = "node tooling/feedback-cli.ts check"
+
+[tasks."check:repo"]
+run = "node tooling/audit-cli.ts"
+
+[tasks."check:manifest"]
+run = "node tooling/audit-cli.ts --manifest"
+
+[tasks."check:commits"]
+run = "node tooling/validate-git.ts"
+
+[tasks.format]
+run = "pnpm exec biome format --write ."
+
+[tasks."format:check"]
+run = "pnpm exec biome format ."
+
+[tasks.lint]
+run = "pnpm exec biome check ."
+
+[tasks.typecheck]
+run = ["pnpm exec wxt prepare", "pnpm exec tsc --noEmit"]
+
+[tasks.test]
+run = "pnpm exec vitest run"
+
+[tasks."test:watch"]
+run = "pnpm exec vitest"
+
+[tasks."test:list"]
+run = ["pnpm exec vitest list", "pnpm exec playwright test --list"]
+
+[tasks."test:focus"]
+description = "Run one --unit or --browser selection and retain evidence"
+run = "node tooling/feedback-cli.ts focus"
+
+[tasks."test:coverage"]
+run = "pnpm exec vitest run --coverage"
+
+[tasks."test:e2e"]
+run = "pnpm exec playwright test"
+
+[tasks."test:full"]
+description = "Run static checks, coverage, browser tests and packaging"
+run = "node tooling/feedback-cli.ts full"
+
+[tasks."verify:push"]
+description = "Validate the checkout before pushing"
+run = [
+  { task = "check:repo" },
+  { task = "lint" },
+  { task = "typecheck" },
+  { task = "test" },
+  { task = "build" },
+]
+
+[tasks.build]
+description = "Build Chrome and audit the production manifest"
+run = ["pnpm exec wxt build", { task = "check:manifest" }]
+
+[tasks."build:e2e"]
+description = "Build the isolated Chromium test extension"
+run = "pnpm exec wxt build --config wxt.e2e.config.ts"
+
+[tasks.zip]
+run = ["pnpm exec wxt zip", { task = "check:manifest" }]
+
+[tasks."package:build"]
+description = "Build and verify a fresh production directory and ZIP"
+run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build"]
+
+[tasks."verify:package"]
+description = "Inspect an existing production directory and ZIP"
+run = "node tooling/package-cli.ts"
+
+[tasks."release:check"]
+description = "Check an existing release candidate offline"
+run = [{ task = "check:repo" }, "node tooling/release-cli.ts"]
+
+[tasks.clean]
+description = "Remove development outputs while preserving packages and reports"
+run = "node tooling/feedback-cli.ts clean"
+
+[tasks."hook:staged"]
+run = "pnpm exec lint-staged"
+
+[tasks."hook:message"]
+run = "pnpm exec commitlint --edit"

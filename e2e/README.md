@@ -2,7 +2,7 @@
 
 Testing maintainers own `fixtures/` (local editor contracts and generated PNG data), `skin-conversion.spec.ts` (native browser decoding), and `extension.spec.ts` (compiled popup/editor integration). `playwright.config.ts` at root controls reports and Chromium workers.
 
-Follow the [Chromium setup guide](../.github/CONTRIBUTING.md#when-to-install-chromium) before the first browser run and after Playwright upgrades. Run `pnpm build:e2e`, then `pnpm test:e2e`. The test-only WXT configuration writes `.output/e2e/chrome-mv3`, leaving `.output/chrome-mv3` untouched. It derives from production configuration and adds only a fixed public manifest key and `https://www.minecraftskins.com/*` host permission. Chrome host permissions grant an origin, not a path; production target checking still enforces the exact Avatar Maker path. No background worker, content script, test hooks, or alternative product adapters are introduced.
+Follow the [Chromium setup guide](../.github/CONTRIBUTING.md#when-to-install-chromium) before the first browser run and after Playwright upgrades. Run `mise run build:e2e`, then `mise run test:e2e`. The test-only WXT configuration writes `.output/e2e/chrome-mv3`, leaving `.output/chrome-mv3` untouched. It derives from production configuration and adds only a fixed public manifest key and `https://www.minecraftskins.com/*` host permission. Chrome host permissions grant an origin, not a path; production target checking still enforces the exact Avatar Maker path. No background worker, content script, test hooks, or alternative product adapters are introduced.
 
 The [shared launch fixture](fixtures/extension.ts) used by `extension.spec.ts` and the [README renderer](../tooling/readme/README.md) derives a deterministic extension ID from the public key and opens the compiled popup as an extension page while keeping the fixture tab active in the same browser window. This reproduces the browser API/MAIN-world transaction path without an automatable toolbar grant; it does not claim to test Chrome's toolbar chrome. Each case uses a fresh ephemeral persistent context, locally fulfills the exact target URL, captures a fixture-only Save POST, and aborts every other HTTP(S) request. In addition to request routing, the persistent browser runs offline with external DNS resolution disabled and an unreachable loopback proxy. Chrome can start a browser-created tab before Playwright can route it. For the explicit link case only, the test records the requested URL and foreground flag at the tab API and creates a real foreground tab at `about:blank`. Only after Playwright is attached does the test load the intercepted editor fixture in that tab. The production build contains no test-specific navigation code. Packaged extension resources load normally. Fixtures contain no accounts, cookies, remote skins, or credentials.
 
@@ -10,7 +10,7 @@ Coverage includes English/light and Chinese/dark picker → preview → explicit
 
 The low-alpha preview regression uses the existing in-memory PNG fixture and checks every one of the 8×8 RGBA pixels equals `[1, 255, 128, 1]`, verifies actual float16/sRGB context attributes, and proves that selection leaves the target's pixels/history/counters unchanged with no Save, POST, or navigation. No low-precision rendering fallback is accepted.
 
-After browser verification, run `pnpm package:build` to build and verify a fresh production directory and its canonical ZIP. CI runs the same [package verification](../tooling/README.md) before upload. Neither `.output/e2e` nor its test-only key/host grant is a deliverable. Real logged-in Chrome verification is separate and must never invoke webpage Save or upload.
+After browser verification, run `mise run package:build` to build and verify a fresh production directory and its canonical ZIP. CI runs the same [package verification](../tooling/README.md) before upload. Neither `.output/e2e` nor its test-only key/host grant is a deliverable. Real logged-in Chrome verification is separate and must never invoke webpage Save or upload.
 
 `skin-conversion.spec.ts` verifies the real browser File/decode/canvas boundary with PNG fixtures generated in memory. It bundles the adapter without writing build output and executes it in an empty Chromium page. It covers exact dimensions, byte limits, MIME/signature/CRC/truncation failures, animation rejection, contiguous IDAT, and partial/low-alpha RGBA preservation. It does not exercise the extension popup or editor transaction.
 
@@ -21,7 +21,7 @@ The following captures use the synthetic fox for the two user guides. Refresh th
 After [installing Chromium](../.github/CONTRIBUTING.md#when-to-install-chromium), run the two offline cases from the repository root.
 
 ```sh
-pnpm test:focus --browser e2e/extension.spec.ts -g "guide preview"
+mise run test:focus --browser e2e/extension.spec.ts -g "guide preview"
 ```
 
 The [PNG fixture](fixtures/png.ts) draws an original fox on a transparent skin. Each case checks the popup language, theme, selected pixels and enabled Draw control, captures the ready state and verifies that page state and request counters stayed unchanged. The script prints the run directory. Find `guide-en-light.png` and `guide-zh-CN-dark.png` under its `browser/` results.

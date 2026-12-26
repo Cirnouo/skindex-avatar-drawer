@@ -96,7 +96,7 @@
 
 ```sh
 mise run setup
-mise exec -- pnpm package:build
+mise run package:build
 ```
 
 [설치 방법](#설치)에 따라 `.output/chrome-mv3/`를 로드하세요. ZIP 파일은 `.output/`에 있습니다.
