@@ -2,6 +2,7 @@ import type {
   AppErrorCode,
   EditorDrawRequest,
   EditorDrawResult,
+  SaveReminder,
 } from "../shared/types.ts";
 import { createEditorDrawRequest } from "./request.ts";
 import { isTargetPage } from "./target.ts";
@@ -52,8 +53,11 @@ export function createEditorAdapter(api: EditorBrowser) {
       const tab = await activeTab();
       return tab.ok ? { ok: true, value: isTargetPage(tab.value.url) } : tab;
     },
-    draw(matrix: unknown): Promise<EditorOperation<EditorDrawResult>> {
-      const request = createEditorDrawRequest(matrix);
+    draw(
+      matrix: unknown,
+      reminder?: SaveReminder,
+    ): Promise<EditorOperation<EditorDrawResult>> {
+      const request = createEditorDrawRequest(matrix, reminder);
       if (!request.ok) return Promise.resolve(request);
       if (drawing)
         return Promise.resolve({ ok: false, error: "script-failed" });

@@ -60,6 +60,23 @@ describe("WXT editor adapter", () => {
       injection?.args,
     );
   });
+  it("snapshots just the localized reminder for the same Draw injection", async () => {
+    const f = setup();
+    const reminder = {
+      language: "zh-CN" as const,
+      save: "点击 Save 保存头像",
+      canvas: "已绘制，请在网页上手动保存",
+    };
+    const pending = f.adapter.draw(f.matrix, reminder);
+    reminder.save = "changed";
+    await pending;
+    expect(f.executeScript).toHaveBeenCalledOnce();
+    expect(f.executeScript.mock.calls[0]?.[0].args[0].reminder).toEqual({
+      language: "zh-CN",
+      save: "点击 Save 保存头像",
+      canvas: reminder.canvas,
+    });
+  });
   it("reflects unsupported initial tabs without scripting", async () => {
     const f = setup();
     f.query.mockResolvedValue([{ id: 42, url: "https://example.com/" }]);

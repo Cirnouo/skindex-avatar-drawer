@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { PAGE_CONTRACT } from "../../src/shared/constants.ts";
 
 // Only the offline editor gets this presentation. Keep its native canvas and Save control.
@@ -81,7 +81,15 @@ async function editorShot(page: Page) {
   };
 }
 
-export async function showDrawing(page: Page, pixels: number[], popup: string) {
+export async function showDrawing(
+  page: Page,
+  pixels: number[],
+  popup: string,
+  reminder: string,
+) {
+  const hint = page.locator(`#${PAGE_CONTRACT.reminderId}`);
+  await expect(hint).toHaveText(reminder);
+  await expect(hint).toBeVisible();
   // Compare the whole destination with the popup preview before showing either step.
   await page.evaluate(
     ({ pixels, contract, popup }) => {
@@ -111,7 +119,20 @@ export async function showDrawing(page: Page, pixels: number[], popup: string) {
     { pixels, contract: PAGE_CONTRACT, popup },
   );
   const drawn = await editorShot(page);
+  await expect(hint).toBeVisible();
+  const popupBounds = await page.locator("#success").boundingBox();
+  const hintBounds = await hint.boundingBox();
+  if (
+    !popupBounds ||
+    !hintBounds ||
+    popupBounds.y + popupBounds.height > hintBounds.y
+  )
+    throw new Error("Success popup overlaps the manual Save reminder");
   await page.locator("#success").evaluate((node) => node.remove());
+  // The final editor illustration is shared by all locales.
+  await expect(hint).toHaveCount(0, {
+    timeout: PAGE_CONTRACT.reminderMs + 2000,
+  });
   await page.locator("#native-save").hover();
   const save = await editorShot(page);
   return { drawn, save };

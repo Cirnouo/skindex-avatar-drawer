@@ -1,4 +1,8 @@
-import type { EditorDrawRequest, EditorDrawResult } from "../shared/types.ts";
+import type {
+  EditorDrawRequest,
+  EditorDrawResult,
+  SaveReminder,
+} from "../shared/types.ts";
 
 /** Chrome serializes this function alone. Keep every runtime helper inside it. */
 export function drawInPage(request: EditorDrawRequest): EditorDrawResult {
@@ -215,6 +219,18 @@ export function drawInPage(request: EditorDrawRequest): EditorDrawResult {
         presetsVm[c.historyProperty] === history
       );
     };
+    // A previous success must not suggest saving an uncertain new edit.
+    // Only signal our own reminder. Do not inspect Save until verification.
+    try {
+      const previous = document.getElementById(c.reminderId);
+      if (
+        previous?.localName === "div" &&
+        previous.hasAttribute("data-skindex-save-reminder")
+      )
+        previous.shadowRoot?.dispatchEvent(new Event(c.reminderId));
+    } catch {
+      // Reminder cleanup cannot prevent a verified edit.
+    }
     try {
       context.putImageData(image, 0, 0);
       const finalUrl = canvas.toDataURL(c.imageMime, c.imageQuality);
@@ -259,7 +275,6 @@ export function drawInPage(request: EditorDrawRequest): EditorDrawResult {
           canvas.toDataURL(c.imageMime, c.imageQuality) === finalUrl &&
           sameEntries(history, expectedHistory),
       );
-      return { status: "applied" };
     } catch {
       // Attempt every restoration even when an earlier one throws, then verify
       // the resulting state independently before claiming rollback succeeded.
@@ -301,7 +316,181 @@ export function drawInPage(request: EditorDrawRequest): EditorDrawResult {
         return { status: "rollback-failed" };
       }
     }
+    // The edit has committed. A page layout or DOM error must never roll it back.
+    try {
+      if (request.reminder) showReminder(canvas, request.reminder);
+    } catch {
+      // The popup still reports the verified result and announces manual Save.
+    }
+    return { status: "applied" };
   } catch {
     return { status: "contract-mismatch" };
+  }
+
+  // Keep the helper in the serialized function so Draw still injects exactly once.
+  function showReminder(canvas: HTMLCanvasElement, message: SaveReminder) {
+    const c = request.contract;
+    // A colliding page id is not ours to replace.
+    if (document.getElementById(c.reminderId)) return;
+    const bubble = document.createElement("div");
+    bubble.id = c.reminderId;
+    bubble.lang = message.language;
+    bubble.setAttribute("aria-hidden", "true");
+    bubble.setAttribute("data-skindex-save-reminder", "");
+    bubble.style.cssText = `
+      all:initial; position:fixed; z-index:2147483647; visibility:hidden;
+      pointer-events:none; box-sizing:border-box; left:0; top:0;
+      width:max-content; max-width:min(290px, 100vw - 16px);
+      padding:8px 12px; border-radius:9px; text-align:center;
+      font:600 13px/18px system-ui,sans-serif; box-shadow:0 3px 14px #0003;
+    `;
+    const content = bubble.attachShadow({ mode: "open" });
+    const arrow = document.createElement("div");
+    arrow.setAttribute("data-arrow", "");
+    const events = new AbortController();
+    const timer = window.setTimeout(dismiss, c.reminderMs);
+    function dismiss() {
+      window.clearTimeout(timer);
+      events.abort();
+      bubble.remove();
+    }
+    function darkPage() {
+      for (const element of [document.body, document.documentElement]) {
+        const color = getComputedStyle(element).backgroundColor;
+        const [r, g, b, alpha = 1] = color.match(/[\d.]+/g)?.map(Number) ?? [];
+        if (
+          r !== undefined &&
+          g !== undefined &&
+          b !== undefined &&
+          alpha >= 0.5
+        )
+          return 0.299 * r + 0.587 * g + 0.114 * b < 140;
+      }
+      return getComputedStyle(document.documentElement).colorScheme === "dark";
+    }
+    function position() {
+      if (!bubble.isConnected || !canvas.isConnected) return dismiss();
+      const { clientWidth: width, clientHeight: height } =
+        document.documentElement;
+      const dark = darkPage();
+      bubble.style.backgroundColor = dark ? "#ffdebe" : "#242329";
+      bubble.style.color = dark ? "#361d10" : "#fffaf5";
+      bubble.style.visibility = "hidden";
+
+      const face = canvas.getBoundingClientRect();
+      const buttons: { element: HTMLElement; rect: DOMRect }[] = [];
+      for (const element of document.querySelectorAll<HTMLElement>(
+        c.saveSelector,
+      )) {
+        if (
+          !element.checkVisibility({
+            checkVisibilityCSS: true,
+            checkOpacity: true,
+          })
+        )
+          continue;
+        const label =
+          element instanceof HTMLInputElement
+            ? element.value
+            : element.innerText;
+        if (
+          (
+            label?.trim() || element.getAttribute("aria-label")?.trim()
+          )?.toLowerCase() !== c.saveLabel.toLowerCase()
+        )
+          continue;
+        const rect = element.getBoundingClientRect();
+        if (
+          rect.width &&
+          rect.height &&
+          rect.right > 0 &&
+          rect.bottom > 0 &&
+          rect.left < width &&
+          rect.top < height
+        )
+          buttons.push({ element, rect });
+      }
+      function place(anchor: DOMRect, point: boolean) {
+        if (!anchor.width || !anchor.height) return false;
+        content.textContent = point ? message.save : message.canvas;
+        const box = bubble.getBoundingClientRect();
+        const center = anchor.left + anchor.width / 2;
+        const x = Math.max(
+          8,
+          Math.min(center - box.width / 2, width - box.width - 8),
+        );
+        const above = anchor.top - box.height - 12;
+        const below = anchor.bottom + 12;
+        for (const y of point ? [above, below] : [below, above]) {
+          if (y < 8 || y + box.height > height - 8 || x + box.width > width - 8)
+            continue;
+          if (
+            [face, ...buttons.map((button) => button.rect)].some(
+              (rect) =>
+                x < rect.right &&
+                x + box.width > rect.left &&
+                y < rect.bottom &&
+                y + box.height > rect.top,
+            )
+          )
+            continue;
+          if (point) {
+            const tip = center - x;
+            if (tip < 10 || tip > box.width - 10) continue;
+            arrow.style.cssText = `
+              position:absolute; width:10px; height:10px; transform:rotate(45deg);
+              background:${bubble.style.backgroundColor}; left:${tip - 5}px;
+              ${y === above ? "bottom" : "top"}:-4px;
+            `;
+            content.append(arrow);
+          }
+          bubble.style.left = `${x}px`;
+          bubble.style.top = `${y}px`;
+          bubble.style.visibility = "visible";
+          return true;
+        }
+        return false;
+      }
+      const button = buttons[0];
+      if (buttons.length === 1 && button) {
+        const { element, rect } = button;
+        if (
+          rect.left >= 0 &&
+          rect.top >= 0 &&
+          rect.right <= width &&
+          rect.bottom <= height &&
+          !element.matches(":disabled, [aria-disabled=true]") &&
+          element.contains(
+            document.elementFromPoint(
+              rect.left + rect.width / 2,
+              rect.top + rect.height / 2,
+            ),
+          ) &&
+          place(rect, true)
+        )
+          return;
+      }
+      if (
+        face.right > 0 &&
+        face.bottom > 0 &&
+        face.left < width &&
+        face.top < height
+      )
+        place(face, false);
+    }
+    function refresh() {
+      try {
+        position();
+      } catch {
+        dismiss();
+      }
+    }
+    document.body.append(bubble);
+    const options = { signal: events.signal, passive: true, capture: true };
+    content.addEventListener(c.reminderId, dismiss, options);
+    window.addEventListener("scroll", refresh, options);
+    window.addEventListener("resize", refresh, options);
+    window.addEventListener("pagehide", dismiss, options);
+    refresh();
   }
 }

@@ -9,4 +9,6 @@ This is a private, unversioned page interface. The baseline comes from a [dated 
 | History          | Both models reference one mutable `cPushArray` with a `cStep` on each model. The canvas model provides `cPush()`. | Native push can skip identical images. Shared list identity does not imply synchronized steps.     |
 | Save eligibility | The observed page required more than one history entry and a positive step, then read the current canvas PNG.     | Eligibility does not establish account state, network acceptance or server persistence.            |
 
+The optional [manual Save reminder](../specs/skindex-editor.md#manual-save-reminder) looks for a visible button, button input or button role labeled Save. Drawing works independently of that lookup. The fixture’s `#native-save` identifier supplies no evidence about the live site's controls.
+
 [The synthetic editor](../../e2e/fixtures/editor.html) models these assumptions. An offline regression can show incompatibility with the model. Confirmation of the current site requires independent evidence. Keep account activity and live Save outside tests.

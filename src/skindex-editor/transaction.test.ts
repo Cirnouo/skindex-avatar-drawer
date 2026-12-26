@@ -6,7 +6,60 @@ import { drawInPage } from "./transaction.ts";
 import { type PageFixture, pageFixture } from "./transaction-fixture.ts";
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it.each(["success", "rollback"] as const)(
+  "keeps reminder lookup outside the %s transaction",
+  (outcome) => {
+    const f = pageFixture();
+    const lookup = vi
+      .spyOn(document, "querySelectorAll")
+      .mockImplementation(() => {
+        throw new Error("Page lookup failed");
+      });
+    if (outcome === "rollback")
+      f.canvasVm.cPush.mockImplementation(() => {
+        throw new Error("push failed");
+      });
+    const result = drawInPage({
+      ...f.request,
+      reminder: { language: "en", save: "Save", canvas: "Drawn" },
+    });
+    if (outcome === "success") {
+      expect(lookup).toHaveBeenCalledOnce();
+      expect(result.status).toBe("applied");
+      expect(f.context.putImageData).toHaveBeenCalledOnce();
+      expect(f.presetsVm.cStep).toBe(1);
+      expect(f.history).toHaveLength(2);
+    } else {
+      expect(lookup).not.toHaveBeenCalled();
+      expect(result.status).toBe("draw-failed-rolled-back");
+      expect(f.history).toHaveLength(1);
+    }
+    expect(f.presetsVm.saveAvatar).not.toHaveBeenCalled();
+  },
+);
+
+it("clears a successful Draw reminder if the next edit cannot roll back", () => {
+  const f = pageFixture();
+  const request: EditorDrawRequest = {
+    ...f.request,
+    reminder: { language: "en", save: "Save", canvas: "Drawn" },
+  };
+  const reminder = () => document.getElementById(request.contract.reminderId);
+  expect(drawInPage(request)).toEqual({ status: "applied" });
+  expect(reminder()).not.toBeNull();
+  const lookup = vi.spyOn(document, "querySelectorAll");
+  f.context.putImageData.mockImplementation(() => {
+    f.pixels[0] = 99;
+    throw new Error("partial canvas write");
+  });
+  expect(drawInPage(request)).toEqual({ status: "rollback-failed" });
+  expect(reminder()).toBeNull();
+  expect(lookup).not.toHaveBeenCalled();
+  expect(f.presetsVm.saveAvatar).not.toHaveBeenCalled();
 });
 
 function expectUntouched(f: PageFixture, before: Uint8ClampedArray) {

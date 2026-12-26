@@ -190,7 +190,12 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
     await expect(draw).toHaveText(translate(locale, "applied.title"));
     const success = await shot(page);
     await expect(app).toHaveAttribute("data-state", "applied");
-    const { drawn, save } = await showDrawing(h.target, pixels, success.src);
+    const { drawn, save } = await showDrawing(
+      h.target,
+      pixels,
+      success.src,
+      translate(locale, "reminder.save"),
+    );
     const after = await snapshot(h.target);
     expect(after.counters).toEqual({ push: 1, save: 0, writes: 1 });
     expect(after.history).toEqual([before.canvas, after.canvas]);

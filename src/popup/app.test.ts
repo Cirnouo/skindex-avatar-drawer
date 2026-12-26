@@ -311,7 +311,11 @@ describe("popup composition", () => {
     expect(h.editor.draw).not.toHaveBeenCalled();
     h.get<HTMLButtonElement>("#draw").click();
     await vi.waitFor(() => expect(h.root.dataset.state).toBe("applied"));
-    expect(h.editor.draw).toHaveBeenCalledExactlyOnceWith(matrix);
+    expect(h.editor.draw).toHaveBeenCalledExactlyOnceWith(matrix, {
+      language: "en",
+      save: "Click Save to save your avatar.",
+      canvas: "Drawn. Save your avatar on the webpage.",
+    });
     expect(h.get("#status").textContent).toContain(
       translate("en", "applied.manualSave"),
     );

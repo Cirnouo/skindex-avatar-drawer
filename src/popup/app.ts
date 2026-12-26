@@ -224,7 +224,11 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     hideDrop();
     hideCue();
     transition("drawing");
-    const result = await editor.draw(matrix);
+    const result = await editor.draw(matrix, {
+      language: locale,
+      save: t("reminder.save"),
+      canvas: t("reminder.canvas"),
+    });
     if (disposed) return;
     const code = result.ok ? result.value.status : result.error;
     if (code === "unsupported-page") {
