@@ -8,13 +8,13 @@
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/downloads.svg" alt="GitHub リリースのダウンロード数は 0" /></a>
     <a href="../LICENSE"><img src="../docs/assets/license.svg" alt="MIT" /></a>
   </p>
-  <a href="../docs/assets/ja/hero-light.webp">
+  <a href="../docs/assets/ja/hero-light.webp#gh-light-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ja/hero-narrow-light.webp#gh-light-mode-only" />
       <img src="../docs/assets/ja/hero-light.webp#gh-light-mode-only" width="100%" alt="ライトテーマとダークテーマのポップアップで、それぞれ異なるスキンの顔をプレビューした例" />
     </picture>
   </a>
-  <a href="../docs/assets/ja/hero-dark.webp">
+  <a href="../docs/assets/ja/hero-dark.webp#gh-dark-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ja/hero-narrow-dark.webp#gh-dark-mode-only" />
       <img src="../docs/assets/ja/hero-dark.webp#gh-dark-mode-only" width="100%" alt="ライトテーマとダークテーマのポップアップで、それぞれ異なるスキンの顔をプレビューした例" />
@@ -54,9 +54,9 @@
       <td valign="top">選んだスキンの 8×8 のアバターがポップアップに表示されます。</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><br /><a href="../docs/assets/ja/link-light.webp"><img src="../docs/assets/ja/link-light.webp#gh-light-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a><a href="../docs/assets/ja/link-dark.webp"><img src="../docs/assets/ja/link-dark.webp#gh-dark-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ja/drop-light.webp" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-light.webp#gh-light-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a><a href="../docs/assets/ja/drop-dark.webp" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-dark.webp#gh-dark-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ja/preview-light.webp"><img src="../docs/assets/ja/preview-light.webp#gh-light-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a><a href="../docs/assets/ja/preview-dark.webp"><img src="../docs/assets/ja/preview-dark.webp#gh-dark-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><br /><a href="../docs/assets/ja/link-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/link-light.webp#gh-light-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a><a href="../docs/assets/ja/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/link-dark.webp#gh-dark-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ja/drop-light.webp#gh-light-mode-only" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-light.webp#gh-light-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a><a href="../docs/assets/ja/drop-dark.webp#gh-dark-mode-only" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-dark.webp#gh-dark-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ja/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/preview-light.webp#gh-light-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a><a href="../docs/assets/ja/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/preview-dark.webp#gh-dark-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -71,8 +71,8 @@
       <td valign="top">必要に応じて手直しし、サイトの <b>Save</b> をクリックして保存します。</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/ja/draw-light.webp"><img src="../docs/assets/ja/draw-light.webp#gh-light-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a><a href="../docs/assets/ja/draw-dark.webp"><img src="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/save-light.webp"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="描画した顔と右下の Save ボタンを示す再現画面" width="100%" /></a><a href="../docs/assets/save-dark.webp"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="描画した顔と右下の Save ボタンを示す再現画面" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ja/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/draw-light.webp#gh-light-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a><a href="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/save-light.webp#gh-light-mode-only"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="描画した顔と右下の Save ボタンを示す再現画面" width="100%" /></a><a href="../docs/assets/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="描画した顔と右下の Save ボタンを示す再現画面" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>

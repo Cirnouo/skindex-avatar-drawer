@@ -8,13 +8,13 @@
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/downloads.svg" alt="GitHub 发布附件下载量为 0" /></a>
     <a href="../LICENSE"><img src="../docs/assets/license.svg" alt="MIT" /></a>
   </p>
-  <a href="../docs/assets/zh-CN/hero-light.webp">
+  <a href="../docs/assets/zh-CN/hero-light.webp#gh-light-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/zh-CN/hero-narrow-light.webp#gh-light-mode-only" />
       <img src="../docs/assets/zh-CN/hero-light.webp#gh-light-mode-only" width="100%" alt="浅色和深色弹窗分别预览两款 Minecraft 皮肤的头像" />
     </picture>
   </a>
-  <a href="../docs/assets/zh-CN/hero-dark.webp">
+  <a href="../docs/assets/zh-CN/hero-dark.webp#gh-dark-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/zh-CN/hero-narrow-dark.webp#gh-dark-mode-only" />
       <img src="../docs/assets/zh-CN/hero-dark.webp#gh-dark-mode-only" width="100%" alt="浅色和深色弹窗分别预览两款 Minecraft 皮肤的头像" />
@@ -54,9 +54,9 @@
       <td valign="top">弹窗会显示对应的 8×8 头像</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><br /><a href="../docs/assets/zh-CN/link-light.webp"><img src="../docs/assets/zh-CN/link-light.webp#gh-light-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a><a href="../docs/assets/zh-CN/link-dark.webp"><img src="../docs/assets/zh-CN/link-dark.webp#gh-dark-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/zh-CN/drop-light.webp" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-light.webp#gh-light-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a><a href="../docs/assets/zh-CN/drop-dark.webp" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-dark.webp#gh-dark-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/zh-CN/preview-light.webp"><img src="../docs/assets/zh-CN/preview-light.webp#gh-light-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a><a href="../docs/assets/zh-CN/preview-dark.webp"><img src="../docs/assets/zh-CN/preview-dark.webp#gh-dark-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><br /><a href="../docs/assets/zh-CN/link-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/link-light.webp#gh-light-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a><a href="../docs/assets/zh-CN/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/link-dark.webp#gh-dark-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/zh-CN/drop-light.webp#gh-light-mode-only" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-light.webp#gh-light-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a><a href="../docs/assets/zh-CN/drop-dark.webp#gh-dark-mode-only" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-dark.webp#gh-dark-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/zh-CN/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/preview-light.webp#gh-light-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a><a href="../docs/assets/zh-CN/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/preview-dark.webp#gh-dark-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -71,8 +71,8 @@
       <td valign="top">可以继续编辑，完成后手动点击网页上的 <b>Save</b></td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/zh-CN/draw-light.webp"><img src="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a><a href="../docs/assets/zh-CN/draw-dark.webp"><img src="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/save-light.webp"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="模拟编辑器显示绘制后的头像，右下角的 Save 按钮用于手动保存" width="100%" /></a><a href="../docs/assets/save-dark.webp"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="模拟编辑器显示绘制后的头像，右下角的 Save 按钮用于手动保存" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a><a href="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/save-light.webp#gh-light-mode-only"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="模拟编辑器显示绘制后的头像，右下角的 Save 按钮用于手动保存" width="100%" /></a><a href="../docs/assets/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="模拟编辑器显示绘制后的头像，右下角的 Save 按钮用于手动保存" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>

@@ -8,13 +8,13 @@
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="docs/assets/downloads.svg" alt="0 GitHub release asset downloads" /></a>
     <a href="LICENSE"><img src="docs/assets/license.svg" alt="MIT" /></a>
   </p>
-  <a href="docs/assets/en/hero-light.webp">
+  <a href="docs/assets/en/hero-light.webp#gh-light-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="docs/assets/en/hero-narrow-light.webp#gh-light-mode-only" />
       <img src="docs/assets/en/hero-light.webp#gh-light-mode-only" width="100%" alt="Two Minecraft faces in the light and dark themes of Skindex Avatar Drawer" />
     </picture>
   </a>
-  <a href="docs/assets/en/hero-dark.webp">
+  <a href="docs/assets/en/hero-dark.webp#gh-dark-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="docs/assets/en/hero-narrow-dark.webp#gh-dark-mode-only" />
       <img src="docs/assets/en/hero-dark.webp#gh-dark-mode-only" width="100%" alt="Two Minecraft faces in the light and dark themes of Skindex Avatar Drawer" />
@@ -54,9 +54,9 @@
       <td valign="top">The popup shows the 8×8 avatar from your skin.</td>
     </tr>
     <tr>
-      <td align="center"><a href="docs/assets/open-light.webp"><img src="docs/assets/open-light.webp#gh-light-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><a href="docs/assets/open-dark.webp"><img src="docs/assets/open-dark.webp#gh-dark-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><br /><a href="docs/assets/en/link-light.webp"><img src="docs/assets/en/link-light.webp#gh-light-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a><a href="docs/assets/en/link-dark.webp"><img src="docs/assets/en/link-dark.webp#gh-dark-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a></td>
-      <td align="center"><a href="docs/assets/en/drop-light.webp" title="View the drop target"><img src="docs/assets/en/choose-light.webp#gh-light-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a><a href="docs/assets/en/drop-dark.webp" title="View the drop target"><img src="docs/assets/en/choose-dark.webp#gh-dark-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a></td>
-      <td align="center"><a href="docs/assets/en/preview-light.webp"><img src="docs/assets/en/preview-light.webp#gh-light-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a><a href="docs/assets/en/preview-dark.webp"><img src="docs/assets/en/preview-dark.webp#gh-dark-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/open-light.webp#gh-light-mode-only"><img src="docs/assets/open-light.webp#gh-light-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><a href="docs/assets/open-dark.webp#gh-dark-mode-only"><img src="docs/assets/open-dark.webp#gh-dark-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><br /><a href="docs/assets/en/link-light.webp#gh-light-mode-only"><img src="docs/assets/en/link-light.webp#gh-light-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a><a href="docs/assets/en/link-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/link-dark.webp#gh-dark-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/drop-light.webp#gh-light-mode-only" title="View the drop target"><img src="docs/assets/en/choose-light.webp#gh-light-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a><a href="docs/assets/en/drop-dark.webp#gh-dark-mode-only" title="View the drop target"><img src="docs/assets/en/choose-dark.webp#gh-dark-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/preview-light.webp#gh-light-mode-only"><img src="docs/assets/en/preview-light.webp#gh-light-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a><a href="docs/assets/en/preview-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/preview-dark.webp#gh-dark-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -71,8 +71,8 @@
       <td valign="top">Make any final edits, then click <b>Save</b> on the website.</td>
     </tr>
     <tr>
-      <td align="center"><a href="docs/assets/en/draw-light.webp"><img src="docs/assets/en/draw-light.webp#gh-light-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a><a href="docs/assets/en/draw-dark.webp"><img src="docs/assets/en/draw-dark.webp#gh-dark-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a></td>
-      <td align="center"><a href="docs/assets/save-light.webp"><img src="docs/assets/save-light.webp#gh-light-mode-only" alt="The drawn avatar and the Save button in the simulated editor" width="100%" /></a><a href="docs/assets/save-dark.webp"><img src="docs/assets/save-dark.webp#gh-dark-mode-only" alt="The drawn avatar and the Save button in the simulated editor" width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/draw-light.webp#gh-light-mode-only"><img src="docs/assets/en/draw-light.webp#gh-light-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a><a href="docs/assets/en/draw-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/draw-dark.webp#gh-dark-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/save-light.webp#gh-light-mode-only"><img src="docs/assets/save-light.webp#gh-light-mode-only" alt="The drawn avatar and the Save button in the simulated editor" width="100%" /></a><a href="docs/assets/save-dark.webp#gh-dark-mode-only"><img src="docs/assets/save-dark.webp#gh-dark-mode-only" alt="The drawn avatar and the Save button in the simulated editor" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>

@@ -8,13 +8,13 @@
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/downloads.svg" alt="GitHub 릴리스 다운로드 0회" /></a>
     <a href="../LICENSE"><img src="../docs/assets/license.svg" alt="MIT" /></a>
   </p>
-  <a href="../docs/assets/ko/hero-light.webp">
+  <a href="../docs/assets/ko/hero-light.webp#gh-light-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ko/hero-narrow-light.webp#gh-light-mode-only" />
       <img src="../docs/assets/ko/hero-light.webp#gh-light-mode-only" width="100%" alt="밝은 테마와 어두운 테마의 팝업에서 서로 다른 스킨의 얼굴을 미리 보는 모습" />
     </picture>
   </a>
-  <a href="../docs/assets/ko/hero-dark.webp">
+  <a href="../docs/assets/ko/hero-dark.webp#gh-dark-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ko/hero-narrow-dark.webp#gh-dark-mode-only" />
       <img src="../docs/assets/ko/hero-dark.webp#gh-dark-mode-only" width="100%" alt="밝은 테마와 어두운 테마의 팝업에서 서로 다른 스킨의 얼굴을 미리 보는 모습" />
@@ -54,9 +54,9 @@
       <td valign="top">선택한 스킨의 8×8 아바타가 팝업에 표시됩니다.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><br /><a href="../docs/assets/ko/link-light.webp"><img src="../docs/assets/ko/link-light.webp#gh-light-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a><a href="../docs/assets/ko/link-dark.webp"><img src="../docs/assets/ko/link-dark.webp#gh-dark-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ko/drop-light.webp" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-light.webp#gh-light-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a><a href="../docs/assets/ko/drop-dark.webp" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-dark.webp#gh-dark-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ko/preview-light.webp"><img src="../docs/assets/ko/preview-light.webp#gh-light-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a><a href="../docs/assets/ko/preview-dark.webp"><img src="../docs/assets/ko/preview-dark.webp#gh-dark-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><br /><a href="../docs/assets/ko/link-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/link-light.webp#gh-light-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a><a href="../docs/assets/ko/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/link-dark.webp#gh-dark-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/drop-light.webp#gh-light-mode-only" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-light.webp#gh-light-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a><a href="../docs/assets/ko/drop-dark.webp#gh-dark-mode-only" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-dark.webp#gh-dark-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/preview-light.webp#gh-light-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a><a href="../docs/assets/ko/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/preview-dark.webp#gh-dark-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -71,8 +71,8 @@
       <td valign="top">필요한 부분을 수정한 뒤 웹페이지에서 <b>Save</b>를 직접 클릭하세요.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/ko/draw-light.webp"><img src="../docs/assets/ko/draw-light.webp#gh-light-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a><a href="../docs/assets/ko/draw-dark.webp"><img src="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/save-light.webp"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="모의 편집기의 아바타와 오른쪽 아래 Save 버튼" width="100%" /></a><a href="../docs/assets/save-dark.webp"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="모의 편집기의 아바타와 오른쪽 아래 Save 버튼" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/draw-light.webp#gh-light-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a><a href="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/save-light.webp#gh-light-mode-only"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="모의 편집기의 아바타와 오른쪽 아래 Save 버튼" width="100%" /></a><a href="../docs/assets/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="모의 편집기의 아바타와 오른쪽 아래 Save 버튼" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>

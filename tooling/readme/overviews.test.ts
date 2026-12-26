@@ -1,0 +1,54 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { LOCALES } from "../../src/shared/constants.ts";
+
+describe.each(LOCALES)("README in %s", (locale) => {
+  const file = locale === "en" ? "README.md" : `.github/README.${locale}.md`;
+  const html = readFileSync(file, "utf8");
+  const exists = (url: string) =>
+    existsSync(resolve(dirname(file), url.split("#")[0] ?? ""));
+
+  it("filters the entire clickable picture by the GitHub page theme", () => {
+    const links = Array.from(
+      html.matchAll(/<a href="([^"]+\.webp[^"]*)"[^>]*>([\s\S]*?)<\/a>/g),
+    );
+    expect(links).toHaveLength(14);
+    for (const theme of ["light", "dark"]) {
+      const suffix = `-${theme}.webp#gh-${theme}-mode-only`;
+      const visible = links.filter(([, url]) => url?.endsWith(suffix));
+      expect(visible).toHaveLength(7);
+      const steps = [];
+      for (const [, url = "", body = ""] of visible) {
+        expect(exists(url)).toBe(true);
+        const sources = Array.from(
+          body.matchAll(/(?:src|srcset)="([^"]+)"/g),
+          (m) => m[1] ?? "",
+        );
+        const image = sources.at(-1) ?? "";
+        expect(
+          sources.every((src) => src.endsWith(suffix) && exists(src)),
+        ).toBe(true);
+        const step = image.split("/").pop()?.split("-")[0];
+        steps.push(step);
+        if (step === "hero") {
+          expect(body).toContain('media="(max-width: 640px)"');
+          expect(sources).toEqual([
+            image.replace("hero-", "hero-narrow-"),
+            image,
+          ]);
+        }
+        expect(url).toBe(image.replace("choose-", "drop-"));
+      }
+      expect(steps).toEqual([
+        "hero",
+        "open",
+        "link",
+        "choose",
+        "preview",
+        "draw",
+        "save",
+      ]);
+    }
+  });
+});

@@ -8,13 +8,13 @@
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/downloads.svg" alt="0 скачиваний файлов релизов на GitHub" /></a>
     <a href="../LICENSE"><img src="../docs/assets/license.svg" alt="MIT" /></a>
   </p>
-  <a href="../docs/assets/ru/hero-light.webp">
+  <a href="../docs/assets/ru/hero-light.webp#gh-light-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ru/hero-narrow-light.webp#gh-light-mode-only" />
       <img src="../docs/assets/ru/hero-light.webp#gh-light-mode-only" width="100%" alt="Два скина Minecraft в окне расширения со светлой и тёмной темой" />
     </picture>
   </a>
-  <a href="../docs/assets/ru/hero-dark.webp">
+  <a href="../docs/assets/ru/hero-dark.webp#gh-dark-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ru/hero-narrow-dark.webp#gh-dark-mode-only" />
       <img src="../docs/assets/ru/hero-dark.webp#gh-dark-mode-only" width="100%" alt="Два скина Minecraft в окне расширения со светлой и тёмной темой" />
@@ -54,9 +54,9 @@
       <td valign="top">В окне появится аватар 8×8 пикселей из вашего скина.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><br /><a href="../docs/assets/ru/link-light.webp"><img src="../docs/assets/ru/link-light.webp#gh-light-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a><a href="../docs/assets/ru/link-dark.webp"><img src="../docs/assets/ru/link-dark.webp#gh-dark-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ru/drop-light.webp" title="Показать область для файла"><img src="../docs/assets/ru/choose-light.webp#gh-light-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a><a href="../docs/assets/ru/drop-dark.webp" title="Показать область для файла"><img src="../docs/assets/ru/choose-dark.webp#gh-dark-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ru/preview-light.webp"><img src="../docs/assets/ru/preview-light.webp#gh-light-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a><a href="../docs/assets/ru/preview-dark.webp"><img src="../docs/assets/ru/preview-dark.webp#gh-dark-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><br /><a href="../docs/assets/ru/link-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/link-light.webp#gh-light-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a><a href="../docs/assets/ru/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/link-dark.webp#gh-dark-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ru/drop-light.webp#gh-light-mode-only" title="Показать область для файла"><img src="../docs/assets/ru/choose-light.webp#gh-light-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a><a href="../docs/assets/ru/drop-dark.webp#gh-dark-mode-only" title="Показать область для файла"><img src="../docs/assets/ru/choose-dark.webp#gh-dark-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ru/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/preview-light.webp#gh-light-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a><a href="../docs/assets/ru/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/preview-dark.webp#gh-dark-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -71,8 +71,8 @@
       <td valign="top">При желании внесите правки, затем нажмите <b>Save</b> на сайте.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/ru/draw-light.webp"><img src="../docs/assets/ru/draw-light.webp#gh-light-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a><a href="../docs/assets/ru/draw-dark.webp"><img src="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/save-light.webp"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="Аватар и кнопка Save в правом нижнем углу макета редактора" width="100%" /></a><a href="../docs/assets/save-dark.webp"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="Аватар и кнопка Save в правом нижнем углу макета редактора" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ru/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/draw-light.webp#gh-light-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a><a href="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/save-light.webp#gh-light-mode-only"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="Аватар и кнопка Save в правом нижнем углу макета редактора" width="100%" /></a><a href="../docs/assets/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="Аватар и кнопка Save в правом нижнем углу макета редактора" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
