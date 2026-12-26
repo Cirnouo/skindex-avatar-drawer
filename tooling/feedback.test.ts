@@ -1,8 +1,9 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
@@ -10,7 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   assessUnits,
@@ -42,6 +43,34 @@ function initRepository() {
   git("config", "commit.gpgsign", "false");
 }
 afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+it("runs mise without npm metadata, stops on failure and records pending checks", () => {
+  initRepository();
+  put("mise.toml", '[tasks."check:repo"]\nrun = "node fail.cjs"\n');
+  put("fail.cjs", "console.log('fixture audit failed'); process.exit(1)");
+  git("add", ".");
+  git("commit", "-m", "fixture");
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    MISE_TRUSTED_CONFIG_PATHS: root,
+  };
+  delete env.npm_execpath;
+  const result = spawnSync(
+    process.execPath,
+    [resolve("tooling/feedback-cli.ts"), "full"],
+    { cwd: root, encoding: "utf8", env },
+  );
+  expect(result.status).toBe(1);
+  expect(result.stdout + result.stderr).toContain("fixture audit failed");
+  const reports = join(root, ".reports");
+  const [folder] = readdirSync(reports);
+  const { steps } = JSON.parse(
+    readFileSync(join(reports, folder ?? "", "run.json"), "utf8"),
+  );
+  expect(steps[0]).toEqual({ args: ["check:repo"], status: "failed", exit: 1 });
+  expect(steps.length).toBeGreaterThan(1);
+  for (const step of steps.slice(1)) expect(step.status).toBe("not-run");
+}, 30_000);
 
 describe("working copy selection", {
   timeout: process.platform === "win32" ? 45_000 : undefined,

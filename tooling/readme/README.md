@@ -2,10 +2,10 @@
 
 Follow [checkout setup](../../.github/CONTRIBUTING.md#prepare-a-checkout) and [install Playwright Chromium](../../.github/CONTRIBUTING.md#when-to-install-chromium) once. Use a system with fonts for English, Simplified Chinese, Japanese, Korean and Russian. From the repository root, choose a command.
 
-| Command                     | Destination                                                                         |
-| --------------------------- | ----------------------------------------------------------------------------------- |
-| `pnpm tools:readme --stage` | Preview a complete set in `.reports/readme/` without touching the published images. |
-| `pnpm tools:readme`         | Refresh the managed files in `docs/assets/`.                                        |
+| Command                         | Destination                                                                         |
+| ------------------------------- | ----------------------------------------------------------------------------------- |
+| `mise run tools:readme --stage` | Preview a complete set in `.reports/readme/` without touching the published images. |
+| `mise run tools:readme`         | Refresh the managed files in `docs/assets/`.                                        |
 
 The renderer builds the [isolated extension](../../e2e/README.md) and runs offline. It opens a new Chromium profile per language and theme. The editor is a local fixture. The two original 64×64 PNG files in [fixtures](fixtures/) are documentation inputs only. They stay out of the extension package.
 
@@ -35,7 +35,7 @@ Refresh [releases.json](releases.json) when publishing a release or updating the
 gh api repos/Cirnouo/skindex-avatar-drawer/releases --paginate --slurp --jq '[.[][] | select(.draft == false) | .assets[].download_count] | add // 0'
 ```
 
-Regenerate the files with `pnpm tools:readme` and keep the five pages' alternate text in sync.
+Regenerate the files with `mise run tools:readme` and keep the five pages' alternate text in sync.
 
 ## Review and recovery
 

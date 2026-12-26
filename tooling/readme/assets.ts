@@ -35,7 +35,7 @@ export const assetNames = [
 export function outputRoot(args: string[]) {
   if (!args.length) return "docs/assets";
   if (args.length === 1 && args[0] === "--stage") return ".reports/readme";
-  throw new Error("Usage: pnpm tools:readme [--stage]");
+  throw new Error("Usage: mise run tools:readme [--stage]");
 }
 
 export function pair<T extends { locale: ResolvedLocale; theme: Theme }>(

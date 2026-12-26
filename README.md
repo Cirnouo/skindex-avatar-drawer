@@ -96,7 +96,7 @@ Clone the repository and follow the [setup instructions](.github/CONTRIBUTING.md
 
 ```sh
 mise run setup
-mise exec -- pnpm package:build
+mise run package:build
 ```
 
 [Load the extension](#installation) from `.output/chrome-mv3/`. The ZIP is in `.output/`.

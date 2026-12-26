@@ -4,9 +4,9 @@ Use the [installation and usage guide](../README.md) for the extension itself. U
 
 ## Prepare a checkout
 
-Use **mise for the development environment** and **pnpm for project commands**. List the two provisioning tasks with `mise tasks`. List the [project scripts](../package.json) with `pnpm run`. CI runs checkout setup with mise before the project commands.
+Use **mise** to provision the toolchain and run project tasks. Use **pnpm** to manage dependencies. List the available tasks with `mise tasks`.
 
-Review [mise.toml](../mise.toml) and the project scripts before trusting the checkout. Run the following commands from its root.
+Review [mise.toml](../mise.toml) and its task commands before trusting the checkout. Run the following commands from its root.
 
 ```sh
 mise trust
@@ -15,32 +15,32 @@ mise run setup
 ```
 
 - `mise install` installs Node from `mise.toml` and pnpm from the `packageManager` field in `package.json`. Stop here if you only need the tools. Check the pnpm source with `mise ls --current pnpm --json`.
-- `mise run setup` initializes each worktree. It installs frozen dependencies, generates WXT types, installs Husky hooks and runs `pnpm check:repo` to check the checkout. A bare `pnpm install` only installs dependencies. Repeat setup after creating a worktree to initialize its generated files and hooks.
-- Use the [mise shell integration](https://mise.jdx.dev/getting-started.html) or shims to pick up the tools in your terminal. In an unconfigured shell, prefix a command with `mise exec --`, for example `mise exec -- pnpm test`.
+- `mise run setup` initializes each worktree. It installs frozen dependencies, generates WXT types, installs Husky hooks and runs `mise run check:repo` to check the checkout. A bare `pnpm install` only installs dependencies. Repeat setup after creating a worktree to initialize its generated files and hooks.
+- `mise run` selects the project toolchain and adds `node_modules/.bin` to the task path. Keep the `mise` executable on the PATH used by Git and your editor.
 
 ## When to install Chromium
 
-Skip the browser download for setup, unit tests, listing cases, building, packaging and `pnpm verify:push`. Before running browser tests for the first time, run `mise run browser:install`. Repeat after upgrading Playwright. Without mise, run `pnpm exec playwright install chromium`. On a bare Linux runner, use `pnpm exec playwright install --with-deps chromium` with suitable system permissions.
+Skip the browser download for setup, unit tests, listing cases, building, packaging and `mise run verify:push`. Before running browser tests for the first time, run `mise run browser:install`. Repeat after upgrading Playwright. On a bare Linux runner, use `mise run browser:install --with-deps` with suitable system permissions.
 
-[Playwright’s Chromium](https://playwright.dev/docs/chrome-extensions) loads the test extension in a temporary browser profile and exercises native image decoding, canvas and extension APIs. The [browser fixtures](../e2e/README.md) use synthetic inputs and intercept site requests locally. `pnpm check` currently selects browser cases for every supported change, including its fallback to both suites. Browser focus, E2E and full verification also require Chromium.
+[Playwright’s Chromium](https://playwright.dev/docs/chrome-extensions) loads the test extension in a temporary browser profile and exercises native image decoding, canvas and extension APIs. The [browser fixtures](../e2e/README.md) use synthetic inputs and intercept site requests locally. `mise run check` currently selects browser cases for every supported change, including its fallback to both suites. Browser focus, E2E and full verification also require Chromium.
 
 ## Project commands
 
-| Command                                                                | Scope                                                                                    |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `pnpm dev`                                                             | Start WXT locally. Keep the development server off public or shared networks.            |
-| `pnpm build`                                                           | Build and audit the production extension.                                                |
-| `pnpm check --base HEAD~2`                                             | Run static and affected checks. Omit the option for automatic selection.                 |
-| `pnpm test`                                                            | Run the Vitest unit suite.                                                               |
-| `pnpm tools:readme`                                                    | Render [README images](../tooling/readme/README.md) offline. Preview with `--stage`.     |
-| `pnpm test:list`                                                       | Discover unit cases and browser specs.                                                   |
-| `pnpm test:focus --unit src/popup/app.test.ts -t "accessible preview"` | Run matching unit cases.                                                                 |
-| `pnpm test:focus --browser e2e/extension.spec.ts -g "explicit Draw"`   | Build the isolated test extension and run matching browser cases.                        |
-| `pnpm test:full`                                                       | Run static checks, coverage, isolated E2E and fresh production packaging.                |
-| `pnpm package:build`                                                   | Create a verified production directory and ZIP.                                          |
-| `pnpm verify:package`                                                  | Inspect an existing pair without rebuilding.                                             |
-| `pnpm release:check COMMIT ZIP_SHA256 PREVIOUS_VERSION`                | Check a [release candidate](../docs/policies/releases.md) offline. This never publishes. |
-| `pnpm clean`                                                           | Remove generated intermediates while keeping packages and reports.                       |
+| Command                                                                    | Scope                                                                                    |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `mise run dev`                                                             | Start WXT locally. Keep the development server off public or shared networks.            |
+| `mise run build`                                                           | Build and audit the production extension.                                                |
+| `mise run check --base HEAD~2`                                             | Run static and affected checks. Omit the option for automatic selection.                 |
+| `mise run test`                                                            | Run the Vitest unit suite.                                                               |
+| `mise run tools:readme`                                                    | Render [README images](../tooling/readme/README.md) offline. Preview with `--stage`.     |
+| `mise run test:list`                                                       | Discover unit cases and browser specs.                                                   |
+| `mise run test:focus --unit src/popup/app.test.ts -t "accessible preview"` | Run matching unit cases.                                                                 |
+| `mise run test:focus --browser e2e/extension.spec.ts -g "explicit Draw"`   | Build the isolated test extension and run matching browser cases.                        |
+| `mise run test:full`                                                       | Run static checks, coverage, isolated E2E and fresh production packaging.                |
+| `mise run package:build`                                                   | Create a verified production directory and ZIP.                                          |
+| `mise run verify:package`                                                  | Inspect an existing pair without rebuilding.                                             |
+| `mise run release:check COMMIT ZIP_SHA256 PREVIOUS_VERSION`                | Check a [release candidate](../docs/policies/releases.md) offline. This never publishes. |
+| `mise run clean`                                                           | Remove generated intermediates while keeping packages and reports.                       |
 
 Use the [verification policy](../docs/policies/verification.md) to choose scope and the [tooling guide](../tooling/README.md#local-verification) to rerun failures. For deliverables, check the [production pair](../docs/specs/build-and-release.md). Keep accounts, website actions and private data out of testing. Never distribute the E2E or dev build.
 

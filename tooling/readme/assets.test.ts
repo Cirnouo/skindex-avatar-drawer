@@ -45,7 +45,9 @@ describe("README media", () => {
     }
     expect(outputRoot([])).toBe("docs/assets");
     expect(outputRoot(["--stage"])).toBe(".reports/readme");
-    expect(() => outputRoot(["--out", "../public"])).toThrow();
+    expect(() => outputRoot(["--out", "../public"])).toThrow(
+      "mise run tools:readme",
+    );
   });
 
   it("refuses a wrong locale or a repeated theme", () => {
