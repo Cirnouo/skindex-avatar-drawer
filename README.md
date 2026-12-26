@@ -24,9 +24,9 @@
     </picture>
   </a>
   <p>
-    <a href="#install-chrome"><img src="docs/assets/en/install-chrome.svg" alt="Chrome · Manual install" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip"><img src="docs/assets/en/install-chrome.svg" alt="Chrome · Download chrome.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="docs/assets/en/install-edge.svg" alt="Microsoft Edge · Get it from the store" width="248" /></a>
-    <a href="#install-firefox"><img src="docs/assets/en/install-firefox.svg" alt="Firefox · Temporary install" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip"><img src="docs/assets/en/install-firefox.svg" alt="Firefox · Download firefox.zip" width="248" /></a>
   </p>
   <p><a href="#how-to-use">How to use</a> · <a href="docs/user-guide/README.md">User guide</a> · <a href="#build-from-source">Build</a></p>
 </div>
@@ -45,25 +45,28 @@ For manual installation, extract the ZIP for your browser or [build from source]
 
 <table>
   <thead>
-    <tr><th align="left" width="27%">Browser</th><th align="left">Load the extension</th></tr>
+    <tr><th align="left">Browser</th><th align="left">Extension store</th><th align="left">Direct download</th></tr>
   </thead>
   <tbody>
     <tr>
       <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
-      <td><code>chrome://extensions</code> → Developer mode → <b>Load unpacked</b> → Select the folder</td>
+      <td>Not listed</td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip" title="skindex-avatar-drawer-v0.1.1-chrome.zip">chrome.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
-      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a> or <code>edge://extensions</code> → Developer mode → <b>Load unpacked</b> → Select the folder</td>
+      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-edge.zip" title="skindex-avatar-drawer-v0.1.1-edge.zip">edge.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
-      <td><code>about:debugging#/runtime/this-firefox</code> → <b>Load Temporary Add-on</b> → <code>manifest.json</code></td>
+      <td>Not listed</td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip" title="skindex-avatar-drawer-v0.1.1-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>
 
-When a [release](https://github.com/Cirnouo/skindex-avatar-drawer/releases/latest) includes `-chromium.zip`, use it for both Chrome and Edge. Reload the temporary add-on after restarting Firefox.
+Firefox removes temporary add-ons when you restart the browser.
 
 ## How to use
 
@@ -123,7 +126,7 @@ mise run setup
 mise run build
 ```
 
-The three verified ZIP files and their matching folders are in `.output/`. Follow the [installation steps](#installation) for your browser.
+The three verified ZIP files and their matching folders are in `.output/`. Load the unpacked folder for your browser.
 
 <details>
 <summary>Single-browser builds and verification</summary>

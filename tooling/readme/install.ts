@@ -5,12 +5,12 @@ import type { ResolvedLocale } from "../../src/shared/types.ts";
 export const browsers = BROWSER_TARGETS;
 type Browser = (typeof browsers)[number];
 
-const labels = {
-  en: ["Manual installation", "Temporary install"],
-  "zh-CN": ["手动安装指南", "临时安装指南"],
-  ja: ["手動インストール", "一時インストール"],
-  ko: ["수동 설치 가이드", "임시 설치 가이드"],
-  ru: ["Установка вручную", "Временная установка"],
+const downloadLabels = {
+  en: "Download ZIP",
+  "zh-CN": "下载 ZIP",
+  ja: "ZIP をダウンロード",
+  ko: "ZIP 다운로드",
+  ru: "Скачать ZIP",
 } as const;
 
 const edgeLabels = {
@@ -37,9 +37,7 @@ const styles = {
 export function installBadge(browser: Browser, locale: ResolvedLocale) {
   const [name, top, bottom, start, middle, end] = styles[browser];
   const title =
-    browser === "edge"
-      ? edgeLabels[locale]
-      : labels[locale][browser === "firefox" ? 1 : 0];
+    browser === "edge" ? edgeLabels[locale] : downloadLabels[locale];
   const logo = readFileSync(
     new URL(`browsers/${browser}.png`, import.meta.url),
   ).toString("base64");

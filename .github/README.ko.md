@@ -24,9 +24,9 @@
     </picture>
   </a>
   <p>
-    <a href="#install-chrome"><img src="../docs/assets/ko/install-chrome.svg" alt="Chrome · 수동 설치 가이드" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip"><img src="../docs/assets/ko/install-chrome.svg" alt="Chrome · 다운로드 chrome.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ko/install-edge.svg" alt="Microsoft Edge · 스토어에서 설치" width="248" /></a>
-    <a href="#install-firefox"><img src="../docs/assets/ko/install-firefox.svg" alt="Firefox · 임시 설치 가이드" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip"><img src="../docs/assets/ko/install-firefox.svg" alt="Firefox · 다운로드 firefox.zip" width="248" /></a>
   </p>
   <p><a href="#사용-방법">사용 방법</a> · <a href="../docs/user-guide/README.md">사용자 가이드(영어)</a> · <a href="#소스에서-빌드">소스에서 빌드</a></p>
 </div>
@@ -45,25 +45,28 @@
 
 <table>
   <thead>
-    <tr><th align="left" width="27%">브라우저</th><th align="left">불러오는 방법</th></tr>
+    <tr><th align="left">브라우저</th><th align="left">확장 스토어</th><th align="left">직접 다운로드</th></tr>
   </thead>
   <tbody>
     <tr>
       <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
-      <td><code>chrome://extensions</code> → 개발자 모드 → <b>압축해제된 확장 프로그램을 로드합니다</b> → 폴더 선택</td>
+      <td>미등록</td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip" title="skindex-avatar-drawer-v0.1.1-chrome.zip">chrome.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
-      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a> 또는 <code>edge://extensions</code> → 개발자 모드 → <b>압축 풀린 파일 로드</b> → 폴더 선택</td>
+      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-edge.zip" title="skindex-avatar-drawer-v0.1.1-edge.zip">edge.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
-      <td><code>about:debugging#/runtime/this-firefox</code> → <b>임시 부가 기능 로드</b> → <code>manifest.json</code></td>
+      <td>미등록</td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip" title="skindex-avatar-drawer-v0.1.1-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>
 
-[릴리스](https://github.com/Cirnouo/skindex-avatar-drawer/releases/latest)에 `-chromium.zip`이 있으면 Chrome과 Edge에서 이 파일을 사용하세요. Firefox를 다시 시작하면 부가 기능을 다시 로드해야 합니다.
+Firefox를 다시 시작하면 임시 부가 기능이 제거됩니다.
 
 ## 사용 방법
 
@@ -123,7 +126,7 @@ mise run setup
 mise run build
 ```
 
-검증된 ZIP 파일 세 개와 각 폴더는 `.output/`에 있습니다. 브라우저에 맞는 [설치 방법](#설치)을 따르세요.
+검증된 ZIP 파일 세 개와 각 폴더는 `.output/`에 있습니다. 브라우저에 맞는 폴더를 불러오세요.
 
 <details>
 <summary>브라우저별 빌드 및 검증</summary>
