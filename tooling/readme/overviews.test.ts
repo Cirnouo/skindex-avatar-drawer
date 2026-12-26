@@ -41,7 +41,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
     );
     const [header = ""] = html.split("</div>");
     for (const url of [
-      "https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=F67520",
+      "https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=2EA44F",
       "https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5",
     ]) {
       const link = `<a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="${url}" alt="`;
