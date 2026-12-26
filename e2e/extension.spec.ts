@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { TARGET_URL } from "../src/shared/constants.ts";
+import { APP_VERSION, TARGET_URL } from "../src/shared/constants.ts";
 import { launch, snapshot } from "./fixtures/extension.ts";
 import { png } from "./fixtures/png.ts";
 
@@ -655,6 +655,10 @@ for (const locale of ["zh-CN", "en", "ja", "ko", "ru"] as const) {
         path: test.info().outputPath(`home-${locale}.png`),
       });
       await h.popup.setViewportSize({ width: 320, height: 532 });
+      await expect(app.locator("#intro .trio svg")).toHaveCount(3);
+      const version = app.locator("header .version");
+      await expect(version).toHaveText(`v${APP_VERSION}`);
+      await expect(version).toBeVisible();
       const logo = app.locator("h1 img.wordmark");
       await expect(logo).toBeVisible();
       await expect(logo).toHaveAttribute("src", /^data:image\/svg\+xml/);

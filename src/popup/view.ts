@@ -1,5 +1,10 @@
 import { type MessageKey, translate } from "../i18n/catalogs.ts";
-import { AVATAR_SIZE, LOCALES, TARGET_URL } from "../shared/constants.ts";
+import {
+  APP_VERSION,
+  AVATAR_SIZE,
+  LOCALES,
+  TARGET_URL,
+} from "../shared/constants.ts";
 import type {
   AvatarMatrix,
   LanguagePreference,
@@ -31,6 +36,7 @@ export function createView(root: HTMLElement) {
       <h1 id="heading">
         <img class="wordmark" alt="" aria-hidden="true" src="${wordmark}">
         ${text("app.title")}
+        <small class="version">v${APP_VERSION}</small>
       </h1>
       <button type="button" id="theme" class="control" disabled>
         <span id="theme-symbol" aria-hidden="true"></span>

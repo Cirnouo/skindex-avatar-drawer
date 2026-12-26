@@ -5,7 +5,7 @@ import {
   createPreferenceStore,
   type SyncStorage,
 } from "../preferences/store.ts";
-import { TARGET_URL } from "../shared/constants.ts";
+import { APP_VERSION, TARGET_URL } from "../shared/constants.ts";
 import type {
   AppErrorCode,
   AvatarMatrix,
@@ -157,6 +157,15 @@ function setup(
 }
 
 describe("popup composition", () => {
+  it("shows the installed version even when the editor is unavailable", async () => {
+    for (const target of [true, false]) {
+      const h = setup({ target });
+      await h.app.ready;
+      expect(h.get("header .version").textContent).toBe(`v${APP_VERSION}`);
+      await h.preferences.setLanguage("zh-CN");
+      expect(h.get("header .version").textContent).toBe(`v${APP_VERSION}`);
+    }
+  });
   it("pairs the Skindex wordmark with a localized, accessible full name", async () => {
     const h = setup({ browserLanguage: "zh-CN" });
     await h.app.ready;
