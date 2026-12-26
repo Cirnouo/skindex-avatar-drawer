@@ -6,6 +6,7 @@
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-4f6279" alt="Пока нет релизов" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-30648a" alt="0 скачиваний файлов релизов на GitHub" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/Line_coverage-91.76%25-247362" alt="Покрытие строк 91.76%" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="MIT" /></a>
   </p>
   <a href="../docs/assets/ru/hero-light.webp#gh-light-mode-only">

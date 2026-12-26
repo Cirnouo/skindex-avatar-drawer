@@ -10,7 +10,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
   const exists = (url: string) =>
     existsSync(resolve(dirname(file), url.split("#")[0] ?? ""));
 
-  it("shows the same Shields.io release and build badges in every language", () => {
+  it("shows release, line coverage and build badges in every language", () => {
     const pkg = JSON.parse(readFileSync("package.json", "utf8"));
     const badges = Array.from(
       html.matchAll(
@@ -21,6 +21,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
     expect(badges).toEqual([
       "Release-Unreleased-4f6279",
       "Downloads-0-30648a",
+      "Line_coverage-91.76%25-247362",
       "License-MIT-655783",
       "WebExtension-MV3-a6491d",
       `Node.js-${pkg.engines.node}-3b7244`,
