@@ -25,10 +25,9 @@
   </a>
   <p>
     <a href="#install-chrome"><img src="../docs/assets/zh-CN/install-chrome.svg" alt="Chrome · 手动安装指南" width="248" /></a>
-    <a href="#install-edge"><img src="../docs/assets/zh-CN/install-edge.svg" alt="Microsoft Edge · 手动安装指南" width="248" /></a>
+    <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/zh-CN/install-edge.svg" alt="Microsoft Edge · 从商店安装" width="248" /></a>
     <a href="#install-firefox"><img src="../docs/assets/zh-CN/install-firefox.svg" alt="Firefox · 临时安装指南" width="248" /></a>
   </p>
-  <p>暂未上架扩展商店，点击上方对应浏览器查看安装步骤。</p>
   <p><a href="#使用说明">使用说明</a> · <a href="../docs/user-guide/README.zh-CN.md">用户指南</a> · <a href="#从源码构建">从源码构建</a></p>
 </div>
 
@@ -42,7 +41,7 @@
 
 ## 安装
 
-解压对应的 ZIP，或[从源码构建](#从源码构建)。请保留含 `manifest.json` 的文件夹。
+如需手动安装，请解压对应的 ZIP，或[从源码构建](#从源码构建)。请保留含 `manifest.json` 的文件夹。
 
 <table>
   <thead>
@@ -55,7 +54,7 @@
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
-      <td><code>edge://extensions</code> → 开发人员模式 → <b>加载解压缩的扩展</b> → 选择文件夹</td>
+      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a> 或 <code>edge://extensions</code> → 开发人员模式 → <b>加载解压缩的扩展</b> → 选择文件夹</td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>

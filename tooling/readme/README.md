@@ -27,7 +27,7 @@ The samples illustrate two different skins. Changing the theme in the extension 
 
 ## Installation links
 
-Each browser button links to a row in the installation table. Keep the three row anchors and browser minimums in sync across all five overviews. Chrome and Edge load a folder. Firefox temporarily loads its manifest. The [localized button generator](install.ts) uses the browser application icons from the Windows distributions of Chrome, Microsoft Edge and Mozilla Firefox. These marks identify their respective browsers. They are separate from store badges and are never packaged with the extension.
+The Edge button links to the [published listing](https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb). Chrome and Firefox link to the manual installation rows. Keep all three row anchors and browser minimums in sync across all five overviews, including the Edge sideloading option. The [localized button generator](install.ts) uses the browser application icons from the Windows distributions of Chrome, Microsoft Edge and Mozilla Firefox. These marks identify their respective browsers and stay out of the extension packages.
 
 Use a matching GitHub theme fragment on each outer link, picture source and image. The two theme-specific links for the Choose step each open the matching drop image.
 

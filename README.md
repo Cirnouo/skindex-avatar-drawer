@@ -25,10 +25,9 @@
   </a>
   <p>
     <a href="#install-chrome"><img src="docs/assets/en/install-chrome.svg" alt="Chrome · Manual install" width="248" /></a>
-    <a href="#install-edge"><img src="docs/assets/en/install-edge.svg" alt="Microsoft Edge · Manual install" width="248" /></a>
+    <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="docs/assets/en/install-edge.svg" alt="Microsoft Edge · Get it from the store" width="248" /></a>
     <a href="#install-firefox"><img src="docs/assets/en/install-firefox.svg" alt="Firefox · Temporary install" width="248" /></a>
   </p>
-  <p>Not yet in browser stores. Choose a browser for installation instructions.</p>
   <p><a href="#how-to-use">How to use</a> · <a href="docs/user-guide/README.md">User guide</a> · <a href="#build-from-source">Build</a></p>
 </div>
 
@@ -42,7 +41,7 @@
 
 ## Installation
 
-Extract the ZIP for your browser or [build from source](#build-from-source). Keep the folder containing `manifest.json`.
+For manual installation, extract the ZIP for your browser or [build from source](#build-from-source). Keep the folder containing `manifest.json`.
 
 <table>
   <thead>
@@ -55,7 +54,7 @@ Extract the ZIP for your browser or [build from source](#build-from-source). Kee
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
-      <td><code>edge://extensions</code> → Developer mode → <b>Load unpacked</b> → Select the folder</td>
+      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a> or <code>edge://extensions</code> → Developer mode → <b>Load unpacked</b> → Select the folder</td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>

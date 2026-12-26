@@ -25,10 +25,9 @@
   </a>
   <p>
     <a href="#install-chrome"><img src="../docs/assets/ru/install-chrome.svg" alt="Chrome · Установка вручную" width="248" /></a>
-    <a href="#install-edge"><img src="../docs/assets/ru/install-edge.svg" alt="Microsoft Edge · Установка вручную" width="248" /></a>
+    <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ru/install-edge.svg" alt="Microsoft Edge · Установить из магазина" width="248" /></a>
     <a href="#install-firefox"><img src="../docs/assets/ru/install-firefox.svg" alt="Firefox · Временная установка" width="248" /></a>
   </p>
-  <p>В магазинах расширений пока недоступно. Выберите браузер, чтобы открыть инструкцию.</p>
   <p><a href="#как-пользоваться">Как пользоваться</a> · <a href="../docs/user-guide/README.md">Руководство (англ.)</a> · <a href="#сборка-из-исходного-кода">Сборка из исходного кода</a></p>
 </div>
 
@@ -42,7 +41,7 @@
 
 ## Установка
 
-Распакуйте ZIP для своего браузера или [соберите расширение](#сборка-из-исходного-кода). Сохраните папку с файлом `manifest.json`.
+Для ручной установки распакуйте ZIP для своего браузера или [соберите расширение](#сборка-из-исходного-кода). Сохраните папку с файлом `manifest.json`.
 
 <table>
   <thead>
@@ -55,7 +54,7 @@
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
-      <td><code>edge://extensions</code> → Режим разработчика → <b>Загрузить распакованное</b> → Выберите папку</td>
+      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a> или <code>edge://extensions</code> → Режим разработчика → <b>Загрузить распакованное</b> → Выберите папку</td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>

@@ -13,7 +13,14 @@ const labels = {
   ru: ["Установка вручную", "Временная установка"],
 } as const;
 
-// These links lead to the project's installation steps, not to store listings.
+const edgeLabels = {
+  en: "Get it from the store",
+  "zh-CN": "从商店安装",
+  ja: "ストアから入手",
+  ko: "스토어에서 설치",
+  ru: "Установить из магазина",
+} as const;
+
 const styles = {
   chrome: ["Chrome", "#051d20", "#1c0904", "#65a3ff", "#a9dd78", "#ff926b"],
   edge: [
@@ -29,7 +36,10 @@ const styles = {
 
 export function installBadge(browser: Browser, locale: ResolvedLocale) {
   const [name, top, bottom, start, middle, end] = styles[browser];
-  const title = labels[locale][browser === "firefox" ? 1 : 0];
+  const title =
+    browser === "edge"
+      ? edgeLabels[locale]
+      : labels[locale][browser === "firefox" ? 1 : 0];
   const logo = readFileSync(
     new URL(`browsers/${browser}.png`, import.meta.url),
   ).toString("base64");
