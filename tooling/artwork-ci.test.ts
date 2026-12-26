@@ -21,8 +21,9 @@ it("rebuilds media after stable publication with a manual recovery on main", () 
   expect(steps[0].run).toContain("releases/tags/");
   expect(steps[0].run).toContain(".immutable == true");
   expect(steps[0].run).toContain("commits/");
+  const releaseSha = `\${{ steps.release.outputs.sha }}`;
   expect(steps[1].with).toEqual({
-    ref: "${{ steps.release.outputs.sha }}",
+    ref: releaseSha,
     "persist-credentials": false,
   });
   const commands = steps.map((s: { run?: string }) => s.run).filter(Boolean);
@@ -37,6 +38,6 @@ it("rebuilds media after stable publication with a manual recovery on main", () 
   for (const step of steps.slice(-2)) {
     expect(step.uses).toMatch(/^actions\/upload-artifact@[a-f0-9]{40}$/);
     expect(step.with["if-no-files-found"]).toBe("error");
-    expect(step.with.name).toContain("${{ steps.release.outputs.sha }}");
+    expect(step.with.name).toContain(releaseSha);
   }
 });
