@@ -4,11 +4,18 @@ node = "26.15.1"
 [settings]
 idiomatic_version_file_enable_tools = ["pnpm"]
 
-# Provision the environment here. List project commands with pnpm run.
+[env]
+_.path = ["./node_modules/.bin"]
+
 [tasks.setup]
 description = "Install frozen dependencies, prepare WXT and check the checkout"
-run = ["pnpm install --frozen-lockfile", "pnpm check:repo"]
+run = [
+  "pnpm install --frozen-lockfile",
+  "wxt prepare",
+  "husky",
+  "pnpm check:repo",
+]
 
 [tasks."browser:install"]
 description = "Install Playwright Chromium before browser checks"
-run = "pnpm exec playwright install chromium"
+run = "playwright install chromium"

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -30,9 +31,9 @@ describe("parsed build and quality configuration", () => {
         job.steps.find((step) => step.uses?.startsWith("actions/checkout@"))
           ?.with?.["fetch-depth"],
       ).toBe(0);
-      expect(
-        job.steps.some((step) => step.run === "pnpm install --frozen-lockfile"),
-      ).toBe(true);
+      expect(job.steps.some((step) => step.run === "mise run setup")).toBe(
+        true,
+      );
       for (const step of job.steps)
         if (step.uses) expect(step.uses).toMatch(/@[0-9a-f]{40}$/);
     }
@@ -83,11 +84,21 @@ describe("parsed build and quality configuration", () => {
     ).toEqual([]);
   });
   it("reserves mise for checkout and browser provisioning", () => {
-    const mise = readFileSync("mise.toml", "utf8");
-    const tasks = [...mise.matchAll(/^\[tasks\.(.+)\]$/gm)].map(([, key]) =>
-      key?.replace(/^["']|["']$/g, ""),
+    const entries: { name: string; run: string[] }[] = JSON.parse(
+      execFileSync("mise", ["tasks", "ls", "--no-global", "--json"], {
+        encoding: "utf8",
+      }),
     );
+    const tasks = entries.map(({ name }) => name);
+    expect(pkg).not.toHaveProperty("scripts.prepare");
+    expect(pkg).not.toHaveProperty("scripts.postinstall");
     expect(tasks.sort()).toEqual(["browser:install", "setup"]);
+    expect(entries.find(({ name }) => name === "setup")?.run).toEqual([
+      "pnpm install --frozen-lockfile",
+      "wxt prepare",
+      "husky",
+      "pnpm check:repo",
+    ]);
     for (const name of tasks)
       expect(pkg.scripts).not.toHaveProperty(name ?? "");
     for (const command of Object.values(pkg.scripts)) {
@@ -146,17 +157,12 @@ describe("workflow enforcement", () => {
     for (const job of [...Object.values(ci.jobs), audit.jobs.audit] as {
       steps: Step[];
     }[]) {
-      const setup = job.steps.slice(0, 3);
+      const setup = job.steps.slice(0, 2);
       expect(setup.map((step) => step.uses?.split("@")[0])).toEqual([
         "actions/checkout",
-        "pnpm/action-setup",
-        "actions/setup-node",
+        "jdx/mise-action",
       ]);
-      expect(setup[1]?.with).toBeUndefined();
-      expect(setup[2]?.with).toEqual({
-        "node-version-file": "package.json",
-        cache: "pnpm",
-      });
+      expect(setup[1]?.with).toEqual({ version: "2026.12.17" });
     }
   });
   it("keeps the compiler and test tool dependencies aligned", () => {
@@ -191,14 +197,13 @@ describe("workflow enforcement", () => {
       ci.jobs[name].steps
         .filter((step: Step) => step.run)
         .map((step: Step) => step.run);
-    const install = "pnpm install --frozen-lockfile";
+    const install = "mise run setup";
     expect(commands("commits")).toEqual([
       install,
       "pnpm check:commits -- --ci",
     ]);
     expect(commands("quality")).toEqual([
       install,
-      "pnpm check:repo",
       "pnpm format:check",
       "pnpm lint",
       "pnpm typecheck",

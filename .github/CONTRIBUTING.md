@@ -4,7 +4,7 @@ Use the [installation and usage guide](../README.md) for the extension itself. U
 
 ## Prepare a checkout
 
-Use **mise for the development environment** and **pnpm for project commands**. List the two provisioning tasks with `mise tasks`. List the [project scripts](../package.json) with `pnpm run`. Hooks and CI also call pnpm directly.
+Use **mise for the development environment** and **pnpm for project commands**. List the two provisioning tasks with `mise tasks`. List the [project scripts](../package.json) with `pnpm run`. CI runs checkout setup with mise before the project commands.
 
 Review [mise.toml](../mise.toml) and the project scripts before trusting the checkout. Run the following commands from its root.
 
@@ -15,7 +15,7 @@ mise run setup
 ```
 
 - `mise install` installs Node from `mise.toml` and pnpm from the `packageManager` field in `package.json`. Stop here if you only need the tools. Check the pnpm source with `mise ls --current pnpm --json`.
-- `mise run setup` initializes each worktree. It installs frozen dependencies, generates WXT types, installs Husky hooks and runs `pnpm check:repo` to check the checkout. Without mise, use the exact Node and pnpm versions from `package.json`, then run `pnpm install --frozen-lockfile` and `pnpm check:repo`.
+- `mise run setup` initializes each worktree. It installs frozen dependencies, generates WXT types, installs Husky hooks and runs `pnpm check:repo` to check the checkout. A bare `pnpm install` only installs dependencies. Repeat setup after creating a worktree to initialize its generated files and hooks.
 - Use the [mise shell integration](https://mise.jdx.dev/getting-started.html) or shims to pick up the tools in your terminal. In an unconfigured shell, prefix a command with `mise exec --`, for example `mise exec -- pnpm test`.
 
 ## When to install Chromium

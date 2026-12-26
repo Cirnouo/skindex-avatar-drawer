@@ -33,9 +33,7 @@
     "package:build": "pnpm check:repo && node tooling/package-cli.ts --build",
     "verify:package": "node tooling/package-cli.ts",
     "release:check": "pnpm check:repo && node tooling/release-cli.ts",
-    "clean": "node tooling/feedback-cli.ts clean",
-    "postinstall": "wxt prepare",
-    "prepare": "husky"
+    "clean": "node tooling/feedback-cli.ts clean"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
