@@ -22,6 +22,12 @@ From a clean checkout, run `mise run build`, `mise run verify:package`, then `mi
 
 Use three numeric version components in the range 0 to 65535, excluding 0.0.0. The latest dated changelog section must use unique category headings and one nonempty bullet per line. Put older versions in descending order. The draft uses only that section. Keep the numeric version in the product and add one lowercase `v` to the tag and the version in every ZIP name.
 
+## Release notes
+
+Use the exact tag as the title. Under `## What's Changed`, keep the English categories and bullets from the reviewed version. When crediting first-time contributors, add a final `### New Contributors` category with reviewed `- @username …` entries. The renderer promotes it to a separate section. Omit it when empty. End with **Full Changelog** linking to the first tag's commit history or the comparison with the previous stable tag.
+
+Keep build details in the Actions summary. The online draft embeds a hidden digest of the verified source evidence before the history link. A changed CI or CodeQL attempt, artifact ID or digest invalidates a previous draft even if the ZIP bytes match. The offline preview shows the public text without inventing that evidence.
+
 ## Prepare a GitHub draft
 
 1. Confirm the distribution baseline and read the current [changelog](../../CHANGELOG.md). For the initial 0.1.0 candidate, the maintainer confirmed no public stable distribution and the repository had no published release. Recheck both before dispatch. For upgrades, supply the last stable numeric version. Review the exact main commit, all checks, CodeQL results and any outstanding alerts.

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { APP_VERSION, BROWSER_TARGETS } from "../src/shared/constants.ts";
 import { type Asset, digest, packageAssets } from "./release-bundle.ts";
 import {
+  buildVerification,
   checkBaseline,
   draftRequest,
   ensureDraft,
@@ -17,7 +18,7 @@ const assets = packageAssets(
 );
 const notes = {
   tag: `v${APP_VERSION}`,
-  title: "Test release",
+  title: `v${APP_VERSION}`,
   body: "### Added\n\n- Test",
 };
 const evidence = {
@@ -82,8 +83,8 @@ function sandbox() {
   return { releases, files, tags, api, calls, fresh, run };
 }
 describe("draft-only releases", () => {
-  it("marks offline previews and never invents CI identifiers", () => {
-    const preview = previewRequest(notes, evidence.sha, assets);
+  it("renders the first release in English without public build diagnostics", () => {
+    const preview = previewRequest(notes, evidence.sha, "first");
     expect(preview).toMatchObject({
       draft: true,
       tag_name: notes.tag,
@@ -91,10 +92,46 @@ describe("draft-only releases", () => {
       target_commitish: evidence.sha,
       prerelease: false,
     });
-    expect(preview.body).toContain(notes.body);
-    expect(preview.body).toContain("Offline preview");
-    expect(preview.body).not.toContain("actions/runs/");
-    expect(preview.body).toContain(assets[0]?.sha256);
+    expect(preview.body).toBe(
+      "## What's Changed\n\n### Added\n\n- Test\n\n" +
+        "**Full Changelog**: https://github.com/" +
+        repository +
+        "/commits/" +
+        notes.tag,
+    );
+    expect(request.body.replace(/<!--[^>]*-->\n\n/, "")).toBe(preview.body);
+    expect(request.body).not.toContain("Build verification");
+    expect(request.body).not.toContain("actions/runs/");
+    const summary = buildVerification(evidence, "first");
+    expect(summary).toContain("/runs/1/attempts/2");
+    expect(summary).toContain("/runs/2/attempts/1");
+    expect(summary).toContain(evidence.sha);
+    expect(summary).toContain(sha256);
+    expect(summary).toContain("chrome artifact 3");
+  });
+  it("compares later versions with their published stable baseline", () => {
+    const preview = previewRequest(notes, evidence.sha, "0.0.9");
+    expect(preview.body).toContain(
+      "**Full Changelog**: https://github.com/" +
+        repository +
+        "/compare/v0.0.9..." +
+        notes.tag,
+    );
+    expect(preview.body).not.toContain("New Contributors");
+  });
+  it("refuses a matching draft from a different CI attempt", async () => {
+    const s = sandbox();
+    s.releases.push({
+      ...full,
+      ...draftRequest(
+        notes,
+        { ...evidence, ci: { id: 1, attempt: 3 } },
+        "first",
+      ),
+    });
+    s.files.push(...assets.map(uploaded));
+    await expect(s.run()).rejects.toThrow(/body/);
+    expect(s.calls.every((c) => c.startsWith("GET"))).toBe(true);
   });
   it("uploads exactly four assets and reuses an identical draft without mutation", async () => {
     const s = sandbox();
@@ -104,7 +141,7 @@ describe("draft-only releases", () => {
       tag_name: notes.tag,
       target_commitish: evidence.sha,
     });
-    expect(request.body).toContain("/runs/1/attempts/2");
+    expect(request.name).toBe(notes.tag);
     expect(await s.run()).toBe(full.html_url);
     expect(s.files).toEqual(assets.map(uploaded));
     expect(await s.run()).toBe(full.html_url);

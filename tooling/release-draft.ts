@@ -1,5 +1,5 @@
 import { checkProgress, type releaseNotes } from "./release.ts";
-import type { Asset } from "./release-bundle.ts";
+import { type Asset, digest } from "./release-bundle.ts";
 import {
   type Evidence,
   object,
@@ -21,19 +21,15 @@ function metadata(notes: ReturnType<typeof releaseNotes>, sha: string) {
 export function previewRequest(
   notes: ReturnType<typeof releaseNotes>,
   sha: string,
-  assets: Asset[],
+  baseline: string,
 ) {
+  const history =
+    baseline === "first"
+      ? `${web}/commits/${notes.tag}`
+      : `${web}/compare/v${baseline}...${notes.tag}`;
   return {
     ...metadata(notes, sha),
-    body: [
-      notes.body,
-      "",
-      "### Offline preview",
-      "",
-      `Local commit: ${sha}`,
-      "CI and CodeQL evidence will be attached only after main passes.",
-      ...assets.slice(0, 3).map((a) => `- ${a.name} · SHA-256 \`${a.sha256}\``),
-    ].join("\n"),
+    body: `## What's Changed\n\n${notes.body}\n\n**Full Changelog**: ${history}`,
   };
 }
 
@@ -42,41 +38,34 @@ export function draftRequest(
   evidence: Evidence,
   baseline: string,
 ) {
+  const preview = previewRequest(notes, evidence.sha, baseline);
+  // Keep the original workflow attempts and artifact IDs bound to the draft
+  // across dispatches without rendering diagnostics in public release notes.
+  const receipt = digest(Buffer.from(JSON.stringify(evidence)));
+  return {
+    ...preview,
+    body: preview.body.replace(
+      "\n\n**Full Changelog**:",
+      `\n\n<!-- verified-source: ${receipt} -->\n\n**Full Changelog**:`,
+    ),
+  };
+}
+
+export function buildVerification(evidence: Evidence, baseline: string) {
   const run = (job: Evidence["ci"]) =>
     `${web}/actions/runs/${job.id}/attempts/${job.attempt}`;
-  return {
-    ...metadata(notes, evidence.sha),
-    body: [
-      notes.body,
-      "",
-      "### Build verification",
-      "",
-      "- Source: [" +
-        evidence.sha +
-        "](" +
-        web +
-        "/commit/" +
-        evidence.sha +
-        ")",
-      "- [CI](" +
-        run(evidence.ci) +
-        ") and [CodeQL](" +
-        run(evidence.codeql) +
-        ")",
-      "- Baseline: " +
-        (baseline === "first" ? "first public release" : `v${baseline}`),
-      ...evidence.packages.map(
-        (p) =>
-          "- " +
-          p.browser +
-          " artifact " +
-          p.id +
-          " · SHA-256 `" +
-          p.sha256 +
-          "`",
-      ),
-    ].join("\n"),
-  };
+  return [
+    "### Build verification",
+    "",
+    `- Source: [${evidence.sha}](${web}/commit/${evidence.sha})`,
+    `- [CI](${run(evidence.ci)}) and [CodeQL](${run(evidence.codeql)})`,
+    "- Baseline: " +
+      (baseline === "first" ? "first public release" : `v${baseline}`),
+    ...evidence.packages.map(
+      (p) =>
+        `- ${p.browser} artifact ${p.id} · ${p.container} · ZIP SHA-256 ${p.sha256}`,
+    ),
+  ].join("\n");
 }
 
 type Request = ReturnType<typeof draftRequest>;

@@ -39,13 +39,23 @@ export function releaseNotes(
     throw new Error("Missing release section");
   const body = current.slice(current.indexOf("\n") + 1).trim();
   const seen = new Set<string>();
+  let contributors = false;
   let category = false,
     empty = true;
   for (const line of body.split("\n")) {
     if (!line.trim()) continue;
     if (seen.has(line.trim())) throw new Error("Duplicate release entry");
     seen.add(line.trim());
-    if (/^### (Added|Changed|Deprecated|Removed|Fixed|Security)$/.test(line)) {
+    if (contributors) {
+      if (!/^- @[\w-]+(?: |$)/.test(line))
+        throw new Error("Expected a reviewed contributor bullet");
+      empty = false;
+    } else if (line === "### New Contributors" && !empty) {
+      contributors = true;
+      empty = true;
+    } else if (
+      /^### (Added|Changed|Deprecated|Removed|Fixed|Security)$/.test(line)
+    ) {
       if (category && empty) throw new Error("Empty release category");
       category = true;
       empty = true;
@@ -54,7 +64,11 @@ export function releaseNotes(
   }
   if (empty) throw new Error("Empty release notes");
   const tag = `v${version}`;
-  return { tag, title: `Skindex Avatar Drawer ${tag}`, body };
+  return {
+    tag,
+    title: tag,
+    body: body.replace(/^### New Contributors$/m, "## New Contributors"),
+  };
 }
 
 interface Candidate {

@@ -5,6 +5,7 @@ import { APP_VERSION } from "../src/shared/constants.ts";
 import { releaseNotes } from "./release.ts";
 import { downloadedAssets } from "./release-bundle.ts";
 import {
+  buildVerification,
   checkBaseline,
   draftRequest,
   ensureDraft,
@@ -97,6 +98,8 @@ export async function workflow(stage: string, env: NodeJS.ProcessEnv) {
   const request = draftRequest(notes, evidence, baseline);
   const summary = [
     request.body,
+    "",
+    buildVerification(evidence, baseline),
     "",
     "### Verified attachments",
     "",

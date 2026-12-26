@@ -30,7 +30,7 @@ export async function preview(version: string, baseline: string) {
     }),
   );
   const assets = packageAssets(packages);
-  const request = previewRequest(notes, sha, assets);
+  const request = previewRequest(notes, sha, baseline);
   mkdirSync(".reports", { recursive: true });
   const output = mkdtempSync(join(".reports", `${notes.tag}-preview-`));
   for (const file of assets)

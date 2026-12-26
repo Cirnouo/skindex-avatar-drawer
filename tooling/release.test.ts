@@ -21,7 +21,7 @@ describe("release notes", () => {
     );
   it("extracts just the approved version and supports a first release", () => {
     expect(notes(`${entry}\n## [1.9.0] - 2026-01-01\n- Previous`)).toEqual({
-      title: "Skindex Avatar Drawer v1.10.0",
+      title: "v1.10.0",
       tag: "v1.10.0",
       body: "### Added\n\n- A new feature.",
     });
@@ -30,7 +30,16 @@ describe("release notes", () => {
         .tag,
     ).toBe("v1.10.0");
   });
+  it("promotes only a reviewed final contributor section", () => {
+    const credit = "- @octocat made their first contribution in #12";
+    expect(notes(entry + "\n\n### New Contributors\n\n" + credit).body).toBe(
+      "### Added\n\n- A new feature.\n\n## New Contributors\n\n" + credit,
+    );
+  });
   it.each([
+    entry + "\n### New Contributors",
+    entry + "\n### New Contributors\n- No account",
+    entry + "\n### New Contributors\n- @octocat\n### Security\n- Later",
     `${entry}\n${entry}`,
     entry.replace("A new feature.", " "),
     entry.replace("### Added", "### Misc"),
