@@ -39,10 +39,20 @@ describe.each(LOCALES)("README in %s", (locale) => {
       ),
       (match) => match[1],
     );
+    const [header = ""] = html.split("</div>");
+    for (const url of [
+      "https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=F67520",
+      "https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5",
+    ]) {
+      const link = `<a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="${url}" alt="`;
+      const alt = header.split(link)[1]?.split('"')[0];
+      expect(alt).toBeTruthy();
+      expect(alt).not.toMatch(
+        /\d|no public release|unreleased|尚未发布|未公開|공개 릴리스 없음|Пока нет/i,
+      );
+    }
     expect(badges).toEqual([
-      "Release-Unreleased-F67520",
-      "Downloads-0-168AF5",
-      "codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A",
+      "codecov-89.2%25-brightgreen?logo=codecov&amp;logoColor=F01F7A",
       "License-MIT-655783",
       "WebExtension-MV3-FF832B",
       `Node.js-${pkg.engines.node}-5FA04E?logo=nodedotjs&amp;logoColor=87E475`,
@@ -57,7 +67,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
       '<a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="',
     );
     expect(header).toMatch(
-      /<img src="[^"]+logo=codecov[^"]*" alt="[^"]*91\.76%" title="Vitest V8[^"]+"/,
+      /<img src="[^"]+logo=codecov[^"]*" alt="[^"]*89\.2%" title="Vitest V8[^"]*89\.2%"/,
     );
   });
 
