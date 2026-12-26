@@ -142,6 +142,7 @@ describe("parsed build and quality configuration", () => {
         "setup",
         "browser:install",
         "tools:readme",
+        "tools:store",
         "check",
         "check:repo",
         "check:manifest",
@@ -175,6 +176,10 @@ describe("parsed build and quality configuration", () => {
     );
     const commands = (name: string) =>
       entries.find((task) => task.name === name)?.run;
+    expect(commands("tools:store")).toEqual([
+      { task: "tools:readme", args: ["--stage"] },
+      "node tooling/readme/store.ts",
+    ]);
     expect(commands("setup")).toEqual([
       "pnpm install --frozen-lockfile",
       "pnpm exec wxt prepare",

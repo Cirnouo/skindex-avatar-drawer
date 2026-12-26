@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { launch, snapshot } from "../../e2e/fixtures/extension.ts";
 import { guideSkin, skins, verifyPreview } from "../../e2e/fixtures/sample.ts";
 import { translate } from "../../src/i18n/catalogs.ts";
-import { TARGET_URL } from "../../src/shared/constants.ts";
+import { APP_VERSION, TARGET_URL } from "../../src/shared/constants.ts";
 import type { ResolvedLocale } from "../../src/shared/types.ts";
 import type { Theme } from "./assets.ts";
 import { prepareEditor, showDrawing } from "./editor.ts";
@@ -104,6 +104,7 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
     const before = await snapshot(h.target);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(page.locator(".version")).toHaveText(`v${APP_VERSION}`);
     await expect(page.locator("#choose")).toHaveText(
       translate(locale, "file.choose"),
     );

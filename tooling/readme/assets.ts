@@ -36,6 +36,19 @@ export const assetNames = [
   ),
 ];
 
+export const storeSteps = [
+  "draw-light",
+  "choose-dark",
+  "preview-light",
+  "save-dark",
+] as const;
+const storeNames = [
+  "tile-440x280.png",
+  ...LOCALES.flatMap((locale) =>
+    storeSteps.map((step, i) => `${locale}/${i + 1}-${step}.png`),
+  ),
+];
+
 export function outputRoot(args: string[]) {
   if (!args.length) return "docs/assets";
   if (args.length === 1 && args[0] === "--stage") return ".reports/readme";
@@ -72,14 +85,14 @@ function inspect(root: string, relative: string) {
 
 export function publish(
   root: string,
-  output: ReturnType<typeof outputRoot>,
+  output: ReturnType<typeof outputRoot> | ".reports/store",
   images: ReadonlyMap<string, Buffer>,
   move = renameSync,
   write = writeFileSync,
 ) {
-  if (images.size !== assetNames.length)
-    throw new Error("Unexpected asset count");
-  const changes = assetNames.flatMap((name) => {
+  const names = output === ".reports/store" ? storeNames : assetNames;
+  if (images.size !== names.length) throw new Error("Unexpected asset count");
+  const changes = names.flatMap((name) => {
     const data = images.get(name);
     if (!data?.length) throw new Error(`Missing or empty ${name}`);
     const file = inspect(root, `${output}/${name}`);
@@ -123,7 +136,7 @@ export function publish(
       keepBackup = true;
       throw new AggregateError(
         errors,
-        `README rollback incomplete. Inspect ${stage}`,
+        `Artwork rollback incomplete. Inspect ${stage}`,
       );
     }
     throw error;

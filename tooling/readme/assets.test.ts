@@ -96,6 +96,30 @@ describe("README output ownership", () => {
     writeFileSync(join(root, "docs/assets/guide-en-light.png"), "guide");
   });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  it("stages the store tile and four screenshots per language separately", () => {
+    const names = [
+      "tile-440x280.png",
+      ...["en", "zh-CN", "ja", "ko", "ru"].flatMap((locale) =>
+        ["1-draw-light", "2-choose-dark", "3-preview-light", "4-save-dark"].map(
+          (step) => `${locale}/${step}.png`,
+        ),
+      ),
+    ];
+    const data = new Map(names.map((name) => [name, Buffer.from(name)]));
+    expect(publish(root, ".reports/store", data)).toBe(21);
+    expect(publish(root, ".reports/store", data)).toBe(0);
+    for (const name of names)
+      expect(readFileSync(join(root, ".reports/store", name), "utf8")).toBe(
+        name,
+      );
+    expect(
+      readFileSync(join(root, "docs/assets/en/hero-light.webp"), "utf8"),
+    ).toBe("old");
+    data.delete("en/1-draw-light.png");
+    data.set("../stray.png", Buffer.from("stray"));
+    expect(() => publish(root, ".reports/store", data)).toThrow(/1-draw-light/);
+  });
   it("limits replacements to the approved list and skips unchanged images", () => {
     expect(publish(root, "docs/assets", pictures)).toBe(assetNames.length);
     expect(read("en/hero-light.webp")).toBe("en/hero-light.webp");
