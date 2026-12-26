@@ -212,6 +212,9 @@ describe("parsed build and quality configuration", () => {
       { task: "build" },
     ]);
     expect(commands("hook:staged")).toEqual(["pnpm exec lint-staged"]);
+    expect(commands("release:audit")).toEqual([
+      "pnpm audit --audit-level high",
+    ]);
     expect(commands("hook:message")).toEqual(["pnpm exec commitlint --edit"]);
     for (const entry of entries)
       for (const line of entry.run)

@@ -1,9 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { parse } from "yaml";
 import { APP_VERSION } from "../src/shared/constants.ts";
 import { commonManifest } from "../wxt.config.ts";
 import {
   auditChangelog,
+  auditInstallPolicy,
   auditLocales,
   auditManifest,
   auditVersions,
@@ -21,6 +23,9 @@ try {
     ),
   );
   const pkg = json("package.json");
+  errors.push(
+    ...auditInstallPolicy(parse(readFileSync("pnpm-workspace.yaml", "utf8"))),
+  );
   errors.push(
     ...auditVersions({
       packageVersion: pkg.version,
