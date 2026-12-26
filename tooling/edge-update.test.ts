@@ -41,7 +41,7 @@ function fixture() {
       name,
       size: data?.length,
       state: "uploaded",
-      digest: "sha256:" + sha(data ?? ""),
+      digest: `sha256:${sha(data ?? "")}`,
     })),
   };
   const config = {
@@ -189,10 +189,10 @@ it("limits Edge updates to a manually started run on main and separates submissi
   expect(wf.jobs.submit.needs).toBe("upload");
   for (const phase of ["upload", "submit"]) {
     const job = wf.jobs[phase];
-    expect(job.environment).toBe("edge-" + phase);
+    expect(job.environment).toBe(`edge-${phase}`);
     expect(job.if).toContain("refs/heads/main");
     expect(job.steps[0].with["persist-credentials"]).toBe(false);
-    expect(job.steps.at(-1).run).toBe("mise run store:edge " + phase);
+    expect(job.steps.at(-1).run).toBe(`mise run store:edge ${phase}`);
     expect(JSON.stringify(job.steps.slice(0, -1))).not.toContain("secrets.");
   }
 });

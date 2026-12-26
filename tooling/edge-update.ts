@@ -24,9 +24,9 @@ async function download(
   token: string,
   file: ReturnType<typeof metadata>,
 ) {
-  let response = await request(api + "releases/assets/" + file.id, {
+  let response = await request(`${api}releases/assets/${file.id}`, {
     headers: {
-      Authorization: "Bearer " + token,
+      Authorization: `Bearer ${token}`,
       Accept: "application/octet-stream",
     },
     redirect: "manual",
@@ -100,7 +100,7 @@ async function github(
 ): Promise<unknown> {
   const response = await request(api + path, {
     headers: {
-      Authorization: "Bearer " + token,
+      Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
     },
     redirect: "error",
@@ -169,8 +169,8 @@ export async function updateEdge(
   if (phase === "submit") await requireApproval(request, token, run);
   const zip = await releasePackage(request, token, tag, expected);
   const upload = phase === "upload";
-  const endpoint = upload ? submissions + "/draft/package" : submissions;
-  const headers = { Authorization: "ApiKey " + key, "X-ClientID": client };
+  const endpoint = upload ? `${submissions}/draft/package` : submissions;
+  const headers = { Authorization: `ApiKey ${key}`, "X-ClientID": client };
   // Ambiguous POST outcomes require a maintainer to inspect Partner Center.
   const response = await request(endpoint, {
     method: "POST",
