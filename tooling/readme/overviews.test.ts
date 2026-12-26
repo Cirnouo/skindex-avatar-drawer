@@ -21,13 +21,23 @@ describe.each(LOCALES)("README in %s", (locale) => {
     expect(badges).toEqual([
       "Release-Unreleased-4f6279",
       "Downloads-0-30648a",
-      "Line_coverage-91.76%25-247362",
+      "codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A",
       "License-MIT-655783",
       "WebExtension-MV3-a6491d",
       `Node.js-${pkg.engines.node}-3b7244`,
       `pnpm-${pkg.packageManager.split("@")[1]}-935d10`,
       `WXT-${pkg.devDependencies.wxt}-247362`,
     ]);
+  });
+
+  it("links the live CI badge to main pushes and identifies the coverage source", () => {
+    const [header = ""] = html.split("</div>");
+    expect(header).toContain(
+      '<a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="',
+    );
+    expect(header).toMatch(
+      /<img src="[^"]+logo=codecov[^"]*" alt="[^"]*91\.76%" title="Vitest V8[^"]+"/,
+    );
   });
 
   it("offers three independent installation links directly below the poster", () => {
