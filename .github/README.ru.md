@@ -4,9 +4,9 @@
   <p><b>Перенесите лицо со скина Minecraft на холст в <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> одним нажатием.</b></p>
   <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <b>Русский</b></p>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-F67520" alt="Пока нет релизов" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-168AF5" alt="0 скачиваний файлов релизов на GitHub" /></a>
-    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="Покрытие строк 91.76%" title="Vitest V8 · Покрытие строк 91.76%" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=F67520" alt="Последняя стабильная версия" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5" alt="Всего скачиваний файлов релизов на GitHub" /></a>
+    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-89.2%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="Покрытие строк 89.2%" title="Vitest V8 · Покрытие строк 89.2%" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="Статус CI в ветке main" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push" alt="Статус CodeQL в ветке main" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="Лицензия MIT" /></a>
