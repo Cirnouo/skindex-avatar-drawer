@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "wxt",
+    "tools:readme": "pnpm build:e2e && node tooling/readme/render.ts",
     "check": "node tooling/feedback-cli.ts check",
     "check:repo": "node tooling/audit-cli.ts",
     "check:manifest": "node tooling/audit-cli.ts --manifest",
