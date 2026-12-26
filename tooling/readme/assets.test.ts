@@ -16,14 +16,18 @@ import { assetNames, outputRoot, pair, publish } from "./assets.ts";
 
 describe("README media", () => {
   it.each(["light", "dark"] as const)(
-    "keeps the %s popup at its captured bounds throughout the drag",
+    "frames the original %s popup with equal transparent margins",
     (theme) => {
       const shot = { src: "popup", width: 396, height: 424 };
       const capture = { theme, choose: shot, drop: shot, texture: "skin" };
       for (const phase of ["choose", "drop"] as const) {
         const art = skinDrag(capture, phase);
-        expect(art.width).toBe(shot.width * 2);
-        expect(art.height).toBe(shot.height * 2);
+        const inset = 10;
+        expect(art.width).toBe((shot.width + inset * 2) * 2);
+        expect(art.height).toBe((shot.height + inset * 2) * 2);
+        expect(art.source).toContain(`translate(${inset} ${inset})`);
+        expect(art.source).toContain('stroke-width="1.5"');
+        expect(art.source).toContain('filter="url(#popup-shadow)"');
         expect(art.source).toContain(
           '<image href="popup" width="396" height="424"/>',
         );

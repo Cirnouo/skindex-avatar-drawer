@@ -73,6 +73,32 @@ export function detail(shot: Capture["ready"]) {
   return strip(shot.width, shot.height, popupImage(shot));
 }
 
+/** Give the popup a visible edge without extending its background or scaling its controls. */
+export function framedPopup(
+  shot: Capture["ready"],
+  theme: Theme,
+  overlay = "",
+) {
+  const inset = 10;
+  const box = `width="${shot.width}" height="${shot.height}" rx="12"`;
+  const dark = theme === "dark";
+  return svg(
+    (shot.width + inset * 2) * 2,
+    (shot.height + inset * 2) * 2,
+    `<defs>
+ <filter id="popup-shadow" x="-10%" y="-10%" width="120%" height="120%">
+ <feGaussianBlur stdDeviation="3"/>
+ </filter>
+ <clipPath id="popup"><rect ${box}/></clipPath>
+ </defs>
+ <g transform="scale(2) translate(${inset} ${inset})">
+ <rect ${box} y="2" fill="#101828" opacity="${dark ? ".52" : ".24"}" filter="url(#popup-shadow)"/>
+ <g clip-path="url(#popup)">${popupImage(shot)}${overlay}</g>
+ <rect ${box} fill="none" stroke="${dark ? "#7b8490" : "#9099a5"}" stroke-width="1.5"/>
+ </g>`,
+  );
+}
+
 /** A captured popup plus the file thumbnail and pointer that browser screenshots omit. */
 export function skinDrag(
   capture: Pick<Capture, "theme" | "texture" | "choose" | "drop">,
@@ -90,9 +116,9 @@ export function skinDrag(
     ? `translate(${x + 34} ${y + 48}) scale(0.8)`
     : `translate(${x + 86} ${y + 65})`;
   const line = dark ? "#ffa15f" : "#a64b11";
-  return strip(
-    width,
-    height,
+  return framedPopup(
+    capture[phase],
+    capture.theme,
     `
  <defs>
  <pattern id="squares" width="16" height="16" patternUnits="userSpaceOnUse">
@@ -101,7 +127,6 @@ export function skinDrag(
  </pattern>
  <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#091222" flood-opacity=".34"/></filter>
  </defs>
- ${popupImage(capture[phase])}
  ${
    floating
      ? `<g fill="none" stroke="${line}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
