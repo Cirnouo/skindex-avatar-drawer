@@ -1,5 +1,5 @@
 [tools]
-node = "26.15.1"
+node = "{{ read_json(path='package.json')['engines']['node'] }}"
 
 [settings]
 idiomatic_version_file_enable_tools = ["pnpm"]

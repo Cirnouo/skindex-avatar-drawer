@@ -120,6 +120,7 @@ describe("parsed build and quality configuration", () => {
         packageVersion: pkg.version,
         manifestVersion: commonManifest.version,
         node: pkg.engines.node,
+        runtimeNode: process.versions.node,
         pnpm: pkg.packageManager,
         pnpmOverride: (pkg as { devEngines?: { packageManager?: unknown } })
           .devEngines?.packageManager,

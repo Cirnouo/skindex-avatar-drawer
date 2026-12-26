@@ -26,6 +26,7 @@ try {
       packageVersion: pkg.version,
       manifestVersion: commonManifest.version,
       node: pkg.engines.node,
+      runtimeNode: process.versions.node,
       pnpm: pkg.packageManager,
       pnpmOverride: pkg.devEngines?.packageManager,
       mise: readFileSync("mise.toml", "utf8"),

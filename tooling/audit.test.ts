@@ -47,13 +47,37 @@ describe("Chrome metadata locales", () => {
 const versions = {
   packageVersion: APP_VERSION,
   manifestVersion: APP_VERSION,
-  node: "26.15.1",
+  node: "22.14.0",
+  runtimeNode: "22.14.0",
   pnpm: "pnpm@12.30.1",
-  mise: '[tools]\nnode = "26.15.1"\n\n[settings]\nidiomatic_version_file_enable_tools = ["pnpm"]\n',
+  mise: `[tools]
+node = "{{ read_json(path='package.json')['engines']['node'] }}"
+
+[settings]
+idiomatic_version_file_enable_tools = ["pnpm"]
+`,
 };
 describe("version consistency", () => {
   it("accepts matching exact pins", () =>
     expect(auditVersions(versions)).toEqual([]));
+  it("accepts a different exact runtime without another mise pin", () => {
+    expect(
+      auditVersions({ ...versions, node: "24.2.1", runtimeNode: "24.2.1" }),
+    ).toEqual([]);
+  });
+  it.each([
+    "26",
+    "26.1",
+    "v26.1.2",
+    "^26.1.2",
+    "26.1.2-beta",
+    "26.1.2 ",
+    "26.01.2",
+  ])("rejects a noncanonical Node version %s even when equal", (node) =>
+    expect(auditVersions({ ...versions, node, runtimeNode: node })).not.toEqual(
+      [],
+    ),
+  );
   it.each([
     { manifestVersion: "invalid" },
     { node: "26" },
@@ -61,7 +85,16 @@ describe("version consistency", () => {
     { pnpm: "yarn@12.30.1" },
     { pnpm: "pnpm@12.30.2" },
     { pnpmOverride: { name: "pnpm", version: "12.30.2" } },
-    { mise: versions.mise.replace("26.15.1", "26") },
+    { runtimeNode: "22.14.1" },
+    {
+      mise: versions.mise.replace(
+        "{{ read_json(path='package.json')['engines']['node'] }}",
+        versions.node,
+      ),
+    },
+    { mise: versions.mise.replace("['engines']", "['volta']") },
+    { mise: versions.mise.replace("[tools]", "[tools]\nnode = '22.14.0'") },
+    { mise: versions.mise.replace("[tools]", "[tasks.dev]") },
     { mise: versions.mise.replace('"pnpm"', '"yarn"') },
     { mise: versions.mise.replace("[settings]", "[tasks.dev]") },
     {
@@ -76,7 +109,7 @@ describe("version consistency", () => {
     { mise: `${versions.mise}[tools.pnpm]\nversion = "12.30.1"\n` },
     { mise: `tools.pnpm = "12.30.1"\n${versions.mise}` },
     { mise: `${versions.mise}[tasks.dev]\ntools = { pnpm = "12.30.1" }\n` },
-    { mise: '[tools]\nnode = "26.15.1"\npnpm = "12.30.1"\n' },
+    { mise: '[tools]\nnode = "22.14.0"\npnpm = "12.30.1"\n' },
   ])("rejects inconsistent pins %j", (change) =>
     expect(auditVersions({ ...versions, ...change }).length).toBeGreaterThan(0),
   );

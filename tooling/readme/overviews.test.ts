@@ -29,6 +29,10 @@ describe.each(LOCALES)("README in %s", (locale) => {
 
   it("shows release, line coverage and build badges in every language", () => {
     const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+    const manifest = locale === "en" ? "package.json" : "../package.json";
+    expect(html).toContain(
+      `<a href="${manifest}"><img src="https://img.shields.io/badge/Node.js-${pkg.engines.node}-`,
+    );
     const badges = Array.from(
       html.matchAll(
         /<img src="https:\/\/img\.shields\.io\/badge\/([^"]+)" alt="[^"]+"/g,
