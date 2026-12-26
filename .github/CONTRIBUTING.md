@@ -39,7 +39,7 @@ Skip the browser download for setup, unit tests, listing cases, building, packag
 | `mise run test:focus --browser e2e/extension.spec.ts -g "explicit Draw"`   | Build the isolated test extension and run matching browser cases.                    |
 | `mise run test:full`                                                       | Run static checks, coverage, isolated E2E and fresh production packaging.            |
 | `mise run verify:package`                                                  | Recheck all three pairs. Append `:chrome`, `:edge` or `:firefox` to inspect one.     |
-| `mise run release:preview VERSION BASELINE`                                | Write an offline preview from three existing verified packages.                      |
+| `mise run release:preview VERSION BASELINE`                                | Preview two release ZIPs from three independently verified packages.                 |
 | `mise run release:admin`                                                   | Check immutable releases, main and code scanning with the maintainer's GitHub CLI.   |
 | `mise run release:audit`                                                   | Audit dependencies including developer tools.                                        |
 | `mise run release:check COMMIT ZIP_SHA256 PREVIOUS_VERSION BROWSER`        | Check a [release candidate](../docs/policies/releases.md) offline.                   |
