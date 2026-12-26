@@ -36,5 +36,9 @@ export default defineConfig({
   srcDir: "src",
   manifestVersion: 3,
   manifest: ({ browser }) => manifestFor(browser),
-  zip: { zipSources: false },
+  zip: {
+    zipSources: false,
+    artifactTemplate:
+      "{{name}}-v{{packageVersion}}-{{browser}}{{modeSuffix}}.zip",
+  },
 });
