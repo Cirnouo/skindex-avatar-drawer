@@ -5,6 +5,8 @@ import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 const cli = resolve("tooling/validate-git.ts");
+const bot = { login: "dependabot[bot]", id: 49699333, type: "Bot" };
+const upstream = { full_name: "owner/project" };
 const repositories: string[] = [];
 function repository() {
   const cwd = mkdtempSync(join(tmpdir(), "avatar-governance-"));
@@ -36,6 +38,7 @@ function repository() {
         ...process.env,
         GITHUB_EVENT_NAME: name,
         GITHUB_EVENT_PATH: eventPath,
+        GITHUB_REPOSITORY: upstream.full_name,
         GITHUB_REF_NAME: "main",
       },
     });
@@ -95,18 +98,112 @@ describe("Git CLI against real temporary history", {
       head: { sha: head, ref: "feat/preview" },
       title: "feat(popup): add preview",
     };
-    expect(repo.event("pull_request", { pull_request: pr }).status).toBe(0);
+    expect(
+      repo.event("pull_request", { number: 1, pull_request: pr }).status,
+    ).toBe(0);
     expect(
       repo.event("pull_request", {
+        number: 1,
         pull_request: { ...pr, title: "bad title" },
       }).status,
     ).toBe(1);
     expect(
       repo.event("pull_request", {
+        number: 1,
         pull_request: { ...pr, head: { sha: head, ref: "feature/preview" } },
       }).status,
     ).toBe(1);
   });
+  it("uses the same-repository PR author even when a maintainer edits the title", () => {
+    const repo = repository();
+    const base = repo.commit("chore(governance): initialize");
+    const title = "chore(dependencies): bump the vitest group with 2 updates";
+    const head = repo.commit(
+      `${title}\n\nBumps both packages.\n\n---\nupdated-dependencies:\n- dependency-name: vitest\n...\n\nSigned-off-by: dependabot[bot] <bot@example.invalid>`,
+    );
+    const ref = "dependabot/npm_and_yarn/vitest-123456789a";
+    const pr = (user: unknown, source = upstream) =>
+      repo.event("pull_request", {
+        number: 45,
+        repository: upstream,
+        sender: { login: "maintainer" },
+        pull_request: {
+          user,
+          title,
+          base: { sha: base, repo: upstream },
+          head: { sha: head, ref, repo: source },
+        },
+      });
+    expect(pr(bot).status).toBe(0);
+    expect(pr({ ...bot, id: 5 }).status).toBe(1);
+    expect(pr(bot, { full_name: "fork/project" }).status).toBe(1);
+    expect(pr(undefined).status).toBe(1);
+    expect(repo.run("--branch", ref).status).toBe(1);
+  });
+
+  it("checks Dependabot push sender for new and incremental branches", () => {
+    const repo = repository();
+    const base = repo.commit("legacy base");
+    repo.git("update-ref", "refs/remotes/origin/main", base);
+    const after = repo.commit("chore(dependencies): bump actions/checkout");
+    const push = (sender: unknown, before = base) =>
+      repo.event("push", {
+        sender,
+        repository: upstream,
+        before,
+        after,
+        ref: "refs/heads/dependabot/github_actions/actions/checkout-7",
+      });
+    expect(push(bot, "0".repeat(40)).status).toBe(0);
+    expect(push(bot).status).toBe(0);
+    expect(push({ ...bot, type: "User" }).status).toBe(1);
+    expect(push(undefined).status).toBe(1);
+  });
+
+  it("checks the eventual squash subject and every commit on a bot PR", () => {
+    const repo = repository();
+    const base = repo.commit("chore(governance): initialize");
+    const title = `chore(dependencies): bump ${"x".repeat(70)}`;
+    const ref = "dependabot/npm_and_yarn/tools-ab12cd34ef";
+    const valid = repo.commit("chore(dependencies): bump tools");
+    const check = (sha: string, subject: string) =>
+      repo.event("pull_request", {
+        number: 123,
+        repository: upstream,
+        pull_request: {
+          user: bot,
+          title: subject,
+          base: { sha: base, repo: upstream },
+          head: { sha, ref, repo: upstream },
+        },
+      });
+    expect(check(valid, title).stderr).toContain("squash");
+    repo.commit("invalid intermediate message");
+    const head = repo.commit("chore(dependencies): bump more tools");
+    expect(check(head, "chore(dependencies): bump tools").status).toBe(1);
+  });
+
+  it("checks rebased Dependabot pushes even when the old tip is unavailable", () => {
+    const repo = repository();
+    const base = repo.commit("legacy base");
+    repo.git("update-ref", "refs/remotes/origin/main", base);
+    const push = (after: string) =>
+      repo.event("push", {
+        sender: bot,
+        repository: upstream,
+        ref: "refs/heads/dependabot/github_actions/actions/checkout-7",
+        before: "b".repeat(40),
+        forced: true,
+        after,
+      });
+    expect(
+      push(repo.commit("chore(dependencies): bump actions/checkout")).status,
+    ).toBe(0);
+    expect(push(repo.commit("invalid after rebase")).status).toBe(1);
+    repo.git("update-ref", "-d", "refs/remotes/origin/main");
+    expect(push(repo.commit("chore(dependencies): retry")).status).toBe(1);
+  });
+
   it("uses the before/head push range and skips deletion events", () => {
     const repo = repository();
     const before = repo.commit("legacy initial");
