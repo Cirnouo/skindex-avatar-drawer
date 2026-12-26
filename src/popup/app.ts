@@ -193,7 +193,9 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     transition("decoding");
     const result = await convert(file);
     if (disposed) return;
-    if (result.ok && view.paint(result.value)) {
+    const painted = result.ok && (await view.paint(result.value));
+    if (disposed) return;
+    if (result.ok && painted) {
       matrix = result.value;
       transition("ready");
       get("replace").focus();

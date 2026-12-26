@@ -8,6 +8,7 @@ import type {
 } from "../shared/types.ts";
 
 import { artwork, flag, icon } from "./artwork.ts";
+import { firefoxPreview } from "./firefox-preview.ts";
 import wordmark from "./skindex_logo.svg?inline";
 
 const languageNames: Record<ResolvedLocale, string> = {
@@ -23,6 +24,8 @@ const text = (key: MessageKey) => `<span data-text="${key}"></span>`;
 const label = (key: MessageKey) => `data-label="${key}"`;
 
 export function createView(root: HTMLElement) {
+  const attributes = `id="avatar-preview" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" role="img" ${label("a11y.preview")}`;
+  let generation = 0;
   root.innerHTML = `
     <header>
       <h1 id="heading">
@@ -65,7 +68,7 @@ export function createView(root: HTMLElement) {
         <div id="loading" hidden>${icon("spinner")}${text("state.decoding")}</div>
         <button type="button" id="replace" ${label("file.reselect")} hidden>
           <span id="preview" hidden>
-            <canvas id="avatar-preview" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" role="img" ${label("a11y.preview")}></canvas>
+            ${import.meta.env.FIREFOX ? `<img ${attributes} draggable="false" alt="">` : `<canvas ${attributes}></canvas>`}
             <span class="reselect-cue" aria-hidden="true">${icon("folder")}</span>
           </span>
           <span id="issue" hidden>
@@ -108,7 +111,9 @@ export function createView(root: HTMLElement) {
     clear() {
       // Reset the raster as well as hiding it, so an unavailable page retains
       // neither the selected file metadata nor the previous preview pixels.
-      get<HTMLCanvasElement>("avatar-preview").width = AVATAR_SIZE;
+      generation++;
+      if (import.meta.env.FIREFOX) get("avatar-preview").removeAttribute("src");
+      else get<HTMLCanvasElement>("avatar-preview").width = AVATAR_SIZE;
     },
     localize(locale: ResolvedLocale) {
       for (const element of root.querySelectorAll<HTMLElement>("[data-text]"))
@@ -122,8 +127,30 @@ export function createView(root: HTMLElement) {
           translate(locale, element.dataset.label as MessageKey),
         );
     },
-    paint(matrix: AvatarMatrix) {
+    async paint(matrix: AvatarMatrix) {
       try {
+        const rgba = new Uint8ClampedArray(AVATAR_SIZE * AVATAR_SIZE * 4);
+        let offset = 0;
+        for (const row of matrix)
+          for (const pixel of row)
+            for (let channel = 0; channel < 4; channel++)
+              rgba[offset++] = Number.parseInt(
+                pixel.slice(1 + channel * 2, 3 + channel * 2),
+                16,
+              );
+        if (import.meta.env.FIREFOX) {
+          const ticket = generation;
+          const image = get<HTMLImageElement>("avatar-preview");
+          const source = await firefoxPreview(rgba);
+          if (ticket !== generation) return false;
+          image.src = source;
+          await image.decode();
+          return (
+            ticket === generation &&
+            image.naturalWidth === AVATAR_SIZE &&
+            image.naturalHeight === AVATAR_SIZE
+          );
+        }
         const canvas = get<HTMLCanvasElement>("avatar-preview");
         // An 8-bit backing store loses RGB precision during premultiplication
         // at low alpha. Request and verify Chromium's float16 backing instead.
@@ -178,14 +205,7 @@ export function createView(root: HTMLElement) {
           image.data.length !== AVATAR_SIZE * AVATAR_SIZE * 4
         )
           return false;
-        let offset = 0;
-        for (const row of matrix)
-          for (const pixel of row)
-            for (let channel = 0; channel < 4; channel++)
-              image.data[offset++] = Number.parseInt(
-                pixel.slice(1 + channel * 2, 3 + channel * 2),
-                16,
-              );
+        image.data.set(rgba);
         context.imageSmoothingEnabled = false;
         context.putImageData(image, 0, 0);
         return true;

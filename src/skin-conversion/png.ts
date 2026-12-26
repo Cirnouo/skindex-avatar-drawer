@@ -48,6 +48,16 @@ interface ValidatedPng {
   readonly filteredBytes: number;
 }
 
+export function pngCrc(bytes: Uint8Array) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++)
+      crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
 /** Browser decoders may tolerate truncated PNGs and ignore CRCs/APNG chunks.
  * Validate the complete container before giving a static PNG to the decoder.
  */
@@ -73,13 +83,8 @@ export function validatePng(bytes: Uint8Array): ConversionResult<ValidatedPng> {
     if (end > bytes.length) return invalid;
     const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
     if (!/^[A-Za-z]{2}[A-Z][A-Za-z]$/.test(type)) return invalid;
-    let crc = 0xffffffff;
-    for (let i = offset + 4; i < end - 4; i++) {
-      crc ^= bytes[i] as number;
-      for (let bit = 0; bit < 8; bit++)
-        crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
-    }
-    if ((crc ^ 0xffffffff) >>> 0 !== view.getUint32(end - 4)) return invalid;
+    if (pngCrc(bytes.subarray(offset + 4, end - 4)) !== view.getUint32(end - 4))
+      return invalid;
     if (!header && type !== "IHDR") return invalid;
     if (type === "IHDR") {
       if (header || length !== 13) return invalid;
