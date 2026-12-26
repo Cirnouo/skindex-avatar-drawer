@@ -47,6 +47,12 @@ Run `mise run tools:store` from the root of the release checkout with the same C
 
 Review the four 1280×800 PNG files per language in `.reports/store/{en,zh-CN,ja,ko,ru}/` in filename order. Check the drawing, skin selection, preview and manual save reminder against the matching release. The shared 440×280 promotional tile is `.reports/store/tile-440x280.png`. Repeating the command on the same machine should report zero changes. Generated files stay outside the extension packages. Uploading them to a store requires separate authorization.
 
+## Release artwork workflow
+
+Publishing a stable, immutable GitHub Release triggers [Release artwork](../../.github/workflows/artwork.yml). Publish the reviewed draft as a maintainer. GitHub suppresses most follow-up events caused by the repository's own `GITHUB_TOKEN`. For recovery, dispatch the workflow from `main` with the exact published tag. Releases through v0.1.1 predate `tools:store` and require the original local rendering process.
+
+The job verifies the tag, commit and package version before capturing the isolated extension. Download the matching `readme-` and `store-` artifacts from the same run within 30 days. Each name includes the tag, commit, run ID and attempt. Check both themes and all five languages. Review README replacements in a separate signed documentation PR. Upload store screenshots in Partner Center before submitting the version. The workflow has read-only repository access and cannot change a release, a branch or a store listing.
+
 ## Review and recovery
 
 Compare all five languages at desktop and phone widths in both themes. Check the control labels, avatar edges, font coverage and the overlap of the two windows. Font and Chromium versions can affect pixels. A second run on the same setup should report zero changes. Review the diff before committing. The separate [guide screenshots](../../e2e/README.md#guide-screenshots) keep their own capture procedure.
