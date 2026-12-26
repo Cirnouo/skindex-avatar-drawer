@@ -10,6 +10,20 @@ describe.each(LOCALES)("README in %s", (locale) => {
   const exists = (url: string) =>
     existsSync(resolve(dirname(file), url.split("#")[0] ?? ""));
 
+  it("ends the localized license section with just the MIT link", () => {
+    const heading = {
+      en: "License",
+      "zh-CN": "许可证",
+      ja: "ライセンス",
+      ko: "라이선스",
+      ru: "Лицензия",
+    }[locale];
+    const path = locale === "en" ? "LICENSE" : "../LICENSE";
+    const last = html.trimEnd().split(/^## /m).at(-1);
+    expect(last?.split(/\r?\n/)).toEqual([heading, "", `[MIT](${path})`]);
+    expect(exists(path)).toBe(true);
+  });
+
   it("shows release, line coverage and build badges in every language", () => {
     const pkg = JSON.parse(readFileSync("package.json", "utf8"));
     const badges = Array.from(
@@ -18,7 +32,6 @@ describe.each(LOCALES)("README in %s", (locale) => {
       ),
       (match) => match[1],
     );
-    expect(html.match(/\bLICENSE\b/g)).toHaveLength(1);
     expect(badges).toEqual([
       "Release-Unreleased-526478?labelColor=30363D",
       "Downloads-0-526478?labelColor=30363D",

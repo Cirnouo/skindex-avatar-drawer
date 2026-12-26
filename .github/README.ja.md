@@ -139,3 +139,7 @@ mise run build:firefox  # .output/firefox-mv3/
 </details>
 
 > 本プロジェクトは Minecraft および Skindex とは関係ありません。
+
+## ライセンス
+
+[MIT](../LICENSE)
