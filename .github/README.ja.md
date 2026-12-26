@@ -4,23 +4,32 @@
   <p><b>Minecraft スキンの顔を <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> のキャンバスにワンクリックで描画</b></p>
   <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>日本語</b> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/release.svg" alt="リリース未公開" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/downloads.svg" alt="GitHub リリースのダウンロード数は 0" /></a>
-    <a href="../LICENSE"><img src="../docs/assets/license.svg" alt="MIT" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-F67520" alt="リリース未公開" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-168AF5" alt="GitHub リリースのダウンロード数は 0" /></a>
+    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="行カバレッジ 91.76%" title="Vitest V8 · 行カバレッジ 91.76%" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="main ブランチの CI ステータス" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push" alt="main ブランチの CodeQL ステータス" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="MIT ライセンス" /></a>
   </p>
-  <a href="../docs/assets/ja/hero-light.webp">
+  <a href="../docs/assets/ja/hero-light.webp#gh-light-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ja/hero-narrow-light.webp#gh-light-mode-only" />
       <img src="../docs/assets/ja/hero-light.webp#gh-light-mode-only" width="100%" alt="ライトテーマとダークテーマのポップアップで、それぞれ異なるスキンの顔をプレビューした例" />
     </picture>
   </a>
-  <a href="../docs/assets/ja/hero-dark.webp">
+  <a href="../docs/assets/ja/hero-dark.webp#gh-dark-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ja/hero-narrow-dark.webp#gh-dark-mode-only" />
       <img src="../docs/assets/ja/hero-dark.webp#gh-dark-mode-only" width="100%" alt="ライトテーマとダークテーマのポップアップで、それぞれ異なるスキンの顔をプレビューした例" />
     </picture>
   </a>
-  <p><a href="#インストール">インストール</a> · <a href="#使い方">使い方</a> · <a href="../docs/user-guide/README.md">ユーザーガイド（英語）</a> · <a href="#ソースからビルド">ソースからビルド</a></p>
+  <p>
+    <a href="#install-chrome"><img src="../docs/assets/ja/install-chrome.svg" alt="Chrome · 手動インストール" width="248" /></a>
+    <a href="#install-edge"><img src="../docs/assets/ja/install-edge.svg" alt="Microsoft Edge · 手動インストール" width="248" /></a>
+    <a href="#install-firefox"><img src="../docs/assets/ja/install-firefox.svg" alt="Firefox · 一時インストール" width="248" /></a>
+  </p>
+  <p>各ストアではまだ公開していません。ブラウザーを選ぶと導入手順を確認できます。</p>
+  <p><a href="#使い方">使い方</a> · <a href="../docs/user-guide/README.md">ユーザーガイド（英語）</a> · <a href="#ソースからビルド">ソースからビルド</a></p>
 </div>
 
 ## 主な機能
@@ -33,13 +42,29 @@
 
 ## インストール
 
-| ブラウザー  | ストアから                         | 手動で                                                  |
-| ----------- | ---------------------------------- | ------------------------------------------------------- |
-| Chrome 148+ | Chrome ウェブストア（公開予定）    | [ソースからビルド](#ソースからビルド) または ZIP を展開 |
-| Edge        | Microsoft Edge Add-ons（公開予定） | パッケージ配布予定                                      |
-| Firefox     | Firefox Add-ons（公開予定）        | パッケージ配布予定                                      |
+対応する ZIP を展開するか、[ソースからビルド](#ソースからビルド)します。`manifest.json` が入ったフォルダーは残してください。
 
-**Chrome での手動インストール**　`chrome://extensions` で **デベロッパー モード**をオンにし、**パッケージ化されていない拡張機能を読み込む**をクリックします。`manifest.json` が直下にあるフォルダーを選択します。
+<table>
+  <thead>
+    <tr><th align="left" width="27%">ブラウザー</th><th align="left">読み込み手順</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
+      <td><code>chrome://extensions</code> → デベロッパー モード → <b>パッケージ化されていない拡張機能を読み込む</b> → フォルダーを選択</td>
+    </tr>
+    <tr>
+      <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
+      <td><code>edge://extensions</code> → 開発者モード → <b>展開して読み込み</b> → フォルダーを選択</td>
+    </tr>
+    <tr>
+      <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
+      <td><code>about:debugging#/runtime/this-firefox</code> → <b>一時的なアドオンを読み込む</b> → <code>manifest.json</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Firefox を再起動したら、再度読み込んでください。
 
 ## 使い方
 
@@ -54,9 +79,9 @@
       <td valign="top">選んだスキンの 8×8 のアバターがポップアップに表示されます。</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><br /><a href="../docs/assets/ja/link-light.webp"><img src="../docs/assets/ja/link-light.webp#gh-light-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a><a href="../docs/assets/ja/link-dark.webp"><img src="../docs/assets/ja/link-dark.webp#gh-dark-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ja/drop-light.webp" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-light.webp#gh-light-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a><a href="../docs/assets/ja/drop-dark.webp" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-dark.webp#gh-dark-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ja/preview-light.webp"><img src="../docs/assets/ja/preview-light.webp#gh-light-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a><a href="../docs/assets/ja/preview-dark.webp"><img src="../docs/assets/ja/preview-dark.webp#gh-dark-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><br /><a href="../docs/assets/ja/link-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/link-light.webp#gh-light-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a><a href="../docs/assets/ja/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/link-dark.webp#gh-dark-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ja/drop-light.webp#gh-light-mode-only" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-light.webp#gh-light-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a><a href="../docs/assets/ja/drop-dark.webp#gh-dark-mode-only" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-dark.webp#gh-dark-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ja/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/preview-light.webp#gh-light-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a><a href="../docs/assets/ja/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/preview-dark.webp#gh-dark-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -68,11 +93,11 @@
   <tbody>
     <tr>
       <td valign="top"><b>キャンバスに描く</b>をクリックすると、プレビューと同じ顔がキャンバスに描かれます。</td>
-      <td valign="top">必要に応じて手直しし、サイトの <b>Save</b> をクリックして保存します。</td>
+      <td valign="top">表示スペースがあれば、保存を促すメッセージが一時的に表示されます。必要に応じて手直しし、サイトの <b>Save</b> をクリックします。</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/ja/draw-light.webp"><img src="../docs/assets/ja/draw-light.webp#gh-light-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a><a href="../docs/assets/ja/draw-dark.webp"><img src="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/save-light.webp"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="描画した顔と右下の Save ボタンを示す再現画面" width="100%" /></a><a href="../docs/assets/save-dark.webp"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="描画した顔と右下の Save ボタンを示す再現画面" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ja/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/draw-light.webp#gh-light-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a><a href="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ja/save-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/save-light.webp#gh-light-mode-only" alt="描画した顔と Save ボタンの上に表示される保存の案内" width="100%" /></a><a href="../docs/assets/ja/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/save-dark.webp#gh-dark-mode-only" alt="描画した顔と Save ボタンの上に表示される保存の案内" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -86,10 +111,10 @@
 ## ソースからビルド
 
 <p>
-  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="Chrome 拡張機能 · MV3" /></a>
-  <a href="../mise.toml"><img src="../docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
-  <a href="../package.json"><img src="../docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
-  <a href="../package.json"><img src="../docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
+  <a href="../docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-FF832B" alt="WebExtension · MV3" /></a>
+  <a href="../mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-5FA04E?logo=nodedotjs&amp;logoColor=87E475" alt="Node.js 26.15.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-168AF5?logo=pnpm&amp;logoColor=73CDFF" alt="pnpm 12.30.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-04BE82?logo=wxt&amp;logoColor=54F3B6" alt="WXT 0.21.5" /></a>
 </p>
 
 リポジトリをクローンし、[セットアップ手順（英語）](CONTRIBUTING.md#prepare-a-checkout)に従って mise を準備します。ルートで次のコマンドを実行します。
@@ -99,10 +124,21 @@ mise run setup
 mise run build
 ```
 
-[インストール手順](#インストール)に従って `.output/chrome-mv3/` を読み込みます。ZIP は `.output/` にあります。
+検証済みの ZIP 3 個と対応するフォルダーは `.output/` にあります。各ブラウザーの[インストール手順](#インストール)に従ってください。
+
+<details>
+<summary>ブラウザー別のビルドと検証</summary>
+
+```sh
+mise run build:chrome   # .output/chrome-mv3/
+mise run build:edge     # .output/edge-mv3/
+mise run build:firefox  # .output/firefox-mv3/
+```
+
+`mise run verify:package` で 3 つのパッケージを再ビルドせずに検証できます。
+
+</details>
 
 ## ライセンス
 
-[MIT ライセンス](../LICENSE) で提供しています。
-
-> 本プロジェクトは Minecraft および Skindex とは関係ありません。
+[MIT](../LICENSE)

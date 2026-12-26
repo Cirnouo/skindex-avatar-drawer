@@ -4,23 +4,32 @@
   <p><b>Перенесите лицо со скина Minecraft на холст в <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> одним нажатием.</b></p>
   <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <b>Русский</b></p>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/release.svg" alt="Пока нет релизов" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/downloads.svg" alt="0 скачиваний файлов релизов на GitHub" /></a>
-    <a href="../LICENSE"><img src="../docs/assets/license.svg" alt="MIT" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-F67520" alt="Пока нет релизов" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-168AF5" alt="0 скачиваний файлов релизов на GitHub" /></a>
+    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="Покрытие строк 91.76%" title="Vitest V8 · Покрытие строк 91.76%" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="Статус CI в ветке main" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push" alt="Статус CodeQL в ветке main" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="Лицензия MIT" /></a>
   </p>
-  <a href="../docs/assets/ru/hero-light.webp">
+  <a href="../docs/assets/ru/hero-light.webp#gh-light-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ru/hero-narrow-light.webp#gh-light-mode-only" />
       <img src="../docs/assets/ru/hero-light.webp#gh-light-mode-only" width="100%" alt="Два скина Minecraft в окне расширения со светлой и тёмной темой" />
     </picture>
   </a>
-  <a href="../docs/assets/ru/hero-dark.webp">
+  <a href="../docs/assets/ru/hero-dark.webp#gh-dark-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ru/hero-narrow-dark.webp#gh-dark-mode-only" />
       <img src="../docs/assets/ru/hero-dark.webp#gh-dark-mode-only" width="100%" alt="Два скина Minecraft в окне расширения со светлой и тёмной темой" />
     </picture>
   </a>
-  <p><a href="#установка">Установка</a> · <a href="#как-пользоваться">Как пользоваться</a> · <a href="../docs/user-guide/README.md">Руководство (англ.)</a> · <a href="#сборка-из-исходного-кода">Сборка из исходного кода</a></p>
+  <p>
+    <a href="#install-chrome"><img src="../docs/assets/ru/install-chrome.svg" alt="Chrome · Установка вручную" width="248" /></a>
+    <a href="#install-edge"><img src="../docs/assets/ru/install-edge.svg" alt="Microsoft Edge · Установка вручную" width="248" /></a>
+    <a href="#install-firefox"><img src="../docs/assets/ru/install-firefox.svg" alt="Firefox · Временная установка" width="248" /></a>
+  </p>
+  <p>В магазинах расширений пока недоступно. Выберите браузер, чтобы открыть инструкцию.</p>
+  <p><a href="#как-пользоваться">Как пользоваться</a> · <a href="../docs/user-guide/README.md">Руководство (англ.)</a> · <a href="#сборка-из-исходного-кода">Сборка из исходного кода</a></p>
 </div>
 
 ## Возможности
@@ -33,13 +42,29 @@
 
 ## Установка
 
-| Браузер     | Магазин                           | Вручную                                     |
-| ----------- | --------------------------------- | ------------------------------------------- |
-| Chrome 148+ | Chrome Web Store (в планах)       | [Сборка](#сборка-из-исходного-кода) или ZIP |
-| Edge        | Microsoft Edge Add-ons (в планах) | Пакет в планах                              |
-| Firefox     | Firefox Add-ons (в планах)        | Пакет в планах                              |
+Распакуйте ZIP для своего браузера или [соберите расширение](#сборка-из-исходного-кода). Сохраните папку с файлом `manifest.json`.
 
-**Установка вручную в Chrome**  Распакуйте ZIP, если вы используете архив. Откройте `chrome://extensions`, включите **Режим разработчика** и нажмите **Загрузить распакованное расширение**. Выберите папку, в которой лежит `manifest.json`.
+<table>
+  <thead>
+    <tr><th align="left" width="27%">Браузер</th><th align="left">Как загрузить</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
+      <td><code>chrome://extensions</code> → Режим разработчика → <b>Загрузить распакованное</b> → Выберите папку</td>
+    </tr>
+    <tr>
+      <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
+      <td><code>edge://extensions</code> → Режим разработчика → <b>Загрузить распакованное</b> → Выберите папку</td>
+    </tr>
+    <tr>
+      <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
+      <td><code>about:debugging#/runtime/this-firefox</code> → <b>Загрузить временное дополнение</b> → <code>manifest.json</code></td>
+    </tr>
+  </tbody>
+</table>
+
+После перезапуска Firefox загрузите расширение заново.
 
 ## Как пользоваться
 
@@ -54,9 +79,9 @@
       <td valign="top">В окне появится аватар 8×8 пикселей из вашего скина.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><br /><a href="../docs/assets/ru/link-light.webp"><img src="../docs/assets/ru/link-light.webp#gh-light-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a><a href="../docs/assets/ru/link-dark.webp"><img src="../docs/assets/ru/link-dark.webp#gh-dark-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ru/drop-light.webp" title="Показать область для файла"><img src="../docs/assets/ru/choose-light.webp#gh-light-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a><a href="../docs/assets/ru/drop-dark.webp" title="Показать область для файла"><img src="../docs/assets/ru/choose-dark.webp#gh-dark-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ru/preview-light.webp"><img src="../docs/assets/ru/preview-light.webp#gh-light-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a><a href="../docs/assets/ru/preview-dark.webp"><img src="../docs/assets/ru/preview-dark.webp#gh-dark-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><br /><a href="../docs/assets/ru/link-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/link-light.webp#gh-light-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a><a href="../docs/assets/ru/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/link-dark.webp#gh-dark-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ru/drop-light.webp#gh-light-mode-only" title="Показать область для файла"><img src="../docs/assets/ru/choose-light.webp#gh-light-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a><a href="../docs/assets/ru/drop-dark.webp#gh-dark-mode-only" title="Показать область для файла"><img src="../docs/assets/ru/choose-dark.webp#gh-dark-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ru/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/preview-light.webp#gh-light-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a><a href="../docs/assets/ru/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/preview-dark.webp#gh-dark-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -68,11 +93,11 @@
   <tbody>
     <tr>
       <td valign="top">Нажмите <b>На холст</b>. На холсте появится тот же аватар, что и в окне расширения.</td>
-      <td valign="top">При желании внесите правки, затем нажмите <b>Save</b> на сайте.</td>
+      <td valign="top">Если на странице достаточно места, ненадолго появится подсказка. Внесите правки, если нужно, и нажмите <b>Save</b> на сайте.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/ru/draw-light.webp"><img src="../docs/assets/ru/draw-light.webp#gh-light-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a><a href="../docs/assets/ru/draw-dark.webp"><img src="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/save-light.webp"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="Аватар и кнопка Save в правом нижнем углу макета редактора" width="100%" /></a><a href="../docs/assets/save-dark.webp"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="Аватар и кнопка Save в правом нижнем углу макета редактора" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ru/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/draw-light.webp#gh-light-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a><a href="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ru/save-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/save-light.webp#gh-light-mode-only" alt="Нарисованный аватар и напоминание о сохранении над кнопкой Save" width="100%" /></a><a href="../docs/assets/ru/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/save-dark.webp#gh-dark-mode-only" alt="Нарисованный аватар и напоминание о сохранении над кнопкой Save" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -88,10 +113,10 @@
 ## Сборка из исходного кода
 
 <p>
-  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="Расширение Chrome · MV3" /></a>
-  <a href="../mise.toml"><img src="../docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
-  <a href="../package.json"><img src="../docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
-  <a href="../package.json"><img src="../docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
+  <a href="../docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-FF832B" alt="WebExtension · MV3" /></a>
+  <a href="../mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-5FA04E?logo=nodedotjs&amp;logoColor=87E475" alt="Node.js 26.15.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-168AF5?logo=pnpm&amp;logoColor=73CDFF" alt="pnpm 12.30.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-04BE82?logo=wxt&amp;logoColor=54F3B6" alt="WXT 0.21.5" /></a>
 </p>
 
 Клонируйте репозиторий и настройте mise по [инструкции на английском языке](CONTRIBUTING.md#prepare-a-checkout). В корне проекта выполните команды ниже.
@@ -101,10 +126,21 @@ mise run setup
 mise run build
 ```
 
-[Загрузите расширение](#установка) из `.output/chrome-mv3/`. ZIP находится в `.output/`.
+Три проверенных ZIP-файла и соответствующие папки находятся в `.output/`. Следуйте [инструкции по установке](#установка) для своего браузера.
+
+<details>
+<summary>Сборка для одного браузера и проверка</summary>
+
+```sh
+mise run build:chrome   # .output/chrome-mv3/
+mise run build:edge     # .output/edge-mv3/
+mise run build:firefox  # .output/firefox-mv3/
+```
+
+Команда `mise run verify:package` проверяет все три пакета без повторной сборки.
+
+</details>
 
 ## Лицензия
 
-Проект распространяется по [лицензии MIT](../LICENSE).
-
-> Проект не связан с Minecraft или Skindex.
+[MIT](../LICENSE)

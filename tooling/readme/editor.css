@@ -195,9 +195,13 @@ span {
   right: 15px;
   top: 79px;
   border-radius: 7px;
-  max-width: 202px;
-  max-height: 212px;
+  width: 237px;
+  max-height: 302px;
   object-fit: contain;
   box-shadow: 0 6px 22px #0005;
   outline: 1px solid #80808066;
+}
+/* The next step shows the live reminder after the popup closes. */
+#success:not([hidden]) ~ [data-skindex-save-reminder] {
+  visibility: hidden !important;
 }

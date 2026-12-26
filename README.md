@@ -4,23 +4,32 @@
   <p><b>Draw your Minecraft skin’s avatar in <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> with one click.</b></p>
   <p><b>English</b> · <a href=".github/README.zh-CN.md">简体中文</a> · <a href=".github/README.ja.md">日本語</a> · <a href=".github/README.ko.md">한국어</a> · <a href=".github/README.ru.md">Русский</a></p>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="docs/assets/release.svg" alt="No public release yet" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="docs/assets/downloads.svg" alt="0 GitHub release asset downloads" /></a>
-    <a href="LICENSE"><img src="docs/assets/license.svg" alt="MIT" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-F67520" alt="No public release yet" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-168AF5" alt="0 GitHub release asset downloads" /></a>
+    <a href="tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="Line coverage 91.76%" title="Vitest V8 · Line coverage 91.76%" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="CI status on main" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push" alt="CodeQL status on main" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="License: MIT" /></a>
   </p>
-  <a href="docs/assets/en/hero-light.webp">
+  <a href="docs/assets/en/hero-light.webp#gh-light-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="docs/assets/en/hero-narrow-light.webp#gh-light-mode-only" />
       <img src="docs/assets/en/hero-light.webp#gh-light-mode-only" width="100%" alt="Two Minecraft faces in the light and dark themes of Skindex Avatar Drawer" />
     </picture>
   </a>
-  <a href="docs/assets/en/hero-dark.webp">
+  <a href="docs/assets/en/hero-dark.webp#gh-dark-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="docs/assets/en/hero-narrow-dark.webp#gh-dark-mode-only" />
       <img src="docs/assets/en/hero-dark.webp#gh-dark-mode-only" width="100%" alt="Two Minecraft faces in the light and dark themes of Skindex Avatar Drawer" />
     </picture>
   </a>
-  <p><a href="#installation">Install</a> · <a href="#how-to-use">How to use</a> · <a href="docs/user-guide/README.md">User guide</a> · <a href="#build-from-source">Build</a></p>
+  <p>
+    <a href="#install-chrome"><img src="docs/assets/en/install-chrome.svg" alt="Chrome · Manual install" width="248" /></a>
+    <a href="#install-edge"><img src="docs/assets/en/install-edge.svg" alt="Microsoft Edge · Manual install" width="248" /></a>
+    <a href="#install-firefox"><img src="docs/assets/en/install-firefox.svg" alt="Firefox · Temporary install" width="248" /></a>
+  </p>
+  <p>Not yet in browser stores. Choose a browser for installation instructions.</p>
+  <p><a href="#how-to-use">How to use</a> · <a href="docs/user-guide/README.md">User guide</a> · <a href="#build-from-source">Build</a></p>
 </div>
 
 ## Features
@@ -33,13 +42,29 @@
 
 ## Installation
 
-| Browser     | Store                            | Manual install                                             |
-| ----------- | -------------------------------- | ---------------------------------------------------------- |
-| Chrome 148+ | Chrome Web Store (planned)       | [Build from source](#build-from-source) or extract the ZIP |
-| Edge        | Microsoft Edge Add-ons (planned) | Package planned                                            |
-| Firefox     | Firefox Add-ons (planned)        | Package planned                                            |
+Extract the ZIP for your browser or [build from source](#build-from-source). Keep the folder containing `manifest.json`.
 
-**Manual installation in Chrome**  Open `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select the folder that directly contains `manifest.json`.
+<table>
+  <thead>
+    <tr><th align="left" width="27%">Browser</th><th align="left">Load the extension</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
+      <td><code>chrome://extensions</code> → Developer mode → <b>Load unpacked</b> → Select the folder</td>
+    </tr>
+    <tr>
+      <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
+      <td><code>edge://extensions</code> → Developer mode → <b>Load unpacked</b> → Select the folder</td>
+    </tr>
+    <tr>
+      <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
+      <td><code>about:debugging#/runtime/this-firefox</code> → <b>Load Temporary Add-on</b> → <code>manifest.json</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Reload the add-on after restarting Firefox.
 
 ## How to use
 
@@ -54,9 +79,9 @@
       <td valign="top">The popup shows the 8×8 avatar from your skin.</td>
     </tr>
     <tr>
-      <td align="center"><a href="docs/assets/open-light.webp"><img src="docs/assets/open-light.webp#gh-light-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><a href="docs/assets/open-dark.webp"><img src="docs/assets/open-dark.webp#gh-dark-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><br /><a href="docs/assets/en/link-light.webp"><img src="docs/assets/en/link-light.webp#gh-light-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a><a href="docs/assets/en/link-dark.webp"><img src="docs/assets/en/link-dark.webp#gh-dark-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a></td>
-      <td align="center"><a href="docs/assets/en/drop-light.webp" title="View the drop target"><img src="docs/assets/en/choose-light.webp#gh-light-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a><a href="docs/assets/en/drop-dark.webp" title="View the drop target"><img src="docs/assets/en/choose-dark.webp#gh-dark-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a></td>
-      <td align="center"><a href="docs/assets/en/preview-light.webp"><img src="docs/assets/en/preview-light.webp#gh-light-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a><a href="docs/assets/en/preview-dark.webp"><img src="docs/assets/en/preview-dark.webp#gh-dark-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/open-light.webp#gh-light-mode-only"><img src="docs/assets/open-light.webp#gh-light-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><a href="docs/assets/open-dark.webp#gh-dark-mode-only"><img src="docs/assets/open-dark.webp#gh-dark-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><br /><a href="docs/assets/en/link-light.webp#gh-light-mode-only"><img src="docs/assets/en/link-light.webp#gh-light-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a><a href="docs/assets/en/link-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/link-dark.webp#gh-dark-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/drop-light.webp#gh-light-mode-only" title="View the drop target"><img src="docs/assets/en/choose-light.webp#gh-light-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a><a href="docs/assets/en/drop-dark.webp#gh-dark-mode-only" title="View the drop target"><img src="docs/assets/en/choose-dark.webp#gh-dark-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/preview-light.webp#gh-light-mode-only"><img src="docs/assets/en/preview-light.webp#gh-light-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a><a href="docs/assets/en/preview-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/preview-dark.webp#gh-dark-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -68,11 +93,11 @@
   <tbody>
     <tr>
       <td valign="top">Click <b>Draw on canvas</b>. The avatar in the preview appears on the editor canvas.</td>
-      <td valign="top">Make any final edits, then click <b>Save</b> on the website.</td>
+      <td valign="top">If there’s room, a reminder briefly appears on the page. Make any final edits, then click <b>Save</b> on the website.</td>
     </tr>
     <tr>
-      <td align="center"><a href="docs/assets/en/draw-light.webp"><img src="docs/assets/en/draw-light.webp#gh-light-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a><a href="docs/assets/en/draw-dark.webp"><img src="docs/assets/en/draw-dark.webp#gh-dark-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a></td>
-      <td align="center"><a href="docs/assets/save-light.webp"><img src="docs/assets/save-light.webp#gh-light-mode-only" alt="The drawn avatar and the Save button in the simulated editor" width="100%" /></a><a href="docs/assets/save-dark.webp"><img src="docs/assets/save-dark.webp#gh-dark-mode-only" alt="The drawn avatar and the Save button in the simulated editor" width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/draw-light.webp#gh-light-mode-only"><img src="docs/assets/en/draw-light.webp#gh-light-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a><a href="docs/assets/en/draw-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/draw-dark.webp#gh-dark-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/save-light.webp#gh-light-mode-only"><img src="docs/assets/en/save-light.webp#gh-light-mode-only" alt="The drawn avatar and the reminder to click Save above the button" width="100%" /></a><a href="docs/assets/en/save-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/save-dark.webp#gh-dark-mode-only" alt="The drawn avatar and the reminder to click Save above the button" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -86,10 +111,10 @@
 ## Build from source
 
 <p>
-  <a href="docs/specs/build-and-release.md"><img src="docs/assets/chrome.svg" alt="Chrome Extension · MV3" /></a>
-  <a href="mise.toml"><img src="docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
-  <a href="package.json"><img src="docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
-  <a href="package.json"><img src="docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
+  <a href="docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-FF832B" alt="WebExtension · MV3" /></a>
+  <a href="mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-5FA04E?logo=nodedotjs&amp;logoColor=87E475" alt="Node.js 26.15.1" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-168AF5?logo=pnpm&amp;logoColor=73CDFF" alt="pnpm 12.30.1" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-04BE82?logo=wxt&amp;logoColor=54F3B6" alt="WXT 0.21.5" /></a>
 </p>
 
 Clone the repository and follow the [setup instructions](.github/CONTRIBUTING.md#prepare-a-checkout) for mise. Run these commands from the project root.
@@ -99,10 +124,21 @@ mise run setup
 mise run build
 ```
 
-[Load the extension](#installation) from `.output/chrome-mv3/`. The ZIP is in `.output/`.
+The three verified ZIP files and their matching folders are in `.output/`. Follow the [installation steps](#installation) for your browser.
+
+<details>
+<summary>Single-browser builds and verification</summary>
+
+```sh
+mise run build:chrome   # .output/chrome-mv3/
+mise run build:edge     # .output/edge-mv3/
+mise run build:firefox  # .output/firefox-mv3/
+```
+
+Run `mise run verify:package` to recheck all three packages without rebuilding.
+
+</details>
 
 ## License
 
-Released under the [MIT License](LICENSE).
-
-> This project is independent and unaffiliated with Minecraft or Skindex.
+[MIT](LICENSE)

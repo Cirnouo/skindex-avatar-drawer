@@ -11,22 +11,43 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { skinDrag } from "./artwork.ts";
 import { assetNames, outputRoot, pair, publish } from "./assets.ts";
 
 describe("README media", () => {
+  it.each(["light", "dark"] as const)(
+    "lets the full-size skin cross the %s popup edge before drop",
+    (theme) => {
+      const shot = { src: "popup", width: 396, height: 424 };
+      const capture = { theme, choose: shot, drop: shot, texture: "skin" };
+      for (const phase of ["choose", "drop"] as const) {
+        const art = skinDrag(capture, phase);
+        const inset = phase === "choose" ? 12 : 10;
+        expect(art.width).toBe(phase === "choose" ? 976 : 832);
+        expect(art.height).toBe((shot.height + inset * 2) * 2);
+        expect(art.source).toContain(`translate(${inset} ${inset})`);
+        expect(art.source).toContain('stroke-width="1.5"');
+        expect(art.source).toContain('filter="url(#popup-shadow)"');
+        expect(art.source).toContain(
+          '<image href="popup" width="396" height="424"/>',
+        );
+        expect(art.source).toContain('<image href="skin"');
+        if (phase === "choose") {
+          expect(art.source).toContain("translate(318 54) scale(1)");
+          expect(art.source).toContain("translate(400 170)");
+          expect(art.source.indexOf('<image href="skin"')).toBeGreaterThan(
+            art.source.indexOf('stroke-width="1.5"'),
+          );
+          expect(art.source).not.toContain('width="100%" height="100%"');
+        }
+      }
+    },
+  );
+
   it("plans both themes and actions for every locale plus shared artwork", () => {
-    expect(new Set(assetNames).size).toBe(81);
+    expect(new Set(assetNames).size).toBe(97);
     expect(assetNames).not.toContain("layers.png");
-    for (const badge of [
-      "chrome",
-      "release",
-      "downloads",
-      "node",
-      "pnpm",
-      "wxt",
-      "license",
-    ])
-      expect(assetNames).toContain(`${badge}.svg`);
+    expect(assetNames).not.toContain("release.svg");
     for (const locale of ["en", "zh-CN", "ja", "ru", "ko"]) {
       for (const theme of ["light", "dark"]) {
         for (const step of [
@@ -37,10 +58,11 @@ describe("README media", () => {
           "drop",
           "preview",
           "draw",
+          "save",
         ])
           expect(assetNames).toContain(`${locale}/${step}-${theme}.webp`);
         expect(assetNames).toContain(`open-${theme}.webp`);
-        expect(assetNames).toContain(`save-${theme}.webp`);
+        expect(assetNames).not.toContain(`save-${theme}.webp`);
       }
     }
     expect(outputRoot([])).toBe("docs/assets");

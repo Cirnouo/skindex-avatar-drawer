@@ -4,7 +4,7 @@
 
 ## Load the extension
 
-Use Chrome 148 or newer. Follow [Install in Chrome](../../README.md#install-in-chrome). If Chrome cannot find the manifest, open the extracted folder and select the level that contains `manifest.json`. Keep it in place. After replacing the files of an installed copy, use **Reload** on its Extensions card.
+Follow the [installation steps](../../README.md#installation) for Chrome 148+, Edge 148+ or Firefox 140+. Keep the extracted folder that contains `manifest.json`. Reload the extension after replacing its files. In Firefox, load the temporary add-on again after each restart.
 
 ## Preview the face
 
@@ -12,7 +12,7 @@ Use Chrome 148 or newer. Follow [Install in Chrome](../../README.md#install-in-c
 2. Click **Choose skin**, drop a single file, or focus the picker and press Enter or Space. Use a static 64×64 Minecraft skin no larger than 5 MiB. Animation and older 64×32 skins are unsupported.
 3. Check the 8×8 face. The preview combines the base and overlay and shows a checkerboard through transparent areas. The extension checks file constraints and reads the two face regions. It cannot tell whether the rest of the image follows the Minecraft skin layout.
 
-![English light popup showing the fox preview, transparent corners and enabled Draw on canvas button](../assets/guide-en-light.png)
+![English light popup showing the white bear hood preview and enabled Draw on canvas button](../assets/guide-en-light.png)
 
 At this point the page is unchanged. Hover over the avatar to see the folder icon. Click the avatar or its swap icon, press Enter or Space on the focused preview, or drop a new file. Dragging a file over the popup shows **Drop a skin here**. Move it out to keep the current preview or release it to choose the new file. Cancelling the picker also keeps the preview. You can choose the same file again. If an image fails validation, its error replaces the preview. Choose a valid file to resume.
 
@@ -20,24 +20,24 @@ At this point the page is unchanged. Hover over the avatar to see the folder ico
 
 **Draw on canvas** writes the preview into the page’s avatar canvas and updates its edit history. The same button shows success for two seconds or a failure for three seconds before it becomes available again. Inspect the result on the page. Closing the popup leaves the edit on the page and never saves it.
 
-On success, confetti appears above the button unless you prefer reduced motion. Look for a reminder beside **Save** or near the canvas. It disappears after about six seconds, even if you close the popup.
+On success, confetti appears above the button unless you prefer reduced motion. If there’s room, a reminder appears beside **Save** or near the canvas. It disappears after about six seconds, even if you close the popup.
 
 After drawing, the page can read the avatar pixels from its canvas. The original skin file stays local. Click the website’s **Save** only if you decide to save through the site. Account requirements, uploads and server errors belong to the website. The extension has no background worker or persistent access to the site.
 
 ## Adjust language and theme
 
-Use the round controls at the top right to change the theme or language without losing the preview. On first use the extension remembers the system theme. The sun indicates light mode and the moon indicates dark mode. Click once to switch and save the new theme. Language follows the Chrome interface by default. You can choose Simplified Chinese, English, Japanese, Korean or Russian. Unsupported languages use English. Chrome may sync both choices. The image is never synced.
+Use the round controls at the top right to change the theme or language without losing the preview. On first use the extension remembers the system theme. The sun indicates light mode and the moon indicates dark mode. Click once to switch and save the new theme. Language follows your browser interface by default. You can choose Simplified Chinese, English, Japanese, Korean or Russian. Unsupported languages use English. Your browser may sync both choices. The image is never synced.
 
 ## Recover from a problem
 
-| What happened                                 | Next step                                                                                                                                               |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The file is rejected or unreadable            | Check the size and dimensions. Export a real static PNG. Renaming a JPEG cannot convert it. Try a different skin in a current supported Chrome version. |
-| The active page changed                       | Return to the editor and reopen the popup. If page access was lost during Draw, choose the file again after the check succeeds.                         |
-| The editor cannot be reached                  | Wait for the page to finish loading. Check the current canvas before retrying if a draw was in progress.                                                |
-| This editor version is unsupported            | The initial compatibility check stopped drawing. Use the website editor directly until a compatible update is available.                                |
-| The previous canvas and history were restored | The extension verified restoration. Click **Draw on canvas** again after the button resets.                                                             |
-| Restoration could not be verified             | Stop and inspect the page before saving or trying again. The previous image may have changed.                                                           |
-| Settings cannot be loaded or saved            | Choose the language and theme for this session. The next popup may use different settings.                                                              |
+| What happened                                 | Next step                                                                                                                                            |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The file is rejected or unreadable            | Check the size and dimensions. Export a real static PNG. Renaming a JPEG cannot convert it. Try a different skin in an up-to-date supported browser. |
+| The active page changed                       | Return to the editor and reopen the popup. If page access was lost during Draw, choose the file again after the check succeeds.                      |
+| The editor cannot be reached                  | Wait for the page to finish loading. Check the current canvas before retrying if a draw was in progress.                                             |
+| This editor version is unsupported            | The initial compatibility check stopped drawing. Use the website editor directly until a compatible update is available.                             |
+| The previous canvas and history were restored | The extension verified restoration. Click **Draw on canvas** again after the button resets.                                                          |
+| Restoration could not be verified             | Stop and inspect the page before saving or trying again. The previous image may have changed.                                                        |
+| Settings cannot be loaded or saved            | Choose the language and theme for this session. The next popup may use different settings.                                                           |
 
 For [help](../../.github/SUPPORT.md), describe the failed step using synthetic data. Keep personal skins, cookies and account information private.

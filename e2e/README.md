@@ -33,7 +33,7 @@ Use a disposable profile, [load the production package](../.github/CONTRIBUTING.
 
 ## Guide screenshots
 
-The following captures use the synthetic fox for the two user guides. Refresh the five localized project overviews separately with the [README renderer](../tooling/readme/README.md).
+The guide captures reuse the two [README skins](../tooling/readme/fixtures/) in English/light and Chinese/dark. Refresh the five localized project overviews separately with the [README renderer](../tooling/readme/README.md).
 
 After [installing Chromium](../.github/CONTRIBUTING.md#when-to-install-chromium), run the two offline cases from the repository root.
 
@@ -41,6 +41,6 @@ After [installing Chromium](../.github/CONTRIBUTING.md#when-to-install-chromium)
 mise run test:focus --browser e2e/extension.spec.ts -g "guide preview"
 ```
 
-The [PNG fixture](fixtures/png.ts) draws an original fox on a transparent skin. Each case checks the popup language, theme, selected pixels and enabled Draw control, captures the ready state and verifies that page state and request counters stayed unchanged. The script prints the run directory. Find `guide-en-light.png` and `guide-zh-CN-dark.png` under its `browser/` results.
+The [PNG fixture](fixtures/png.ts) draws an original fox on a transparent skin. Each case checks the synthetic transparent face first, then selects the corresponding README skin. Independently compare all preview pixels against both layers, check language, theme and the Draw control, and capture the ready state. Verify the page and request counters stayed unchanged. The script prints the run directory. Find `guide-en-light.png` and `guide-zh-CN-dark.png` under its `browser/` results.
 
-Inspect the full images for clipping, contrast, translated labels and transparent pixels. Copy only reviewed captures into `docs/assets/` under their existing names. Use synthetic inputs throughout. System fonts can change rasterization across platforms.
+Inspect the full images for clipping, contrast, translated labels and transparent pixels. Copy only reviewed captures into `docs/assets/` under their existing names. Use only the local fixtures. System fonts can change rasterization across platforms.

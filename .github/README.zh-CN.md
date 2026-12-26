@@ -4,23 +4,32 @@
   <p><b>将 Minecraft 皮肤的头像一键绘制到 <a href="https://www.minecraftskins.com/avatar-maker/">Skindex 头像编辑器</a> 的画布上</b></p>
   <p><a href="../README.md">English</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/release.svg" alt="尚未发布正式版" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/downloads.svg" alt="GitHub 发布附件下载量为 0" /></a>
-    <a href="../LICENSE"><img src="../docs/assets/license.svg" alt="MIT" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-F67520" alt="尚未发布正式版" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-168AF5" alt="GitHub 发布附件下载量为 0" /></a>
+    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="行覆盖率 91.76%" title="Vitest V8 · 行覆盖率 91.76%" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="main 分支 CI 状态" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push" alt="main 分支 CodeQL 状态" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="MIT 许可证" /></a>
   </p>
-  <a href="../docs/assets/zh-CN/hero-light.webp">
+  <a href="../docs/assets/zh-CN/hero-light.webp#gh-light-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/zh-CN/hero-narrow-light.webp#gh-light-mode-only" />
       <img src="../docs/assets/zh-CN/hero-light.webp#gh-light-mode-only" width="100%" alt="浅色和深色弹窗分别预览两款 Minecraft 皮肤的头像" />
     </picture>
   </a>
-  <a href="../docs/assets/zh-CN/hero-dark.webp">
+  <a href="../docs/assets/zh-CN/hero-dark.webp#gh-dark-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/zh-CN/hero-narrow-dark.webp#gh-dark-mode-only" />
       <img src="../docs/assets/zh-CN/hero-dark.webp#gh-dark-mode-only" width="100%" alt="浅色和深色弹窗分别预览两款 Minecraft 皮肤的头像" />
     </picture>
   </a>
-  <p><a href="#安装">安装扩展</a> · <a href="#使用说明">使用说明</a> · <a href="../docs/user-guide/README.zh-CN.md">用户指南</a> · <a href="#从源码构建">从源码构建</a></p>
+  <p>
+    <a href="#install-chrome"><img src="../docs/assets/zh-CN/install-chrome.svg" alt="Chrome · 手动安装指南" width="248" /></a>
+    <a href="#install-edge"><img src="../docs/assets/zh-CN/install-edge.svg" alt="Microsoft Edge · 手动安装指南" width="248" /></a>
+    <a href="#install-firefox"><img src="../docs/assets/zh-CN/install-firefox.svg" alt="Firefox · 临时安装指南" width="248" /></a>
+  </p>
+  <p>暂未上架扩展商店，点击上方对应浏览器查看安装步骤。</p>
+  <p><a href="#使用说明">使用说明</a> · <a href="../docs/user-guide/README.zh-CN.md">用户指南</a> · <a href="#从源码构建">从源码构建</a></p>
 </div>
 
 ## 功能概览
@@ -33,13 +42,29 @@
 
 ## 安装
 
-| 浏览器      | 商店安装                         | 手动安装                             |
-| ----------- | -------------------------------- | ------------------------------------ |
-| Chrome 148+ | Chrome 网上应用店（计划中）      | [从源码构建](#从源码构建) 或解压 ZIP |
-| Edge        | Microsoft Edge Add-ons（计划中） | 安装包计划中                         |
-| Firefox     | Firefox Add-ons（计划中）        | 安装包计划中                         |
+解压对应的 ZIP，或[从源码构建](#从源码构建)。请保留含 `manifest.json` 的文件夹。
 
-**Chrome 手动安装**　打开 `chrome://extensions`，开启 **开发者模式**，点击 **加载已解压的扩展程序**，选择直接包含 `manifest.json` 的文件夹
+<table>
+  <thead>
+    <tr><th align="left" width="27%">浏览器</th><th align="left">加载步骤</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
+      <td><code>chrome://extensions</code> → 开发者模式 → <b>加载已解压的扩展程序</b> → 选择文件夹</td>
+    </tr>
+    <tr>
+      <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
+      <td><code>edge://extensions</code> → 开发人员模式 → <b>加载解压缩的扩展</b> → 选择文件夹</td>
+    </tr>
+    <tr>
+      <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
+      <td><code>about:debugging#/runtime/this-firefox</code> → <b>临时载入附加组件</b> → <code>manifest.json</code></td>
+    </tr>
+  </tbody>
+</table>
+
+重启 Firefox 后需重新载入。
 
 ## 使用说明
 
@@ -54,9 +79,9 @@
       <td valign="top">弹窗会显示对应的 8×8 头像</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><br /><a href="../docs/assets/zh-CN/link-light.webp"><img src="../docs/assets/zh-CN/link-light.webp#gh-light-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a><a href="../docs/assets/zh-CN/link-dark.webp"><img src="../docs/assets/zh-CN/link-dark.webp#gh-dark-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/zh-CN/drop-light.webp" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-light.webp#gh-light-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a><a href="../docs/assets/zh-CN/drop-dark.webp" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-dark.webp#gh-dark-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/zh-CN/preview-light.webp"><img src="../docs/assets/zh-CN/preview-light.webp#gh-light-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a><a href="../docs/assets/zh-CN/preview-dark.webp"><img src="../docs/assets/zh-CN/preview-dark.webp#gh-dark-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><br /><a href="../docs/assets/zh-CN/link-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/link-light.webp#gh-light-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a><a href="../docs/assets/zh-CN/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/link-dark.webp#gh-dark-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/zh-CN/drop-light.webp#gh-light-mode-only" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-light.webp#gh-light-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a><a href="../docs/assets/zh-CN/drop-dark.webp#gh-dark-mode-only" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-dark.webp#gh-dark-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/zh-CN/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/preview-light.webp#gh-light-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a><a href="../docs/assets/zh-CN/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/preview-dark.webp#gh-dark-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -68,11 +93,11 @@
   <tbody>
     <tr>
       <td valign="top">点击 <b>绘制到画布</b>，网页画布上就会出现预览中的头像</td>
-      <td valign="top">可以继续编辑，完成后手动点击网页上的 <b>Save</b></td>
+      <td valign="top">空间足够时，网页会短暂提示你保存。可以继续编辑，完成后手动点击网页上的 <b>Save</b></td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/zh-CN/draw-light.webp"><img src="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a><a href="../docs/assets/zh-CN/draw-dark.webp"><img src="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/save-light.webp"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="模拟编辑器显示绘制后的头像，右下角的 Save 按钮用于手动保存" width="100%" /></a><a href="../docs/assets/save-dark.webp"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="模拟编辑器显示绘制后的头像，右下角的 Save 按钮用于手动保存" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a><a href="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/zh-CN/save-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/save-light.webp#gh-light-mode-only" alt="绘制后的头像和 Save 按钮上方的「点击 Save 保存头像」提示" width="100%" /></a><a href="../docs/assets/zh-CN/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/save-dark.webp#gh-dark-mode-only" alt="绘制后的头像和 Save 按钮上方的「点击 Save 保存头像」提示" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -86,10 +111,10 @@
 ## 从源码构建
 
 <p>
-  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="Chrome 扩展 · MV3" /></a>
-  <a href="../mise.toml"><img src="../docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
-  <a href="../package.json"><img src="../docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
-  <a href="../package.json"><img src="../docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
+  <a href="../docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-FF832B" alt="WebExtension · MV3" /></a>
+  <a href="../mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-5FA04E?logo=nodedotjs&amp;logoColor=87E475" alt="Node.js 26.15.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-168AF5?logo=pnpm&amp;logoColor=73CDFF" alt="pnpm 12.30.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-04BE82?logo=wxt&amp;logoColor=54F3B6" alt="WXT 0.21.5" /></a>
 </p>
 
 克隆仓库，按[构建指南](CONTRIBUTING.md#prepare-a-checkout)安装并配置 mise，然后在仓库根目录运行
@@ -99,10 +124,21 @@ mise run setup
 mise run build
 ```
 
-按[安装步骤](#安装)加载 `.output/chrome-mv3/`，打包好的 ZIP 位于 `.output/`
+三套经过校验的 ZIP 和对应的扩展目录都在 `.output/` 下，按浏览器对应的[安装步骤](#安装)加载即可。
+
+<details>
+<summary>单独构建与校验</summary>
+
+```sh
+mise run build:chrome   # .output/chrome-mv3/
+mise run build:edge     # .output/edge-mv3/
+mise run build:firefox  # .output/firefox-mv3/
+```
+
+用 `mise run verify:package` 复核已有的三套包。
+
+</details>
 
 ## 许可证
 
-本项目采用 [MIT 许可证](../LICENSE)。
-
-> 本项目与 Minecraft 和 Skindex 均无关联。
+[MIT](../LICENSE)

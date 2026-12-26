@@ -11,25 +11,29 @@ import { dirname, join } from "node:path";
 import { LOCALES } from "../../src/shared/constants.ts";
 import type { ResolvedLocale } from "../../src/shared/types.ts";
 
+import { browsers } from "./install.ts";
+
 export const themes = ["light", "dark"] as const;
 export type Theme = (typeof themes)[number];
 export const assetNames = [
   ...LOCALES.flatMap((locale) =>
     themes.flatMap((theme) =>
-      ["hero", "hero-narrow", "link", "choose", "drop", "preview", "draw"].map(
-        (step) => `${locale}/${step}-${theme}.webp`,
-      ),
+      [
+        "hero",
+        "hero-narrow",
+        "link",
+        "choose",
+        "drop",
+        "preview",
+        "draw",
+        "save",
+      ].map((step) => `${locale}/${step}-${theme}.webp`),
     ),
   ),
-  ...themes.map((theme) => `save-${theme}.webp`),
   ...themes.map((theme) => `open-${theme}.webp`),
-  "chrome.svg",
-  "release.svg",
-  "downloads.svg",
-  "node.svg",
-  "pnpm.svg",
-  "wxt.svg",
-  "license.svg",
+  ...LOCALES.flatMap((locale) =>
+    browsers.map((browser) => `${locale}/install-${browser}.svg`),
+  ),
 ];
 
 export function outputRoot(args: string[]) {

@@ -28,7 +28,7 @@ Chrome and Edge request a float16 sRGB 2D backing store and verify its runtime a
 
 Both paths avoid the low-alpha color loss of an 8-bit premultiplied 2D backing store. Missing, malformed or throwing precision APIs show the localized decode error and withhold Draw. Retry remains explicit. Happy DOM tests model the native canvas boundary. [Offline browser tests](../../e2e/preview.spec.ts) check all 256 low-alpha preview bytes. Firefox also checks the visible composite over black.
 
-Both themes use apricot actions and a subtle field of dots that fades out before the header. The toolbar keeps the pixel fox. The popup header pairs the supplied [Skindex wordmark](../../src/popup/skindex_logo.svg), bundled inline, with the localized title. The accessible heading and document title include the full name. Decorative artwork uses local SVG. No external fonts or assets are fetched.
+Both themes use apricot actions and a subtle field of dots that fades out before the header. The toolbar uses the [pixel fox icon](../../public/icons/icon-128.png). The popup header pairs the supplied [Skindex wordmark](../../src/popup/skindex_logo.svg), bundled inline, with the localized title. The accessible heading and document title include the full name. The installed version sits below the title. The popup bundles its SVG controls and three decorative animal cards locally. No external fonts or assets are fetched.
 
 ## When changing this domain
 

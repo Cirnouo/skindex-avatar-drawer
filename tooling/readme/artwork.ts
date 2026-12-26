@@ -9,26 +9,6 @@ function svg(width: number, height: number, body: string) {
   };
 }
 
-export function badge(
-  label: string,
-  value: string,
-  left: number,
-  right: number,
-  accent: string,
-) {
-  if (!/^[a-zA-Z0-9.+ -]+$/.test(value)) throw new Error("Invalid badge text");
-  const width = left + right;
-  return svg(
-    width,
-    20,
-    `<title>${label} ${value}</title>
-  <rect width="${left}" height="20" fill="#505050"/><rect x="${left}" width="${right}" height="20" fill="${accent}"/>
-  <g font-family="Verdana,Arial,sans-serif" font-size="11" fill="white" text-anchor="middle">
-    <text x="${left / 2}" y="14">${label}</text><text x="${left + right / 2}" y="14">${value}</text>
-  </g>`,
-  );
-}
-
 function backdrop(theme: Theme, span: number) {
   const dark = theme === "dark";
   return `<defs>
@@ -85,30 +65,64 @@ function strip(width: number, height: number, content: string) {
   );
 }
 
+function popupImage(shot: Capture["ready"]) {
+  return `<image href="${shot.src}" width="${shot.width}" height="${shot.height}"/>`;
+}
+
 export function detail(shot: Capture["ready"]) {
-  return strip(
-    shot.width,
-    shot.height,
-    `<image href="${shot.src}" width="${shot.width}" height="${shot.height}"/>`,
+  return strip(shot.width, shot.height, popupImage(shot));
+}
+
+/** Give the popup a visible edge without extending its background or scaling its controls. */
+export function framedPopup(
+  shot: Capture["ready"],
+  theme: Theme,
+  overlay = "",
+  floating = false,
+) {
+  const inset = floating ? 12 : 10;
+  // Only the transparent canvas grows. Allow 66 px for the file and 2 px for its shadow.
+  const extra = floating ? 68 : 0;
+  const box = `width="${shot.width}" height="${shot.height}" rx="12"`;
+  const dark = theme === "dark";
+  return svg(
+    (shot.width + inset * 2 + extra) * 2,
+    (shot.height + inset * 2) * 2,
+    `<defs>
+ <filter id="popup-shadow" x="-10%" y="-10%" width="120%" height="120%">
+ <feGaussianBlur stdDeviation="3"/>
+ </filter>
+ <clipPath id="popup"><rect ${box}/></clipPath>
+ </defs>
+ <g transform="scale(2) translate(${inset} ${inset})">
+ <rect ${box} y="2" fill="#101828" opacity="${dark ? ".52" : ".24"}" filter="url(#popup-shadow)"/>
+ <g clip-path="url(#popup)">${popupImage(shot)}${floating ? "" : overlay}</g>
+ <rect ${box} fill="none" stroke="${dark ? "#7b8490" : "#9099a5"}" stroke-width="1.5"/>
+ ${floating ? overlay : ""}
+ </g>`,
   );
 }
 
 /** A captured popup plus the file thumbnail and pointer that browser screenshots omit. */
-export function skinDrag(capture: Capture, phase: "choose" | "drop") {
+export function skinDrag(
+  capture: Pick<Capture, "theme" | "texture" | "choose" | "drop">,
+  phase: "choose" | "drop",
+) {
   const floating = phase === "choose";
-  const { src, width, height } = capture[phase];
+  const { width, height } = capture[phase];
   const dark = capture.theme === "dark";
-  const frame = floating ? 12 : 0;
-  // Use 4 or 3 output pixels per skin texel and leave the drop label clear.
+  // Before drop the 144 px card straddles the right edge. Inside the popup
+  // it shrinks to 108 px to clear the localized drop prompt.
   const scale = floating ? 1 : 0.75;
-  const x = floating ? width - 66 : width / 2 - 72 * scale;
-  const y = floating ? 66 : height - 146;
-  const pointer = floating ? "412 182" : `${x + 86} ${y + 65}`;
-  const surface = dark ? "#24282f" : "#e5eaf0";
+  const x = floating ? width - 78 : width / 2 - 72 * scale;
+  const y = floating ? 54 : height - 146;
+  const pointer = floating
+    ? `translate(${x + 82} ${y + 116})`
+    : `translate(${x + 86} ${y + 65})`;
   const line = dark ? "#ffa15f" : "#a64b11";
-  return strip(
-    width + (floating ? 92 : 0),
-    height + frame * 2,
+  return framedPopup(
+    capture[phase],
+    capture.theme,
     `
  <defs>
  <pattern id="squares" width="16" height="16" patternUnits="userSpaceOnUse">
@@ -116,15 +130,12 @@ export function skinDrag(capture: Capture, phase: "choose" | "drop") {
  <path d="M0 0h8v8H0zM8 8h8v8H8z" fill="white" opacity=".22"/>
  </pattern>
  <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#091222" flood-opacity=".34"/></filter>
- <clipPath id="popup"><rect x="${frame}" y="${frame}" width="${width}" height="${height}" rx="10"/></clipPath>
  </defs>
- <rect width="100%" height="100%" fill="${surface}"/>
- <image href="${src}" x="${frame}" y="${frame}" width="${width}" height="${height}" clip-path="url(#popup)"/>
  ${
    floating
      ? `<g fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
- <path d="M437 230Q433 285 315 298" stroke-dasharray="5 9"/>
- <path d="M327 284 310 298l21 9"/></g>`
+ <path d="M425 218Q421 273 303 286" stroke-dasharray="5 9"/>
+ <path d="M315 272 298 286l21 9"/></g>`
      : ""
  }
  <g transform="translate(${x} ${y}) scale(${scale})">
@@ -132,10 +143,11 @@ export function skinDrag(capture: Capture, phase: "choose" | "drop") {
  <rect x="8" y="8" width="128" height="128" rx="4" fill="url(#squares)"/>
  <image href="${capture.texture}" x="8" y="8" width="128" height="128" style="image-rendering:pixelated"/>
  </g>
- <g transform="translate(${pointer})">
+ <g transform="${pointer}">
  <path d="M0 0 3 34 11 26 19 41 26 37 18 22 30 21Z" fill="#17202c" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
  <circle cx="30" cy="30" r="9.5" fill="#288146" stroke="white" stroke-width="2"/>
  <path d="M25 30h10M30 25v10" stroke="white" stroke-width="2.4"/>
  </g>`,
+    floating,
   );
 }

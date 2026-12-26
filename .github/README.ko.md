@@ -4,23 +4,32 @@
   <p><b>클릭 한 번으로 Minecraft 스킨의 얼굴을 <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> 캔버스에 그려 보세요</b></p>
   <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b> · <a href="README.ru.md">Русский</a></p>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/release.svg" alt="공개 릴리스 없음" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/downloads.svg" alt="GitHub 릴리스 다운로드 0회" /></a>
-    <a href="../LICENSE"><img src="../docs/assets/license.svg" alt="MIT" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-F67520" alt="공개 릴리스 없음" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-168AF5" alt="GitHub 릴리스 다운로드 0회" /></a>
+    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="라인 커버리지 91.76%" title="Vitest V8 · 라인 커버리지 91.76%" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="main 브랜치 CI 상태" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push" alt="main 브랜치 CodeQL 상태" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="MIT 라이선스" /></a>
   </p>
-  <a href="../docs/assets/ko/hero-light.webp">
+  <a href="../docs/assets/ko/hero-light.webp#gh-light-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ko/hero-narrow-light.webp#gh-light-mode-only" />
       <img src="../docs/assets/ko/hero-light.webp#gh-light-mode-only" width="100%" alt="밝은 테마와 어두운 테마의 팝업에서 서로 다른 스킨의 얼굴을 미리 보는 모습" />
     </picture>
   </a>
-  <a href="../docs/assets/ko/hero-dark.webp">
+  <a href="../docs/assets/ko/hero-dark.webp#gh-dark-mode-only">
     <picture>
       <source media="(max-width: 640px)" srcset="../docs/assets/ko/hero-narrow-dark.webp#gh-dark-mode-only" />
       <img src="../docs/assets/ko/hero-dark.webp#gh-dark-mode-only" width="100%" alt="밝은 테마와 어두운 테마의 팝업에서 서로 다른 스킨의 얼굴을 미리 보는 모습" />
     </picture>
   </a>
-  <p><a href="#설치">설치</a> · <a href="#사용-방법">사용 방법</a> · <a href="../docs/user-guide/README.md">사용자 가이드(영어)</a> · <a href="#소스에서-빌드">소스에서 빌드</a></p>
+  <p>
+    <a href="#install-chrome"><img src="../docs/assets/ko/install-chrome.svg" alt="Chrome · 수동 설치 가이드" width="248" /></a>
+    <a href="#install-edge"><img src="../docs/assets/ko/install-edge.svg" alt="Microsoft Edge · 수동 설치 가이드" width="248" /></a>
+    <a href="#install-firefox"><img src="../docs/assets/ko/install-firefox.svg" alt="Firefox · 임시 설치 가이드" width="248" /></a>
+  </p>
+  <p>아직 확장 스토어에 등록되지 않았습니다. 브라우저를 선택해 설치 방법을 확인하세요.</p>
+  <p><a href="#사용-방법">사용 방법</a> · <a href="../docs/user-guide/README.md">사용자 가이드(영어)</a> · <a href="#소스에서-빌드">소스에서 빌드</a></p>
 </div>
 
 ## 주요 기능
@@ -33,13 +42,29 @@
 
 ## 설치
 
-| 브라우저    | 스토어 설치                        | 수동 설치                                          |
-| ----------- | ---------------------------------- | -------------------------------------------------- |
-| Chrome 148+ | Chrome 웹 스토어 (출시 예정)       | [소스에서 빌드](#소스에서-빌드) 또는 ZIP 압축 해제 |
-| Edge        | Microsoft Edge Add-ons (출시 예정) | 패키지 제공 예정                                   |
-| Firefox     | Firefox Add-ons (출시 예정)        | 패키지 제공 예정                                   |
+브라우저에 맞는 ZIP 파일을 풀거나 [소스에서 빌드](#소스에서-빌드)하세요. `manifest.json`이 있는 폴더는 그대로 두세요.
 
-**Chrome 수동 설치**　`chrome://extensions`에서 **개발자 모드**를 켜고 **압축해제된 확장 프로그램을 로드합니다**를 클릭하세요. `manifest.json`이 바로 보이는 폴더를 선택하세요.
+<table>
+  <thead>
+    <tr><th align="left" width="27%">브라우저</th><th align="left">불러오는 방법</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
+      <td><code>chrome://extensions</code> → 개발자 모드 → <b>압축해제된 확장 프로그램을 로드합니다</b> → 폴더 선택</td>
+    </tr>
+    <tr>
+      <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
+      <td><code>edge://extensions</code> → 개발자 모드 → <b>압축 풀린 파일 로드</b> → 폴더 선택</td>
+    </tr>
+    <tr>
+      <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
+      <td><code>about:debugging#/runtime/this-firefox</code> → <b>임시 부가 기능 로드</b> → <code>manifest.json</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Firefox를 다시 시작하면 부가 기능을 다시 로드해야 합니다.
 
 ## 사용 방법
 
@@ -54,9 +79,9 @@
       <td valign="top">선택한 스킨의 8×8 아바타가 팝업에 표시됩니다.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><a href="../docs/assets/open-dark.webp"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><br /><a href="../docs/assets/ko/link-light.webp"><img src="../docs/assets/ko/link-light.webp#gh-light-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a><a href="../docs/assets/ko/link-dark.webp"><img src="../docs/assets/ko/link-dark.webp#gh-dark-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ko/drop-light.webp" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-light.webp#gh-light-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a><a href="../docs/assets/ko/drop-dark.webp" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-dark.webp#gh-dark-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/ko/preview-light.webp"><img src="../docs/assets/ko/preview-light.webp#gh-light-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a><a href="../docs/assets/ko/preview-dark.webp"><img src="../docs/assets/ko/preview-dark.webp#gh-dark-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex 편집기를 재현한 화면과 빈 캔버스" width="100%" /></a><br /><a href="../docs/assets/ko/link-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/link-light.webp#gh-light-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a><a href="../docs/assets/ko/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/link-dark.webp#gh-dark-mode-only" alt="다른 페이지에서 표시되는 편집기 링크" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/drop-light.webp#gh-light-mode-only" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-light.webp#gh-light-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a><a href="../docs/assets/ko/drop-dark.webp#gh-dark-mode-only" title="클릭하여 놓을 위치 보기"><img src="../docs/assets/ko/choose-dark.webp#gh-dark-mode-only" alt="스킨 전개도를 팝업으로 끌어오는 모습입니다. 클릭하면 놓을 위치가 보입니다." width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/preview-light.webp#gh-light-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a><a href="../docs/assets/ko/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/preview-dark.webp#gh-dark-mode-only" alt="팝업에 표시된 8×8 아바타 미리 보기" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -68,11 +93,11 @@
   <tbody>
     <tr>
       <td valign="top"><b>캔버스에 그리기</b>를 클릭하면 미리 본 아바타가 캔버스에 그려집니다.</td>
-      <td valign="top">필요한 부분을 수정한 뒤 웹페이지에서 <b>Save</b>를 직접 클릭하세요.</td>
+      <td valign="top">공간이 충분하면 저장 안내가 잠시 표시됩니다. 필요한 부분을 수정한 뒤 웹페이지에서 <b>Save</b>를 직접 클릭하세요.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/ko/draw-light.webp"><img src="../docs/assets/ko/draw-light.webp#gh-light-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a><a href="../docs/assets/ko/draw-dark.webp"><img src="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/save-light.webp"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="모의 편집기의 아바타와 오른쪽 아래 Save 버튼" width="100%" /></a><a href="../docs/assets/save-dark.webp"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="모의 편집기의 아바타와 오른쪽 아래 Save 버튼" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/draw-light.webp#gh-light-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a><a href="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/save-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/save-light.webp#gh-light-mode-only" alt="그린 아바타와 Save 버튼 위에 표시된 저장 안내" width="100%" /></a><a href="../docs/assets/ko/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/save-dark.webp#gh-dark-mode-only" alt="그린 아바타와 Save 버튼 위에 표시된 저장 안내" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>
@@ -86,10 +111,10 @@
 ## 소스에서 빌드
 
 <p>
-  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="Chrome 확장 프로그램 · MV3" /></a>
-  <a href="../mise.toml"><img src="../docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
-  <a href="../package.json"><img src="../docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
-  <a href="../package.json"><img src="../docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
+  <a href="../docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-FF832B" alt="WebExtension · MV3" /></a>
+  <a href="../mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-5FA04E?logo=nodedotjs&amp;logoColor=87E475" alt="Node.js 26.15.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-168AF5?logo=pnpm&amp;logoColor=73CDFF" alt="pnpm 12.30.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-04BE82?logo=wxt&amp;logoColor=54F3B6" alt="WXT 0.21.5" /></a>
 </p>
 
 저장소를 복제하고 [설정 가이드(영어)](CONTRIBUTING.md#prepare-a-checkout)에 따라 mise를 준비한 뒤 저장소 루트에서 실행하세요.
@@ -99,10 +124,21 @@ mise run setup
 mise run build
 ```
 
-[설치 방법](#설치)에 따라 `.output/chrome-mv3/`를 로드하세요. ZIP 파일은 `.output/`에 있습니다.
+검증된 ZIP 파일 세 개와 각 폴더는 `.output/`에 있습니다. 브라우저에 맞는 [설치 방법](#설치)을 따르세요.
+
+<details>
+<summary>브라우저별 빌드 및 검증</summary>
+
+```sh
+mise run build:chrome   # .output/chrome-mv3/
+mise run build:edge     # .output/edge-mv3/
+mise run build:firefox  # .output/firefox-mv3/
+```
+
+`mise run verify:package`로 기존 패키지 세 개를 다시 빌드하지 않고 확인할 수 있습니다.
+
+</details>
 
 ## 라이선스
 
-[MIT 라이선스](../LICENSE)에 따라 배포합니다.
-
-> 이 프로젝트는 Minecraft 및 Skindex와 관련이 없습니다.
+[MIT](../LICENSE)

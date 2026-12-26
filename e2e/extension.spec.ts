@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { APP_VERSION, TARGET_URL } from "../src/shared/constants.ts";
 import { launch, snapshot } from "./fixtures/extension.ts";
 import { png } from "./fixtures/png.ts";
+import { guideSkin, skins, verifyPreview } from "./fixtures/sample.ts";
 
 const skin = { name: "local-skin.png", mimeType: "image/png", buffer: png() };
 
@@ -47,6 +48,18 @@ for (const [language, theme] of [
         [36, 45, 55, 255],
         [255, 238, 201, 255],
       ]);
+      // Retain the transparent synthetic face as an independent regression case.
+      const sample = guideSkin(theme);
+      await h.popup.locator("#skin-file").setInputFiles({
+        ...skin,
+        name: skins[theme],
+        buffer: sample,
+      });
+      await expect(h.popup.locator("#app")).toHaveAttribute(
+        "data-state",
+        "ready",
+      );
+      await verifyPreview(h.popup, sample);
       await expect(h.popup.locator("#draw")).toBeEnabled();
       await h.popup.locator("#app").screenshot({
         path: test.info().outputPath(`guide-${language}-${theme}.png`),
