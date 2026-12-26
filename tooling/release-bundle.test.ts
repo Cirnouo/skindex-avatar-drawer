@@ -8,13 +8,34 @@ const sha256 = createHash("sha256").update(bytes).digest("hex");
 const files = BROWSER_TARGETS.map((browser) => ({ browser, bytes, sha256 }));
 it("lists exact immutable ZIP bytes by final name, with LF and a final newline", () => {
   const assets = packageAssets(files);
-  const names = BROWSER_TARGETS.map(
+  const names = ["chromium", "firefox"].map(
     (browser) => `skindex-avatar-drawer-v${APP_VERSION}-${browser}.zip`,
   );
   expect(assets.map((a) => a.name)).toEqual([...names, "SHA256SUMS.txt"]);
   expect(assets[0]?.bytes).toBe(bytes);
-  expect(assets[3]?.bytes.toString()).toBe(
+  expect(assets[2]?.bytes.toString()).toBe(
     names.map((name) => `${sha256}  ${name}\n`).join(""),
+  );
+});
+it("blocks two individually valid but different Chromium packages", () => {
+  const changed = Buffer.from("changed bytes");
+  const altered = {
+    bytes: changed,
+    sha256: createHash("sha256").update(changed).digest("hex"),
+  };
+  expect(() =>
+    packageAssets(
+      files.map((p) => (p.browser === "edge" ? { ...p, ...altered } : p)),
+    ),
+  ).toThrow(/Chrome and Edge/);
+  const shuffled = files
+    .map((p) => (p.browser === "firefox" ? { ...p, ...altered } : p))
+    .reverse();
+  const [chromium, firefox, sums] = packageAssets(shuffled);
+  expect(chromium?.bytes).toBe(bytes);
+  expect(firefox?.bytes).toBe(changed);
+  expect(sums?.bytes.toString()).toBe(
+    `${sha256}  ${chromium?.name}\n${altered.sha256}  ${firefox?.name}\n`,
   );
 });
 it("rejects missing, repeated, corrupt or empty packages", () => {
