@@ -4,6 +4,7 @@ import { LOCALES } from "../../src/shared/constants.ts";
 import { badge, detail, hero, skinDrag } from "./artwork.ts";
 import { outputRoot, pair, publish, themes } from "./assets.ts";
 import { capture } from "./capture.ts";
+import { browsers, installBadge } from "./install.ts";
 
 async function encode(page: Page, name: string, art: ReturnType<typeof hero>) {
   const vector = Buffer.from(art.source);
@@ -69,6 +70,11 @@ try {
   };
   for (const locale of LOCALES) {
     console.log(`Capturing ${locale}`);
+    for (const browser of browsers)
+      await add(
+        `${locale}/install-${browser}.svg`,
+        installBadge(browser, locale),
+      );
     const shots = pair(
       locale,
       await capture(locale, "light"),
@@ -110,7 +116,7 @@ try {
   const release = latest ?? "Unreleased";
   await add(
     "chrome.svg",
-    badge("Chrome Extension", `MV${version}`, 112, 38, "#a6491d"),
+    badge("WebExtension", `MV${version}`, 102, 38, "#a6491d"),
   );
   await add(
     "release.svg",

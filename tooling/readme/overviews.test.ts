@@ -2,12 +2,30 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LOCALES } from "../../src/shared/constants.ts";
+import { browsers, installBadge } from "./install.ts";
 
 describe.each(LOCALES)("README in %s", (locale) => {
   const file = locale === "en" ? "README.md" : `.github/README.${locale}.md`;
   const html = readFileSync(file, "utf8");
   const exists = (url: string) =>
     existsSync(resolve(dirname(file), url.split("#")[0] ?? ""));
+
+  it("offers three independent installation links directly below the poster", () => {
+    const [header = ""] = html.split("</div>");
+    const links = header.slice(header.lastIndexOf("</picture>"));
+    for (const browser of browsers) {
+      expect(links).toContain(`<a href="#install-${browser}"><img src="`);
+      expect(links).toContain(`/${locale}/install-${browser}.svg`);
+      expect(html).toContain(`<a name="install-${browser}"></a>`);
+      expect(
+        readFileSync(`docs/assets/${locale}/install-${browser}.svg`, "utf8"),
+      ).toBe(installBadge(browser, locale).source);
+      expect(html).toContain(`mise run build:${browser}`);
+      expect(html).toContain(`.output/${browser}-mv3/`);
+    }
+    expect(html).toMatch(/^mise run build$/m);
+    expect(html).toContain("mise run verify:package");
+  });
 
   it("filters the entire clickable picture by the GitHub page theme", () => {
     const links = Array.from(

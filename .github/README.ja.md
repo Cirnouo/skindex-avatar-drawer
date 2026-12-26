@@ -20,7 +20,13 @@
       <img src="../docs/assets/ja/hero-dark.webp#gh-dark-mode-only" width="100%" alt="ライトテーマとダークテーマのポップアップで、それぞれ異なるスキンの顔をプレビューした例" />
     </picture>
   </a>
-  <p><a href="#インストール">インストール</a> · <a href="#使い方">使い方</a> · <a href="../docs/user-guide/README.md">ユーザーガイド（英語）</a> · <a href="#ソースからビルド">ソースからビルド</a></p>
+  <p>
+    <a href="#install-chrome"><img src="../docs/assets/ja/install-chrome.svg" alt="Chrome · 手動インストール" width="248" /></a>
+    <a href="#install-edge"><img src="../docs/assets/ja/install-edge.svg" alt="Microsoft Edge · 手動インストール" width="248" /></a>
+    <a href="#install-firefox"><img src="../docs/assets/ja/install-firefox.svg" alt="Firefox · 一時インストール" width="248" /></a>
+  </p>
+  <p>各ストアではまだ公開していません。ブラウザーを選ぶと導入手順を確認できます。</p>
+  <p><a href="#使い方">使い方</a> · <a href="../docs/user-guide/README.md">ユーザーガイド（英語）</a> · <a href="#ソースからビルド">ソースからビルド</a></p>
 </div>
 
 ## 主な機能
@@ -33,13 +39,25 @@
 
 ## インストール
 
-| ブラウザー  | ストアから                         | 手動で                                                  |
-| ----------- | ---------------------------------- | ------------------------------------------------------- |
-| Chrome 148+ | Chrome ウェブストア（公開予定）    | [ソースからビルド](#ソースからビルド) または ZIP を展開 |
-| Edge        | Microsoft Edge Add-ons（公開予定） | パッケージ配布予定                                      |
-| Firefox     | Firefox Add-ons（公開予定）        | パッケージ配布予定                                      |
+[ソースからビルド](#ソースからビルド)するか、対応する ZIP を展開します。読み込んだフォルダーはそのまま残してください。
 
-**Chrome での手動インストール**　`chrome://extensions` で **デベロッパー モード**をオンにし、**パッケージ化されていない拡張機能を読み込む**をクリックします。`manifest.json` が直下にあるフォルダーを選択します。
+<a name="install-chrome"></a>
+
+### Chrome 148+
+
+`chrome://extensions` で **デベロッパー モード**をオンにし、**パッケージ化されていない拡張機能を読み込む**をクリックします。`.output/chrome-mv3/` または `manifest.json` が直下にある展開済みフォルダーを選択します。
+
+<a name="install-edge"></a>
+
+### Microsoft Edge 148+
+
+`edge://extensions` で **開発者モード**をオンにし、**展開して読み込み**をクリックします。`.output/edge-mv3/` または `manifest.json` が直下にある展開済みフォルダーを選択します。
+
+<a name="install-firefox"></a>
+
+### Firefox 140+
+
+`about:debugging#/runtime/this-firefox` で **一時的なアドオンを読み込む**をクリックし、`.output/firefox-mv3/` または展開先の `manifest.json` を選択します。Firefox の再起動後は再度読み込んでください。
 
 ## 使い方
 
@@ -68,7 +86,7 @@
   <tbody>
     <tr>
       <td valign="top"><b>キャンバスに描く</b>をクリックすると、プレビューと同じ顔がキャンバスに描かれます。</td>
-      <td valign="top">必要に応じて手直しし、サイトの <b>Save</b> をクリックして保存します。</td>
+      <td valign="top">表示スペースがあれば、保存を促すメッセージが一時的に表示されます。必要に応じて手直しし、サイトの <b>Save</b> をクリックします。</td>
     </tr>
     <tr>
       <td align="center"><a href="../docs/assets/ja/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/draw-light.webp#gh-light-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a><a href="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a></td>
@@ -86,7 +104,7 @@
 ## ソースからビルド
 
 <p>
-  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="Chrome 拡張機能 · MV3" /></a>
+  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="WebExtension · MV3" /></a>
   <a href="../mise.toml"><img src="../docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
   <a href="../package.json"><img src="../docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
   <a href="../package.json"><img src="../docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
@@ -99,7 +117,9 @@ mise run setup
 mise run build
 ```
 
-[インストール手順](#インストール)に従って `.output/chrome-mv3/` を読み込みます。ZIP は `.output/` にあります。
+検証済みの ZIP 3 個と対応するフォルダーは `.output/` にあります。各ブラウザーの[インストール手順](#インストール)に従ってください。
+
+個別にビルドする場合は `mise run build:chrome`、`mise run build:edge`、`mise run build:firefox` のいずれかを実行します。`mise run verify:package` で再ビルドせずに 3 つのパッケージを検証できます。
 
 ## ライセンス
 

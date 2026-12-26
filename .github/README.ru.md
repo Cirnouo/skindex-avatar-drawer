@@ -20,7 +20,13 @@
       <img src="../docs/assets/ru/hero-dark.webp#gh-dark-mode-only" width="100%" alt="Два скина Minecraft в окне расширения со светлой и тёмной темой" />
     </picture>
   </a>
-  <p><a href="#установка">Установка</a> · <a href="#как-пользоваться">Как пользоваться</a> · <a href="../docs/user-guide/README.md">Руководство (англ.)</a> · <a href="#сборка-из-исходного-кода">Сборка из исходного кода</a></p>
+  <p>
+    <a href="#install-chrome"><img src="../docs/assets/ru/install-chrome.svg" alt="Chrome · Установка вручную" width="248" /></a>
+    <a href="#install-edge"><img src="../docs/assets/ru/install-edge.svg" alt="Microsoft Edge · Установка вручную" width="248" /></a>
+    <a href="#install-firefox"><img src="../docs/assets/ru/install-firefox.svg" alt="Firefox · Временная установка" width="248" /></a>
+  </p>
+  <p>В магазинах расширений пока недоступно. Выберите браузер, чтобы открыть инструкцию.</p>
+  <p><a href="#как-пользоваться">Как пользоваться</a> · <a href="../docs/user-guide/README.md">Руководство (англ.)</a> · <a href="#сборка-из-исходного-кода">Сборка из исходного кода</a></p>
 </div>
 
 ## Возможности
@@ -33,13 +39,25 @@
 
 ## Установка
 
-| Браузер     | Магазин                           | Вручную                                     |
-| ----------- | --------------------------------- | ------------------------------------------- |
-| Chrome 148+ | Chrome Web Store (в планах)       | [Сборка](#сборка-из-исходного-кода) или ZIP |
-| Edge        | Microsoft Edge Add-ons (в планах) | Пакет в планах                              |
-| Firefox     | Firefox Add-ons (в планах)        | Пакет в планах                              |
+[Соберите расширение](#сборка-из-исходного-кода) или распакуйте ZIP для своего браузера. Сохраните папку после установки.
 
-**Установка вручную в Chrome**  Распакуйте ZIP, если вы используете архив. Откройте `chrome://extensions`, включите **Режим разработчика** и нажмите **Загрузить распакованное расширение**. Выберите папку, в которой лежит `manifest.json`.
+<a name="install-chrome"></a>
+
+### Chrome 148+
+
+Откройте `chrome://extensions`, включите **Режим разработчика** и нажмите **Загрузить распакованное расширение**. Выберите `.output/chrome-mv3/` или папку с файлом `manifest.json`.
+
+<a name="install-edge"></a>
+
+### Microsoft Edge 148+
+
+Откройте `edge://extensions`, включите **Режим разработчика** и нажмите **Загрузить распакованное**. Выберите `.output/edge-mv3/` или папку с файлом `manifest.json`.
+
+<a name="install-firefox"></a>
+
+### Firefox 140+
+
+Откройте `about:debugging#/runtime/this-firefox`, нажмите **Загрузить временное дополнение** и выберите файл `manifest.json` в `.output/firefox-mv3/` или в распакованной папке. После перезапуска Firefox загрузите расширение заново.
 
 ## Как пользоваться
 
@@ -68,7 +86,7 @@
   <tbody>
     <tr>
       <td valign="top">Нажмите <b>На холст</b>. На холсте появится тот же аватар, что и в окне расширения.</td>
-      <td valign="top">При желании внесите правки, затем нажмите <b>Save</b> на сайте.</td>
+      <td valign="top">Если на странице достаточно места, ненадолго появится подсказка. Внесите правки, если нужно, и нажмите <b>Save</b> на сайте.</td>
     </tr>
     <tr>
       <td align="center"><a href="../docs/assets/ru/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/draw-light.webp#gh-light-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a><a href="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a></td>
@@ -88,7 +106,7 @@
 ## Сборка из исходного кода
 
 <p>
-  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="Расширение Chrome · MV3" /></a>
+  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="WebExtension · MV3" /></a>
   <a href="../mise.toml"><img src="../docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
   <a href="../package.json"><img src="../docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
   <a href="../package.json"><img src="../docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
@@ -101,7 +119,9 @@ mise run setup
 mise run build
 ```
 
-[Загрузите расширение](#установка) из `.output/chrome-mv3/`. ZIP находится в `.output/`.
+Три проверенных ZIP-файла и соответствующие папки находятся в `.output/`. Следуйте [инструкции по установке](#установка) для своего браузера.
+
+Для одного браузера выполните `mise run build:chrome`, `mise run build:edge` или `mise run build:firefox`. Команда `mise run verify:package` проверяет все три пакета без повторной сборки.
 
 ## Лицензия
 

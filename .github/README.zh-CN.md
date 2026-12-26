@@ -20,7 +20,13 @@
       <img src="../docs/assets/zh-CN/hero-dark.webp#gh-dark-mode-only" width="100%" alt="浅色和深色弹窗分别预览两款 Minecraft 皮肤的头像" />
     </picture>
   </a>
-  <p><a href="#安装">安装扩展</a> · <a href="#使用说明">使用说明</a> · <a href="../docs/user-guide/README.zh-CN.md">用户指南</a> · <a href="#从源码构建">从源码构建</a></p>
+  <p>
+    <a href="#install-chrome"><img src="../docs/assets/zh-CN/install-chrome.svg" alt="Chrome · 手动安装指南" width="248" /></a>
+    <a href="#install-edge"><img src="../docs/assets/zh-CN/install-edge.svg" alt="Microsoft Edge · 手动安装指南" width="248" /></a>
+    <a href="#install-firefox"><img src="../docs/assets/zh-CN/install-firefox.svg" alt="Firefox · 临时安装指南" width="248" /></a>
+  </p>
+  <p>暂未上架扩展商店，点击上方对应浏览器查看安装步骤。</p>
+  <p><a href="#使用说明">使用说明</a> · <a href="../docs/user-guide/README.zh-CN.md">用户指南</a> · <a href="#从源码构建">从源码构建</a></p>
 </div>
 
 ## 功能概览
@@ -33,13 +39,25 @@
 
 ## 安装
 
-| 浏览器      | 商店安装                         | 手动安装                             |
-| ----------- | -------------------------------- | ------------------------------------ |
-| Chrome 148+ | Chrome 网上应用店（计划中）      | [从源码构建](#从源码构建) 或解压 ZIP |
-| Edge        | Microsoft Edge Add-ons（计划中） | 安装包计划中                         |
-| Firefox     | Firefox Add-ons（计划中）        | 安装包计划中                         |
+先[从源码构建](#从源码构建)，或解压与你的浏览器对应的 ZIP 文件。安装后请保留扩展目录。
 
-**Chrome 手动安装**　打开 `chrome://extensions`，开启 **开发者模式**，点击 **加载已解压的扩展程序**，选择直接包含 `manifest.json` 的文件夹
+<a name="install-chrome"></a>
+
+### Chrome 148+
+
+打开 `chrome://extensions`，开启**开发者模式**，点击**加载已解压的扩展程序**，选择 `.output/chrome-mv3/` 或解压后直接包含 `manifest.json` 的文件夹。
+
+<a name="install-edge"></a>
+
+### Microsoft Edge 148+
+
+打开 `edge://extensions`，开启**开发人员模式**，点击**加载解压缩的扩展**，选择 `.output/edge-mv3/` 或解压后直接包含 `manifest.json` 的文件夹。
+
+<a name="install-firefox"></a>
+
+### Firefox 140+
+
+打开 `about:debugging#/runtime/this-firefox`，点击**临时载入附加组件**，选择 `.output/firefox-mv3/` 或解压目录中的 `manifest.json`。重启 Firefox 后需要重新载入。
 
 ## 使用说明
 
@@ -68,7 +86,7 @@
   <tbody>
     <tr>
       <td valign="top">点击 <b>绘制到画布</b>，网页画布上就会出现预览中的头像</td>
-      <td valign="top">可以继续编辑，完成后手动点击网页上的 <b>Save</b></td>
+      <td valign="top">空间足够时，网页会短暂提示你保存。可以继续编辑，完成后手动点击网页上的 <b>Save</b></td>
     </tr>
     <tr>
       <td align="center"><a href="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a><a href="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a></td>
@@ -86,7 +104,7 @@
 ## 从源码构建
 
 <p>
-  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="Chrome 扩展 · MV3" /></a>
+  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="WebExtension · MV3" /></a>
   <a href="../mise.toml"><img src="../docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
   <a href="../package.json"><img src="../docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
   <a href="../package.json"><img src="../docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
@@ -99,7 +117,9 @@ mise run setup
 mise run build
 ```
 
-按[安装步骤](#安装)加载 `.output/chrome-mv3/`，打包好的 ZIP 位于 `.output/`
+三套经过校验的 ZIP 和对应的扩展目录都在 `.output/` 下，按浏览器对应的[安装步骤](#安装)加载即可。
+
+只构建一款浏览器时，运行 `mise run build:chrome`、`mise run build:edge` 或 `mise run build:firefox`。用 `mise run verify:package` 可以直接复核已有的三套包。
 
 ## 许可证
 

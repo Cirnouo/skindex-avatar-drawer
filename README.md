@@ -20,7 +20,13 @@
       <img src="docs/assets/en/hero-dark.webp#gh-dark-mode-only" width="100%" alt="Two Minecraft faces in the light and dark themes of Skindex Avatar Drawer" />
     </picture>
   </a>
-  <p><a href="#installation">Install</a> · <a href="#how-to-use">How to use</a> · <a href="docs/user-guide/README.md">User guide</a> · <a href="#build-from-source">Build</a></p>
+  <p>
+    <a href="#install-chrome"><img src="docs/assets/en/install-chrome.svg" alt="Chrome · Manual install" width="248" /></a>
+    <a href="#install-edge"><img src="docs/assets/en/install-edge.svg" alt="Microsoft Edge · Manual install" width="248" /></a>
+    <a href="#install-firefox"><img src="docs/assets/en/install-firefox.svg" alt="Firefox · Temporary install" width="248" /></a>
+  </p>
+  <p>Not yet in browser stores. Choose a browser for installation instructions.</p>
+  <p><a href="#how-to-use">How to use</a> · <a href="docs/user-guide/README.md">User guide</a> · <a href="#build-from-source">Build</a></p>
 </div>
 
 ## Features
@@ -33,13 +39,25 @@
 
 ## Installation
 
-| Browser     | Store                            | Manual install                                             |
-| ----------- | -------------------------------- | ---------------------------------------------------------- |
-| Chrome 148+ | Chrome Web Store (planned)       | [Build from source](#build-from-source) or extract the ZIP |
-| Edge        | Microsoft Edge Add-ons (planned) | Package planned                                            |
-| Firefox     | Firefox Add-ons (planned)        | Package planned                                            |
+[Build from source](#build-from-source) or extract the ZIP for your browser. Keep the unpacked folder in place.
 
-**Manual installation in Chrome**  Open `chrome://extensions`, enable **Developer mode** and click **Load unpacked**. Select the folder that directly contains `manifest.json`.
+<a name="install-chrome"></a>
+
+### Chrome 148+
+
+Open `chrome://extensions`, turn on **Developer mode**, then click **Load unpacked**. Select `.output/chrome-mv3/` or the extracted folder containing `manifest.json`.
+
+<a name="install-edge"></a>
+
+### Microsoft Edge 148+
+
+Open `edge://extensions`, turn on **Developer mode** and click **Load unpacked**. Select `.output/edge-mv3/` or the extracted folder containing `manifest.json`.
+
+<a name="install-firefox"></a>
+
+### Firefox 140+
+
+Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select `manifest.json` inside `.output/firefox-mv3/` or the extracted folder. Load it again after restarting Firefox.
 
 ## How to use
 
@@ -68,7 +86,7 @@
   <tbody>
     <tr>
       <td valign="top">Click <b>Draw on canvas</b>. The avatar in the preview appears on the editor canvas.</td>
-      <td valign="top">Make any final edits, then click <b>Save</b> on the website.</td>
+      <td valign="top">If there’s room, a reminder briefly appears on the page. Make any final edits, then click <b>Save</b> on the website.</td>
     </tr>
     <tr>
       <td align="center"><a href="docs/assets/en/draw-light.webp#gh-light-mode-only"><img src="docs/assets/en/draw-light.webp#gh-light-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a><a href="docs/assets/en/draw-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/draw-dark.webp#gh-dark-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a></td>
@@ -86,7 +104,7 @@
 ## Build from source
 
 <p>
-  <a href="docs/specs/build-and-release.md"><img src="docs/assets/chrome.svg" alt="Chrome Extension · MV3" /></a>
+  <a href="docs/specs/build-and-release.md"><img src="docs/assets/chrome.svg" alt="WebExtension · MV3" /></a>
   <a href="mise.toml"><img src="docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
   <a href="package.json"><img src="docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
   <a href="package.json"><img src="docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
@@ -99,7 +117,9 @@ mise run setup
 mise run build
 ```
 
-[Load the extension](#installation) from `.output/chrome-mv3/`. The ZIP is in `.output/`.
+The three verified ZIP files and their matching folders are in `.output/`. Follow the [installation steps](#installation) for your browser.
+
+To build one browser, run `mise run build:chrome`, `mise run build:edge` or `mise run build:firefox`. Run `mise run verify:package` to recheck all three packages without rebuilding.
 
 ## License
 

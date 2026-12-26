@@ -20,7 +20,13 @@
       <img src="../docs/assets/ko/hero-dark.webp#gh-dark-mode-only" width="100%" alt="밝은 테마와 어두운 테마의 팝업에서 서로 다른 스킨의 얼굴을 미리 보는 모습" />
     </picture>
   </a>
-  <p><a href="#설치">설치</a> · <a href="#사용-방법">사용 방법</a> · <a href="../docs/user-guide/README.md">사용자 가이드(영어)</a> · <a href="#소스에서-빌드">소스에서 빌드</a></p>
+  <p>
+    <a href="#install-chrome"><img src="../docs/assets/ko/install-chrome.svg" alt="Chrome · 수동 설치 가이드" width="248" /></a>
+    <a href="#install-edge"><img src="../docs/assets/ko/install-edge.svg" alt="Microsoft Edge · 수동 설치 가이드" width="248" /></a>
+    <a href="#install-firefox"><img src="../docs/assets/ko/install-firefox.svg" alt="Firefox · 임시 설치 가이드" width="248" /></a>
+  </p>
+  <p>아직 확장 스토어에 등록되지 않았습니다. 브라우저를 선택해 설치 방법을 확인하세요.</p>
+  <p><a href="#사용-방법">사용 방법</a> · <a href="../docs/user-guide/README.md">사용자 가이드(영어)</a> · <a href="#소스에서-빌드">소스에서 빌드</a></p>
 </div>
 
 ## 주요 기능
@@ -33,13 +39,25 @@
 
 ## 설치
 
-| 브라우저    | 스토어 설치                        | 수동 설치                                          |
-| ----------- | ---------------------------------- | -------------------------------------------------- |
-| Chrome 148+ | Chrome 웹 스토어 (출시 예정)       | [소스에서 빌드](#소스에서-빌드) 또는 ZIP 압축 해제 |
-| Edge        | Microsoft Edge Add-ons (출시 예정) | 패키지 제공 예정                                   |
-| Firefox     | Firefox Add-ons (출시 예정)        | 패키지 제공 예정                                   |
+[소스에서 빌드](#소스에서-빌드)하거나 브라우저에 맞는 ZIP 파일을 풀어 주세요. 설치한 폴더는 그대로 두세요.
 
-**Chrome 수동 설치**　`chrome://extensions`에서 **개발자 모드**를 켜고 **압축해제된 확장 프로그램을 로드합니다**를 클릭하세요. `manifest.json`이 바로 보이는 폴더를 선택하세요.
+<a name="install-chrome"></a>
+
+### Chrome 148+
+
+`chrome://extensions`에서 **개발자 모드**를 켜고 **압축해제된 확장 프로그램을 로드합니다**를 클릭하세요. `.output/chrome-mv3/` 또는 압축을 푼 폴더 중 `manifest.json`이 바로 보이는 폴더를 선택하세요.
+
+<a name="install-edge"></a>
+
+### Microsoft Edge 148+
+
+`edge://extensions`에서 **개발자 모드**를 켜고 **압축 풀린 파일 로드**를 클릭하세요. `.output/edge-mv3/` 또는 압축을 푼 폴더 중 `manifest.json`이 바로 보이는 폴더를 선택하세요.
+
+<a name="install-firefox"></a>
+
+### Firefox 140+
+
+`about:debugging#/runtime/this-firefox`에서 **임시 부가 기능 로드**를 클릭하고 `.output/firefox-mv3/` 또는 압축을 푼 폴더의 `manifest.json`을 선택하세요. Firefox를 다시 시작하면 다시 로드해야 합니다.
 
 ## 사용 방법
 
@@ -68,7 +86,7 @@
   <tbody>
     <tr>
       <td valign="top"><b>캔버스에 그리기</b>를 클릭하면 미리 본 아바타가 캔버스에 그려집니다.</td>
-      <td valign="top">필요한 부분을 수정한 뒤 웹페이지에서 <b>Save</b>를 직접 클릭하세요.</td>
+      <td valign="top">공간이 충분하면 저장 안내가 잠시 표시됩니다. 필요한 부분을 수정한 뒤 웹페이지에서 <b>Save</b>를 직접 클릭하세요.</td>
     </tr>
     <tr>
       <td align="center"><a href="../docs/assets/ko/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/draw-light.webp#gh-light-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a><a href="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a></td>
@@ -86,7 +104,7 @@
 ## 소스에서 빌드
 
 <p>
-  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="Chrome 확장 프로그램 · MV3" /></a>
+  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="WebExtension · MV3" /></a>
   <a href="../mise.toml"><img src="../docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
   <a href="../package.json"><img src="../docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
   <a href="../package.json"><img src="../docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
@@ -99,7 +117,9 @@ mise run setup
 mise run build
 ```
 
-[설치 방법](#설치)에 따라 `.output/chrome-mv3/`를 로드하세요. ZIP 파일은 `.output/`에 있습니다.
+검증된 ZIP 파일 세 개와 각 폴더는 `.output/`에 있습니다. 브라우저에 맞는 [설치 방법](#설치)을 따르세요.
+
+브라우저 하나만 빌드하려면 `mise run build:chrome`, `mise run build:edge`, `mise run build:firefox` 중 하나를 실행하세요. `mise run verify:package`로 다시 빌드하지 않고 기존 패키지 세 개를 확인할 수 있습니다.
 
 ## 라이선스
 

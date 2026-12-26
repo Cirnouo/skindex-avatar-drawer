@@ -25,9 +25,15 @@ The samples illustrate two different skins. Changing the theme in the extension 
 - [The editor illustration](editor.ts) applies [presentation styles](editor.css) only to the isolated browser fixture. It uses the project's existing Skindex logo and sample controls. The blank editor and the final Save view are shared across languages.
 - The Draw illustration shows the successful popup and its localized manual Save reminder. The renderer requests reduced motion to keep confetti out of the screenshot. It compares all 200×200 canvas pixels with the corresponding 8×8 preview blocks and checks that the popup leaves the reminder visible. It removes the popup, waits for the reminder to disappear and hovers over the fixture’s Save control without clicking. No live page, account or browser toolbar appears in the images.
 
+## Installation links
+
+The five overviews link to manual setup instructions for Chrome and Edge, and temporary loading for Firefox. The [localized button generator](install.ts) uses the browser application icons from the Windows distributions of Chrome, Microsoft Edge and Mozilla Firefox. These marks identify their respective browsers. They are separate from store badges and are never packaged with the extension.
+
+Use a matching GitHub theme fragment on each outer link, picture source and image. The two theme-specific links for the Choose step each open the matching drop image.
+
 ## Badge data
 
-The renderer reads the manifest version from the isolated build and the Node.js, pnpm and WXT versions from [package.json](../../package.json). It generates three local badges for releases, downloads and the license, plus four for Chrome, Node.js, pnpm and WXT in the build section.
+The renderer reads the manifest version from the isolated build and the Node.js, pnpm and WXT versions from [package.json](../../package.json). It generates three local badges for releases, downloads and the license, plus four for the extension manifest, Node.js, pnpm and WXT in the build section.
 
 Refresh [releases.json](releases.json) when publishing a release or updating the download count. Set `asOf` to the UTC date, `latest` to the tag marked Latest on [GitHub Releases](https://github.com/Cirnouo/skindex-avatar-drawer/releases) or `null` before the first release, and `downloads` to the sum of public release asset downloads. The source version and browser installation count are separate figures. To check the total with GitHub CLI, run this read-only query separately from the offline renderer.
 

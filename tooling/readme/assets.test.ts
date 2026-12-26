@@ -15,7 +15,7 @@ import { assetNames, outputRoot, pair, publish } from "./assets.ts";
 
 describe("README media", () => {
   it("plans both themes and actions for every locale plus shared artwork", () => {
-    expect(new Set(assetNames).size).toBe(81);
+    expect(new Set(assetNames).size).toBe(96);
     expect(assetNames).not.toContain("layers.png");
     for (const badge of [
       "chrome",

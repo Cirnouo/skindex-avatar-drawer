@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="150" height="20" viewBox="0 0 150 20"><title>Chrome Extension MV3</title>
-  <rect width="112" height="20" fill="#505050"/><rect x="112" width="38" height="20" fill="#a6491d"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="20" viewBox="0 0 140 20"><title>WebExtension MV3</title>
+  <rect width="102" height="20" fill="#505050"/><rect x="102" width="38" height="20" fill="#a6491d"/>
   <g font-family="Verdana,Arial,sans-serif" font-size="11" fill="white" text-anchor="middle">
-    <text x="56" y="14">Chrome Extension</text><text x="131" y="14">MV3</text>
+    <text x="51" y="14">WebExtension</text><text x="121" y="14">MV3</text>
   </g></svg>

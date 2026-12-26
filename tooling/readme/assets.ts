@@ -11,6 +11,8 @@ import { dirname, join } from "node:path";
 import { LOCALES } from "../../src/shared/constants.ts";
 import type { ResolvedLocale } from "../../src/shared/types.ts";
 
+import { browsers } from "./install.ts";
+
 export const themes = ["light", "dark"] as const;
 export type Theme = (typeof themes)[number];
 export const assetNames = [
@@ -23,6 +25,9 @@ export const assetNames = [
   ),
   ...themes.map((theme) => `save-${theme}.webp`),
   ...themes.map((theme) => `open-${theme}.webp`),
+  ...LOCALES.flatMap((locale) =>
+    browsers.map((browser) => `${locale}/install-${browser}.svg`),
+  ),
   "chrome.svg",
   "release.svg",
   "downloads.svg",
