@@ -30,6 +30,10 @@ run = "pnpm exec wxt -b firefox"
 description = "Render README images offline, optionally with --stage"
 run = [{ task = "build:e2e" }, "node tooling/readme/render.ts"]
 
+[tasks."tools:readme:downloads"]
+description = "Stage five README downloads and a patch from GitHub release metadata"
+run = "node tooling/readme/downloads-cli.ts"
+
 [tasks."tools:store"]
 description = "Capture fresh offline screenshots and render five store galleries"
 run = [{ task = "tools:readme", args = ["--stage"] }, "node tooling/readme/store.ts"]
