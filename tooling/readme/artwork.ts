@@ -78,12 +78,15 @@ export function framedPopup(
   shot: Capture["ready"],
   theme: Theme,
   overlay = "",
+  floating = false,
 ) {
-  const inset = 10;
+  const inset = floating ? 12 : 10;
+  // Only the transparent canvas grows. Allow 66 px for the file and 2 px for its shadow.
+  const extra = floating ? 68 : 0;
   const box = `width="${shot.width}" height="${shot.height}" rx="12"`;
   const dark = theme === "dark";
   return svg(
-    (shot.width + inset * 2) * 2,
+    (shot.width + inset * 2 + extra) * 2,
     (shot.height + inset * 2) * 2,
     `<defs>
  <filter id="popup-shadow" x="-10%" y="-10%" width="120%" height="120%">
@@ -93,8 +96,9 @@ export function framedPopup(
  </defs>
  <g transform="scale(2) translate(${inset} ${inset})">
  <rect ${box} y="2" fill="#101828" opacity="${dark ? ".52" : ".24"}" filter="url(#popup-shadow)"/>
- <g clip-path="url(#popup)">${popupImage(shot)}${overlay}</g>
+ <g clip-path="url(#popup)">${popupImage(shot)}${floating ? "" : overlay}</g>
  <rect ${box} fill="none" stroke="${dark ? "#7b8490" : "#9099a5"}" stroke-width="1.5"/>
+ ${floating ? overlay : ""}
  </g>`,
   );
 }
@@ -107,13 +111,13 @@ export function skinDrag(
   const floating = phase === "choose";
   const { width, height } = capture[phase];
   const dark = capture.theme === "dark";
-  // Keep the file in the gap beside the animal cards, then below the drop label.
-  // At 2× resolution each skin texel spans exactly two or three output pixels.
-  const scale = floating ? 0.5 : 0.75;
-  const x = floating ? width - 84 : width / 2 - 72 * scale;
-  const y = floating ? 76 : height - 146;
+  // Before drop the 144 px card straddles the right edge. Inside the popup
+  // it shrinks to 108 px to clear the localized drop prompt.
+  const scale = floating ? 1 : 0.75;
+  const x = floating ? width - 78 : width / 2 - 72 * scale;
+  const y = floating ? 54 : height - 146;
   const pointer = floating
-    ? `translate(${x + 34} ${y + 48}) scale(0.8)`
+    ? `translate(${x + 82} ${y + 116})`
     : `translate(${x + 86} ${y + 65})`;
   const line = dark ? "#ffa15f" : "#a64b11";
   return framedPopup(
@@ -129,9 +133,9 @@ export function skinDrag(
  </defs>
  ${
    floating
-     ? `<g fill="none" stroke="${line}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
- <path d="M369 166C389 230 373 290 295 301" stroke-dasharray="4 8"/>
- <path d="M304 289 290 302l18 7"/></g>`
+     ? `<g fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M425 218Q421 273 303 286" stroke-dasharray="5 9"/>
+ <path d="M315 272 298 286l21 9"/></g>`
      : ""
  }
  <g transform="translate(${x} ${y}) scale(${scale})">
@@ -144,5 +148,6 @@ export function skinDrag(
  <circle cx="30" cy="30" r="9.5" fill="#288146" stroke="white" stroke-width="2"/>
  <path d="M25 30h10M30 25v10" stroke="white" stroke-width="2.4"/>
  </g>`,
+    floating,
   );
 }

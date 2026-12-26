@@ -16,14 +16,14 @@ import { assetNames, outputRoot, pair, publish } from "./assets.ts";
 
 describe("README media", () => {
   it.each(["light", "dark"] as const)(
-    "frames the original %s popup with equal transparent margins",
+    "lets the full-size skin cross the %s popup edge before drop",
     (theme) => {
       const shot = { src: "popup", width: 396, height: 424 };
       const capture = { theme, choose: shot, drop: shot, texture: "skin" };
       for (const phase of ["choose", "drop"] as const) {
         const art = skinDrag(capture, phase);
-        const inset = 10;
-        expect(art.width).toBe((shot.width + inset * 2) * 2);
+        const inset = phase === "choose" ? 12 : 10;
+        expect(art.width).toBe(phase === "choose" ? 976 : 832);
         expect(art.height).toBe((shot.height + inset * 2) * 2);
         expect(art.source).toContain(`translate(${inset} ${inset})`);
         expect(art.source).toContain('stroke-width="1.5"');
@@ -32,6 +32,14 @@ describe("README media", () => {
           '<image href="popup" width="396" height="424"/>',
         );
         expect(art.source).toContain('<image href="skin"');
+        if (phase === "choose") {
+          expect(art.source).toContain("translate(318 54) scale(1)");
+          expect(art.source).toContain("translate(400 170)");
+          expect(art.source.indexOf('<image href="skin"')).toBeGreaterThan(
+            art.source.indexOf('stroke-width="1.5"'),
+          );
+          expect(art.source).not.toContain('width="100%" height="100%"');
+        }
       }
     },
   );
