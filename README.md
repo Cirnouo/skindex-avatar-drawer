@@ -41,25 +41,29 @@
 
 ## Installation
 
-[Build from source](#build-from-source) or extract the ZIP for your browser. Keep the unpacked folder in place.
+Extract the ZIP for your browser or [build from source](#build-from-source). Keep the folder containing `manifest.json`.
 
-<a name="install-chrome"></a>
+<table>
+  <thead>
+    <tr><th align="left" width="22%">Browser</th><th align="left">Load the extension</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
+      <td><code>chrome://extensions</code> → Developer mode → <b>Load unpacked</b> → Select the folder</td>
+    </tr>
+    <tr>
+      <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
+      <td><code>edge://extensions</code> → Developer mode → <b>Load unpacked</b> → Select the folder</td>
+    </tr>
+    <tr>
+      <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
+      <td><code>about:debugging#/runtime/this-firefox</code> → <b>Load Temporary Add-on</b> → <code>manifest.json</code></td>
+    </tr>
+  </tbody>
+</table>
 
-### Chrome 148+
-
-Open `chrome://extensions`, turn on **Developer mode**, then click **Load unpacked**. Select `.output/chrome-mv3/` or the extracted folder containing `manifest.json`.
-
-<a name="install-edge"></a>
-
-### Microsoft Edge 148+
-
-Open `edge://extensions`, turn on **Developer mode** and click **Load unpacked**. Select `.output/edge-mv3/` or the extracted folder containing `manifest.json`.
-
-<a name="install-firefox"></a>
-
-### Firefox 140+
-
-Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select `manifest.json` inside `.output/firefox-mv3/` or the extracted folder. Load it again after restarting Firefox.
+Reload the add-on after restarting Firefox.
 
 ## How to use
 
@@ -121,7 +125,18 @@ mise run build
 
 The three verified ZIP files and their matching folders are in `.output/`. Follow the [installation steps](#installation) for your browser.
 
-To build one browser, run `mise run build:chrome`, `mise run build:edge` or `mise run build:firefox`. Run `mise run verify:package` to recheck all three packages without rebuilding.
+<details>
+<summary>Single-browser builds and verification</summary>
+
+```sh
+mise run build:chrome   # .output/chrome-mv3/
+mise run build:edge     # .output/edge-mv3/
+mise run build:firefox  # .output/firefox-mv3/
+```
+
+Run `mise run verify:package` to recheck all three packages without rebuilding.
+
+</details>
 
 ## License
 

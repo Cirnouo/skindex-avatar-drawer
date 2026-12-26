@@ -41,25 +41,29 @@
 
 ## 安装
 
-先[从源码构建](#从源码构建)，或解压与你的浏览器对应的 ZIP 文件。安装后请保留扩展目录。
+解压对应的 ZIP，或[从源码构建](#从源码构建)。请保留含 `manifest.json` 的文件夹。
 
-<a name="install-chrome"></a>
+<table>
+  <thead>
+    <tr><th align="left" width="22%">浏览器</th><th align="left">加载步骤</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
+      <td><code>chrome://extensions</code> → 开发者模式 → <b>加载已解压的扩展程序</b> → 选择文件夹</td>
+    </tr>
+    <tr>
+      <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
+      <td><code>edge://extensions</code> → 开发人员模式 → <b>加载解压缩的扩展</b> → 选择文件夹</td>
+    </tr>
+    <tr>
+      <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
+      <td><code>about:debugging#/runtime/this-firefox</code> → <b>临时载入附加组件</b> → <code>manifest.json</code></td>
+    </tr>
+  </tbody>
+</table>
 
-### Chrome 148+
-
-打开 `chrome://extensions`，开启**开发者模式**，点击**加载已解压的扩展程序**，选择 `.output/chrome-mv3/` 或解压后直接包含 `manifest.json` 的文件夹。
-
-<a name="install-edge"></a>
-
-### Microsoft Edge 148+
-
-打开 `edge://extensions`，开启**开发人员模式**，点击**加载解压缩的扩展**，选择 `.output/edge-mv3/` 或解压后直接包含 `manifest.json` 的文件夹。
-
-<a name="install-firefox"></a>
-
-### Firefox 140+
-
-打开 `about:debugging#/runtime/this-firefox`，点击**临时载入附加组件**，选择 `.output/firefox-mv3/` 或解压目录中的 `manifest.json`。重启 Firefox 后需要重新载入。
+重启 Firefox 后需重新载入。
 
 ## 使用说明
 
@@ -121,7 +125,18 @@ mise run build
 
 三套经过校验的 ZIP 和对应的扩展目录都在 `.output/` 下，按浏览器对应的[安装步骤](#安装)加载即可。
 
-只构建一款浏览器时，运行 `mise run build:chrome`、`mise run build:edge` 或 `mise run build:firefox`。用 `mise run verify:package` 可以直接复核已有的三套包。
+<details>
+<summary>单独构建与校验</summary>
+
+```sh
+mise run build:chrome   # .output/chrome-mv3/
+mise run build:edge     # .output/edge-mv3/
+mise run build:firefox  # .output/firefox-mv3/
+```
+
+用 `mise run verify:package` 复核已有的三套包。
+
+</details>
 
 ## 许可证
 

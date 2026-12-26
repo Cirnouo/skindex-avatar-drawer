@@ -41,25 +41,29 @@
 
 ## 설치
 
-[소스에서 빌드](#소스에서-빌드)하거나 브라우저에 맞는 ZIP 파일을 풀어 주세요. 설치한 폴더는 그대로 두세요.
+브라우저에 맞는 ZIP 파일을 풀거나 [소스에서 빌드](#소스에서-빌드)하세요. `manifest.json`이 있는 폴더는 그대로 두세요.
 
-<a name="install-chrome"></a>
+<table>
+  <thead>
+    <tr><th align="left" width="22%">브라우저</th><th align="left">불러오는 방법</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
+      <td><code>chrome://extensions</code> → 개발자 모드 → <b>압축해제된 확장 프로그램을 로드합니다</b> → 폴더 선택</td>
+    </tr>
+    <tr>
+      <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
+      <td><code>edge://extensions</code> → 개발자 모드 → <b>압축 풀린 파일 로드</b> → 폴더 선택</td>
+    </tr>
+    <tr>
+      <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
+      <td><code>about:debugging#/runtime/this-firefox</code> → <b>임시 부가 기능 로드</b> → <code>manifest.json</code></td>
+    </tr>
+  </tbody>
+</table>
 
-### Chrome 148+
-
-`chrome://extensions`에서 **개발자 모드**를 켜고 **압축해제된 확장 프로그램을 로드합니다**를 클릭하세요. `.output/chrome-mv3/` 또는 압축을 푼 폴더 중 `manifest.json`이 바로 보이는 폴더를 선택하세요.
-
-<a name="install-edge"></a>
-
-### Microsoft Edge 148+
-
-`edge://extensions`에서 **개발자 모드**를 켜고 **압축 풀린 파일 로드**를 클릭하세요. `.output/edge-mv3/` 또는 압축을 푼 폴더 중 `manifest.json`이 바로 보이는 폴더를 선택하세요.
-
-<a name="install-firefox"></a>
-
-### Firefox 140+
-
-`about:debugging#/runtime/this-firefox`에서 **임시 부가 기능 로드**를 클릭하고 `.output/firefox-mv3/` 또는 압축을 푼 폴더의 `manifest.json`을 선택하세요. Firefox를 다시 시작하면 다시 로드해야 합니다.
+Firefox를 다시 시작하면 부가 기능을 다시 로드해야 합니다.
 
 ## 사용 방법
 
@@ -121,7 +125,18 @@ mise run build
 
 검증된 ZIP 파일 세 개와 각 폴더는 `.output/`에 있습니다. 브라우저에 맞는 [설치 방법](#설치)을 따르세요.
 
-브라우저 하나만 빌드하려면 `mise run build:chrome`, `mise run build:edge`, `mise run build:firefox` 중 하나를 실행하세요. `mise run verify:package`로 다시 빌드하지 않고 기존 패키지 세 개를 확인할 수 있습니다.
+<details>
+<summary>브라우저별 빌드 및 검증</summary>
+
+```sh
+mise run build:chrome   # .output/chrome-mv3/
+mise run build:edge     # .output/edge-mv3/
+mise run build:firefox  # .output/firefox-mv3/
+```
+
+`mise run verify:package`로 기존 패키지 세 개를 다시 빌드하지 않고 확인할 수 있습니다.
+
+</details>
 
 ## 라이선스
 

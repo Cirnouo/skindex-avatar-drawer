@@ -53,6 +53,17 @@ describe.each(LOCALES)("README in %s", (locale) => {
       expect(html).toContain(`mise run build:${browser}`);
       expect(html).toContain(`.output/${browser}-mv3/`);
     }
+    const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? "";
+    expect(
+      table.match(/<a name="install-(chrome|edge|firefox)">/g),
+    ).toHaveLength(3);
+    for (const address of [
+      "chrome://extensions",
+      "edge://extensions",
+      "about:debugging",
+    ])
+      expect(table).toContain(address);
+    expect(table).toContain("manifest.json");
     expect(html).toMatch(/^mise run build$/m);
     expect(html).toContain("mise run verify:package");
   });

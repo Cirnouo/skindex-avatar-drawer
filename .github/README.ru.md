@@ -41,25 +41,29 @@
 
 ## Установка
 
-[Соберите расширение](#сборка-из-исходного-кода) или распакуйте ZIP для своего браузера. Сохраните папку после установки.
+Распакуйте ZIP для своего браузера или [соберите расширение](#сборка-из-исходного-кода). Сохраните папку с файлом `manifest.json`.
 
-<a name="install-chrome"></a>
+<table>
+  <thead>
+    <tr><th align="left" width="22%">Браузер</th><th align="left">Как загрузить</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
+      <td><code>chrome://extensions</code> → Режим разработчика → <b>Загрузить распакованное</b> → Выберите папку</td>
+    </tr>
+    <tr>
+      <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
+      <td><code>edge://extensions</code> → Режим разработчика → <b>Загрузить распакованное</b> → Выберите папку</td>
+    </tr>
+    <tr>
+      <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
+      <td><code>about:debugging#/runtime/this-firefox</code> → <b>Загрузить временное дополнение</b> → <code>manifest.json</code></td>
+    </tr>
+  </tbody>
+</table>
 
-### Chrome 148+
-
-Откройте `chrome://extensions`, включите **Режим разработчика** и нажмите **Загрузить распакованное расширение**. Выберите `.output/chrome-mv3/` или папку с файлом `manifest.json`.
-
-<a name="install-edge"></a>
-
-### Microsoft Edge 148+
-
-Откройте `edge://extensions`, включите **Режим разработчика** и нажмите **Загрузить распакованное**. Выберите `.output/edge-mv3/` или папку с файлом `manifest.json`.
-
-<a name="install-firefox"></a>
-
-### Firefox 140+
-
-Откройте `about:debugging#/runtime/this-firefox`, нажмите **Загрузить временное дополнение** и выберите файл `manifest.json` в `.output/firefox-mv3/` или в распакованной папке. После перезапуска Firefox загрузите расширение заново.
+После перезапуска Firefox загрузите расширение заново.
 
 ## Как пользоваться
 
@@ -123,7 +127,18 @@ mise run build
 
 Три проверенных ZIP-файла и соответствующие папки находятся в `.output/`. Следуйте [инструкции по установке](#установка) для своего браузера.
 
-Для одного браузера выполните `mise run build:chrome`, `mise run build:edge` или `mise run build:firefox`. Команда `mise run verify:package` проверяет все три пакета без повторной сборки.
+<details>
+<summary>Сборка для одного браузера и проверка</summary>
+
+```sh
+mise run build:chrome   # .output/chrome-mv3/
+mise run build:edge     # .output/edge-mv3/
+mise run build:firefox  # .output/firefox-mv3/
+```
+
+Команда `mise run verify:package` проверяет все три пакета без повторной сборки.
+
+</details>
 
 ## Лицензия
 

@@ -41,25 +41,29 @@
 
 ## インストール
 
-[ソースからビルド](#ソースからビルド)するか、対応する ZIP を展開します。読み込んだフォルダーはそのまま残してください。
+対応する ZIP を展開するか、[ソースからビルド](#ソースからビルド)します。`manifest.json` が入ったフォルダーは残してください。
 
-<a name="install-chrome"></a>
+<table>
+  <thead>
+    <tr><th align="left" width="22%">ブラウザー</th><th align="left">読み込み手順</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
+      <td><code>chrome://extensions</code> → デベロッパー モード → <b>パッケージ化されていない拡張機能を読み込む</b> → フォルダーを選択</td>
+    </tr>
+    <tr>
+      <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
+      <td><code>edge://extensions</code> → 開発者モード → <b>展開して読み込み</b> → フォルダーを選択</td>
+    </tr>
+    <tr>
+      <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
+      <td><code>about:debugging#/runtime/this-firefox</code> → <b>一時的なアドオンを読み込む</b> → <code>manifest.json</code></td>
+    </tr>
+  </tbody>
+</table>
 
-### Chrome 148+
-
-`chrome://extensions` で **デベロッパー モード**をオンにし、**パッケージ化されていない拡張機能を読み込む**をクリックします。`.output/chrome-mv3/` または `manifest.json` が直下にある展開済みフォルダーを選択します。
-
-<a name="install-edge"></a>
-
-### Microsoft Edge 148+
-
-`edge://extensions` で **開発者モード**をオンにし、**展開して読み込み**をクリックします。`.output/edge-mv3/` または `manifest.json` が直下にある展開済みフォルダーを選択します。
-
-<a name="install-firefox"></a>
-
-### Firefox 140+
-
-`about:debugging#/runtime/this-firefox` で **一時的なアドオンを読み込む**をクリックし、`.output/firefox-mv3/` または展開先の `manifest.json` を選択します。Firefox の再起動後は再度読み込んでください。
+Firefox を再起動したら、再度読み込んでください。
 
 ## 使い方
 
@@ -121,7 +125,18 @@ mise run build
 
 検証済みの ZIP 3 個と対応するフォルダーは `.output/` にあります。各ブラウザーの[インストール手順](#インストール)に従ってください。
 
-個別にビルドする場合は `mise run build:chrome`、`mise run build:edge`、`mise run build:firefox` のいずれかを実行します。`mise run verify:package` で再ビルドせずに 3 つのパッケージを検証できます。
+<details>
+<summary>ブラウザー別のビルドと検証</summary>
+
+```sh
+mise run build:chrome   # .output/chrome-mv3/
+mise run build:edge     # .output/edge-mv3/
+mise run build:firefox  # .output/firefox-mv3/
+```
+
+`mise run verify:package` で 3 つのパッケージを再ビルドせずに検証できます。
+
+</details>
 
 ## ライセンス
 
