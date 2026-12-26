@@ -75,14 +75,34 @@ jobs:
       - run: mise run browser:install --with-deps
       - run: mise run build:e2e
       - run: xvfb-run --auto-servernum mise run test:e2e
-      - id: production
-        run: mise run package:build
+      - id: chrome
+        run: mise run build:chrome
+      - id: edge
+        run: mise run build:edge
+      - id: firefox
+        run: mise run build:firefox
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: chrome-extension-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.production.outputs.sha256 }}
+          name: chrome-extension-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.chrome.outputs.sha256 }}
           path: |
             .output/chrome-mv3/
-            ${{ steps.production.outputs.zip }}
+            ${{ steps.chrome.outputs.zip }}
+          include-hidden-files: true
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: edge-extension-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.edge.outputs.sha256 }}
+          path: |
+            .output/edge-mv3/
+            ${{ steps.edge.outputs.zip }}
+          include-hidden-files: true
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: firefox-extension-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.firefox.outputs.sha256 }}
+          path: |
+            .output/firefox-mv3/
+            ${{ steps.firefox.outputs.zip }}
           include-hidden-files: true
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

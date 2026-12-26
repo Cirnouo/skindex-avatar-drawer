@@ -10,7 +10,7 @@ Follow [checkout preparation](../../.github/CONTRIBUTING.md#prepare-a-checkout) 
 
 - `commit-msg` runs `mise run hook:message "$1"` unless Git confirms an in-progress merge. Resolve `MERGE_HEAD` with `git rev-parse --git-path MERGE_HEAD` so linked worktrees and paths containing spaces work. The exemption requires a nonempty file identifying a commit. Commitlint has no text-based merge exemption and its default ignores remain disabled.
 - `pre-commit` runs `mise run hook:staged` to apply safe Biome fixes to staged files.
-- `pre-push` runs `mise run verify:push` for the repository audit, non-writing Biome checks, TypeScript, Vitest, production build and manifest assertions. It excludes Playwright.
+- `pre-push` runs `mise run verify:push` for the repository audit, non-writing Biome checks, TypeScript, Vitest, production builds and manifest assertions for Chrome, Edge and Firefox. It excludes Playwright.
 
 lint-staged passes staged paths to Biome, temporarily hides unstaged portions of partially staged files, and restores them afterward; it maintains a backup stash by default. Review the staged diff after fixes. If a restoration conflict occurs, inspect its instructions and backup stash before resolving; never discard the user's unstaged work. Do not disable its stash or hiding behavior. Leave hooks enabled. Local hooks depend on the contributor’s environment. A successful hook alone cannot establish remote acceptance.
 

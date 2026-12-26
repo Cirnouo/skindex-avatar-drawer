@@ -99,8 +99,39 @@ const productionManifest = {
   },
 };
 describe("production manifest policy", () => {
+  it("keeps the Firefox storage identity and data declaration stable", () => {
+    const { minimum_chrome_version, ...base } = productionManifest;
+    const gecko = {
+      id: "skindex-avatar-drawer@cirnouo",
+      strict_min_version: "140.0",
+      data_collection_permissions: { required: ["none"] },
+    };
+    const manifest = { ...base, browser_specific_settings: { gecko } };
+    expect(auditManifest(manifest, "firefox")).toEqual([]);
+    expect(
+      auditManifest({ ...manifest, minimum_chrome_version }, "firefox"),
+    ).not.toEqual([]);
+    expect(auditManifest(manifest, "edge")).not.toEqual([]);
+    for (const change of [
+      { id: "another@example.org" },
+      { strict_min_version: "128.0" },
+      { data_collection_permissions: undefined },
+      { data_collection_permissions: { required: ["searchTerms"] } },
+      { update_url: "https://example.test/" },
+    ]) {
+      expect(
+        auditManifest(
+          {
+            ...manifest,
+            browser_specific_settings: { gecko: { ...gecko, ...change } },
+          },
+          "firefox",
+        ),
+      ).not.toEqual([]);
+    }
+  });
   it("accepts the minimal localized MV3 popup manifest", () =>
-    expect(auditManifest(productionManifest)).toEqual([]));
+    expect(auditManifest(productionManifest, "chrome")).toEqual([]));
   it.each([
     { permissions: ["activeTab", "scripting", "storage", "tabs"] },
     { permissions: ["activeTab", "storage"] },
@@ -122,7 +153,7 @@ describe("production manifest policy", () => {
     { icons: {} },
   ])("rejects production policy drift %j", (change) =>
     expect(
-      auditManifest({ ...productionManifest, ...change }).length,
+      auditManifest({ ...productionManifest, ...change }, "chrome").length,
     ).toBeGreaterThan(0),
   );
 });

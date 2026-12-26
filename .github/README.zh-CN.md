@@ -96,7 +96,7 @@
 
 ```sh
 mise run setup
-mise run package:build
+mise run build
 ```
 
 按[安装步骤](#安装)加载 `.output/chrome-mv3/`，打包好的 ZIP 位于 `.output/`

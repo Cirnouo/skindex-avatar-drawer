@@ -14,12 +14,17 @@ run = [
 ]
 
 [tasks."browser:install"]
-description = "Install Playwright Chromium before browser checks"
-run = "pnpm exec playwright install chromium"
+description = "Install Playwright Chromium and Firefox before browser checks"
+run = "pnpm exec playwright install chromium firefox"
 
-[tasks.dev]
-description = "Start the local WXT development server"
-run = "pnpm exec wxt"
+[tasks."dev:chrome"]
+run = "pnpm exec wxt -b chrome"
+
+[tasks."dev:edge"]
+run = "pnpm exec wxt -b edge"
+
+[tasks."dev:firefox"]
+run = "pnpm exec wxt -b firefox"
 
 [tasks."tools:readme"]
 description = "Render README images offline, optionally with --stage"
@@ -33,7 +38,21 @@ run = "node tooling/feedback-cli.ts check"
 run = "node tooling/audit-cli.ts"
 
 [tasks."check:manifest"]
-run = "node tooling/audit-cli.ts --manifest"
+description = "Audit the three production manifests"
+run = [
+  { task = "check:manifest:chrome" },
+  { task = "check:manifest:edge" },
+  { task = "check:manifest:firefox" },
+]
+
+[tasks."check:manifest:chrome"]
+run = "node tooling/audit-cli.ts --manifest chrome"
+
+[tasks."check:manifest:edge"]
+run = "node tooling/audit-cli.ts --manifest edge"
+
+[tasks."check:manifest:firefox"]
+run = "node tooling/audit-cli.ts --manifest firefox"
 
 [tasks."check:commits"]
 run = "node tooling/validate-git.ts"
@@ -84,23 +103,42 @@ run = [
 ]
 
 [tasks.build]
-description = "Build Chrome and audit the production manifest"
-run = ["pnpm exec wxt build", { task = "check:manifest" }]
+description = "Build and verify Chrome, Edge and Firefox directories and ZIPs"
+run = [
+  { task = "build:chrome" },
+  { task = "build:edge" },
+  { task = "build:firefox" },
+]
+
+[tasks."build:chrome"]
+run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build chrome"]
+
+[tasks."build:edge"]
+run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build edge"]
+
+[tasks."build:firefox"]
+run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build firefox"]
 
 [tasks."build:e2e"]
 description = "Build the isolated Chromium test extension"
 run = "pnpm exec wxt build --config wxt.e2e.config.ts"
 
-[tasks.zip]
-run = ["pnpm exec wxt zip", { task = "check:manifest" }]
-
-[tasks."package:build"]
-description = "Build and verify a fresh production directory and ZIP"
-run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build"]
-
 [tasks."verify:package"]
-description = "Inspect an existing production directory and ZIP"
-run = "node tooling/package-cli.ts"
+description = "Verify all three existing packages without rebuilding"
+run = [
+  { task = "verify:package:chrome" },
+  { task = "verify:package:edge" },
+  { task = "verify:package:firefox" },
+]
+
+[tasks."verify:package:chrome"]
+run = "node tooling/package-cli.ts chrome"
+
+[tasks."verify:package:edge"]
+run = "node tooling/package-cli.ts edge"
+
+[tasks."verify:package:firefox"]
+run = "node tooling/package-cli.ts firefox"
 
 [tasks."release:check"]
 description = "Check an existing release candidate offline"

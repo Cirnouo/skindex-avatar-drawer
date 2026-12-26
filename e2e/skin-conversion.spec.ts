@@ -1,36 +1,18 @@
 import { expect, type Page, test } from "@playwright/test";
-import { build } from "vite";
 import { MAX_FILE_BYTES, PNG_SIGNATURE } from "../src/shared/constants.ts";
 import type { convertSkinFile } from "../src/skin-conversion/decode.ts";
+import { browserBundle, offlinePage } from "./fixtures/offline.ts";
 import { layoutPng, PNG_LAYOUT_CASES, png } from "./fixtures/png.ts";
 
 let adapterScript: string;
-test.beforeAll(async () => {
-  const bundle = await build({
-    configFile: false,
-    logLevel: "silent",
-    build: {
-      write: false,
-      minify: false,
-      lib: {
-        entry: "src/skin-conversion/decode.ts",
-        formats: ["iife"],
-        name: "skinConversion",
-      },
-    },
-  });
-  const output = Array.isArray(bundle) ? bundle[0] : bundle;
-  if (!output || !("output" in output))
-    throw new Error("Expected browser bundle");
-  const script = output.output.find((entry) => entry.type === "chunk");
-  if (script?.type !== "chunk")
-    throw new Error("Missing browser adapter bundle");
-  adapterScript = script.code;
+test.beforeAll(async ({ browserName }) => {
+  adapterScript = await browserBundle(
+    browserName,
+    "src/skin-conversion/decode.ts",
+    "skinConversion",
+  );
 });
-test.beforeEach(async ({ page }) => {
-  await page.addScriptTag({ content: adapterScript });
-});
-
+test.beforeEach(async ({ page }) => offlinePage(page, adapterScript));
 async function convert(page: Page, bytes: Buffer, mime = "image/png") {
   return page.evaluate(
     async ({ base64, mime }) => {
@@ -67,6 +49,18 @@ test("preserves non-premultiplied RGB at very low alpha", async ({ page }) => {
     ok: true,
     value: Array.from({ length: 8 }, () => Array(8).fill("#01FF8001")),
   });
+});
+test("keeps asymmetric head coordinates and transparent corners", async ({
+  page,
+}) => {
+  const result = await convert(page, png({ portrait: true }));
+  expect(result.ok).toBe(true);
+  if (result.ok) {
+    expect(result.value[0]?.[0]).toBe("#00000000");
+    expect(result.value[0]?.[1]).toBe("#242D37FF");
+    expect(result.value[7]?.[1]).toBe("#00000000");
+    expect(result.value[3]?.[0]).toBe("#F2893EFF");
+  }
 });
 test("decodes a zlib stream split across contiguous IDAT chunks", async ({
   page,

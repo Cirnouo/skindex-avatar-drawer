@@ -1,5 +1,11 @@
 # Browser verification
 
+## Evidence by browser
+
+- The `chromium` project runs the compiled extension fixture and ordinary browser cases. Its test-only host grant supplies page access for automation.
+- The `firefox` project runs [native decoding](skin-conversion.spec.ts), [preview](preview.spec.ts) and [editor raster cases](editor-raster.spec.ts) against local fixtures. It uses the same Firefox build flag as WXT. Run `mise run test:e2e --project=firefox` to isolate these cases.
+- Actual toolbar grants require separate production-package verification in Chrome, Edge and Firefox. Record the package digest, browser version and results independently. Opening the popup by extension URL cannot demonstrate a toolbar grant.
+
 Testing maintainers own `fixtures/` (local editor contracts and generated PNG data), `skin-conversion.spec.ts` (native browser decoding), and `extension.spec.ts` (compiled popup/editor integration). `playwright.config.ts` at root controls reports and Chromium workers.
 
 Follow the [Chromium setup guide](../.github/CONTRIBUTING.md#when-to-install-chromium) before the first browser run and after Playwright upgrades. Run `mise run build:e2e`, then `mise run test:e2e`. The test-only WXT configuration writes `.output/e2e/chrome-mv3`, leaving `.output/chrome-mv3` untouched. It derives from production configuration and adds only a fixed public manifest key and `https://www.minecraftskins.com/*` host permission. Chrome host permissions grant an origin, not a path; production target checking still enforces the exact Avatar Maker path. No background worker, content script, test hooks, or alternative product adapters are introduced.
@@ -10,9 +16,20 @@ Coverage includes English/light and Chinese/dark picker → preview → explicit
 
 The low-alpha preview regression uses the existing in-memory PNG fixture and checks every one of the 8×8 RGBA pixels equals `[1, 255, 128, 1]`, verifies actual float16/sRGB context attributes, and proves that selection leaves the target's pixels/history/counters unchanged with no Save, POST, or navigation. No low-precision rendering fallback is accepted.
 
-After browser verification, run `mise run package:build` to build and verify a fresh production directory and its canonical ZIP. CI runs the same [package verification](../tooling/README.md) before upload. Neither `.output/e2e` nor its test-only key/host grant is a deliverable. Real logged-in Chrome verification is separate and must never invoke webpage Save or upload.
+After browser verification, run `mise run build` to build and verify each production directory and its canonical ZIP. CI runs the same [package verification](../tooling/README.md) per target before upload. Neither `.output/e2e` nor its test-only key/host grant is a deliverable. Production toolbar verification is separate and must never invoke webpage Save or upload.
 
-`skin-conversion.spec.ts` verifies the real browser File/decode/canvas boundary with PNG fixtures generated in memory. It bundles the adapter without writing build output and executes it in an empty Chromium page. It covers exact dimensions, byte limits, MIME/signature/CRC/truncation failures, animation rejection, contiguous IDAT, and partial/low-alpha RGBA preservation. It does not exercise the extension popup or editor transaction.
+`skin-conversion.spec.ts` verifies the real browser File/decode boundary with PNG fixtures generated in memory. It bundles the adapter without writing build output and executes it on an empty local page in Chromium and Firefox. It covers exact dimensions, byte limits, MIME/signature/CRC/truncation failures, animation rejection, contiguous IDAT, and partial/low-alpha RGBA preservation. It does not exercise the extension popup or editor transaction.
+
+The [native editor raster cases](editor-raster.spec.ts) run the transaction directly in the Chromium and Firefox page realms against the synthetic editor. A dead proxy blocks external traffic and a route serves only the exact target URL. Firefox rejects HTTPS requests before interception in offline mode, so the context switches offline after the synthetic response. This checks real canvas round trips, history and rollback independently of extension permissions.
+
+## Production toolbar checks
+
+Use a disposable profile, [load the production package](../.github/CONTRIBUTING.md#load-a-production-package-locally), and isolate the browser from external traffic before opening any fixture. Fulfill only the exact target and a local non-target page. Use a synthetic skin and record the tested browser, revision and ZIP digest. Never invoke Save or upload.
+
+1. Activate the extension from the browser toolbar on the non-target page. Confirm that drawing is unavailable and settings persist on reopening. Only a direct editor-link activation may open a new foreground tab. The original tab must remain unchanged.
+2. Activate the toolbar again on the editor tab to obtain `activeTab`. Check file selection and drop, preview and low-alpha precision. Confirm no page writes before Draw.
+3. Draw a representable matrix and verify exactly one MAIN-world transaction, a single canvas write, a shared history entry, synchronized steps and an unchanged grid. Check undo and redraw. Reject private-interface drift without a write. On loss of low-alpha bytes verify restoration and the reported failure.
+4. Record missing or failed checks explicitly. Keep real toolbar results separate from page-only and test-grant results.
 
 ## Guide screenshots
 

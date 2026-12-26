@@ -98,7 +98,7 @@
 
 ```sh
 mise run setup
-mise run package:build
+mise run build
 ```
 
 [Загрузите расширение](#установка) из `.output/chrome-mv3/`. ZIP находится в `.output/`.

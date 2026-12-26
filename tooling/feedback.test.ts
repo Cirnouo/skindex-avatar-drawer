@@ -69,6 +69,7 @@ it("runs mise without npm metadata, stops on failure and records pending checks"
   );
   expect(steps[0]).toEqual({ args: ["check:repo"], status: "failed", exit: 1 });
   expect(steps.length).toBeGreaterThan(1);
+  expect(steps.at(-1)?.args).toEqual(["build"]);
   for (const step of steps.slice(1)) expect(step.status).toBe("not-run");
 }, 30_000);
 
@@ -114,7 +115,7 @@ describe("working copy selection", {
       "src/popup/",
       "src/preferences/",
     ]);
-    expect(selection.browser).toEqual(["extension.spec.ts"]);
+    expect(selection.browser).toEqual(["extension.spec.ts", "preview.spec.ts"]);
     expect(selection.reasons.join(" ")).toContain("src/preferences/old.ts");
   });
   it("rejects an empty initialization as a product baseline and detects missing refs", () => {
@@ -151,6 +152,11 @@ describe("working copy selection", {
       paths: ["src/skin-conversion/values.ts"],
     });
     expect(scope.units).toContain("src/skindex-editor/");
+    expect(scope.browser).toContain("editor-raster.spec.ts");
+    expect(
+      select({ base: "abc", paths: ["src/skindex-editor/transaction.ts"] })
+        .browser,
+    ).toContain("editor-raster.spec.ts");
   });
   it("does not silently pass a clean diff or a deleted suite", () => {
     expect(select({ base: "abc", paths: [] }).all).toBe(true);
@@ -159,7 +165,12 @@ describe("working copy selection", {
         base: "abc",
         paths: ["src/skin-conversion/decode.ts"],
       }).browser.sort(),
-    ).toEqual(["extension.spec.ts", "skin-conversion.spec.ts"]);
+    ).toEqual([
+      "editor-raster.spec.ts",
+      "extension.spec.ts",
+      "preview.spec.ts",
+      "skin-conversion.spec.ts",
+    ]);
   });
   it.each([
     ["--base"],
@@ -228,6 +239,8 @@ describe("worktree cleanup", () => {
       ".wxt/types.d.ts",
       ".output/e2e/test.js",
       ".output/chrome-mv3-dev/dev.js",
+      ".output/edge-mv3-dev/dev.js",
+      ".output/firefox-mv3-dev/dev.js",
       ".output/chrome-mv3/manifest.json",
       ".output/package.zip",
       "coverage/index.html",
@@ -236,7 +249,13 @@ describe("worktree cleanup", () => {
     ])
       put(file);
     clean(root);
-    for (const path of [".wxt", ".output/e2e", ".output/chrome-mv3-dev"])
+    for (const path of [
+      ".wxt",
+      ".output/e2e",
+      ".output/chrome-mv3-dev",
+      ".output/edge-mv3-dev",
+      ".output/firefox-mv3-dev",
+    ])
       expect(existsSync(join(root, path))).toBe(false);
     for (const path of [
       ".output/chrome-mv3/manifest.json",

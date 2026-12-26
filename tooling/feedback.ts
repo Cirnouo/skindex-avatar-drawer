@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join, relative } from "node:path";
+import { BROWSER_TARGETS } from "../src/shared/constants.ts";
 import { refuseLink } from "./package.ts";
 
 export function changes(root: string, ref = "origin/main") {
@@ -53,7 +54,7 @@ export function select(input: {
   if (!input.base || !input.paths.length)
     return all(input.reason ?? "No changed paths, checking everything");
   const units = new Set<string>(["src/popup/"]);
-  const browser = new Set(["extension.spec.ts"]);
+  const browser = new Set(["extension.spec.ts", "preview.spec.ts"]);
   const reasons: string[] = [];
   for (const path of input.paths) {
     const domain =
@@ -63,6 +64,8 @@ export function select(input: {
     if (!domain)
       return all(`${path}: shared or unmapped input, running both suites`);
     units.add(`src/${domain}/`);
+    if (domain === "skin-conversion" || domain === "skindex-editor")
+      browser.add("editor-raster.spec.ts");
     if (domain === "skin-conversion") {
       browser.add("skin-conversion.spec.ts");
       units.add("src/skindex-editor/");
@@ -136,7 +139,11 @@ export function assessUnits(
 }
 
 export function clean(root: string) {
-  const paths = [".wxt", ".output/e2e", ".output/chrome-mv3-dev"];
+  const paths = [
+    ".wxt",
+    ".output/e2e",
+    ...BROWSER_TARGETS.map((browser) => `.output/${browser}-mv3-dev`),
+  ];
   for (const path of paths) {
     let parent = root;
     for (const part of path.split("/")) {

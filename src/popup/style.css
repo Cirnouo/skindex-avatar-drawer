@@ -356,7 +356,7 @@ footer {
 #replace,
 #preview,
 #issue,
-canvas {
+#avatar-preview {
   width: 192px;
   height: 192px;
   display: block;
@@ -372,8 +372,9 @@ canvas {
     repeating-conic-gradient(var(--check) 0 25%, var(--tile) 0 50%) 0 0 / 24px
     24px;
 }
-canvas {
+#avatar-preview {
   image-rendering: pixelated;
+  pointer-events: none;
 }
 .reselect-cue {
   position: absolute;
