@@ -69,6 +69,7 @@ it("runs mise without npm metadata, stops on failure and records pending checks"
   );
   expect(steps[0]).toEqual({ args: ["check:repo"], status: "failed", exit: 1 });
   expect(steps.length).toBeGreaterThan(1);
+  expect(steps.at(-1)?.args).toEqual(["package:build:all"]);
   for (const step of steps.slice(1)) expect(step.status).toBe("not-run");
 }, 30_000);
 

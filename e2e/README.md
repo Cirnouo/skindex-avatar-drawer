@@ -3,7 +3,7 @@
 ## Evidence by browser
 
 - The `chromium` project runs the compiled extension fixture and ordinary browser cases. Its test-only host grant supplies page access for automation.
-- The `firefox` project runs [native decoding](skin-conversion.spec.ts) and [preview](preview.spec.ts) against a local page loaded without network access. It uses the same Firefox build flag as WXT. Run `mise run test:e2e --project=firefox` to isolate these cases.
+- The `firefox` project runs [native decoding](skin-conversion.spec.ts), [preview](preview.spec.ts) and [editor raster cases](editor-raster.spec.ts) against local fixtures. It uses the same Firefox build flag as WXT. Run `mise run test:e2e --project=firefox` to isolate these cases.
 - Actual toolbar grants require separate production-package verification in Chrome, Edge and Firefox. Record the package digest, browser version and results independently. Opening the popup by extension URL cannot demonstrate a toolbar grant.
 
 Testing maintainers own `fixtures/` (local editor contracts and generated PNG data), `skin-conversion.spec.ts` (native browser decoding), and `extension.spec.ts` (compiled popup/editor integration). `playwright.config.ts` at root controls reports and Chromium workers.
@@ -16,9 +16,9 @@ Coverage includes English/light and Chinese/dark picker → preview → explicit
 
 The low-alpha preview regression uses the existing in-memory PNG fixture and checks every one of the 8×8 RGBA pixels equals `[1, 255, 128, 1]`, verifies actual float16/sRGB context attributes, and proves that selection leaves the target's pixels/history/counters unchanged with no Save, POST, or navigation. No low-precision rendering fallback is accepted.
 
-After browser verification, run `mise run package:build` to build and verify a fresh production directory and its canonical ZIP. CI runs the same [package verification](../tooling/README.md) before upload. Neither `.output/e2e` nor its test-only key/host grant is a deliverable. Real logged-in Chrome verification is separate and must never invoke webpage Save or upload.
+After browser verification, run `mise run package:build:all` to build and verify each production directory and its canonical ZIP. CI runs the same [package verification](../tooling/README.md) per target before upload. Neither `.output/e2e` nor its test-only key/host grant is a deliverable. Production toolbar verification is separate and must never invoke webpage Save or upload.
 
-`skin-conversion.spec.ts` verifies the real browser File/decode/canvas boundary with PNG fixtures generated in memory. It bundles the adapter without writing build output and executes it in an empty Chromium page. It covers exact dimensions, byte limits, MIME/signature/CRC/truncation failures, animation rejection, contiguous IDAT, and partial/low-alpha RGBA preservation. It does not exercise the extension popup or editor transaction.
+`skin-conversion.spec.ts` verifies the real browser File/decode boundary with PNG fixtures generated in memory. It bundles the adapter without writing build output and executes it on an empty local page in Chromium and Firefox. It covers exact dimensions, byte limits, MIME/signature/CRC/truncation failures, animation rejection, contiguous IDAT, and partial/low-alpha RGBA preservation. It does not exercise the extension popup or editor transaction.
 
 The [native editor raster cases](editor-raster.spec.ts) run the transaction directly in the Chromium and Firefox page realms against the synthetic editor. A dead proxy blocks external traffic and a route serves only the exact target URL. Firefox rejects HTTPS requests before interception in offline mode, so the context switches offline after the synthetic response. This checks real canvas round trips, history and rollback independently of extension permissions.
 

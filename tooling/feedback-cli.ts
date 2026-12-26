@@ -100,7 +100,7 @@ if (!options.unit) {
     join(folder, "last-run.json"),
   );
 }
-if (mode === "full") plan("package:build");
+if (mode === "full") plan("package:build:all");
 const report = {
   head,
   dirty: Boolean(dirty),

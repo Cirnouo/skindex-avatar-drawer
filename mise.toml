@@ -81,6 +81,8 @@ run = [
   { task = "typecheck" },
   { task = "test" },
   { task = "build" },
+  { task = "build:edge" },
+  { task = "build:firefox" },
 ]
 
 [tasks.build]

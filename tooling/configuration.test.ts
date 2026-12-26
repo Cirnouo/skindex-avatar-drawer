@@ -177,6 +177,8 @@ describe("parsed build and quality configuration", () => {
       { task: "typecheck" },
       { task: "test" },
       { task: "build" },
+      { task: "build:edge" },
+      { task: "build:firefox" },
     ]);
     for (const command of ["package:build", "verify:package"]) {
       expect(commands(`${command}:all`)).toEqual(
@@ -317,6 +319,8 @@ describe("workflow enforcement", () => {
       "mise run typecheck",
       "mise run test:coverage --reporter=default --reporter=json --outputFile.json=unit-results.json",
       "mise run build",
+      "mise run build:edge",
+      "mise run build:firefox",
     ]);
     expect(commands("browser")).toEqual([
       install,
@@ -324,35 +328,48 @@ describe("workflow enforcement", () => {
       "mise run build:e2e",
       "xvfb-run --auto-servernum mise run test:e2e",
       "mise run package:build",
+      "mise run package:build:edge",
+      "mise run package:build:firefox",
     ]);
   });
-  it("uploads only this verified pair with attempt-specific failure evidence", () => {
+  it("uploads each verified pair with its own outputs and attempt-specific evidence", () => {
     const uploads = (job: string): Step[] =>
       ci.jobs[job].steps.filter((s: Step) =>
         s.uses?.startsWith("actions/upload-artifact@"),
       );
-    const delivery = uploads("browser").find((s) => !s.if);
-    expect(uploads("browser")).toHaveLength(2);
+    const deliveries = uploads("browser").filter((s) => !s.if);
+    expect(uploads("browser")).toHaveLength(4);
+    expect(deliveries).toHaveLength(3);
     expect(uploads("quality")).toHaveLength(1);
-    expect(delivery?.with?.path?.trim().split("\n")).toEqual([
-      ".output/chrome-mv3/",
-      expression("steps.production.outputs.zip"),
-    ]);
-    expect(delivery?.with?.name).toContain(
-      expression("steps.production.outputs.sha256"),
-    );
-    expect(delivery?.with?.["include-hidden-files"]).toBe(true);
-    expect(delivery?.with?.["if-no-files-found"]).toBe("error");
     const steps: Step[] = ci.jobs.browser.steps;
-    const verified = steps.findIndex(
-      (s) => s.id === "production" && s.run === "mise run package:build",
+    const firstUpload = steps.findIndex((s) =>
+      s.uses?.startsWith("actions/upload-artifact@"),
     );
-    expect(verified).toBeGreaterThan(0);
-    expect(steps[verified + 1]).toBe(delivery);
+    for (const browser of ["chrome", "edge", "firefox"]) {
+      const delivery = deliveries.find((s) =>
+        s.with?.name?.startsWith(`${browser}-extension-`),
+      );
+      const suffix = browser === "chrome" ? "" : `:${browser}`;
+      const task = `mise run package:build${suffix}`;
+      const verified = steps.findIndex(
+        (s) => s.id === browser && s.run === task,
+      );
+      expect(verified).toBeGreaterThan(0);
+      expect(verified).toBeLessThan(firstUpload);
+      expect(delivery?.with?.path?.trim().split("\n")).toEqual([
+        `.output/${browser}-mv3/`,
+        expression(`steps.${browser}.outputs.zip`),
+      ]);
+      expect(delivery?.with?.name).toContain(
+        expression(`steps.${browser}.outputs.sha256`),
+      );
+      expect(delivery?.with?.["include-hidden-files"]).toBe(true);
+      expect(delivery?.with?.["if-no-files-found"]).toBe("error");
+    }
     for (const step of [...uploads("quality"), ...uploads("browser")]) {
       for (const key of ["sha", "run_id", "run_attempt"])
         expect(step.with?.name).toContain(expression(`github.${key}`));
-      if (step !== delivery) expect(step.if).toBe("failure()");
+      if (!deliveries.includes(step)) expect(step.if).toBe("failure()");
     }
     expect(uploads("browser").find((s) => s.if)?.with?.path).toContain(
       "playwright-report/",
