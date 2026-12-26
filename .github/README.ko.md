@@ -25,10 +25,9 @@
   </a>
   <p>
     <a href="#install-chrome"><img src="../docs/assets/ko/install-chrome.svg" alt="Chrome · 수동 설치 가이드" width="248" /></a>
-    <a href="#install-edge"><img src="../docs/assets/ko/install-edge.svg" alt="Microsoft Edge · 수동 설치 가이드" width="248" /></a>
+    <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ko/install-edge.svg" alt="Microsoft Edge · 스토어에서 설치" width="248" /></a>
     <a href="#install-firefox"><img src="../docs/assets/ko/install-firefox.svg" alt="Firefox · 임시 설치 가이드" width="248" /></a>
   </p>
-  <p>아직 확장 스토어에 등록되지 않았습니다. 브라우저를 선택해 설치 방법을 확인하세요.</p>
   <p><a href="#사용-방법">사용 방법</a> · <a href="../docs/user-guide/README.md">사용자 가이드(영어)</a> · <a href="#소스에서-빌드">소스에서 빌드</a></p>
 </div>
 
@@ -42,7 +41,7 @@
 
 ## 설치
 
-브라우저에 맞는 ZIP 파일을 풀거나 [소스에서 빌드](#소스에서-빌드)하세요. `manifest.json`이 있는 폴더는 그대로 두세요.
+수동으로 설치하려면 브라우저에 맞는 ZIP 파일을 풀거나 [소스에서 빌드](#소스에서-빌드)하세요. `manifest.json`이 있는 폴더는 그대로 두세요.
 
 <table>
   <thead>
@@ -55,7 +54,7 @@
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
-      <td><code>edge://extensions</code> → 개발자 모드 → <b>압축 풀린 파일 로드</b> → 폴더 선택</td>
+      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a> 또는 <code>edge://extensions</code> → 개발자 모드 → <b>압축 풀린 파일 로드</b> → 폴더 선택</td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>

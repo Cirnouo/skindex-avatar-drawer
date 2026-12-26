@@ -86,8 +86,15 @@ describe.each(LOCALES)("README in %s", (locale) => {
   it("offers three independent installation links directly below the poster", () => {
     const [header = ""] = html.split("</div>");
     const links = header.slice(header.lastIndexOf("</picture>"));
+    const edgeUrl =
+      "https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb";
+    expect(links.match(/microsoftedge\.microsoft\.com/g)).toHaveLength(1);
     for (const browser of browsers) {
-      expect(links).toContain(`<a href="#install-${browser}"><img src="`);
+      const target = browser === "edge" ? edgeUrl : `#install-${browser}`;
+      const path = locale === "en" ? "" : "../";
+      expect(links).toContain(
+        `<a href="${target}"><img src="${path}docs/assets/${locale}/install-${browser}.svg"`,
+      );
       expect(links).toContain(`/${locale}/install-${browser}.svg`);
       expect(html).toContain(`<a name="install-${browser}"></a>`);
       expect(
@@ -107,6 +114,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
     ])
       expect(table).toContain(address);
     expect(table).toContain("manifest.json");
+    expect(table).toContain(`<a href="${edgeUrl}">Microsoft Edge Add-ons</a>`);
     expect(html).toMatch(/^mise run build$/m);
     expect(html).toContain("mise run verify:package");
   });

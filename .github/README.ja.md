@@ -25,10 +25,9 @@
   </a>
   <p>
     <a href="#install-chrome"><img src="../docs/assets/ja/install-chrome.svg" alt="Chrome · 手動インストール" width="248" /></a>
-    <a href="#install-edge"><img src="../docs/assets/ja/install-edge.svg" alt="Microsoft Edge · 手動インストール" width="248" /></a>
+    <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ja/install-edge.svg" alt="Microsoft Edge · ストアから入手" width="248" /></a>
     <a href="#install-firefox"><img src="../docs/assets/ja/install-firefox.svg" alt="Firefox · 一時インストール" width="248" /></a>
   </p>
-  <p>各ストアではまだ公開していません。ブラウザーを選ぶと導入手順を確認できます。</p>
   <p><a href="#使い方">使い方</a> · <a href="../docs/user-guide/README.md">ユーザーガイド（英語）</a> · <a href="#ソースからビルド">ソースからビルド</a></p>
 </div>
 
@@ -42,7 +41,7 @@
 
 ## インストール
 
-対応する ZIP を展開するか、[ソースからビルド](#ソースからビルド)します。`manifest.json` が入ったフォルダーは残してください。
+手動でインストールする場合は、対応する ZIP を展開するか、[ソースからビルド](#ソースからビルド)します。`manifest.json` が入ったフォルダーは残してください。
 
 <table>
   <thead>
@@ -55,7 +54,7 @@
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
-      <td><code>edge://extensions</code> → 開発者モード → <b>展開して読み込み</b> → フォルダーを選択</td>
+      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a> または <code>edge://extensions</code> → 開発者モード → <b>展開して読み込み</b> → フォルダーを選択</td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
