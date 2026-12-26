@@ -4,6 +4,12 @@
 
 Follow [checkout preparation](../../.github/CONTRIBUTING.md#prepare-a-checkout) in each worktree and [verification](verification.md) when selecting tests.
 
+## Dependency safeguards
+
+The [workspace policy](../../pnpm-workspace.yaml) enforces a 24-hour minimum age, rejects missing release times and keeps lockfile verification active. Dependencies cannot introduce arbitrary Git or tarball subdependencies. No dependency currently needs an installation script. Review any new script, its exact source and its effects before granting narrow approval. Keep both pnpm 12 lockfile documents, the package manager pin and the [parser override](../../tooling/README.md) intact.
+
+Run `mise run release:audit` with development dependencies included. Both the scheduled and release audits fail on high or critical findings and registry errors. For an urgent fix blocked by age, check the advisory, upstream release and provenance. Prefer waiting for the package to mature. If an exception is essential, obtain maintainer approval for a separate reviewed change naming only the affected package and exact version. Record the reason, owner and expiry, adapt the policy guard and remove the exception as soon as the release passes the age check. Never disable validation for the whole project.
+
 ## Local hooks
 
 `mise run setup` installs frozen dependencies, prepares WXT, runs `husky` and checks the repository. Each worktree needs its own setup. Git's shell runs the POSIX-compatible hooks on Windows. Make sure Git can find mise even when you commit from an editor.
