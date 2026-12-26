@@ -14,6 +14,16 @@ Run `mise run check:commits --message "feat(popup): add preview"`, `mise run che
 
 See the [build contract](../docs/specs/build-and-release.md) for the difference between a fresh build and inspection, the accepted inventory and the ZIP comparison. When changing `package.ts` or `package-cli.ts`, run the positive and negative cases in `package.test.ts` and build a fresh pair after browser verification. Repository checks ignore old output unless `--manifest` is requested.
 
+## Dependency updates
+
+Dependabot checks GitHub Actions on Tuesday and the root pnpm project on Wednesday, both at 10:00 in Asia/Shanghai. Routine updates have a three-day cooldown and limits of two open Actions PRs and four open npm PRs. Security updates require separate enablement in GitHub. Each ecosystem has its own security group, independent of the routine schedule and limits. Maintainers review every PR and approve merges individually.
+
+Review minor and patch updates together for Vitest and its coverage provider, Vite and WXT, and the commit tools. Review Playwright, TypeScript and major upgrades separately. Keep Vitest and its provider on the same version. Track the Node runtime and its types together across major versions. Update Biome and its schema URL together. Maintain the Node, pnpm and mise toolchain pins manually. Check these constraints on security PRs too.
+
+Review both documents in the pnpm lockfile, run the frozen install and verify all browser packages. For Actions, compare the pinned commit with upstream release notes and verify that every use of an upstream repository moves to the same full SHA. GitHub's [dependency graph](https://docs.github.com/en/code-security/reference/supply-chain-security/dependency-graph-supported-package-ecosystems) does not provide Dependabot alerts for SHA-pinned actions.
+
+If an update needs a companion change or fails CI, leave it unmerged. Record the failure and obtain approval for a maintainer fix. Preserve the failing check and the installation policy. Recheck the final diff and all required checks before merging.
+
 ## Local verification
 
 Use `mise run build` to build independent Chrome, Edge and Firefox pairs. Recheck all three with `mise run verify:package`. The [build contract](../docs/specs/build-and-release.md) lists target-specific tasks. A failed target stops the batch. Keep each browser's ZIP, directory and digest together.
