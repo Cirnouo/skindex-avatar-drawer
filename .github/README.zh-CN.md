@@ -45,7 +45,7 @@
 
 <table>
   <thead>
-    <tr><th align="left" width="22%">浏览器</th><th align="left">加载步骤</th></tr>
+    <tr><th align="left" width="27%">浏览器</th><th align="left">加载步骤</th></tr>
   </thead>
   <tbody>
     <tr>

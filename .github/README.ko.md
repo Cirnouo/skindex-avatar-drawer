@@ -45,7 +45,7 @@
 
 <table>
   <thead>
-    <tr><th align="left" width="22%">브라우저</th><th align="left">불러오는 방법</th></tr>
+    <tr><th align="left" width="27%">브라우저</th><th align="left">불러오는 방법</th></tr>
   </thead>
   <tbody>
     <tr>

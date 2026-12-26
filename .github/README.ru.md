@@ -45,7 +45,7 @@
 
 <table>
   <thead>
-    <tr><th align="left" width="22%">Браузер</th><th align="left">Как загрузить</th></tr>
+    <tr><th align="left" width="27%">Браузер</th><th align="left">Как загрузить</th></tr>
   </thead>
   <tbody>
     <tr>

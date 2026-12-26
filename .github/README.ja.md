@@ -45,7 +45,7 @@
 
 <table>
   <thead>
-    <tr><th align="left" width="22%">ブラウザー</th><th align="left">読み込み手順</th></tr>
+    <tr><th align="left" width="27%">ブラウザー</th><th align="left">読み込み手順</th></tr>
   </thead>
   <tbody>
     <tr>

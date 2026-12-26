@@ -45,7 +45,7 @@ Extract the ZIP for your browser or [build from source](#build-from-source). Kee
 
 <table>
   <thead>
-    <tr><th align="left" width="22%">Browser</th><th align="left">Load the extension</th></tr>
+    <tr><th align="left" width="27%">Browser</th><th align="left">Load the extension</th></tr>
   </thead>
   <tbody>
     <tr>
