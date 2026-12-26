@@ -470,6 +470,7 @@ footer {
   gap: 12px;
 }
 #draw {
+  position: relative;
   width: 166px;
   padding-inline: 8px;
 }
@@ -487,7 +488,48 @@ footer {
 #app[data-state="drawing"] #draw {
   opacity: 0.85;
 }
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+.confetti > span {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  width: 5px;
+  height: 8px;
+  box-shadow: 0 1px 1px #0002;
+  animation: toss 920ms ease-out both;
+}
+.confetti > span:nth-child(3n) {
+  height: 5px;
+}
+@keyframes toss {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate(var(--spread), var(--rise)) rotate(var(--spin));
+    animation-timing-function: ease-in;
+  }
+  65% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(var(--spread) * 1.2), 0)
+      rotate(calc(var(--spin) * 2));
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .confetti {
+    display: block;
+  }
   .reselect-cue {
     transition: opacity 180ms ease;
   }

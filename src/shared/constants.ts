@@ -34,6 +34,11 @@ export const PAGE_CONTRACT = {
   stepProperty: "cStep",
   pushMethod: "cPush",
   saveMethod: "saveAvatar",
+  saveSelector:
+    'button, input[type="button"], input[type="submit"], [role="button"]',
+  saveLabel: "Save",
+  reminderId: "skindex-avatar-drawer-save-reminder",
+  reminderMs: 6000,
   imageMime: PNG_MIME_TYPE,
   imageQuality: 1,
 } as const;

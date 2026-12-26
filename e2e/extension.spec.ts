@@ -134,6 +134,189 @@ for (const [language, theme] of [
   });
 }
 
+test("confetti fans above the center and both sides without covering Draw", async () => {
+  const h = await launch({ language: "ru" });
+  try {
+    await h.popup.setViewportSize({ width: 320, height: 532 });
+    await h.popup.locator("#skin-file").setInputFiles(skin);
+    const draw = h.popup.locator("#draw");
+    await h.target.bringToFront();
+    await draw.click();
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "applied",
+    );
+    const burst = draw.locator(".confetti");
+    await expect(burst).toHaveCSS("pointer-events", "none");
+    const spread = await burst.evaluate((layer) => {
+      const button = layer.getBoundingClientRect();
+      const animations = layer.getAnimations({ subtree: true });
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = 400;
+      }
+      const pieces = Array.from(layer.children, (piece) =>
+        piece.getBoundingClientRect(),
+      );
+      return {
+        peak: pieces.some((r) => r.top < button.top - 110),
+        above: pieces.every(
+          (r) => r.bottom < button.top && r.left >= 0 && r.right <= innerWidth,
+        ),
+        left: pieces.some((r) => r.right < button.left),
+        middle: pieces.some(
+          (r) => Math.abs(r.x - (button.left + button.width / 2)) < 12,
+        ),
+        right: pieces.some((r) => r.left > button.right),
+      };
+    });
+    expect(spread).toEqual({
+      peak: true,
+      above: true,
+      left: true,
+      middle: true,
+      right: true,
+    });
+    await h.popup
+      .locator("#app")
+      .screenshot({ path: test.info().outputPath("confetti.png") });
+    await expect(burst).toHaveCount(0);
+    await h.popup.emulateMedia({ reducedMotion: "reduce" });
+    await h.target.bringToFront();
+    await draw.click();
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "applied",
+    );
+    await expect(burst).toHaveCount(0);
+    await expect(draw).toBeFocused();
+    expect((await snapshot(h.target)).counters).toEqual({
+      push: 2,
+      save: 0,
+      writes: 2,
+    });
+  } finally {
+    await h.context.close();
+  }
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`manual Save reminder uses the webpage background with a ${theme} popup`, async () => {
+    const h = await launch({ language: "zh-CN", theme });
+    try {
+      const page = h.target;
+      await page.setViewportSize({ width: 640, height: 420 });
+      await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+      await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+      await page.addStyleTag({
+        content: `
+        body { min-height: 1000px; background: #f3f4f5 }
+        #native-save { position:absolute; left:490px; top:286px; width:86px; height:36px; }
+      `,
+      });
+      await page.evaluate(() => {
+        const button = document.querySelector("button");
+        if (!button) throw new Error("Missing fixture Save");
+        button.insertAdjacentHTML("afterend", "<button hidden>Save</button>");
+        document.querySelector("h1")?.setAttribute("tabindex", "0");
+      });
+      const focus = page.locator("h1");
+      await focus.focus();
+      const before = await snapshot(page);
+      const save = page.locator("#native-save");
+      const markup = await save.evaluate((node) => node.outerHTML);
+      const hint = page.locator("[data-skindex-save-reminder]");
+      await h.popup.locator("#skin-file").setInputFiles(skin);
+      await expect(hint).toHaveCount(0);
+      await page.bringToFront();
+      await h.popup.locator("#draw").click();
+      await expect(hint).toHaveText("点击 Save 保存头像");
+      await expect(hint).toHaveCSS("pointer-events", "none");
+      await expect(hint).toHaveCSS("background-color", "rgb(36, 35, 41)");
+      await expect(focus).toBeFocused();
+      await save.click({ trial: true });
+      expect(await save.evaluate((node) => node.outerHTML)).toBe(markup);
+      const first = await hint.boundingBox();
+      if (!first) throw new Error("Missing Save reminder");
+      expect(first.y + first.height).toBeLessThan(286);
+      await page.evaluate(() => {
+        document.body.style.background = "#17191d";
+        window.scrollBy(0, 80);
+      });
+      await expect(hint).toHaveCSS("background-color", "rgb(255, 222, 190)");
+      expect((await hint.boundingBox())?.y).toBeCloseTo(first.y - 80, 0);
+      await h.popup.close();
+      await page.clock.fastForward(5900);
+      await expect(hint).toBeVisible();
+      await page.clock.fastForward(100);
+      await expect(hint).toHaveCount(0);
+      const after = await snapshot(page);
+      expect(after.history).toEqual([before.canvas, after.canvas]);
+      expect(after.counters).toEqual({ push: 1, save: 0, writes: 1 });
+      expect(h.posts).toEqual([]);
+      expect(h.network).toEqual([`GET ${TARGET_URL}`]);
+    } finally {
+      await h.context.close();
+    }
+  });
+}
+
+test("manual Save reminder falls back to the canvas and never stacks on retry", async () => {
+  const h = await launch({ language: "zh-CN", theme: "dark" });
+  try {
+    const page = h.target;
+    await page.setViewportSize({ width: 640, height: 440 });
+    await page.addStyleTag({
+      content: `
+      body { background:#191a1f }
+      button { position:absolute; right: 14px; top: 120px; }
+      #extra {top:200px}
+    `,
+    });
+    await page.evaluate(() => {
+      document
+        .querySelector("button")
+        ?.insertAdjacentHTML("afterend", '<button id="extra">Save</button>');
+    });
+    await h.popup.locator("#skin-file").setInputFiles(skin);
+    await page.bringToFront();
+    const hint = page.locator("[data-skindex-save-reminder]");
+    const draw = h.popup.locator("#draw");
+    await draw.click();
+    await expect(hint).toHaveText("已绘制，请在网页上手动保存");
+    await expect(hint).toHaveCSS("background-color", "rgb(255, 222, 190)");
+    await expect(hint.locator("[data-arrow]")).toHaveCount(0);
+    const canvas = await page.locator("#avatarCanvas").boundingBox();
+    if (!canvas) throw new Error("Missing avatar canvas");
+    expect((await hint.boundingBox())?.y).toBeGreaterThan(
+      canvas.y + canvas.height,
+    );
+    await page.locator("#extra").evaluate((node) => node.remove());
+    await page.locator("#native-save").evaluate((node) => {
+      node.style.cssText = "top:0;height:100vh;width:220px";
+      window.dispatchEvent(new Event("resize"));
+    });
+    await expect(hint).toHaveText("已绘制，请在网页上手动保存");
+    await page.locator("#native-save").evaluate((node) => node.remove());
+    await page.bringToFront();
+    await draw.click();
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "applied",
+    );
+    await expect(hint).toHaveCount(1);
+    await expect(hint).toHaveText("已绘制，请在网页上手动保存");
+    expect((await snapshot(page)).counters).toEqual({
+      push: 2,
+      save: 0,
+      writes: 2,
+    });
+    expect(h.posts).toEqual([]);
+  } finally {
+    await h.context.close();
+  }
+});
+
 test("fixture native Save reads the current canvas independently of the history entry", async () => {
   const h = await launch();
   try {

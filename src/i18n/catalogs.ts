@@ -38,6 +38,8 @@ export type MessageKey =
   | "page.hint"
   | "privacy.draw"
   | "privacy.local"
+  | "reminder.save"
+  | "reminder.canvas"
   | "theme.switchTo.dark"
   | "theme.switchTo.light";
 export type Catalog = Readonly<Record<MessageKey, string>>;
@@ -75,8 +77,10 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.failed": "Could not open a new tab. Click the link above again.",
     "page.hint":
       "Opens in a new tab. Click the extension icon there to continue.",
-    "privacy.draw": "Processed locally. Save on the webpage.",
+    "privacy.draw": "Processed locally. No image is uploaded.",
     "privacy.local": "Your file stays on this device.",
+    "reminder.save": "Click Save to save your avatar.",
+    "reminder.canvas": "Drawn. Save your avatar on the webpage.",
     "theme.switchTo.dark": "Switch to dark mode",
     "theme.switchTo.light": "Switch to light mode",
     "state.checking-page": "Checking the active page…",
@@ -146,8 +150,10 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.explanation": "此功能仅在 Skindex 头像编辑器中可用。",
     "page.failed": "未能打开新标签页，请再次点击上方链接。",
     "page.hint": "在新标签页打开后，请再次点击扩展图标。",
-    "privacy.draw": "图片仅在本地处理，请在网页上保存",
+    "privacy.draw": "图片仅在本地处理，不会上传",
     "privacy.local": "仅在本地处理，不上传或保存图片",
+    "reminder.save": "点击 Save 保存头像",
+    "reminder.canvas": "已绘制，请在网页上手动保存",
     "theme.switchTo.dark": "切换到深色",
     "theme.switchTo.light": "切换到浅色",
     "state.checking-page": "正在检查当前页面…",
@@ -212,8 +218,10 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
       "新しいタブを開けませんでした。上のリンクをもう一度クリックしてください。",
     "page.hint":
       "新しいタブで拡張機能のアイコンをもう一度クリックしてください。",
-    "privacy.draw": "端末内で処理。保存はウェブページで。",
+    "privacy.draw": "画像は端末内で処理され、アップロードされません",
     "privacy.local": "端末内で処理し、送信も保存もしません",
+    "reminder.save": "「Save」でアバターを保存",
+    "reminder.canvas": "描画しました。ページ上で保存してください。",
     "theme.switchTo.dark": "ダークテーマに切り替え",
     "theme.switchTo.light": "ライトテーマに切り替え",
     "state.checking-page": "ページを確認中…",
@@ -278,8 +286,10 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.explanation": "Skindex 아바타 편집기에서만 사용할 수 있습니다.",
     "page.failed": "새 탭을 열 수 없습니다. 위 링크를 다시 클릭하세요.",
     "page.hint": "새 탭에서 확장 프로그램 아이콘을 다시 클릭하세요.",
-    "privacy.draw": "기기에서만 처리됩니다. 웹페이지에서 저장하세요.",
+    "privacy.draw": "이미지는 기기에서만 처리되며 업로드되지 않습니다",
     "privacy.local": "기기에서만 처리하며 업로드하거나 저장하지 않습니다",
+    "reminder.save": "Save를 눌러 아바타를 저장하세요",
+    "reminder.canvas": "그리기 완료. 웹페이지에서 직접 저장하세요.",
     "theme.switchTo.dark": "어두운 테마로 전환",
     "theme.switchTo.light": "밝은 테마로 전환",
     "state.checking-page": "페이지 확인 중…",
@@ -346,8 +356,10 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "page.failed":
       "Не удалось открыть вкладку. Нажмите на ссылку выше ещё раз.",
     "page.hint": "В новой вкладке снова нажмите на значок расширения.",
-    "privacy.draw": "Обработка на устройстве. Сохраните на сайте.",
+    "privacy.draw": "Обработка на устройстве, без отправки файла",
     "privacy.local": "Без отправки и сохранения файла",
+    "reminder.save": "Нажмите Save, чтобы сохранить аватар.",
+    "reminder.canvas": "Готово. Сохраните аватар на сайте вручную.",
     "theme.switchTo.dark": "Переключить на тёмную тему",
     "theme.switchTo.light": "Переключить на светлую тему",
     "state.checking-page": "Проверка страницы…",

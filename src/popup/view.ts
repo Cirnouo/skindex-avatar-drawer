@@ -13,6 +13,7 @@ import type {
 } from "../shared/types.ts";
 
 import { artwork, flag, icon } from "./artwork.ts";
+import { celebrate } from "./confetti.ts";
 import { firefoxPreview } from "./firefox-preview.ts";
 import wordmark from "./skindex_logo.svg?inline";
 
@@ -113,6 +114,12 @@ export function createView(root: HTMLElement) {
     drawLabel(symbol: "pen" | "spinner" | "tick" | "close", value: string) {
       get("draw-symbol").innerHTML = icon(symbol);
       get("draw-label").textContent = value;
+    },
+    celebrate() {
+      celebrate(get("draw"));
+    },
+    stopCelebration() {
+      get("draw").querySelector(".confetti")?.remove();
     },
     clear() {
       // Reset the raster as well as hiding it, so an unavailable page retains

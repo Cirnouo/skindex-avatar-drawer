@@ -16,7 +16,13 @@ Preflight requires two distinct 200×200 canvases and 2D contexts, the private v
 
 The draw image and snapshot must have different backing buffers before image construction begins. One `putImageData` commits the 8×8 logical matrix as 64 exact 25×25 blocks. Native `cPush` owns normal history advancement. Identical input gets an explicit duplicate entry. Both paths truncate redo and synchronize the two steps. Verification checks every RGBA byte, independently checks block values, and checks current-last history identity/URL plus native Save eligibility. After both step assignments, every history entry is compared with the exact preserved prefix plus the final PNG, detecting side effects from synchronous setters. Recovery attempts every pixel/history/identity/step restoration independently and verifies complete history after all restoration setters, plus private original pixel bytes. `rollback-failed` means the prior state could not be verified.
 
-The grid is never written. The extension never interacts with the Save button, calls the page’s save method, sends requests or navigates. The private contract can drift. Fixture coverage does not guarantee future live-page compatibility. Real browser canvas alpha conversion may prevent exact byte round trips. Such a mismatch fails verification instead of silently claiming success.
+The grid is never written. The extension never activates Save, calls the page’s save method, sends requests or navigates. The private contract can drift. Fixture coverage does not guarantee future live-page compatibility. Real browser canvas alpha conversion may prevent exact byte round trips. Such a mismatch fails verification instead of silently claiming success.
+
+## Manual Save reminder
+
+The popup passes the current language and two fixed messages with the matrix. After successful verification the same injection may show a noninteractive reminder for six seconds. Its [read-only positioning exception](../policies/security-and-privacy.md) is outside the rollback path. Layout or rendering failures cannot change the verified result. No other result launches a reminder.
+
+Point to a single visible, enabled Save control with free space. If the control is missing, ambiguous, obscured or lacks space, use the canvas message without an arrow. Avoid covering Save and the canvas. Hide the reminder if neither position fits. Use the page background for contrast, follow scroll and resize, and let the timer run independently of the popup. Dismiss the previous reminder and cancel its timer and listeners before another Draw writes, even if that edit later fails.
 
 ## When changing this domain
 

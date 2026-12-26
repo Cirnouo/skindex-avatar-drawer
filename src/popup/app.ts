@@ -170,6 +170,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   const preview = get("preview");
   const hideCue = () => preview.classList.remove("show-cue");
   function clearWorkflow() {
+    view.stopCelebration();
     hideDrop();
     hideCue();
     clearTimeout(feedback);
@@ -223,7 +224,11 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     hideDrop();
     hideCue();
     transition("drawing");
-    const result = await editor.draw(matrix);
+    const result = await editor.draw(matrix, {
+      language: locale,
+      save: t("reminder.save"),
+      canvas: t("reminder.canvas"),
+    });
     if (disposed) return;
     const code = result.ok ? result.value.status : result.error;
     if (code === "unsupported-page") {
@@ -233,10 +238,12 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     }
     if (code !== "applied") error = `error.${code}`;
     transition(code === "applied" ? "applied" : "error");
+    if (code === "applied") view.celebrate();
     get("draw").focus();
     feedback = setTimeout(
       () => {
         // Keep a failed draw description available until the next user action.
+        view.stopCelebration();
         transition("ready");
         feedback = undefined;
       },

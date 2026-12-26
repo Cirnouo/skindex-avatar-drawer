@@ -20,6 +20,8 @@ At this point the page is unchanged. Hover over the avatar to see the folder ico
 
 **Draw on canvas** writes the preview into the page’s avatar canvas and updates its edit history. The same button shows success for two seconds or a failure for three seconds before it becomes available again. Inspect the result on the page. Closing the popup leaves the edit on the page and never saves it.
 
+On success, confetti appears above the button unless you prefer reduced motion. Look for a reminder beside **Save** or near the canvas. It disappears after about six seconds, even if you close the popup.
+
 After drawing, the page can read the avatar pixels from its canvas. The original skin file stays local. Click the website’s **Save** only if you decide to save through the site. Account requirements, uploads and server errors belong to the website. The extension has no background worker or persistent access to the site.
 
 ## Adjust language and theme

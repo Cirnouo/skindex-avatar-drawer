@@ -10,10 +10,16 @@ export type ResolvedLocale = (typeof LOCALES)[number];
 export type ResolvedTheme = "light" | "dark";
 export type AppErrorCode = (typeof APP_ERROR_CODES)[number];
 export type PageContract = typeof PAGE_CONTRACT;
+export interface SaveReminder {
+  readonly language: ResolvedLocale;
+  readonly save: string;
+  readonly canvas: string;
+}
 /** Runtime validation requires exactly 64 pixels before injection. */
 export interface EditorDrawRequest {
   readonly pixels: readonly RgbaPixel[];
   readonly contract: PageContract;
+  readonly reminder?: SaveReminder;
 }
 export type EditorDrawResult =
   | { readonly status: "applied" }

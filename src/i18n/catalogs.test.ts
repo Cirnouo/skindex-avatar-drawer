@@ -36,6 +36,8 @@ const controls: MessageKey[] = [
   "page.hint",
   "privacy.draw",
   "privacy.local",
+  "reminder.save",
+  "reminder.canvas",
   "theme.switchTo.dark",
   "theme.switchTo.light",
 ];
