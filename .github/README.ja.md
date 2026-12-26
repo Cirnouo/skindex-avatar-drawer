@@ -114,7 +114,7 @@ Firefox を再起動したら、再度読み込んでください。
   <a href="../docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-FF832B" alt="WebExtension · MV3" /></a>
   <a href="../package.json"><img src="https://img.shields.io/badge/Node.js-26.15.1-5FA04E?logo=nodedotjs&amp;logoColor=87E475" alt="Node.js 26.15.1" /></a>
   <a href="../package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-168AF5?logo=pnpm&amp;logoColor=73CDFF" alt="pnpm 12.30.1" /></a>
-  <a href="../package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-04BE82?logo=wxt&amp;logoColor=54F3B6" alt="WXT 0.21.5" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/github/package-json/dependency-version/Cirnouo/skindex-avatar-drawer/dev/wxt?label=WXT&amp;color=04BE82&amp;logo=wxt&amp;logoColor=54F3B6" alt="WXT" /></a>
 </p>
 
 リポジトリをクローンし、[セットアップ手順（英語）](CONTRIBUTING.md#prepare-a-checkout)に従って mise を準備します。ルートで次のコマンドを実行します。

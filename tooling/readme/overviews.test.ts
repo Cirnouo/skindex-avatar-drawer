@@ -57,8 +57,10 @@ describe.each(LOCALES)("README in %s", (locale) => {
       "WebExtension-MV3-FF832B",
       `Node.js-${pkg.engines.node}-5FA04E?logo=nodedotjs&amp;logoColor=87E475`,
       `pnpm-${pkg.packageManager.split("@")[1]}-168AF5?logo=pnpm&amp;logoColor=73CDFF`,
-      `WXT-${pkg.devDependencies.wxt}-04BE82?logo=wxt&amp;logoColor=54F3B6`,
     ]);
+    expect(html).toContain(
+      `<a href="${manifest}"><img src="https://img.shields.io/github/package-json/dependency-version/Cirnouo/skindex-avatar-drawer/dev/wxt?label=WXT&amp;color=04BE82&amp;logo=wxt&amp;logoColor=54F3B6" alt="WXT" /></a>`,
+    );
   });
 
   it("links the live CI badge to main pushes and identifies the coverage source", () => {
