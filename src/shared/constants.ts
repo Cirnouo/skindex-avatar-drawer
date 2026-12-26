@@ -1,4 +1,4 @@
-export const APP_VERSION = "0.1.0";
+export const APP_VERSION = "0.1.1";
 export const BROWSER_TARGETS = ["chrome", "edge", "firefox"] as const;
 export const FIREFOX_ID = "skindex-avatar-drawer@cirnouo";
 export const DRAW_FEEDBACK_MS = { success: 2000, failure: 3000 } as const;
