@@ -4,6 +4,13 @@ All notable changes are recorded here using Keep a Changelog categories and Sema
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-26
+
+### Fixed
+
+- After you draw an avatar, the reminder now points to the Save link beside Cancel when space allows. You still choose when to save.
+- Opening the extension outside Avatar Maker no longer highlights the editor link automatically. Press Tab to focus it.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
