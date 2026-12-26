@@ -138,8 +138,6 @@ Run `mise run verify:package` to recheck all three packages without rebuilding.
 
 </details>
 
-> This project is independent and unaffiliated with Minecraft or Skindex.
-
 ## License
 
 [MIT](LICENSE)

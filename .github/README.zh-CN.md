@@ -138,8 +138,6 @@ mise run build:firefox  # .output/firefox-mv3/
 
 </details>
 
-> 本项目与 Minecraft 和 Skindex 均无关联。
-
 ## 许可证
 
 [MIT](../LICENSE)
