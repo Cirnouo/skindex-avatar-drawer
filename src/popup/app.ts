@@ -170,6 +170,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   const preview = get("preview");
   const hideCue = () => preview.classList.remove("show-cue");
   function clearWorkflow() {
+    view.stopCelebration();
     hideDrop();
     hideCue();
     clearTimeout(feedback);
@@ -233,10 +234,12 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     }
     if (code !== "applied") error = `error.${code}`;
     transition(code === "applied" ? "applied" : "error");
+    if (code === "applied") view.celebrate();
     get("draw").focus();
     feedback = setTimeout(
       () => {
         // Keep a failed draw description available until the next user action.
+        view.stopCelebration();
         transition("ready");
         feedback = undefined;
       },

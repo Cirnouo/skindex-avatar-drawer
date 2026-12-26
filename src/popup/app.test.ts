@@ -439,6 +439,30 @@ describe("popup composition", () => {
       );
     },
   );
+  it("plays confetti once per verified draw and clears it on reselection and disposal", async () => {
+    const h = setup();
+    await h.app.ready;
+    await h.choose();
+    const button = h.get<HTMLButtonElement>("#draw");
+    const burst = () => button.querySelector(".confetti");
+    button.click();
+    expect(burst()).toBeNull();
+    await vi.waitFor(() => expect(h.root.dataset.state).toBe("applied"));
+    const first = h.get(".confetti");
+    expect(first.getAttribute("aria-hidden")).toBe("true");
+    expect(first.childElementCount).toBe(33);
+    button.click();
+    await h.preferences.setLanguage("ja");
+    expect(burst()).toBe(first);
+    expect(h.editor.draw).toHaveBeenCalledOnce();
+    await h.choose();
+    expect(burst()).toBeNull();
+    button.click();
+    await vi.waitFor(() => expect(h.root.dataset.state).toBe("applied"));
+    expect(burst()).not.toBeNull();
+    h.app.dispose();
+    expect(burst()).toBeNull();
+  });
   it("disables duplicate decode and draw interactions and exposes aria-busy", async () => {
     const h = setup();
     await h.app.ready;
@@ -544,6 +568,7 @@ describe("popup composition", () => {
         ),
       );
       expect(h.get("#draw").getAttribute("aria-describedby")).toBe("error");
+      expect(h.root.querySelector(".confetti")).toBeNull();
       h.get<HTMLButtonElement>("#draw").click();
       expect(h.editor.draw).toHaveBeenCalledOnce();
     },

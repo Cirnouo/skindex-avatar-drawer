@@ -134,6 +134,72 @@ for (const [language, theme] of [
   });
 }
 
+test("confetti fans above the center and both sides without covering Draw", async () => {
+  const h = await launch({ language: "ru" });
+  try {
+    await h.popup.setViewportSize({ width: 320, height: 532 });
+    await h.popup.locator("#skin-file").setInputFiles(skin);
+    const draw = h.popup.locator("#draw");
+    await h.target.bringToFront();
+    await draw.click();
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "applied",
+    );
+    const burst = draw.locator(".confetti");
+    await expect(burst).toHaveCSS("pointer-events", "none");
+    const spread = await burst.evaluate((layer) => {
+      const button = layer.getBoundingClientRect();
+      const animations = layer.getAnimations({ subtree: true });
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = 400;
+      }
+      const pieces = Array.from(layer.children, (piece) =>
+        piece.getBoundingClientRect(),
+      );
+      return {
+        peak: pieces.some((r) => r.top < button.top - 110),
+        above: pieces.every(
+          (r) => r.bottom < button.top && r.left >= 0 && r.right <= innerWidth,
+        ),
+        left: pieces.some((r) => r.right < button.left),
+        middle: pieces.some(
+          (r) => Math.abs(r.x - (button.left + button.width / 2)) < 12,
+        ),
+        right: pieces.some((r) => r.left > button.right),
+      };
+    });
+    expect(spread).toEqual({
+      peak: true,
+      above: true,
+      left: true,
+      middle: true,
+      right: true,
+    });
+    await h.popup
+      .locator("#app")
+      .screenshot({ path: test.info().outputPath("confetti.png") });
+    await expect(burst).toHaveCount(0);
+    await h.popup.emulateMedia({ reducedMotion: "reduce" });
+    await h.target.bringToFront();
+    await draw.click();
+    await expect(h.popup.locator("#app")).toHaveAttribute(
+      "data-state",
+      "applied",
+    );
+    await expect(burst).toHaveCount(0);
+    await expect(draw).toBeFocused();
+    expect((await snapshot(h.target)).counters).toEqual({
+      push: 2,
+      save: 0,
+      writes: 2,
+    });
+  } finally {
+    await h.context.close();
+  }
+});
+
 test("fixture native Save reads the current canvas independently of the history entry", async () => {
   const h = await launch();
   try {
