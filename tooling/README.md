@@ -33,3 +33,12 @@ mise run test:focus --browser e2e/extension.spec.ts -g "Draw"
 `mise run clean` removes only WXT's generated types, development build and isolated browser build in this checkout. It preserves production, coverage, reports, test results and dependencies. Stop the dev server first.
 
 Release maintainers own `release.ts`, `release-cli.ts` and `release.test.ts` for [offline candidate verification](../docs/policies/releases.md). These checks inspect an existing pair without rebuilding, contacting GitHub or publishing anything.
+
+## Release automation
+
+Use the [release policy](../docs/policies/releases.md) for operator steps. The tools below run outside the extension.
+
+- `release.ts` checks browser-safe versions, previous distribution and the reviewed changelog section. `release-preview.ts` exports a clean local rehearsal without credentials.
+- `release-source.ts` binds each production package to a repository, workflow, push, attempt, job and artifact ID. `release-bundle.ts` verifies the unchanged ZIP bytes and writes the checksum list in browser order. `RELEASE_PACKAGE_ROOT` selects one isolated CI directory for `release:check`, which otherwise reads `.output/`.
+- `release-workflow-cli.ts` routes maintainer commands and three Actions-only tasks. `release:source` selects evidence. `release:verify` verifies the downloaded pairs. `release:draft` rechecks that evidence and operates on unpublished drafts through `release-draft.ts`. The draft job uses Node built-ins without installing project packages.
+- Test GitHub behavior with injected responses. Include mixed attempts, expired downloads, missing checks, failures during upload and conflicts on retry. Never supply a real write token in a local rehearsal.

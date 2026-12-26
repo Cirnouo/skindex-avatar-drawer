@@ -106,9 +106,12 @@ describe("parsed build and quality configuration", () => {
   });
   it("uses the Drawer package name for the production archive", () => {
     expect(pkg.name).toBe("skindex-avatar-drawer");
+    expect(wxt.zip?.artifactTemplate).toBe(
+      "{{name}}-v{{packageVersion}}-{{browser}}{{modeSuffix}}.zip",
+    );
     for (const browser of ["chrome", "edge", "firefox"] as const)
       expect(packagePaths(browser).zip).toBe(
-        `${pkg.name}-${pkg.version}-${browser}.zip`,
+        `${pkg.name}-v${pkg.version}-${browser}.zip`,
       );
   });
   it("keeps package, manifest, and mise pins in agreement", () => {
@@ -158,6 +161,12 @@ describe("parsed build and quality configuration", () => {
         "build:e2e",
         "verify:package",
         "release:check",
+        "release:admin",
+        "release:audit",
+        "release:preview",
+        "release:source",
+        "release:verify",
+        "release:draft",
         "clean",
         "hook:staged",
         "hook:message",

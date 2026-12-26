@@ -19,7 +19,7 @@ export function packagePaths(value: BrowserTarget) {
   const browser = browserTarget(value);
   return {
     directory: `${browser}-mv3`,
-    zip: `skindex-avatar-drawer-${APP_VERSION}-${browser}.zip`,
+    zip: `skindex-avatar-drawer-v${APP_VERSION}-${browser}.zip`,
   };
 }
 

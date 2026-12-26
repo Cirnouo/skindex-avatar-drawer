@@ -154,21 +154,27 @@ describe("production identity", () => {
     await stage(root, files, [...files], "firefox");
     await expect(verifyPackage(root, "firefox")).rejects.toThrow(/Firefox/);
   });
-  it("rejects a stale versioned ZIP before replacing any matching pair", async () => {
-    await stage(root);
-    const old = await verifyPackage(root, "chrome");
-    await expect(
-      buildPackage(
-        root,
-        async (dir) => {
-          await stage(dir);
-          renameSync(join(dir, zipName), join(dir, "old-chrome.zip"));
-        },
-        "chrome",
-      ),
-    ).rejects.toThrow(/current ZIP/);
-    expect(await verifyPackage(root, "chrome")).toEqual(old);
-  });
+  it.each(["", "vv", "v99.", "old-"])(
+    "rejects a ZIP with version prefix %j",
+    async (prefix) => {
+      await stage(root);
+      const old = await verifyPackage(root, "chrome");
+      await expect(
+        buildPackage(
+          root,
+          async (dir) => {
+            await stage(dir);
+            renameSync(
+              join(dir, zipName),
+              join(dir, zipName.replace("-v", "-" + prefix)),
+            );
+          },
+          "chrome",
+        ),
+      ).rejects.toThrow(/current ZIP/);
+      expect(await verifyPackage(root, "chrome")).toEqual(old);
+    },
+  );
   it.each([
     "LICENSE",
     "icons/icon-16.png",

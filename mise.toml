@@ -144,6 +144,30 @@ run = "node tooling/package-cli.ts firefox"
 description = "Check an existing release candidate offline"
 run = [{ task = "check:repo" }, "node tooling/release-cli.ts"]
 
+[tasks."release:preview"]
+description = "Inspect local packages and write a draft preview without GitHub access"
+run = [{ task = "check:repo" }, "node tooling/release-workflow-cli.ts preview"]
+
+[tasks."release:admin"]
+description = "Read immutable release settings and scanning alerts using the maintainer's GitHub CLI"
+run = "node tooling/release-workflow-cli.ts admin"
+
+[tasks."release:audit"]
+description = "Check dependencies, including development tools"
+run = "pnpm audit --audit-level high"
+
+[tasks."release:source"]
+description = "Select the two successful main workflow attempts in Actions"
+run = "node tooling/release-workflow-cli.ts source"
+
+[tasks."release:verify"]
+description = "Verify all three CI package pairs in Actions"
+run = "node tooling/release-workflow-cli.ts verify"
+
+[tasks."release:draft"]
+description = "Create or verify an unpublished GitHub draft in Actions"
+run = "node tooling/release-workflow-cli.ts draft"
+
 [tasks.clean]
 description = "Remove development outputs while preserving packages and reports"
 run = "node tooling/feedback-cli.ts clean"
