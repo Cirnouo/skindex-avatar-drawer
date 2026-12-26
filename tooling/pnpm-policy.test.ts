@@ -1,9 +1,34 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parse } from "yaml";
+import { parse, parseAllDocuments } from "yaml";
+import pkg from "../package.json";
 import { auditInstallPolicy } from "./audit.ts";
 
 const workspace = parse(readFileSync("pnpm-workspace.yaml", "utf8"));
+
+it("retains both pnpm 12 lockfile documents and registry integrity pins", () => {
+  const documents = parseAllDocuments(readFileSync("pnpm-lock.yaml", "utf8"));
+  expect(documents).toHaveLength(2);
+  const [tools, app] = documents.map((doc) => {
+    expect(doc.errors).toEqual([]);
+    const lock = doc.toJS();
+    for (const [name, entry] of Object.entries(lock.packages)) {
+      expect(entry, name).toMatchObject({
+        resolution: { integrity: expect.stringMatching(/^sha512-/) },
+      });
+    }
+    return lock;
+  });
+  expect(tools.importers["."].packageManagerDependencies.pnpm.version).toBe(
+    pkg.packageManager.split("@")[1],
+  );
+  expect(app.overrides).toEqual(workspace.overrides);
+  const deps = app.importers["."].devDependencies;
+  for (const [name, version] of Object.entries(pkg.devDependencies)) {
+    expect(version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(deps[name].specifier).toBe(version);
+  }
+});
 
 describe("dependency installation policy", () => {
   it("uses the approved project settings and narrow HTML parser override", () => {
