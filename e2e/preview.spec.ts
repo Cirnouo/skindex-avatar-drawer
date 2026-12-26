@@ -1,36 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { build } from "vite";
 import type { AvatarMatrix } from "../src/shared/types.ts";
-
-test.beforeAll(async ({ browserName }) => {
-  const output = await build({
-    configFile: false,
-    define: {
-      "import.meta.env.FIREFOX": JSON.stringify(browserName === "firefox"),
-    },
-    logLevel: "silent",
-    build: {
-      write: false,
-      minify: false,
-      lib: { entry: "src/popup/view.ts", formats: ["iife"], name: "popupView" },
-    },
-  });
-  const result = Array.isArray(output) ? output[0] : output;
-  if (!result || !("output" in result))
-    throw new Error("Missing preview bundle");
-  const script = result.output.find((item) => item.type === "chunk");
-  if (!script || script.type !== "chunk")
-    throw new Error("Missing preview script");
-  preview = script.code;
-});
+import { browserBundle, offlinePage } from "./fixtures/offline.ts";
 
 let preview: string;
-test.beforeEach(async ({ page }) => {
-  await page.context().setOffline(true);
-  await page.goto(new URL("./fixtures/blank.html", import.meta.url).href);
-  await page.addScriptTag({ content: preview });
+test.beforeAll(async ({ browserName }) => {
+  preview = await browserBundle(browserName, "src/popup/view.ts", "popupView");
 });
-
+test.beforeEach(async ({ page }) => offlinePage(page, preview));
 test("preserves the displayed source of all 64 low-alpha pixels", async ({
   page,
 }) => {

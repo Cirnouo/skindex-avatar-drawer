@@ -20,7 +20,7 @@ mise run setup
 
 ## When to install Chromium
 
-Skip the browser download for setup, unit tests, listing cases, building, packaging and `mise run verify:push`. Before running browser tests for the first time, run `mise run browser:install`. Repeat after upgrading Playwright. On a bare Linux runner, use `mise run browser:install --with-deps` with suitable system permissions.
+Skip the browser download for setup, unit tests, listing cases, building, packaging and `mise run verify:push`. Before running browser tests for the first time, run `mise run browser:install` to install Chromium and Firefox. Repeat after upgrading Playwright. On a bare Linux runner, use `mise run browser:install --with-deps` with suitable system permissions.
 
 [Playwright’s Chromium](https://playwright.dev/docs/chrome-extensions) loads the test extension in a temporary browser profile and exercises native image decoding, canvas and extension APIs. The [browser fixtures](../e2e/README.md) use synthetic inputs and intercept site requests locally. `mise run check` currently selects browser cases for every supported change, including its fallback to both suites. Browser focus, E2E and full verification also require Chromium.
 

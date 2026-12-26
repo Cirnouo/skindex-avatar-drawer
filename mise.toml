@@ -14,8 +14,8 @@ run = [
 ]
 
 [tasks."browser:install"]
-description = "Install Playwright Chromium before browser checks"
-run = "pnpm exec playwright install chromium"
+description = "Install Playwright Chromium and Firefox before browser checks"
+run = "pnpm exec playwright install chromium firefox"
 
 [tasks.dev]
 description = "Start the local WXT development server"

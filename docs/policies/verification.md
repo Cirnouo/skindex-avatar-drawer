@@ -13,6 +13,8 @@ Choose the smallest check that can expose the mistake while developing. Use [Con
 
 ## Check the final revision
 
+Distinguish plain browser API tests in Chromium and Firefox, the isolated Chromium extension fixture and production toolbar acceptance. Follow [evidence by browser](../../e2e/README.md#evidence-by-browser) and keep untested environments visible in the report.
+
 - A focused run covers only the named selection. Reject malformed filters and empty matches. Read the selection reasons printed by `mise run check`. Open `run.json` in the reported directory and inspect `inputs` for the merge base and changed paths or the reason the base was unavailable. An unusable baseline, shared input or unknown path requires broad coverage.
 - The [pre-push hook](quality-and-hooks.md#local-hooks) includes production checks and excludes Chromium. Use `mise run test:full` to check formatting, lint, types, all units with coverage, the isolated browser build and suite, then a fresh verified pair. Inspect uncovered failure paths. Repeat affected checks after edits.
 - Preserve the run directory, revision, worktree fingerprint, invocation and raw reports. A failed step stops later work. Count interrupted, skipped and unexecuted steps separately. Preserve the first failure and the precise rerun scope. Rebuild the isolated browser extension if its inputs changed.

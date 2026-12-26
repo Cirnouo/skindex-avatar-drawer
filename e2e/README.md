@@ -1,5 +1,11 @@
 # Browser verification
 
+## Evidence by browser
+
+- The `chromium` project runs the compiled extension fixture and ordinary browser cases. Its test-only host grant supplies page access for automation.
+- The `firefox` project runs [native decoding](skin-conversion.spec.ts) and [preview](preview.spec.ts) against a local page loaded without network access. It uses the same Firefox build flag as WXT. Run `mise run test:e2e --project=firefox` to isolate these cases.
+- Actual toolbar grants require separate production-package verification in Chrome, Edge and Firefox. Record the package digest, browser version and results independently. Opening the popup by extension URL cannot demonstrate a toolbar grant.
+
 Testing maintainers own `fixtures/` (local editor contracts and generated PNG data), `skin-conversion.spec.ts` (native browser decoding), and `extension.spec.ts` (compiled popup/editor integration). `playwright.config.ts` at root controls reports and Chromium workers.
 
 Follow the [Chromium setup guide](../.github/CONTRIBUTING.md#when-to-install-chromium) before the first browser run and after Playwright upgrades. Run `mise run build:e2e`, then `mise run test:e2e`. The test-only WXT configuration writes `.output/e2e/chrome-mv3`, leaving `.output/chrome-mv3` untouched. It derives from production configuration and adds only a fixed public manifest key and `https://www.minecraftskins.com/*` host permission. Chrome host permissions grant an origin, not a path; production target checking still enforces the exact Avatar Maker path. No background worker, content script, test hooks, or alternative product adapters are introduced.

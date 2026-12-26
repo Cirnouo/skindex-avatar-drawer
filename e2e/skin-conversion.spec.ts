@@ -1,42 +1,18 @@
 import { expect, type Page, test } from "@playwright/test";
-import { build } from "vite";
 import { MAX_FILE_BYTES, PNG_SIGNATURE } from "../src/shared/constants.ts";
 import type { convertSkinFile } from "../src/skin-conversion/decode.ts";
+import { browserBundle, offlinePage } from "./fixtures/offline.ts";
 import { layoutPng, PNG_LAYOUT_CASES, png } from "./fixtures/png.ts";
 
 let adapterScript: string;
 test.beforeAll(async ({ browserName }) => {
-  const bundle = await build({
-    configFile: false,
-    define: {
-      "import.meta.env.FIREFOX": JSON.stringify(browserName === "firefox"),
-    },
-    logLevel: "silent",
-    build: {
-      write: false,
-      minify: false,
-      lib: {
-        entry: "src/skin-conversion/decode.ts",
-        formats: ["iife"],
-        name: "skinConversion",
-      },
-    },
-  });
-  const output = Array.isArray(bundle) ? bundle[0] : bundle;
-  if (!output || !("output" in output))
-    throw new Error("Expected browser bundle");
-  const script = output.output.find((entry) => entry.type === "chunk");
-  if (script?.type !== "chunk")
-    throw new Error("Missing browser adapter bundle");
-  adapterScript = script.code;
+  adapterScript = await browserBundle(
+    browserName,
+    "src/skin-conversion/decode.ts",
+    "skinConversion",
+  );
 });
-test.beforeEach(async ({ page }) => {
-  // Match the secure context of an extension page, without a live origin.
-  await page.context().setOffline(true);
-  await page.goto(new URL("./fixtures/blank.html", import.meta.url).href);
-  await page.addScriptTag({ content: adapterScript });
-});
-
+test.beforeEach(async ({ page }) => offlinePage(page, adapterScript));
 async function convert(page: Page, bytes: Buffer, mime = "image/png") {
   return page.evaluate(
     async ({ base64, mime }) => {
