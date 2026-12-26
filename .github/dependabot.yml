@@ -35,7 +35,8 @@ updates:
     groups:
       vitest:
         patterns: ["vitest", "@vitest/coverage-v8"]
-        update-types: [minor, patch]
+        # The test runner and its coverage provider must move together.
+        update-types: [major, minor, patch]
       build-tools:
         patterns: ["vite", "wxt"]
         update-types: [minor, patch]

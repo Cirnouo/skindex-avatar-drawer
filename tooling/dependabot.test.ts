@@ -92,7 +92,7 @@ describe("pnpm updates", () => {
     });
     const compatible = { "update-types": ["minor", "patch"] };
     expect(npm.groups.vitest).toEqual({
-      ...compatible,
+      "update-types": ["major", "minor", "patch"],
       patterns: ["vitest", "@vitest/coverage-v8"],
     });
     expect(npm.groups["build-tools"]).toEqual({
