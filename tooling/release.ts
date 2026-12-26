@@ -35,7 +35,7 @@ export function releaseNotes(
     previous = stable(match[1]);
   }
   const current = sections[0];
-  if (!current?.startsWith("[" + version + "] - "))
+  if (!current?.startsWith(`[${version}] - `))
     throw new Error("Missing release section");
   const body = current.slice(current.indexOf("\n") + 1).trim();
   const seen = new Set<string>();
@@ -53,8 +53,8 @@ export function releaseNotes(
     else throw new Error("Expected a reviewed changelog category and bullet");
   }
   if (empty) throw new Error("Empty release notes");
-  const tag = "v" + version;
-  return { tag, title: "Skindex Avatar Drawer " + tag, body };
+  const tag = `v${version}`;
+  return { tag, title: `Skindex Avatar Drawer ${tag}`, body };
 }
 
 interface Candidate {

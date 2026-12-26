@@ -17,34 +17,34 @@ describe("release notes", () => {
       "1.10.0",
       "1.10.0",
       "1.9.0",
-      "## [Unreleased]\n- Later\n" + section,
+      `## [Unreleased]\n- Later\n${section}`,
     );
   it("extracts just the approved version and supports a first release", () => {
-    expect(notes(entry + "\n## [1.9.0] - 2026-01-01\n- Previous")).toEqual({
+    expect(notes(`${entry}\n## [1.9.0] - 2026-01-01\n- Previous`)).toEqual({
       title: "Skindex Avatar Drawer v1.10.0",
       tag: "v1.10.0",
       body: "### Added\n\n- A new feature.",
     });
     expect(
-      releaseNotes("1.10.0", "1.10.0", "first", "## [Unreleased]\n" + entry)
+      releaseNotes("1.10.0", "1.10.0", "first", `## [Unreleased]\n${entry}`)
         .tag,
     ).toBe("v1.10.0");
   });
   it.each([
-    entry + "\n" + entry,
+    `${entry}\n${entry}`,
     entry.replace("A new feature.", " "),
     entry.replace("### Added", "### Misc"),
-    entry + "\n- A new feature.",
-    entry + "\n## [2.0.0] - 2026-10-10\n- Future",
+    `${entry}\n- A new feature.`,
+    `${entry}\n## [2.0.0] - 2026-10-10\n- Future`,
     entry.replace("1.10.0", "1.11.0"),
-    entry + "\n### Security",
-    entry + "\n\nThis dated version records the packaged implementation.",
+    `${entry}\n### Security`,
+    `${entry}\n\nThis dated version records the packaged implementation.`,
   ])("rejects unreviewable notes %s", (section) =>
     expect(() => notes(section)).toThrow(),
   );
   it("rejects a version outside the checkout", () =>
     expect(() =>
-      releaseNotes("1.10.0", "1.9.0", "first", "## [Unreleased]\n" + entry),
+      releaseNotes("1.10.0", "1.9.0", "first", `## [Unreleased]\n${entry}`),
     ).toThrow());
 });
 

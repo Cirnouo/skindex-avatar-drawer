@@ -9,13 +9,12 @@ const files = BROWSER_TARGETS.map((browser) => ({ browser, bytes, sha256 }));
 it("lists exact immutable ZIP bytes by final name, with LF and a final newline", () => {
   const assets = packageAssets(files);
   const names = BROWSER_TARGETS.map(
-    (browser) =>
-      "skindex-avatar-drawer-v" + APP_VERSION + "-" + browser + ".zip",
+    (browser) => `skindex-avatar-drawer-v${APP_VERSION}-${browser}.zip`,
   );
   expect(assets.map((a) => a.name)).toEqual([...names, "SHA256SUMS.txt"]);
   expect(assets[0]?.bytes).toBe(bytes);
   expect(assets[3]?.bytes.toString()).toBe(
-    names.map((name) => sha256 + "  " + name + "\n").join(""),
+    names.map((name) => `${sha256}  ${name}\n`).join(""),
   );
 });
 it("rejects missing, repeated, corrupt or empty packages", () => {

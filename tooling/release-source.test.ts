@@ -54,8 +54,8 @@ function fixture() {
   );
   const artifacts = ["chrome", "edge", "firefox"].map((browser, i) => ({
     id: i + 1,
-    name: browser + "-extension-" + sha + "-13-2-" + "c".repeat(64),
-    digest: "sha256:" + "d".repeat(64),
+    name: `${browser}-extension-${sha}-13-2-${"c".repeat(64)}`,
+    digest: `sha256:${"d".repeat(64)}`,
     expired: false,
     workflow_run: {
       id: 13,
@@ -72,9 +72,9 @@ function fixture() {
       return { object: { type: "commit", sha } };
     for (const r of [run, code]) {
       const file = r === run ? "ci.yml" : "codeql.yml";
-      if (route === "actions/workflows/" + file)
-        return { id: r === run ? 4 : 5, path: ".github/workflows/" + file };
-      if (route === "actions/workflows/" + file + "/runs")
+      if (route === `actions/workflows/${file}`)
+        return { id: r === run ? 4 : 5, path: `.github/workflows/${file}` };
+      if (route === `actions/workflows/${file}/runs`)
         return { workflow_runs: r === run ? runs : [code] };
     }
     if (route === "actions/runs/13/attempts/2/jobs") return { jobs: ciJobs };

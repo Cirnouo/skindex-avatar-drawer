@@ -18,9 +18,9 @@ export async function paged(get: ReadApi, path: string, key?: string) {
   const result: Record<string, unknown>[] = [];
   const separator = path.includes("?") ? "&" : "?";
   for (let page = 1; page <= 100; page++) {
-    const raw = await get(path + separator + "per_page=100&page=" + page);
+    const raw = await get(`${path + separator}per_page=100&page=${page}`);
     const data = key ? object(raw)[key] : raw;
-    if (!Array.isArray(data)) throw new Error("Invalid list response: " + path);
+    if (!Array.isArray(data)) throw new Error(`Invalid list response: ${path}`);
     result.push(...data.map(object));
     if (data.length < 100) {
       if (
@@ -28,7 +28,7 @@ export async function paged(get: ReadApi, path: string, key?: string) {
         object(raw).total_count !== undefined &&
         object(raw).total_count !== result.length
       )
-        throw new Error("Incomplete result set: " + path);
+        throw new Error(`Incomplete result set: ${path}`);
       return result;
     }
   }
@@ -42,7 +42,7 @@ export function assertDispatch(env: NodeJS.ProcessEnv) {
     env.GITHUB_REPOSITORY !== repository ||
     env.GITHUB_REF !== "refs/heads/main" ||
     env.GITHUB_WORKFLOW_REF !==
-      repository + "/.github/workflows/release.yml@refs/heads/main" ||
+      `${repository}/.github/workflows/release.yml@refs/heads/main` ||
     !sha ||
     !/^[a-f0-9]{40}$/.test(sha)
   )
@@ -57,11 +57,11 @@ async function latest(
   file: string,
   required: string[],
 ) {
-  const path = "actions/workflows/" + file;
+  const path = `actions/workflows/${file}`;
   const workflow = object(await get(path));
   const runs = await paged(
     get,
-    path + "/runs?event=push&branch=main&head_sha=" + sha,
+    `${path}/runs?event=push&branch=main&head_sha=${sha}`,
     "workflow_runs",
   );
   // Pick the newest run before inspecting its conclusion. A partial rerun is not a full pass.
@@ -71,7 +71,7 @@ async function latest(
   if (
     !run ||
     positive(run.run_number) === second?.run_number ||
-    workflow.path !== ".github/workflows/" + file ||
+    workflow.path !== `.github/workflows/${file}` ||
     run.workflow_id !== positive(workflow.id) ||
     run.path !== workflow.path ||
     run.event !== "push" ||
@@ -80,7 +80,7 @@ async function latest(
     run.status !== "completed" ||
     run.conclusion !== "success"
   )
-    throw new Error("No complete successful main push: " + file);
+    throw new Error(`No complete successful main push: ${file}`);
   const repo = object(run.repository);
   const head = object(run.head_repository);
   if (
@@ -108,7 +108,7 @@ async function latest(
       job.status !== "completed" ||
       job.conclusion !== "success"
     )
-      throw new Error("Missing or unsuccessful job on this attempt: " + name);
+      throw new Error(`Missing or unsuccessful job on this attempt: ${name}`);
   }
   return { run: { id, attempt }, repoId: repo.id };
 }
@@ -145,7 +145,7 @@ export async function sourceEvidence(get: ReadApi, sha: string) {
       !/^sha256:[\da-f]{64}$/.test(a.digest)
     )
       throw new Error(
-        "Missing, duplicate, expired or malformed artifact: " + browser,
+        `Missing, duplicate, expired or malformed artifact: ${browser}`,
       );
     const run = object(a.workflow_run);
     if (
@@ -155,7 +155,7 @@ export async function sourceEvidence(get: ReadApi, sha: string) {
       run.repository_id !== repoId ||
       run.head_repository_id !== repoId
     )
-      throw new Error("Artifact origin mismatch: " + browser);
+      throw new Error(`Artifact origin mismatch: ${browser}`);
     return {
       browser,
       id: positive(a.id),

@@ -23,8 +23,8 @@ export function packageAssets(
     throw new Error("Expected exactly three packages");
   const zips = BROWSER_TARGETS.map((browser) => {
     const file = packages.find((p) => p.browser === browser);
-    if (!file || !file.bytes.length || digest(file.bytes) !== file.sha256)
-      throw new Error("Missing or altered package for " + browser);
+    if (!file?.bytes.length || digest(file.bytes) !== file.sha256)
+      throw new Error(`Missing or altered package for ${browser}`);
     return {
       name: packagePaths(browser).zip,
       bytes: file.bytes,
@@ -32,7 +32,7 @@ export function packageAssets(
     };
   });
   const bytes = Buffer.from(
-    zips.map((file) => file.sha256 + "  " + file.name + "\n").join(""),
+    zips.map((file) => `${file.sha256}  ${file.name}\n`).join(""),
   );
   return [...zips, { name: "SHA256SUMS.txt", bytes, sha256: digest(bytes) }];
 }
@@ -59,7 +59,7 @@ export function downloadedAssets(
         !refuseLink(join(folder, directory))?.isDirectory() ||
         !refuseLink(join(folder, zip))?.isFile()
       )
-        throw new Error("Invalid downloaded artifact: " + browser);
+        throw new Error(`Invalid downloaded artifact: ${browser}`);
       if (verifyBaseline !== undefined)
         execFileSync(
           "mise",

@@ -32,17 +32,17 @@ export async function preview(version: string, baseline: string) {
   const assets = packageAssets(packages);
   const request = previewRequest(notes, sha, assets);
   mkdirSync(".reports", { recursive: true });
-  const output = mkdtempSync(join(".reports", notes.tag + "-preview-"));
+  const output = mkdtempSync(join(".reports", `${notes.tag}-preview-`));
   for (const file of assets)
     writeFileSync(join(output, file.name), file.bytes, { flag: "wx" });
   writeFileSync(
     join(output, "draft.json"),
-    JSON.stringify(request, null, 2) + "\n",
+    `${JSON.stringify(request, null, 2)}\n`,
     { flag: "wx" },
   );
   writeFileSync(
     join(output, "draft.md"),
-    "# " + request.name + "\n\n" + request.body + "\n",
+    `# ${request.name}\n\n${request.body}\n`,
     { flag: "wx" },
   );
   return output;

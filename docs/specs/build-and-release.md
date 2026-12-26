@@ -6,13 +6,14 @@ The baseline is the current [mise tasks](../../mise.toml), [package pins](../../
 
 Production targets are desktop Chrome 148+, Edge 148+ and Firefox 140+. Each target has an unpacked directory under `.output/<browser>-mv3/` and a matching ZIP. Every build checks the manifest, directory and archive. The Firefox build supplies the stable Gecko identity required by sync storage and declares no data collection. All targets set MV3 explicitly and disable automatic source archives.
 
-| Command                   | Result and limits                                                                                                                                          |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mise run build`          | Creates a fresh directory and ZIP for every target. Use `build:chrome`, `build:edge` or `build:firefox` for one browser.                                   |
-| `mise run build:e2e`      | Builds `.output/e2e/chrome-mv3/` with the test key and host permission. Use only with [local browser fixtures](../../e2e/README.md).                       |
-| `mise run check:manifest` | Audits the production manifests in all three directories.                                                                                                  |
-| `mise run verify:package` | Checks the three existing directory and ZIP pairs without rebuilding.                                                                                      |
-| `mise run release:check`  | Checks a supplied revision, digest and version baseline offline. [Release preparation](../policies/releases.md) owns provenance and permission to publish. |
+| Command                                     | Result and limits                                                                                                                                          |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mise run build`                            | Creates a fresh directory and ZIP for every target. Use `build:chrome`, `build:edge` or `build:firefox` for one browser.                                   |
+| `mise run build:e2e`                        | Builds `.output/e2e/chrome-mv3/` with the test key and host permission. Use only with [local browser fixtures](../../e2e/README.md).                       |
+| `mise run check:manifest`                   | Audits the production manifests in all three directories.                                                                                                  |
+| `mise run verify:package`                   | Checks the three existing directory and ZIP pairs without rebuilding.                                                                                      |
+| `mise run release:preview VERSION BASELINE` | Writes an offline review of three existing ZIPs and their checksums under `.reports/`.                                                                     |
+| `mise run release:check`                    | Checks a supplied revision, digest and version baseline offline. [Release preparation](../policies/releases.md) owns provenance and permission to publish. |
 
 ## What makes a valid pair
 

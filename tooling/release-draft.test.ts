@@ -16,7 +16,7 @@ const assets = packageAssets(
   BROWSER_TARGETS.map((browser) => ({ browser, bytes, sha256 })),
 );
 const notes = {
-  tag: "v" + APP_VERSION,
+  tag: `v${APP_VERSION}`,
   title: "Test release",
   body: "### Added\n\n- Test",
 };
@@ -27,7 +27,7 @@ const evidence = {
   packages: BROWSER_TARGETS.map((browser, i) => ({
     id: i + 3,
     name: browser,
-    container: "sha256:" + sha256,
+    container: `sha256:${sha256}`,
     browser,
     sha256,
   })),
@@ -36,13 +36,13 @@ const request = draftRequest(notes, evidence, "first");
 const full = {
   id: 9,
   ...request,
-  html_url: "https://github.com/" + repository + "/releases/tag/untagged-test",
+  html_url: `https://github.com/${repository}/releases/tag/untagged-test`,
 };
 const uploaded = (file: Asset) => ({
   state: "uploaded",
   name: file.name,
   size: file.bytes.length,
-  digest: "sha256:" + file.sha256,
+  digest: `sha256:${file.sha256}`,
 });
 function sandbox() {
   const releases: Record<string, unknown>[] = [];
@@ -51,7 +51,7 @@ function sandbox() {
   const calls: string[] = [];
   const api = {
     get: async (path: string) => {
-      calls.push("GET " + path);
+      calls.push(`GET ${path}`);
       switch (path.split("?")[0]) {
         case "tags":
           return tags;
@@ -72,7 +72,7 @@ function sandbox() {
     },
     upload: async (id: number, file: Asset) => {
       expect(id).toBe(9);
-      calls.push("UPLOAD " + file.name);
+      calls.push(`UPLOAD ${file.name}`);
       files.push(uploaded(file));
       return uploaded(file);
     },
@@ -250,11 +250,7 @@ describe("draft-only releases", () => {
         options.redirect,
       ]),
     ).toEqual([
-      [
-        "https://api.github.com/repos/" + repository + "/releases",
-        "POST",
-        "error",
-      ],
+      [`https://api.github.com/repos/${repository}/releases`, "POST", "error"],
       [
         "https://uploads.github.com/repos/" +
           repository +

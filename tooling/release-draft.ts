@@ -8,7 +8,7 @@ import {
   repository,
 } from "./release-source.ts";
 
-const web = "https://github.com/" + repository;
+const web = `https://github.com/${repository}`;
 function metadata(notes: ReturnType<typeof releaseNotes>, sha: string) {
   return {
     draft: true as const,
@@ -30,11 +30,9 @@ export function previewRequest(
       "",
       "### Offline preview",
       "",
-      "Local commit: " + sha,
+      `Local commit: ${sha}`,
       "CI and CodeQL evidence will be attached only after main passes.",
-      ...assets
-        .slice(0, 3)
-        .map((a) => "- " + a.name + " · SHA-256 `" + a.sha256 + "`"),
+      ...assets.slice(0, 3).map((a) => `- ${a.name} · SHA-256 \`${a.sha256}\``),
     ].join("\n"),
   };
 }
@@ -45,7 +43,7 @@ export function draftRequest(
   baseline: string,
 ) {
   const run = (job: Evidence["ci"]) =>
-    web + "/actions/runs/" + job.id + "/attempts/" + job.attempt;
+    `${web}/actions/runs/${job.id}/attempts/${job.attempt}`;
   return {
     ...metadata(notes, evidence.sha),
     body: [
@@ -66,7 +64,7 @@ export function draftRequest(
         run(evidence.codeql) +
         ")",
       "- Baseline: " +
-        (baseline === "first" ? "first public release" : "v" + baseline),
+        (baseline === "first" ? "first public release" : `v${baseline}`),
       ...evidence.packages.map(
         (p) =>
           "- " +
@@ -93,22 +91,19 @@ export function github(token: string, send: Transport = fetch) {
     upload = false,
   ): Promise<unknown> {
     const host = upload ? "uploads.github.com" : "api.github.com";
-    const response = await send(
-      "https://" + host + "/repos/" + repository + "/" + path,
-      {
-        ...init,
-        redirect: "error",
-        signal: AbortSignal.timeout(45000),
-        headers: {
-          Accept: "application/vnd.github+json",
-          Authorization: "Bearer " + token,
-          "X-GitHub-Api-Version": "2022-11-28",
-          ...init.headers,
-        },
+    const response = await send(`https://${host}/repos/${repository}/${path}`, {
+      ...init,
+      redirect: "error",
+      signal: AbortSignal.timeout(45000),
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...init.headers,
       },
-    );
+    });
     if (!response.ok)
-      throw new Error("GitHub request failed: " + response.status);
+      throw new Error(`GitHub request failed: ${response.status}`);
     return response.json();
   }
   return {
@@ -168,9 +163,9 @@ function confirmAsset(value: unknown, file: Asset) {
     remote.name !== file.name ||
     remote.size !== file.bytes.length ||
     remote.state !== "uploaded" ||
-    remote.digest !== "sha256:" + file.sha256
+    remote.digest !== `sha256:${file.sha256}`
   )
-    throw new Error("Unexpected release asset: " + file.name);
+    throw new Error(`Unexpected release asset: ${file.name}`);
 }
 function confirmDraft(value: unknown, request: Request) {
   const remote = object(value);
@@ -181,7 +176,7 @@ function confirmDraft(value: unknown, request: Request) {
         ? field.replaceAll("\r\n", "\n")
         : field) !== expected
     )
-      throw new Error("Conflicting draft field: " + key);
+      throw new Error(`Conflicting draft field: ${key}`);
   }
   return positive(remote.id);
 }
@@ -208,10 +203,10 @@ export async function ensureDraft(
     return same[0] ? confirmDraft(same[0], request) : undefined;
   }
   async function inspect(id: number, expected: Asset[]) {
-    const release = object(await api.get("releases/" + id));
+    const release = object(await api.get(`releases/${id}`));
     if (confirmDraft(release, request) !== id)
       throw new Error("Draft ID changed");
-    const files = await paged(api.get, "releases/" + id + "/assets");
+    const files = await paged(api.get, `releases/${id}/assets`);
     if (files.length !== expected.length)
       throw new Error("Unexpected or incomplete asset list");
     for (const file of expected)
@@ -222,7 +217,7 @@ export async function ensureDraft(
     const url = release.html_url;
     if (
       typeof url !== "string" ||
-      !url.startsWith(web + "/releases/") ||
+      !url.startsWith(`${web}/releases/`) ||
       /\s/.test(url)
     )
       throw new Error("Unexpected draft URL");
@@ -255,14 +250,14 @@ export async function ensureDraft(
     try {
       const observed = id ?? (await lookup());
       if (observed) {
-        const release = object(await api.get("releases/" + observed));
-        const files = await paged(api.get, "releases/" + observed + "/assets");
+        const release = object(await api.get(`releases/${observed}`));
+        const files = await paged(api.get, `releases/${observed}/assets`);
         status = `ID ${observed}, draft=${release.draft === true}, ${files.length} assets`;
       } else status = "no matching draft found";
     } catch {
       /* Preserve the initial error when even the recovery read fails. */
     }
-    throw new Error("Stop and inspect GitHub before retrying: " + status, {
+    throw new Error(`Stop and inspect GitHub before retrying: ${status}`, {
       cause: error,
     });
   }

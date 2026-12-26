@@ -22,6 +22,10 @@ Pin actions by full commit SHA. Review upstream revisions, workflow permissions 
 
 GitHub Actions starts when GitHub receives a push. The local pre-push hook runs before anything is sent.
 
+## Draft workflow
+
+[Release draft](../../.github/workflows/release.yml) runs only on an explicit dispatch for reviewed upstream main. Runs are serialized by repository and version. The verification job has read access to actions and contents. The dependent draft job retains read access to actions and receives contents write access only for draft creation and asset uploads. It uses pinned actions, no project install, no persistent checkout credentials and no administrative secrets. Neither job publishes, replaces assets or creates tags. Follow the [release procedure](releases.md#prepare-a-github-draft) for the separate administrative checks and recovery steps.
+
 ## Main branch protection
 
 The [main governance ruleset](https://github.com/Cirnouo/skindex-avatar-drawer/rules/30501598) requires a pull request, linear history and an up-to-date branch. It blocks force pushes and deletion of `main`. The repository and ruleset allow only **Squash and merge**. Use the conventional PR title as the subject, retaining the PR number. Each merged PR adds one commit to `main`.
