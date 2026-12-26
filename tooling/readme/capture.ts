@@ -55,7 +55,6 @@ async function editorLink(language: ResolvedLocale, theme: Theme) {
     await expect(link).toHaveAccessibleName(
       translate(language, "page.addressLabel"),
     );
-    await h.popup.locator("#page-heading").click();
     await expect(link).not.toBeFocused();
     return await shot(h.popup, ".prompt");
   } finally {

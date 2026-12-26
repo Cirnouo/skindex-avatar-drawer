@@ -434,7 +434,20 @@ test("non-target popup centers a blocking overlay and opens only the foreground 
       });
     expect(await centered()).toBe(true);
     await expect(h.popup.locator("#unavailable button")).toHaveCount(0);
-    await expect(h.popup.locator("#target-address")).toBeFocused();
+    const heading = h.popup.locator("#page-heading");
+    const link = h.popup.locator("#target-address");
+    await expect(heading).toBeFocused();
+    await expect(heading).toHaveCSS("outline-style", "none");
+    await expect(link).not.toBeFocused();
+    await expect(link).toHaveCSS("outline-style", "none");
+    await h.popup.locator("#app").screenshot({
+      path: testInfo.outputPath("unavailable-initial.png"),
+    });
+    await h.popup.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS("outline-style", "solid");
+    await h.popup.keyboard.press("Shift+Tab");
+    await expect(h.popup.locator("#language")).toBeFocused();
     await expect(h.popup.locator("#page-note")).toBeHidden();
     expect(h.context.pages()).toHaveLength(pages);
     expect(h.target.url()).toBe("https://example.test/");
