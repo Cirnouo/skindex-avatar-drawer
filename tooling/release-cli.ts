@@ -14,7 +14,10 @@ if (args.length !== 4 || !expectedCommit || !expectedDigest || !baseline)
 const browser = browserTarget(target);
 const git = (...args: string[]) =>
   execFileSync("git", args, { encoding: "utf8" }).trim();
-const { sha256, zip } = await verifyPackage(".output", browser);
+const { sha256, zip } = await verifyPackage(
+  process.env.RELEASE_PACKAGE_ROOT ?? ".output",
+  browser,
+);
 checkCandidate({
   head: git("rev-parse", "HEAD"),
   expectedCommit,
