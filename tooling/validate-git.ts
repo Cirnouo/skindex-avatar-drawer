@@ -11,8 +11,12 @@ const errors: string[] = [];
 function checkMessage(message: string, label: string) {
   errors.push(...validateCommit(message).map((error) => `${label}: ${error}`));
 }
-function checkBranch(branch: string) {
-  errors.push(...validateBranch(branch).map((error) => `${branch}: ${error}`));
+function checkBranch(branch: string, verifiedDependabot = false) {
+  errors.push(
+    ...validateBranch(branch, verifiedDependabot).map(
+      (error) => `${branch}: ${error}`,
+    ),
+  );
 }
 function checkRange(range: string) {
   if (!range || range.startsWith("-"))
@@ -24,33 +28,61 @@ function checkRange(range: string) {
     checkMessage(git("show", "-s", "--format=%B", sha), sha);
   console.log(`Validated ${commits.length} non-merge commit(s) in ${range}`);
 }
+interface Actor {
+  id: number;
+  login: string;
+  type: string;
+}
+interface Repository {
+  full_name: string;
+}
+function isDependabot(actor?: Actor) {
+  return (
+    actor?.id === 49699333 &&
+    actor.type === "Bot" &&
+    actor.login === "dependabot[bot]"
+  );
+}
 interface GitHubEvent {
+  repository?: Repository;
+  sender?: Actor;
   deleted?: boolean;
   before?: string;
   after?: string;
   ref?: string;
   pull_request?: {
+    user?: Actor;
     title: string;
-    base: { sha: string };
-    head: { sha: string; ref: string };
+    base: { sha: string; repo?: Repository };
+    head: { sha: string; ref: string; repo?: Repository };
   };
 }
 function checkCI() {
   const eventPath = process.env.GITHUB_EVENT_PATH;
   if (!eventPath) throw new Error("GITHUB_EVENT_PATH is required for --ci");
   const event = JSON.parse(readFileSync(eventPath, "utf8")) as GitHubEvent;
+  const repository = process.env.GITHUB_REPOSITORY;
+  const sameRepo = !!repository && event.repository?.full_name === repository;
   if (process.env.GITHUB_EVENT_NAME === "pull_request") {
     const pr = event.pull_request;
     if (!pr?.base.sha || !pr.head.sha || !pr.head.ref || !pr.title)
       throw new Error("Incomplete pull request event");
     checkMessage(pr.title, "PR title");
-    checkBranch(pr.head.ref);
+    // On edited events the sender may be the maintainer who fixed the title.
+    checkBranch(
+      pr.head.ref,
+      sameRepo &&
+        pr.base.repo?.full_name === repository &&
+        pr.head.repo?.full_name === repository &&
+        isDependabot(pr.user),
+    );
     checkRange(`${pr.base.sha}..${pr.head.sha}`);
   } else if (process.env.GITHUB_EVENT_NAME === "push") {
     if (event.deleted) return;
     if (!event.after || !event.before || !event.ref)
       throw new Error("Incomplete push event");
-    if (event.ref.startsWith("refs/heads/")) checkBranch(event.ref.slice(11));
+    if (event.ref.startsWith("refs/heads/"))
+      checkBranch(event.ref.slice(11), sameRepo && isDependabot(event.sender));
     if (!/^0+$/.test(event.before))
       checkRange(`${event.before}..${event.after}`);
     else {

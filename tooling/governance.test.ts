@@ -32,6 +32,27 @@ describe("conventional commit validation", () => {
 });
 
 describe("branch validation", () => {
+  it("reserves the two dependency branch families for verified CI events", () => {
+    for (const ref of [
+      "dependabot/npm_and_yarn/vitest-5.2.0",
+      "dependabot/npm_and_yarn/@playwright/test-1.66.2",
+      "dependabot/github_actions/actions/checkout-7",
+      "dependabot/github_actions/ci-actions-1e2c4f67aa",
+    ]) {
+      expect(validateBranch(ref)).not.toEqual([]);
+      expect(validateBranch(ref, true)).toEqual([]);
+    }
+    for (const ref of [
+      "dependabot/github_actions/",
+      "dependabot/docker/example",
+      "dependabot/npm_and_yarn/../pkg",
+      "dependabot/npm_and_yarn//pkg",
+      "dependabot/github_actions/bad name",
+      "random/foo",
+    ])
+      expect(validateBranch(ref, true)).not.toEqual([]);
+  });
+
   it.each([
     "main",
     "codex/build-avatar-uploader",
