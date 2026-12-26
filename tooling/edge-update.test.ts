@@ -46,6 +46,8 @@ function fixture() {
   };
   const config = {
     approved: true,
+    environment: "edge-submit",
+    pending: 0,
     status: "Succeeded",
     location: "ab12-3456",
     body: zip,
@@ -84,7 +86,7 @@ function fixture() {
         return Response.json([
           {
             state: config.approved ? "approved" : "rejected",
-            environments: [{ name: "edge-submit" }],
+            environments: [{ name: config.environment }],
           },
         ]);
       throw new Error("Unknown GitHub path");
@@ -99,13 +101,24 @@ function fixture() {
       if (url.endsWith("/draft/package")) {
         expect(hdr.get("content-type")).toBe("application/zip");
         expect(Buffer.from(init.body as Uint8Array).toString()).toBe(zip);
-      } else expect(url.endsWith("/submissions")).toBe(true);
+      } else {
+        expect(url.endsWith("/submissions")).toBe(true);
+        expect(hdr.get("content-type")).toBe("application/json");
+        expect(JSON.parse(String(init.body))).toEqual({
+          notes: expect.stringContaining(`Skindex Avatar Drawer ${tag}.`),
+        });
+      }
       return new Response(null, {
         status: config.post,
         headers: { location: config.location },
       });
     }
-    expect(url.endsWith("/operations/ab12-3456")).toBe(true);
+    expect(url).toBe(`${posts[0]}/operations/ab12-3456`);
+    expect(init.method ?? "GET").toBe("GET");
+    if (config.pending > 0) {
+      config.pending--;
+      return Response.json({ id: config.pollId, status: "InProgress" });
+    }
     return Response.json({ id: config.pollId, status: config.status });
   });
   const run = (phase: "upload" | "submit" = "upload", overrides = {}) =>
@@ -125,9 +138,21 @@ it("requires approval for the submit environment in this run", async () => {
   await expect(s.run("submit")).rejects.toThrow(/approval/i);
   expect(s.posts).toHaveLength(0);
   s.config.approved = true;
+  s.config.environment = "edge-upload";
+  await expect(s.run("submit")).rejects.toThrow(/approval/i);
+  expect(s.posts).toHaveLength(0);
+  s.config.environment = "edge-submit";
+  s.config.pending = 1;
   await s.run("submit");
   expect(s.posts).toHaveLength(1);
   expect(s.posts[0]).toMatch(/submissions$/);
+});
+it("checks the reviewed digest before allowing a package upload", async () => {
+  const s = fixture();
+  await expect(
+    s.run("upload", { EDGE_SHA256: sha("another valid ZIP") }),
+  ).rejects.toThrow(/digest/);
+  expect(s.posts).toHaveLength(0);
 });
 it.each([
   { GITHUB_WORKFLOW_REF: "other" },
