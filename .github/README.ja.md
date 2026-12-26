@@ -63,7 +63,7 @@
   </tbody>
 </table>
 
-Firefox を再起動したら、再度読み込んでください。
+[リリース](https://github.com/Cirnouo/skindex-avatar-drawer/releases/latest)に `-chromium.zip` がある場合は Chrome と Edge の両方で使えます。Firefox では再起動後に再度読み込んでください。
 
 ## 使い方
 

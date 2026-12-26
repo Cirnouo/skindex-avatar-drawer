@@ -63,7 +63,7 @@
   </tbody>
 </table>
 
-重启 Firefox 后需重新载入。
+[发行版](https://github.com/Cirnouo/skindex-avatar-drawer/releases/latest)提供 `-chromium.zip` 时，Chrome 和 Edge 共用此包。Firefox 重启后需重新载入。
 
 ## 使用说明
 

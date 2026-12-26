@@ -4,7 +4,7 @@
 
 ## Load the extension
 
-Follow the [installation steps](../../README.md#installation) for Chrome 148+, Edge 148+ or Firefox 140+. Keep the extracted folder that contains `manifest.json`. Reload the extension after replacing its files. In Firefox, load the temporary add-on again after each restart.
+Follow the [installation steps](../../README.md#installation) for Chrome 148+, Edge 148+ or Firefox 140+. For a manual installation, keep the extracted folder containing `manifest.json` and reload the extension after replacing its files. In Firefox, load the temporary add-on again after each restart.
 
 ## Preview the face
 

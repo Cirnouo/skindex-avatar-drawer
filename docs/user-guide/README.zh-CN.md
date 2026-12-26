@@ -4,7 +4,7 @@
 
 ## 加载扩展
 
-请使用 Chrome 148+、Edge 148+ 或 Firefox 140+，按[安装步骤](../../.github/README.zh-CN.md#安装)加载。保留直接包含 `manifest.json` 的文件夹。替换文件后，在浏览器的扩展管理页重新加载。Firefox 的临时附加组件在浏览器重启后需重新载入。
+请使用 Chrome 148+、Edge 148+ 或 Firefox 140+，按[安装步骤](../../.github/README.zh-CN.md#安装)加载。手动安装时，请保留直接包含 `manifest.json` 的文件夹，替换文件后在扩展管理页重新加载。Firefox 的临时附加组件在浏览器重启后需重新载入。
 
 ## 预览头像
 
