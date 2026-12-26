@@ -5,9 +5,12 @@ import type { convertSkinFile } from "../src/skin-conversion/decode.ts";
 import { layoutPng, PNG_LAYOUT_CASES, png } from "./fixtures/png.ts";
 
 let adapterScript: string;
-test.beforeAll(async () => {
+test.beforeAll(async ({ browserName }) => {
   const bundle = await build({
     configFile: false,
+    define: {
+      "import.meta.env.FIREFOX": JSON.stringify(browserName === "firefox"),
+    },
     logLevel: "silent",
     build: {
       write: false,
@@ -28,6 +31,9 @@ test.beforeAll(async () => {
   adapterScript = script.code;
 });
 test.beforeEach(async ({ page }) => {
+  // Match the secure context of an extension page, without a live origin.
+  await page.context().setOffline(true);
+  await page.goto(new URL("./fixtures/blank.html", import.meta.url).href);
   await page.addScriptTag({ content: adapterScript });
 });
 
@@ -67,6 +73,18 @@ test("preserves non-premultiplied RGB at very low alpha", async ({ page }) => {
     ok: true,
     value: Array.from({ length: 8 }, () => Array(8).fill("#01FF8001")),
   });
+});
+test("keeps asymmetric head coordinates and transparent corners", async ({
+  page,
+}) => {
+  const result = await convert(page, png({ portrait: true }));
+  expect(result.ok).toBe(true);
+  if (result.ok) {
+    expect(result.value[0]?.[0]).toBe("#00000000");
+    expect(result.value[0]?.[1]).toBe("#242D37FF");
+    expect(result.value[7]?.[1]).toBe("#00000000");
+    expect(result.value[3]?.[0]).toBe("#F2893EFF");
+  }
 });
 test("decodes a zlib stream split across contiguous IDAT chunks", async ({
   page,

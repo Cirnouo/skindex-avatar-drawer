@@ -7,6 +7,7 @@ import type { AvatarMatrix } from "../shared/types.ts";
 import { convertDecodedSkin } from "./compose.ts";
 import { validatePng } from "./png.ts";
 import type { ConversionResult } from "./result.ts";
+import { readStraightPixels } from "./straight-pixels.ts";
 
 /** File/Blob lifetime ends here; consumers receive only validated JSON values. */
 export async function convertSkinFile(
@@ -53,6 +54,14 @@ export async function convertSkinFile(
         error: "invalid-dimensions",
         dimensions: { width: bitmap.width, height: bitmap.height },
       };
+    if (import.meta.env.FIREFOX) {
+      const data = await readStraightPixels(bitmap);
+      return convertDecodedSkin({
+        width: bitmap.width,
+        height: bitmap.height,
+        data,
+      });
+    }
     const canvas = new OffscreenCanvas(SKIN_SIZE, SKIN_SIZE);
     // Float16 backing avoids 8-bit premultiplication destroying low-alpha RGB.
     const settings = {
