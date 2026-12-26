@@ -274,6 +274,63 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("manual Save reminder points to the editor's Save link beside Cancel", async () => {
+  const h = await launch({ language: "en", theme: "light" });
+  try {
+    const page = h.target;
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.addStyleTag({
+      content: `
+        body { background: #242729; color: white }
+        avatar-presets { position: absolute; right: 100px; bottom: 80px }
+        avatar-presets a { background: #ed5017; color: white; padding: 6px 12px }
+      `,
+    });
+    await page.locator("avatar-presets").evaluate((presets) => {
+      // Both links on the editor share the same id. Neither may be activated.
+      presets.innerHTML =
+        '<a id="regBtn" href="#cancel">Cancel</a> <a id="regBtn" href="#save"><span>Save</span></a>';
+      presets.addEventListener("click", () =>
+        presets.setAttribute("clicked", ""),
+      );
+      const unrelated = document.createElement("a");
+      unrelated.href = "#other";
+      unrelated.textContent = "Save";
+      document.body.append(unrelated);
+    });
+    const save = page.locator('avatar-presets a[href="#save"]');
+    const markup = await save.evaluate((link) => link.outerHTML);
+    const hint = page.locator("[data-skindex-save-reminder]");
+    await h.popup.locator("#skin-file").setInputFiles(skin);
+    await page.bringToFront();
+    await h.popup.locator("#draw").click();
+    await expect(hint).toHaveText("Click Save to save your avatar.");
+    await expect(hint.locator("[data-arrow]")).toBeVisible();
+    await expect(hint).toHaveCSS("background-color", "rgb(255, 222, 190)");
+    const button = await save.boundingBox();
+    const tip = await hint.locator("[data-arrow]").boundingBox();
+    if (!button || !tip) throw new Error("Missing Save link or arrow");
+    expect(tip.x + tip.width / 2).toBeCloseTo(button.x + button.width / 2, 0);
+    expect(tip.y + tip.height).toBeLessThan(button.y);
+    expect(await save.evaluate((link) => link.outerHTML)).toBe(markup);
+    await expect(save).not.toBeFocused();
+    await page.screenshot({ path: test.info().outputPath("save-link.png") });
+    await save.evaluate((node) => {
+      node.setAttribute("aria-disabled", "true");
+      window.dispatchEvent(new Event("resize"));
+    });
+    await expect(hint.locator("[data-arrow]")).toHaveCount(0);
+    await expect(hint).toHaveText("Drawn. Save your avatar on the webpage.");
+    await expect(hint).toBeVisible();
+    await expect(page.locator("avatar-presets")).not.toHaveAttribute("clicked");
+    expect(page.url()).toBe(TARGET_URL);
+    expect((await snapshot(page)).counters.save).toBe(0);
+    expect(h.posts).toEqual([]);
+  } finally {
+    await h.context.close();
+  }
+});
+
 test("manual Save reminder falls back to the canvas and never stacks on retry", async () => {
   const h = await launch({ language: "zh-CN", theme: "dark" });
   try {

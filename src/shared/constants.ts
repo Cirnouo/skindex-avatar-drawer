@@ -34,8 +34,9 @@ export const PAGE_CONTRACT = {
   stepProperty: "cStep",
   pushMethod: "cPush",
   saveMethod: "saveAvatar",
+  // The editor's Cancel and Save links share an id. Check every matching label.
   saveSelector:
-    'button, input[type="button"], input[type="submit"], [role="button"]',
+    'button, input[type="button"], input[type="submit"], [role="button"], a[id="regBtn"][href]',
   saveLabel: "Save",
   reminderId: "skindex-avatar-drawer-save-reminder",
   reminderMs: 6000,
