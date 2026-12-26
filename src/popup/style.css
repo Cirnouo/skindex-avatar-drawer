@@ -118,10 +118,11 @@ header {
   background: var(--page);
 }
 h1 {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(68px, max-content) max-content;
   flex: 1;
   align-items: center;
-  gap: 8px;
+  gap: 1px 8px;
   min-width: 0;
   text-align: left;
   line-height: 1.2;
@@ -129,11 +130,20 @@ h1 {
   letter-spacing: -0.025em;
 }
 h1 span {
-  flex: none;
   white-space: nowrap;
 }
+.version {
+  grid-column: 2;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--body);
+}
 .wordmark {
+  grid-row: 1 / span 2;
   width: clamp(84px, 28vw, 112px);
+  max-width: 100%;
   min-width: 68px;
   height: auto;
   margin-bottom: 6px;
@@ -601,7 +611,7 @@ a {
     font-size: 20px;
   }
   h1 {
-    gap: 6px;
+    column-gap: 6px;
     font-size: 15px;
   }
   h1:lang(ja),
