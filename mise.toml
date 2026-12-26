@@ -156,6 +156,10 @@ run = [{ task = "check:repo" }, "node tooling/release-workflow-cli.ts preview"]
 description = "Read immutable release settings and scanning alerts using the maintainer's GitHub CLI"
 run = "node tooling/release-workflow-cli.ts admin"
 
+[tasks."store:edge"]
+description = "Update the Edge store from a manually approved GitHub Actions run"
+run = "node tooling/edge-update-cli.ts"
+
 [tasks."release:audit"]
 description = "Check dependencies, including development tools"
 run = "pnpm audit --audit-level high"

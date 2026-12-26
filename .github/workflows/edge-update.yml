@@ -1,0 +1,68 @@
+name: Edge store update
+run-name: Edge store update for ${{ inputs.tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Latest stable, immutable release tag (vX.Y.Z)
+        type: string
+        required: true
+      sha256:
+        description: Reviewed Chromium ZIP SHA-256 (64 lowercase hex digits)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: edge-store-update
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload the verified Chromium ZIP to the Edge draft
+    environment: edge-upload
+    if: github.repository == 'Cirnouo/skindex-avatar-drawer' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          version: "2026.12.17"
+      - run: mise run store:edge upload
+        env:
+          EDGE_TAG: ${{ inputs.tag }}
+          EDGE_SHA256: ${{ inputs.sha256 }}
+          GH_TOKEN: ${{ github.token }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+
+  submit:
+    name: Submit the reviewed Partner Center draft for certification
+    needs: upload
+    environment: edge-submit
+    if: github.repository == 'Cirnouo/skindex-avatar-drawer' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          version: "2026.12.17"
+      - run: mise run store:edge submit
+        env:
+          EDGE_TAG: ${{ inputs.tag }}
+          EDGE_SHA256: ${{ inputs.sha256 }}
+          GH_TOKEN: ${{ github.token }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}

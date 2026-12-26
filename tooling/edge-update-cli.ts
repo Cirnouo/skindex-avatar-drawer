@@ -1,0 +1,25 @@
+import { appendFileSync } from "node:fs";
+import { updateEdge } from "./edge-update.ts";
+
+const phase = process.argv[2];
+if ((phase !== "upload" && phase !== "submit") || process.argv.length !== 3)
+  throw new Error("Expected upload or submit");
+try {
+  await updateEdge(phase, process.env);
+  const result =
+    phase === "upload"
+      ? "Package uploaded. Review the version, screenshots and pending changes in Partner Center before approving edge-submit."
+      : "Submitted for certification. Check Partner Center for the review decision.";
+  console.log(result);
+  if (process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      `### Microsoft Edge · ${process.env.EDGE_TAG}\n\nChromium SHA-256 \`${process.env.EDGE_SHA256}\`\n\n${result}\n`,
+    );
+} catch {
+  // Never log a signed URL, credentials or a service response.
+  console.error(
+    `Edge ${phase} could not be confirmed. Check the release, environment approvals and Partner Center before starting a new run.`,
+  );
+  process.exitCode = 1;
+}
