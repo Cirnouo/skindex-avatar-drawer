@@ -63,7 +63,7 @@
   </tbody>
 </table>
 
-Firefox를 다시 시작하면 부가 기능을 다시 로드해야 합니다.
+[릴리스](https://github.com/Cirnouo/skindex-avatar-drawer/releases/latest)에 `-chromium.zip`이 있으면 Chrome과 Edge에서 이 파일을 사용하세요. Firefox를 다시 시작하면 부가 기능을 다시 로드해야 합니다.
 
 ## 사용 방법
 

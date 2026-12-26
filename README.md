@@ -63,7 +63,7 @@ For manual installation, extract the ZIP for your browser or [build from source]
   </tbody>
 </table>
 
-Reload the add-on after restarting Firefox.
+When a [release](https://github.com/Cirnouo/skindex-avatar-drawer/releases/latest) includes `-chromium.zip`, use it for both Chrome and Edge. Reload the temporary add-on after restarting Firefox.
 
 ## How to use
 

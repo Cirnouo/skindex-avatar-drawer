@@ -12,12 +12,12 @@ Production targets are desktop Chrome 148+, Edge 148+ and Firefox 140+. Each tar
 | `mise run build:e2e`                        | Builds `.output/e2e/chrome-mv3/` with the test key and host permission. Use only with [local browser fixtures](../../e2e/README.md).                       |
 | `mise run check:manifest`                   | Audits the production manifests in all three directories.                                                                                                  |
 | `mise run verify:package`                   | Checks the three existing directory and ZIP pairs without rebuilding.                                                                                      |
-| `mise run release:preview VERSION BASELINE` | Writes an offline review of three existing ZIPs and their checksums under `.reports/`.                                                                     |
+| `mise run release:preview VERSION BASELINE` | Verifies three local ZIPs and previews two release ZIPs and their checksums under `.reports/`.                                                             |
 | `mise run release:check`                    | Checks a supplied revision, digest and version baseline offline. [Release preparation](../policies/releases.md) owns provenance and permission to publish. |
 
 ## What makes a valid pair
 
-Append `:chrome`, `:edge` or `:firefox` to `build`, `check:manifest` or `verify:package` to select one target. The aggregate tasks run each browser once and stop on failure. The commands report each inventory and inner ZIP digest. Chrome and Edge can have identical bytes.
+Append `:chrome`, `:edge` or `:firefox` to `build`, `check:manifest` or `verify:package` to select one target. The aggregate tasks run each browser once and stop on failure. The commands report each inventory and inner ZIP digest. For a public release, Chrome and Edge must have identical ZIP bytes. The [release process](../policies/releases.md) checks this before publishing a shared Chromium ZIP.
 
 [The packaging adapter](../../tooling/package-cli.ts) runs WXT in a new directory inside this worktree per target. [The verifier](../../tooling/package.ts) requires exactly `<browser>-mv3/` and `skindex-avatar-drawer-v<version>-<browser>.zip` in that staging directory. It verifies them before moving the pair into place. On promotion failure it attempts to restore that target's previous pair. Preserve staging data for recovery if that restoration fails. Other targets remain independent. An interrupted batch can contain pairs from different revisions.
 

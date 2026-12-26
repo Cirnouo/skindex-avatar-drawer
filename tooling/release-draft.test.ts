@@ -199,9 +199,9 @@ describe("draft-only releases", () => {
   );
   it("only waits for the most recently confirmed upload", async () => {
     const s = sandbox();
-    s.lag.assets = [0, 2, 1, 2];
+    s.lag.assets = [0, 2, 1];
     expect(await s.run()).toBe(full.html_url);
-    expect(s.pause).toHaveBeenCalledTimes(5);
+    expect(s.pause).toHaveBeenCalledTimes(3);
     expect(s.files).toEqual(assets.map(uploaded));
   });
   it("never retries a missing upload or resumes an incomplete draft", async () => {
@@ -226,7 +226,7 @@ describe("draft-only releases", () => {
     expect(s.pause).not.toHaveBeenCalled();
     expect(s.calls.filter((c) => c.startsWith("UPLOAD"))).toHaveLength(2);
   });
-  it("uploads exactly four assets and reuses an identical draft without mutation", async () => {
+  it("uploads exactly three assets and reuses an identical draft without mutation", async () => {
     const s = sandbox();
     expect(request).toMatchObject({
       draft: true,
@@ -238,7 +238,7 @@ describe("draft-only releases", () => {
     expect(await s.run()).toBe(full.html_url);
     expect(s.files).toEqual(assets.map(uploaded));
     expect(await s.run()).toBe(full.html_url);
-    expect(s.calls.filter((c) => !c.startsWith("GET"))).toHaveLength(5);
+    expect(s.calls.filter((c) => !c.startsWith("GET"))).toHaveLength(4);
     expect(s.fresh).toHaveBeenCalled();
   });
   it("rejects an initial stable release assumption or a stale baseline", () => {

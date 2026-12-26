@@ -22,4 +22,4 @@ Distinguish plain browser API tests in Chromium and Firefox, the isolated Chromi
 
 ## Release evidence
 
-Keep the local [offline preview](releases.md#rehearse-without-publishing) separate from the two production workflow attempts. Exercise successful uploads, refusal paths and recovery with offline responses. Check the actual dispatch permissions, workflow graph and the three original CI ZIP hashes before authorizing publication. Record the administrator's immutable setting check, draft URL, tag target and all four file digests separately from the local test report.
+Keep the local [offline preview](releases.md#rehearse-without-publishing) separate from the two production workflow attempts. Exercise successful uploads, refusal paths and recovery with offline responses. Check the actual dispatch permissions, workflow graph and the three original CI ZIP hashes before authorizing publication. Record the administrator's immutable setting check, draft URL, tag target and all three release file digests separately from the local test report.

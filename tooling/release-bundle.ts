@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BROWSER_TARGETS } from "../src/shared/constants.ts";
+import { APP_VERSION, BROWSER_TARGETS } from "../src/shared/constants.ts";
 import { packagePaths, refuseLink } from "./package.ts";
 import type { Evidence } from "./release-source.ts";
 import type { BrowserTarget } from "./targets.ts";
@@ -21,16 +21,23 @@ export function packageAssets(
 ): Asset[] {
   if (packages.length !== BROWSER_TARGETS.length)
     throw new Error("Expected exactly three packages");
-  const zips = BROWSER_TARGETS.map((browser) => {
+  function verified(browser: BrowserTarget) {
     const file = packages.find((p) => p.browser === browser);
     if (!file?.bytes.length || digest(file.bytes) !== file.sha256)
       throw new Error(`Missing or altered package for ${browser}`);
-    return {
-      name: packagePaths(browser).zip,
-      bytes: file.bytes,
-      sha256: file.sha256,
-    };
-  });
+    return { bytes: file.bytes, sha256: file.sha256 };
+  }
+  const chrome = verified("chrome");
+  const edge = verified("edge");
+  const firefox = verified("firefox");
+  if (!chrome.bytes.equals(edge.bytes))
+    throw new Error(
+      "Chrome and Edge ZIPs differ. Stop the release and inspect both builds.",
+    );
+  const zips = [
+    { name: `skindex-avatar-drawer-v${APP_VERSION}-chromium.zip`, ...chrome },
+    { name: packagePaths("firefox").zip, ...firefox },
+  ];
   const bytes = Buffer.from(
     zips.map((file) => `${file.sha256}  ${file.name}\n`).join(""),
   );

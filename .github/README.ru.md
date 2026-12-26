@@ -63,7 +63,7 @@
   </tbody>
 </table>
 
-После перезапуска Firefox загрузите расширение заново.
+Если в [релизе](https://github.com/Cirnouo/skindex-avatar-drawer/releases/latest) есть `-chromium.zip`, используйте его для Chrome и Edge. После перезапуска Firefox загрузите расширение заново.
 
 ## Как пользоваться
 
