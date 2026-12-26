@@ -158,7 +158,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   function transition(next: PopupState) {
     state = next;
     render();
-    if (next === "unavailable") get("target-address").focus();
     if (next === "error" && !matrix) get("choose").focus();
   }
   const dropOverlay = get("drop-overlay");
@@ -188,7 +187,10 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     const result = await editor.checkTarget();
     if (disposed) return;
     if (!result.ok) error = `error.${result.error}`;
-    transition(result.ok && result.value ? "empty" : "unavailable");
+    const available = result.ok && result.value;
+    transition(available ? "empty" : "unavailable");
+    if (!available && document.activeElement === document.body)
+      get("page-heading").focus();
   }
   async function decode(file: File) {
     transition("decoding");
@@ -234,6 +236,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     if (code === "unsupported-page") {
       clearWorkflow();
       transition("unavailable");
+      get("target-address").focus();
       return;
     }
     if (code !== "applied") error = `error.${code}`;

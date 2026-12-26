@@ -594,6 +594,9 @@ footer {
   background: color-mix(in srgb, var(--page) 72%, transparent);
   backdrop-filter: blur(4px);
 }
+#page-heading:focus {
+  outline: none;
+}
 #page-hint,
 #page-note {
   font-size: 12px;

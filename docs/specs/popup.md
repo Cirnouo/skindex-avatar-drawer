@@ -18,7 +18,7 @@ Only a verified `applied` result launches a one-second burst of decorative confe
 
 ## Editor access
 
-Center the notice over the entire popup when the current tab is ineligible. Make the underlying workflow inert, including drop handlers. Leave the two header controls available. Focus the editor link, which is the only action inside the notice. Each fresh popup checks the active tab and starts with an empty picker when eligible.
+Center the notice over the entire popup when the current tab is ineligible. Make the underlying workflow inert, including drop handlers. Leave the two header controls available. On startup, focus the notice heading without a ring unless the user has already focused a control during the page check. Tab moves from the heading to the editor link with a visible focus ring. If the page becomes ineligible during Draw, move focus to the link for recovery. Each fresh popup checks the active tab and starts with an empty picker when eligible.
 
 Only a trusted click or keyboard activation of the fixed editor link opens an active new tab. The destination comes from the shared constant, never from page data. No permission changes or automatic writes to the page occur. The user must click the extension again there. The [browser fixtures](../../e2e/README.md) isolate this navigation and do not model the browser toolbar grant.
 

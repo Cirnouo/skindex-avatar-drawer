@@ -256,6 +256,8 @@ describe("popup composition", () => {
     expect(h.get("#workbench").inert).toBe(true);
     await h.app.ready;
     expect(h.root.dataset.state).toBe("unavailable");
+    expect(document.activeElement).toBe(h.get("#page-heading"));
+    expect(h.get("#target-address").tabIndex).toBe(0);
     expect(h.get("#workbench").inert).toBe(true);
     expect(h.get("#preview").hidden).toBe(true);
     expect(h.get("#draw").hidden).toBe(true);
@@ -274,10 +276,21 @@ describe("popup composition", () => {
     expect(h.convert).not.toHaveBeenCalled();
     expect(h.root.querySelector("#unavailable button")).toBeNull();
     expect(h.get("#page-note").hidden).toBe(true);
-    expect(document.activeElement).toBe(h.get("#target-address"));
     expect(h.editor.checkTarget).toHaveBeenCalledOnce();
     expect(h.openEditor).not.toHaveBeenCalled();
     expect(h.get("#status").getAttribute("aria-live")).toBe("polite");
+  });
+  it("keeps focus on settings used while checking the target", async () => {
+    const pending = deferred<EditorOperation<boolean>>();
+    const h = setup();
+    h.editor.checkTarget.mockReturnValue(pending.promise);
+    await vi.waitFor(() => expect(h.editor.checkTarget).toHaveBeenCalledOnce());
+    const language = h.get("#language");
+    language.focus();
+    pending.resolve({ ok: true, value: false });
+    await h.app.ready;
+    expect(h.root.dataset.state).toBe("unavailable");
+    expect(document.activeElement).toBe(language);
   });
   it("treats a failed target lookup as unavailable with a localized reason", async () => {
     const h = setup();
@@ -287,6 +300,7 @@ describe("popup composition", () => {
     });
     await h.app.ready;
     expect(h.root.dataset.state).toBe("unavailable");
+    expect(document.activeElement).toBe(h.get("#page-heading"));
     expect(h.get("#error").textContent).toContain(
       translate("en", "error.tab-unavailable"),
     );
