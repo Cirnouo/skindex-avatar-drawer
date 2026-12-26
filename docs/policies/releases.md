@@ -48,3 +48,20 @@ Keep build details in the Actions summary. The online draft embeds a hidden dige
 Immediately before publication repeat `mise run release:admin`, reconcile the full SHA and rerun the same draft request to verify the original evidence and assets. Inspect the draft contents and confirm the proposed tag is still absent. Publish that exact draft only with authorization. Confirm the public release reports `immutable: true`, the tag resolves to the reviewed commit and the three asset digests match. [GitHub locks the tag and assets after publication](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases). The title and notes can still be edited. Ship any binary correction as a new version.
 
 After the first stable public release, update the [five overview badges](../../tooling/readme/README.md#readme-badges) and their assertions together. Store submissions and Mozilla signing are separate from the draft workflow.
+
+## Microsoft Edge updates
+
+Use [Edge store update](../../.github/workflows/edge-update.yml) only after the owner has approved the specific release for Edge. It handles an existing listing through the [Microsoft Edge Add-ons API](https://learn.microsoft.com/en-us/microsoft-edge/extensions/update/api/using-addons-api). The first release with a shared Chromium ZIP is the earliest supported input. Earlier releases keep their original asset names.
+
+### One-time setup
+
+1. Obtain permission to configure the upstream repository. Create two GitHub environments named `edge-upload` and `edge-submit`. Restrict deployments to the `main` branch only, with no tags. Disable administrator bypass. Require a designated reviewer for `edge-submit`. Prevent self-review if another reviewer is available.
+2. Enable Partner Center API v1.1 for the existing publisher with separate authorization. Keep `EDGE_CLIENT_ID` and `EDGE_API_KEY` as environment secrets in both environments. Never put them in repository files, workflow inputs or logs. Rotate the key before expiry. Verify the fixed Partner Center product ID against the listing before first use.
+
+### Each update
+
+1. Inspect the latest immutable stable release, its two checksums and the current Partner Center draft. Resolve any pending or in-review submission first. Run **Edge store update** on `main` with the exact tag and the Chromium ZIP's 64-digit lowercase SHA-256. The workflow verifies the immutable release, archive and checksum list without rebuilding the extension. It uploads the verified ZIP to the existing draft.
+2. Pause at `edge-submit`. Check the release evidence in the upload summary. Open [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/public/login), confirm the version, permissions, languages and all pending changes. Update the promotional screenshots there as needed. The REST API submits the current draft and cannot pin it to the earlier upload. Keep other editors out of the draft until submission finishes.
+3. Approve the pending deployment only after the owner approves submission. The job checks this run's approval history, verifies the release again and sends the current draft for certification. A successful submission still requires Microsoft's review. Confirm the live version separately.
+
+On a failure, inspect the run and Partner Center before starting another request. The workflow polls operations for a bounded period, never retries a write and rejects reruns. If an upload succeeded but its response was lost, verify the draft manually before deciding how to proceed.
