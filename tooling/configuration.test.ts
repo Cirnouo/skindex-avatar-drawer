@@ -390,6 +390,43 @@ describe("workflow enforcement", () => {
     expect(uploads("quality")[0]?.with?.path).toContain("coverage/");
     expect(uploads("quality")[0]?.with?.path).toContain("unit-results.json");
   });
+  it("reviews every main PR, including development and unknown dependencies", () => {
+    const review = parse(
+      readFileSync(".github/workflows/dependency-review.yml", "utf8"),
+    );
+    // A skipped or advisory-only job would silently satisfy branch protection.
+    expect(review).toEqual({
+      name: "Dependency Review",
+      on: { pull_request: { branches: ["main"] } },
+      permissions: { contents: "read" },
+      concurrency: {
+        group: "dependency-review-${{ github.event.pull_request.number }}",
+        "cancel-in-progress": true,
+      },
+      jobs: {
+        review: {
+          name: "Dependency Review",
+          "runs-on": "ubuntu-latest",
+          "timeout-minutes": 10,
+          steps: [
+            {
+              uses: expect.stringMatching(
+                /^actions\/dependency-review-action@[a-f0-9]{40}$/,
+              ),
+              with: {
+                "fail-on-severity": "high",
+                "fail-on-scopes": "runtime, development, unknown",
+                "vulnerability-check": true,
+                "license-check": false,
+                "warn-only": false,
+                "comment-summary-in-pr": "never",
+              },
+            },
+          ],
+        },
+      },
+    });
+  });
   it("runs a fail-closed scheduled and manual dependency audit", () => {
     const audit = parse(
       readFileSync(".github/workflows/dependencies.yml", "utf8"),
