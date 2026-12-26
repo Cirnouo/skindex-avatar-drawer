@@ -178,6 +178,21 @@ describe("parsed build and quality configuration", () => {
       { task: "test" },
       { task: "build" },
     ]);
+    for (const command of ["package:build", "verify:package"]) {
+      expect(commands(`${command}:all`)).toEqual(
+        ["", ":edge", ":firefox"].map((suffix) => ({ task: command + suffix })),
+      );
+      for (const target of ["edge", "firefox"]) {
+        expect(commands(`${command}:${target}`)).toEqual(
+          command === "package:build"
+            ? [
+                { task: "check:repo" },
+                `node tooling/package-cli.ts --build ${target}`,
+              ]
+            : [`node tooling/package-cli.ts ${target}`],
+        );
+      }
+    }
     expect(commands("hook:staged")).toEqual(["pnpm exec lint-staged"]);
     expect(commands("hook:message")).toEqual(["pnpm exec commitlint --edit"]);
     for (const entry of entries)

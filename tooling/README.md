@@ -16,6 +16,8 @@ See the [build contract](../docs/specs/build-and-release.md) for the difference 
 
 ## Local verification
 
+Use `mise run package:build:all` to build independent Chrome, Edge and Firefox pairs. Recheck all three with `mise run verify:package:all`. The [build contract](../docs/specs/build-and-release.md) lists target-specific tasks. A failed target stops the batch. Keep each browser's ZIP, directory and digest together.
+
 `mise run check` runs source audit, lint and typecheck, then selects unit and browser suites from Git changes. Pass `--base <ref>` to choose a comparison. The default is the merge base with `origin/main`. An unavailable baseline, empty diff, shared input or unknown path selects both complete suites. A change inside a known product domain selects its units, downstream popup tests and the extension browser contract. Conversion changes include editor requests and browser decoding. Preferences also cover locale resolution. Check the printed reasons before relying on the result.
 
 `mise run test:full` runs static checks, all units with coverage, the isolated Chromium suite and a fresh production package. Follow the [browser setup guide](../.github/CONTRIBUTING.md#when-to-install-chromium) before the first browser run. Use `mise run test:list` to find names. For a focused run, specify one unit file with optional `-t` regular expression, or one browser spec with optional `-g` regular expression.

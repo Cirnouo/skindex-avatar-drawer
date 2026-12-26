@@ -103,12 +103,42 @@ run = "pnpm exec wxt build --config wxt.e2e.config.ts"
 run = ["pnpm exec wxt zip", { task = "check:manifest" }]
 
 [tasks."package:build"]
-description = "Build and verify a fresh production directory and ZIP"
+description = "Build and verify a fresh Chrome production directory and ZIP"
 run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build"]
 
+[tasks."package:build:edge"]
+description = "Build and verify a fresh Edge production directory and ZIP"
+run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build edge"]
+
+[tasks."package:build:firefox"]
+description = "Build and verify a fresh Firefox production directory and ZIP"
+run = [{ task = "check:repo" }, "node tooling/package-cli.ts --build firefox"]
+
+[tasks."package:build:all"]
+description = "Build and verify all three production packages"
+run = [
+  { task = "package:build" },
+  { task = "package:build:edge" },
+  { task = "package:build:firefox" },
+]
+
 [tasks."verify:package"]
-description = "Inspect an existing production directory and ZIP"
+description = "Inspect an existing Chrome production directory and ZIP"
 run = "node tooling/package-cli.ts"
+
+[tasks."verify:package:edge"]
+run = "node tooling/package-cli.ts edge"
+
+[tasks."verify:package:firefox"]
+run = "node tooling/package-cli.ts firefox"
+
+[tasks."verify:package:all"]
+description = "Inspect all three existing production packages"
+run = [
+  { task = "verify:package" },
+  { task = "verify:package:edge" },
+  { task = "verify:package:firefox" },
+]
 
 [tasks."release:check"]
 description = "Check an existing release candidate offline"

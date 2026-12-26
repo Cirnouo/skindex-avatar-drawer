@@ -13,9 +13,17 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { APP_VERSION } from "../src/shared/constants.ts";
 import { auditManifest, metadataLocales } from "./audit.ts";
+import { type BrowserTarget, browserTarget } from "./targets.ts";
 
-export const zipName = `skindex-avatar-drawer-${APP_VERSION}-chrome.zip`;
-const directory = "chrome-mv3";
+export function packagePaths(value: BrowserTarget) {
+  const browser = browserTarget(value);
+  return {
+    directory: `${browser}-mv3`,
+    zip: `skindex-avatar-drawer-${APP_VERSION}-${browser}.zip`,
+  };
+}
+
+export const zipName = packagePaths("chrome").zip;
 
 // Compare the entire deterministic WXT encoding. Never extract untrusted paths.
 // Resolve the pinned encoder from its direct consumer under pnpm's isolated layout.
@@ -59,14 +67,14 @@ function inventory(
   return files;
 }
 
-function checkFiles(files: Map<string, Buffer>) {
+function checkFiles(files: Map<string, Buffer>, browser: BrowserTarget) {
   const required = (name: string) => {
     const file = files.get(name);
     if (!file) throw new Error(`Missing packaged file: ${name}`);
     return file;
   };
   const manifest = JSON.parse(required("manifest.json").toString());
-  const errors = auditManifest(manifest);
+  const errors = auditManifest(manifest, browser);
   if (errors.length) throw new Error(errors.join("\n"));
   const assets = [
     "LICENSE",
@@ -89,10 +97,14 @@ function checkFiles(files: Map<string, Buffer>) {
     throw new Error("Unexpected production files");
 }
 
-export async function verifyPackage(root: string) {
+export async function verifyPackage(
+  root: string,
+  browser: BrowserTarget = "chrome",
+) {
+  const { directory, zip: zipName } = packagePaths(browser);
   refuseLink(root);
   const files = inventory(join(root, directory));
-  checkFiles(files);
+  checkFiles(files, browser);
   const path = join(root, zipName);
   if (!refuseLink(path)?.isFile())
     throw new Error(`Missing production ZIP: ${zipName}`);
@@ -101,6 +113,7 @@ export async function verifyPackage(root: string) {
     throw new Error("ZIP differs from canonical production inventory or bytes");
   return {
     zip: zipName,
+    files: [...files.keys()].sort(),
     sha256: createHash("sha256").update(bytes).digest("hex"),
   };
 }
@@ -123,7 +136,10 @@ export function writeOutputs(
 export async function buildPackage(
   root: string,
   build: (dir: string) => Promise<unknown>,
+  browser: BrowserTarget = "chrome",
+  move = renameSync,
 ) {
+  const { directory, zip: zipName } = packagePaths(browser);
   refuseLink(root);
   mkdirSync(root, { recursive: true });
   const stage = mkdtempSync(join(root, "package-"));
@@ -137,7 +153,7 @@ export async function buildPackage(
       throw new Error(
         "Expected one fresh production directory and current ZIP",
       );
-    const result = await verifyPackage(stage);
+    const result = await verifyPackage(stage, browser);
     for (const name of pair) refuseLink(join(root, name));
     const backup = join(stage, "previous");
     mkdirSync(backup);
@@ -145,10 +161,10 @@ export async function buildPackage(
       for (const name of pair) {
         const target = join(root, name);
         if (refuseLink(target)) {
-          renameSync(target, join(backup, name));
+          move(target, join(backup, name));
           previous.push(name);
         }
-        renameSync(join(stage, name), target);
+        move(join(stage, name), target);
         installed.push(name);
       }
     } catch (error) {

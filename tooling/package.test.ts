@@ -2,16 +2,18 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { extensionManifest } from "../wxt.config.ts";
+import { extensionManifest, manifestFor } from "../wxt.config.ts";
 import {
   buildPackage,
   canonicalZip,
+  packagePaths,
   verifyPackage,
   writeOutputs,
   zipName,
@@ -53,13 +55,17 @@ async function stage(
   directory: string,
   files = sample(),
   archive = [...files],
+  browser: "chrome" | "edge" | "firefox" = "chrome",
 ) {
   for (const [name, data] of files) {
-    const path = join(directory, "chrome-mv3", name);
+    const path = join(directory, `${browser}-mv3`, name);
     mkdirSync(join(path, ".."), { recursive: true });
     writeFileSync(path, data);
   }
-  writeFileSync(join(directory, zipName), await canonicalZip(archive));
+  writeFileSync(
+    join(directory, zipName.replace("-chrome.zip", `-${browser}.zip`)),
+    await canonicalZip(archive),
+  );
 }
 
 beforeEach(() => {
@@ -68,6 +74,61 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe("production identity", () => {
+  it.each(["edge", "firefox"] as const)(
+    "keeps the Chrome pair when promoting %s",
+    async (browser) => {
+      await stage(root);
+      const original = await verifyPackage(root);
+      const source = manifestFor(browser);
+      const files = sample();
+      files.set(
+        "manifest.json",
+        Buffer.from(
+          JSON.stringify({
+            ...source,
+            manifest_version: 3,
+            action: manifest.action,
+          }),
+        ),
+      );
+      expect(packagePaths(browser)).toEqual({
+        directory: `${browser}-mv3`,
+        zip: zipName.replace("-chrome.zip", `-${browser}.zip`),
+      });
+      await buildPackage(
+        root,
+        (dir) => stage(dir, files, [...files], browser),
+        browser,
+      );
+      expect(await verifyPackage(root)).toEqual(original);
+      const result = await verifyPackage(root, browser);
+      expect(result.zip).toBe(packagePaths(browser).zip);
+      expect(result.sha256).toMatch(/^[0-9a-f]{64}$/);
+      const invalid = sample();
+      invalid.set("chunks/popup-a1.js", Buffer.from("wrong bytes"));
+      await stage(root, files, [...invalid], browser);
+      await expect(verifyPackage(root, browser)).rejects.toThrow(/ZIP/i);
+    },
+  );
+  it("restores both previous files after replacement of the new ZIP fails", async () => {
+    await stage(root);
+    const original = await verifyPackage(root);
+    const next = sample();
+    next.set("chunks/popup-a1.js", Buffer.from("replacement"));
+    let calls = 0;
+    await expect(
+      buildPackage(
+        root,
+        (dir) => stage(dir, next),
+        "chrome",
+        (from, to) => {
+          if (++calls === 4) throw new Error("locked ZIP");
+          renameSync(from, to);
+        },
+      ),
+    ).rejects.toThrow("locked ZIP");
+    expect(await verifyPackage(root)).toEqual(original);
+  });
   it("emits both verified outputs and fails if Actions omitted its output file", async () => {
     await stage(root);
     const result = await verifyPackage(root);
@@ -86,6 +147,22 @@ describe("production identity", () => {
       zip: zipName,
       sha256: expect.stringMatching(/^[a-f0-9]{64}$/),
     });
+  });
+  it("rejects an archive for the wrong browser even if the directory and archive match", async () => {
+    const files = sample();
+    await stage(root, files, [...files], "firefox");
+    await expect(verifyPackage(root, "firefox")).rejects.toThrow(/Firefox/);
+  });
+  it("rejects a stale versioned ZIP before replacing any matching pair", async () => {
+    await stage(root);
+    const old = await verifyPackage(root);
+    await expect(
+      buildPackage(root, async (dir) => {
+        await stage(dir);
+        renameSync(join(dir, zipName), join(dir, "old-chrome.zip"));
+      }),
+    ).rejects.toThrow(/current ZIP/);
+    expect(await verifyPackage(root)).toEqual(old);
   });
   it.each([
     "LICENSE",

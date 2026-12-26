@@ -17,7 +17,9 @@ Production targets are desktop Chrome 148+, Edge 148+ and Firefox 140+. The defa
 
 ## What makes a valid pair
 
-[The packaging adapter](../../tooling/package-cli.ts) runs WXT in a new directory inside this worktree. [The verifier](../../tooling/package.ts) requires exactly `chrome-mv3/` and `skindex-avatar-drawer-<version>-chrome.zip` in that staging directory. It verifies them before moving the pair into place. On promotion failure it attempts to restore the previous pair. Preserve staging data for recovery if that restoration fails.
+Use `mise run package:build:all` for a fresh set or `mise run verify:package:all` to inspect an existing set. Use `:edge` or `:firefox` in place of `:all` for one target. Omit the suffix for Chrome. The commands report each inventory and inner ZIP digest. Chrome and Edge can have identical bytes.
+
+[The packaging adapter](../../tooling/package-cli.ts) runs WXT in a new directory inside this worktree per target. [The verifier](../../tooling/package.ts) requires exactly `<browser>-mv3/` and `skindex-avatar-drawer-<version>-<browser>.zip` in that staging directory. It verifies them before moving the pair into place. On promotion failure it attempts to restore that target's previous pair. Preserve staging data for recovery if that restoration fails. Other targets remain independent. An interrupted batch can contain pairs from different revisions.
 
 - The [manifest audit](../../tooling/audit.ts) checks MV3, the target’s minimum version and identity, product version, popup, icon paths, localized metadata and [capability limits](../policies/security-and-privacy.md).
 - The root license, original SVG, four PNG icons and five Chrome locale catalogs must match their sources byte for byte. The popup HTML must reference one matching script and stylesheet. Those files, HTML and manifest complete the inventory. Keep documentation outside `public/` because WXT copies its contents into the extension.
