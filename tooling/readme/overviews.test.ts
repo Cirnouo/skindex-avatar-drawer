@@ -22,6 +22,9 @@ describe.each(LOCALES)("README in %s", (locale) => {
     const last = html.trimEnd().split(/^## /m).at(-1);
     expect(last?.split(/\r?\n/)).toEqual([heading, "", `[MIT](${path})`]);
     expect(exists(path)).toBe(true);
+    expect(html).toContain(
+      `<a href="${path}"><img src="https://img.shields.io/badge/License-MIT-655783"`,
+    );
   });
 
   it("shows release, line coverage and build badges in every language", () => {
@@ -33,21 +36,21 @@ describe.each(LOCALES)("README in %s", (locale) => {
       (match) => match[1],
     );
     expect(badges).toEqual([
-      "Release-Unreleased-526478?labelColor=30363D",
-      "Downloads-0-526478?labelColor=30363D",
-      "codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A&amp;labelColor=30363D",
-      "MIT-30363D",
-      "WebExtension-MV3-526478?labelColor=30363D",
-      `Node.js-${pkg.engines.node}-526478?labelColor=30363D`,
-      `pnpm-${pkg.packageManager.split("@")[1]}-526478?labelColor=30363D`,
-      `WXT-${pkg.devDependencies.wxt}-526478?labelColor=30363D`,
+      "Release-Unreleased-F67520",
+      "Downloads-0-168AF5",
+      "codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A",
+      "License-MIT-655783",
+      "WebExtension-MV3-FF832B",
+      `Node.js-${pkg.engines.node}-5FA04E?logo=nodedotjs&amp;logoColor=87E475`,
+      `pnpm-${pkg.packageManager.split("@")[1]}-168AF5?logo=pnpm&amp;logoColor=73CDFF`,
+      `WXT-${pkg.devDependencies.wxt}-04BE82?logo=wxt&amp;logoColor=54F3B6`,
     ]);
   });
 
   it("links the live CI badge to main pushes and identifies the coverage source", () => {
     const [header = ""] = html.split("</div>");
     expect(header).toContain(
-      '<a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=C9D1D9&amp;labelColor=30363D" alt="',
+      '<a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="',
     );
     expect(header).toMatch(
       /<img src="[^"]+logo=codecov[^"]*" alt="[^"]*91\.76%" title="Vitest V8[^"]+"/,

@@ -4,11 +4,11 @@
   <p><b>Draw your Minecraft skin’s avatar in <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> with one click.</b></p>
   <p><b>English</b> · <a href=".github/README.zh-CN.md">简体中文</a> · <a href=".github/README.ja.md">日本語</a> · <a href=".github/README.ko.md">한국어</a> · <a href=".github/README.ru.md">Русский</a></p>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-526478?labelColor=30363D" alt="No public release yet" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-526478?labelColor=30363D" alt="0 GitHub release asset downloads" /></a>
-    <a href="tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A&amp;labelColor=30363D" alt="Line coverage 91.76%" title="Vitest V8 · Line coverage 91.76%" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=C9D1D9&amp;labelColor=30363D" alt="CI status on main" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-30363D" alt="MIT" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-F67520" alt="No public release yet" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-168AF5" alt="0 GitHub release asset downloads" /></a>
+    <a href="tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="Line coverage 91.76%" title="Vitest V8 · Line coverage 91.76%" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="CI status on main" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="License: MIT" /></a>
   </p>
   <a href="docs/assets/en/hero-light.webp#gh-light-mode-only">
     <picture>
@@ -110,10 +110,10 @@ Reload the add-on after restarting Firefox.
 ## Build from source
 
 <p>
-  <a href="docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-526478?labelColor=30363D" alt="WebExtension · MV3" /></a>
-  <a href="mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-526478?labelColor=30363D" alt="Node.js 26.15.1" /></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-526478?labelColor=30363D" alt="pnpm 12.30.1" /></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-526478?labelColor=30363D" alt="WXT 0.21.5" /></a>
+  <a href="docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-FF832B" alt="WebExtension · MV3" /></a>
+  <a href="mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-5FA04E?logo=nodedotjs&amp;logoColor=87E475" alt="Node.js 26.15.1" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-168AF5?logo=pnpm&amp;logoColor=73CDFF" alt="pnpm 12.30.1" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-04BE82?logo=wxt&amp;logoColor=54F3B6" alt="WXT 0.21.5" /></a>
 </p>
 
 Clone the repository and follow the [setup instructions](.github/CONTRIBUTING.md#prepare-a-checkout) for mise. Run these commands from the project root.
