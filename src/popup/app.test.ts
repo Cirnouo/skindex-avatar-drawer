@@ -413,6 +413,32 @@ describe("popup composition", () => {
     expect(h.get("#preview").hidden).toBe(true);
     expect(h.convert).toHaveBeenCalledOnce();
   });
+  it.each([
+    ["en", "Processed locally. No image is uploaded."],
+    ["zh-CN", "图片仅在本地处理，不会上传"],
+    ["ja", "画像は端末内で処理され、アップロードされません"],
+    ["ko", "이미지는 기기에서만 처리되며 업로드되지 않습니다"],
+    ["ru", "Обработка на устройстве, без отправки файла"],
+  ] as const)(
+    "keeps the %s privacy notice separate from the spoken Save reminder",
+    async (language, notice) => {
+      const h = setup({ stored: { language } });
+      await h.app.ready;
+      const footer = h.get("footer #privacy");
+      expect(footer.textContent).toBe(translate(language, "privacy.local"));
+      expect(h.get("footer svg").getAttribute("aria-hidden")).toBe("true");
+      await h.choose();
+      expect(footer.textContent).toBe(notice);
+      h.get<HTMLButtonElement>("#draw").click();
+      expect(h.root.dataset.state).toBe("drawing");
+      expect(footer.textContent).toBe(notice);
+      await vi.waitFor(() => expect(h.root.dataset.state).toBe("applied"));
+      expect(footer.textContent).toBe(notice);
+      expect(h.get("[role=status]#status").textContent).toBe(
+        translate(language, "applied.manualSave"),
+      );
+    },
+  );
   it("disables duplicate decode and draw interactions and exposes aria-busy", async () => {
     const h = setup();
     await h.app.ready;
@@ -509,8 +535,13 @@ describe("popup composition", () => {
       );
       expect(h.get("#unavailable").hidden).toBe(true);
       expect(h.editor.draw).toHaveBeenCalledOnce();
-      expect(h.get("#privacy").textContent).not.toContain(
-        "Save on the webpage",
+      expect(h.get("#privacy").textContent).toBe(
+        translate(
+          "en",
+          error === "rollback-failed" || error === "script-failed"
+            ? "error.rollback-failed"
+            : "privacy.local",
+        ),
       );
       expect(h.get("#draw").getAttribute("aria-describedby")).toBe("error");
       h.get<HTMLButtonElement>("#draw").click();
