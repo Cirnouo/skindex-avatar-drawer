@@ -32,18 +32,9 @@ describe("README media", () => {
   );
 
   it("plans both themes and actions for every locale plus shared artwork", () => {
-    expect(new Set(assetNames).size).toBe(96);
+    expect(new Set(assetNames).size).toBe(89);
     expect(assetNames).not.toContain("layers.png");
-    for (const badge of [
-      "chrome",
-      "release",
-      "downloads",
-      "node",
-      "pnpm",
-      "wxt",
-      "license",
-    ])
-      expect(assetNames).toContain(`${badge}.svg`);
+    expect(assetNames).not.toContain("release.svg");
     for (const locale of ["en", "zh-CN", "ja", "ru", "ko"]) {
       for (const theme of ["light", "dark"]) {
         for (const step of [

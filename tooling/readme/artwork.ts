@@ -9,26 +9,6 @@ function svg(width: number, height: number, body: string) {
   };
 }
 
-export function badge(
-  label: string,
-  value: string,
-  left: number,
-  right: number,
-  accent: string,
-) {
-  if (!/^[a-zA-Z0-9.+ -]+$/.test(value)) throw new Error("Invalid badge text");
-  const width = left + right;
-  return svg(
-    width,
-    20,
-    `<title>${label} ${value}</title>
-  <rect width="${left}" height="20" fill="#505050"/><rect x="${left}" width="${right}" height="20" fill="${accent}"/>
-  <g font-family="Verdana,Arial,sans-serif" font-size="11" fill="white" text-anchor="middle">
-    <text x="${left / 2}" y="14">${label}</text><text x="${left + right / 2}" y="14">${value}</text>
-  </g>`,
-  );
-}
-
 function backdrop(theme: Theme, span: number) {
   const dark = theme === "dark";
   return `<defs>

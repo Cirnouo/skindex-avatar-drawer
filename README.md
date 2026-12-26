@@ -4,9 +4,9 @@
   <p><b>Draw your Minecraft skin’s avatar in <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> with one click.</b></p>
   <p><b>English</b> · <a href=".github/README.zh-CN.md">简体中文</a> · <a href=".github/README.ja.md">日本語</a> · <a href=".github/README.ko.md">한국어</a> · <a href=".github/README.ru.md">Русский</a></p>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="docs/assets/release.svg" alt="No public release yet" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="docs/assets/downloads.svg" alt="0 GitHub release asset downloads" /></a>
-    <a href="LICENSE"><img src="docs/assets/license.svg" alt="MIT" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-4f6279" alt="No public release yet" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-30648a" alt="0 GitHub release asset downloads" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="MIT" /></a>
   </p>
   <a href="docs/assets/en/hero-light.webp#gh-light-mode-only">
     <picture>
@@ -104,10 +104,10 @@ Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** an
 ## Build from source
 
 <p>
-  <a href="docs/specs/build-and-release.md"><img src="docs/assets/chrome.svg" alt="WebExtension · MV3" /></a>
-  <a href="mise.toml"><img src="docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
-  <a href="package.json"><img src="docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
-  <a href="package.json"><img src="docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
+  <a href="docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-a6491d" alt="WebExtension · MV3" /></a>
+  <a href="mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-3b7244" alt="Node.js 26.15.1" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-935d10" alt="pnpm 12.30.1" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-247362" alt="WXT 0.21.5" /></a>
 </p>
 
 Clone the repository and follow the [setup instructions](.github/CONTRIBUTING.md#prepare-a-checkout) for mise. Run these commands from the project root.

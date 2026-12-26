@@ -28,13 +28,6 @@ export const assetNames = [
   ...LOCALES.flatMap((locale) =>
     browsers.map((browser) => `${locale}/install-${browser}.svg`),
   ),
-  "chrome.svg",
-  "release.svg",
-  "downloads.svg",
-  "node.svg",
-  "pnpm.svg",
-  "wxt.svg",
-  "license.svg",
 ];
 
 export function outputRoot(args: string[]) {

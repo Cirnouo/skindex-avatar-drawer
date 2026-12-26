@@ -4,9 +4,9 @@
   <p><b>将 Minecraft 皮肤的头像一键绘制到 <a href="https://www.minecraftskins.com/avatar-maker/">Skindex 头像编辑器</a> 的画布上</b></p>
   <p><a href="../README.md">English</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/release.svg" alt="尚未发布正式版" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="../docs/assets/downloads.svg" alt="GitHub 发布附件下载量为 0" /></a>
-    <a href="../LICENSE"><img src="../docs/assets/license.svg" alt="MIT" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Release-Unreleased-4f6279" alt="尚未发布正式版" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-30648a" alt="GitHub 发布附件下载量为 0" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="MIT" /></a>
   </p>
   <a href="../docs/assets/zh-CN/hero-light.webp#gh-light-mode-only">
     <picture>
@@ -104,10 +104,10 @@
 ## 从源码构建
 
 <p>
-  <a href="../docs/specs/build-and-release.md"><img src="../docs/assets/chrome.svg" alt="WebExtension · MV3" /></a>
-  <a href="../mise.toml"><img src="../docs/assets/node.svg" alt="Node.js 26.15.1" /></a>
-  <a href="../package.json"><img src="../docs/assets/pnpm.svg" alt="pnpm 12.30.1" /></a>
-  <a href="../package.json"><img src="../docs/assets/wxt.svg" alt="WXT 0.21.5" /></a>
+  <a href="../docs/specs/build-and-release.md"><img src="https://img.shields.io/badge/WebExtension-MV3-a6491d" alt="WebExtension · MV3" /></a>
+  <a href="../mise.toml"><img src="https://img.shields.io/badge/Node.js-26.15.1-3b7244" alt="Node.js 26.15.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/pnpm-12.30.1-935d10" alt="pnpm 12.30.1" /></a>
+  <a href="../package.json"><img src="https://img.shields.io/badge/WXT-0.21.5-247362" alt="WXT 0.21.5" /></a>
 </p>
 
 克隆仓库，按[构建指南](CONTRIBUTING.md#prepare-a-checkout)安装并配置 mise，然后在仓库根目录运行

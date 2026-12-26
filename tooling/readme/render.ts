@@ -1,7 +1,6 @@
-import { readFileSync } from "node:fs";
 import { chromium, type Page } from "@playwright/test";
 import { LOCALES } from "../../src/shared/constants.ts";
-import { badge, detail, hero, skinDrag } from "./artwork.ts";
+import { detail, hero, skinDrag } from "./artwork.ts";
 import { outputRoot, pair, publish, themes } from "./assets.ts";
 import { capture } from "./capture.ts";
 import { browsers, installBadge } from "./install.ts";
@@ -100,54 +99,6 @@ try {
       }
     }
   }
-  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-  const version = JSON.parse(
-    readFileSync(".output/e2e/chrome-mv3/manifest.json", "utf8"),
-  ).manifest_version;
-  const { latest, downloads } = JSON.parse(
-    readFileSync(new URL("./releases.json", import.meta.url), "utf8"),
-  );
-  if (
-    !Number.isSafeInteger(downloads) ||
-    downloads < 0 ||
-    (latest !== null && typeof latest !== "string")
-  )
-    throw new Error("Invalid release snapshot");
-  const release = latest ?? "Unreleased";
-  await add(
-    "chrome.svg",
-    badge("WebExtension", `MV${version}`, 102, 38, "#a6491d"),
-  );
-  await add(
-    "release.svg",
-    badge(
-      "Release",
-      release,
-      54,
-      Math.max(55, release.length * 7 + 10),
-      "#4f6279",
-    ),
-  );
-  await add(
-    "downloads.svg",
-    badge(
-      "Downloads",
-      String(downloads),
-      73,
-      Math.max(23, String(downloads).length * 8 + 12),
-      "#30648a",
-    ),
-  );
-  await add("node.svg", badge("Node.js", pkg.engines.node, 56, 64, "#3b7244"));
-  await add(
-    "pnpm.svg",
-    badge("pnpm", pkg.packageManager.split("@")[1], 45, 63, "#935d10"),
-  );
-  await add(
-    "wxt.svg",
-    badge("WXT", pkg.devDependencies.wxt, 40, 58, "#247362"),
-  );
-  await add("license.svg", badge("License", "MIT", 53, 32, "#655783"));
 } finally {
   await browser.close();
 }

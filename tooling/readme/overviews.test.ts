@@ -10,6 +10,25 @@ describe.each(LOCALES)("README in %s", (locale) => {
   const exists = (url: string) =>
     existsSync(resolve(dirname(file), url.split("#")[0] ?? ""));
 
+  it("shows the same Shields.io release and build badges in every language", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+    const badges = Array.from(
+      html.matchAll(
+        /<img src="https:\/\/img\.shields\.io\/badge\/([^"]+)" alt="[^"]+"/g,
+      ),
+      (match) => match[1],
+    );
+    expect(badges).toEqual([
+      "Release-Unreleased-4f6279",
+      "Downloads-0-30648a",
+      "License-MIT-655783",
+      "WebExtension-MV3-a6491d",
+      `Node.js-${pkg.engines.node}-3b7244`,
+      `pnpm-${pkg.packageManager.split("@")[1]}-935d10`,
+      `WXT-${pkg.devDependencies.wxt}-247362`,
+    ]);
+  });
+
   it("offers three independent installation links directly below the poster", () => {
     const [header = ""] = html.split("</div>");
     const links = header.slice(header.lastIndexOf("</picture>"));

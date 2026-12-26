@@ -31,17 +31,11 @@ The five overviews link to manual setup instructions for Chrome and Edge, and te
 
 Use a matching GitHub theme fragment on each outer link, picture source and image. The two theme-specific links for the Choose step each open the matching drop image.
 
-## Badge data
+## README badges
 
-The renderer reads the manifest version from the isolated build and the Node.js, pnpm and WXT versions from [package.json](../../package.json). It generates three local badges for releases, downloads and the license, plus four for the extension manifest, Node.js, pnpm and WXT in the build section.
+All five overviews use [Shields.io static badges](https://shields.io/badges/static-badge) for the release, downloads, license and build information. Only the documentation links to Shields.io. The renderer, tests and extension work offline. Keep the build labels and their alt text aligned with [package.json](../../package.json) and the manifest.
 
-Refresh [releases.json](releases.json) when publishing a release or updating the download count. Set `asOf` to the UTC date, `latest` to the tag marked Latest on [GitHub Releases](https://github.com/Cirnouo/skindex-avatar-drawer/releases) or `null` before the first release, and `downloads` to the sum of public release asset downloads. The source version and browser installation count are separate figures. To check the total with GitHub CLI, run this read-only query separately from the offline renderer.
-
-```sh
-gh api repos/Cirnouo/skindex-avatar-drawer/releases --paginate --slurp --jq '[.[][] | select(.draft == false) | .assets[].download_count] | add // 0'
-```
-
-Regenerate the files with `mise run tools:readme` and keep the five pages' alternate text in sync.
+Before the first public release, show **Unreleased** and **0**. Once a stable release is public, replace those two static sources in all five files with the [latest release](https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&color=4f6279) and [total asset downloads](https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&color=30648a) endpoints. Update the localized alt text and [overview assertions](overviews.test.ts) together. Creating a draft does not change these badges.
 
 ## Review and recovery
 
