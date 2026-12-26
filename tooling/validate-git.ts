@@ -44,6 +44,8 @@ function isDependabot(actor?: Actor) {
   );
 }
 interface GitHubEvent {
+  number?: number;
+  forced?: boolean;
   repository?: Repository;
   sender?: Actor;
   deleted?: boolean;
@@ -65,9 +67,18 @@ function checkCI() {
   const sameRepo = !!repository && event.repository?.full_name === repository;
   if (process.env.GITHUB_EVENT_NAME === "pull_request") {
     const pr = event.pull_request;
-    if (!pr?.base.sha || !pr.head.sha || !pr.head.ref || !pr.title)
+    if (
+      !pr?.base.sha ||
+      !pr.head.sha ||
+      !pr.head.ref ||
+      !pr.title ||
+      !event.number ||
+      !Number.isSafeInteger(event.number) ||
+      event.number < 1
+    )
       throw new Error("Incomplete pull request event");
     checkMessage(pr.title, "PR title");
+    checkMessage(`${pr.title} (#${event.number})`, "Expected squash subject");
     // On edited events the sender may be the maintainer who fixed the title.
     checkBranch(
       pr.head.ref,
@@ -81,9 +92,19 @@ function checkCI() {
     if (event.deleted) return;
     if (!event.after || !event.before || !event.ref)
       throw new Error("Incomplete push event");
+    const botPush = sameRepo && isDependabot(event.sender);
     if (event.ref.startsWith("refs/heads/"))
-      checkBranch(event.ref.slice(11), sameRepo && isDependabot(event.sender));
-    if (!/^0+$/.test(event.before))
+      checkBranch(event.ref.slice(11), botPush);
+    if (
+      botPush &&
+      event.forced &&
+      event.ref.startsWith("refs/heads/dependabot/")
+    ) {
+      // A rebase can make the old tip unreachable even with full history.
+      // Validate every commit on the new branch. A missing base is fatal.
+      const base = git("merge-base", "origin/main", event.after);
+      checkRange(`${base}..${event.after}`);
+    } else if (!/^0+$/.test(event.before))
       checkRange(`${event.before}..${event.after}`);
     else {
       let base: string | undefined;

@@ -160,6 +160,50 @@ describe("Git CLI against real temporary history", {
     expect(push(undefined).status).toBe(1);
   });
 
+  it("checks the eventual squash subject and every commit on a bot PR", () => {
+    const repo = repository();
+    const base = repo.commit("chore(governance): initialize");
+    const title = `chore(dependencies): bump ${"x".repeat(70)}`;
+    const ref = "dependabot/npm_and_yarn/tools-ab12cd34ef";
+    const valid = repo.commit("chore(dependencies): bump tools");
+    const check = (sha: string, subject: string) =>
+      repo.event("pull_request", {
+        number: 123,
+        repository: upstream,
+        pull_request: {
+          user: bot,
+          title: subject,
+          base: { sha: base, repo: upstream },
+          head: { sha, ref, repo: upstream },
+        },
+      });
+    expect(check(valid, title).stderr).toContain("squash");
+    repo.commit("invalid intermediate message");
+    const head = repo.commit("chore(dependencies): bump more tools");
+    expect(check(head, "chore(dependencies): bump tools").status).toBe(1);
+  });
+
+  it("checks rebased Dependabot pushes even when the old tip is unavailable", () => {
+    const repo = repository();
+    const base = repo.commit("legacy base");
+    repo.git("update-ref", "refs/remotes/origin/main", base);
+    const push = (after: string) =>
+      repo.event("push", {
+        sender: bot,
+        repository: upstream,
+        ref: "refs/heads/dependabot/github_actions/actions/checkout-7",
+        before: "b".repeat(40),
+        forced: true,
+        after,
+      });
+    expect(
+      push(repo.commit("chore(dependencies): bump actions/checkout")).status,
+    ).toBe(0);
+    expect(push(repo.commit("invalid after rebase")).status).toBe(1);
+    repo.git("update-ref", "-d", "refs/remotes/origin/main");
+    expect(push(repo.commit("chore(dependencies): retry")).status).toBe(1);
+  });
+
   it("uses the before/head push range and skips deletion events", () => {
     const repo = repository();
     const before = repo.commit("legacy initial");
