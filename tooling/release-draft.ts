@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { checkProgress, type releaseNotes } from "./release.ts";
 import { type Asset, digest } from "./release-bundle.ts";
 import {
@@ -176,6 +177,7 @@ export async function ensureDraft(
   assets: Asset[],
   baseline: string,
   refresh: () => Promise<void>,
+  pause: (ms: number) => Promise<void> = delay,
 ) {
   async function lookup() {
     const releases = await paged(api.get, "releases");
@@ -191,14 +193,20 @@ export async function ensureDraft(
     if (same.length > 1) throw new Error("Multiple releases use this tag");
     return same[0] ? confirmDraft(same[0], request) : undefined;
   }
-  async function inspect(id: number, expected: Asset[]) {
+  async function inspect(
+    id: number,
+    expected: Asset[],
+    allowPendingUpload = false,
+  ) {
     const release = object(await api.get(`releases/${id}`));
     if (confirmDraft(release, request) !== id)
       throw new Error("Draft ID changed");
     const files = await paged(api.get, `releases/${id}/assets`);
-    if (files.length !== expected.length)
+    const pending = allowPendingUpload && files.length === expected.length - 1;
+    const visible = pending ? expected.slice(0, -1) : expected;
+    if (files.length !== visible.length)
       throw new Error("Unexpected or incomplete asset list");
-    for (const file of expected)
+    for (const file of visible)
       confirmAsset(
         files.find((asset) => asset.name === file.name),
         file,
@@ -210,28 +218,48 @@ export async function ensureDraft(
       /\s/.test(url)
     )
       throw new Error("Unexpected draft URL");
-    return url;
+    return { url, pending };
+  }
+  // A successful write can be visible by ID before it reaches the lists.
+  // Only the new object may be absent. Never retry a mutation.
+  async function waitForVisibility(id: number, uploaded: Asset[]) {
+    const creating = uploaded.length === 0;
+    for (const ms of [0, 1000, 2000, 4000, 8000, 16000]) {
+      if (ms) await pause(ms);
+      const { pending } = await inspect(id, uploaded, !creating);
+      const listed = await lookup();
+      if (creating && listed === undefined) continue;
+      if (listed !== id) throw new Error("Draft identity changed");
+      if (pending) continue;
+      if (ms) {
+        await refresh();
+        if ((await lookup()) !== id)
+          throw new Error("Draft changed during source verification");
+        await inspect(id, uploaded);
+      }
+      return;
+    }
+    throw new Error("Timed out waiting for GitHub to list a confirmed write");
   }
   const existing = await lookup();
   await refresh();
   if ((await lookup()) !== existing)
     throw new Error("Draft changed during source verification");
-  if (existing !== undefined) return inspect(existing, assets);
+  if (existing !== undefined) return (await inspect(existing, assets)).url;
   let id: number | undefined;
   try {
     id = confirmDraft(await api.create(request), request);
-    if ((await lookup()) !== id)
-      throw new Error("New draft not uniquely identifiable");
     const uploaded: Asset[] = [];
+    await waitForVisibility(id, uploaded);
     for (const file of assets) {
-      await inspect(id, uploaded);
       confirmAsset(await api.upload(id, file), file);
       uploaded.push(file);
+      await waitForVisibility(id, uploaded);
     }
     await refresh();
     if ((await lookup()) !== id)
       throw new Error("Draft or tag changed during upload");
-    return await inspect(id, assets);
+    return (await inspect(id, assets)).url;
   } catch (error) {
     // A timeout or 502 can leave a draft or an asset in the starter state.
     // Report what survived. Never retry a mutation or remove existing data.

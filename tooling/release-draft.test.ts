@@ -50,6 +50,13 @@ function sandbox() {
   const files: Record<string, unknown>[] = [];
   const tags: { name: string }[] = [];
   const calls: string[] = [];
+  const lag = {
+    release: 0,
+    assets: [] as number[],
+    other: false,
+    error: false,
+  };
+  const pause = vi.fn(async (_ms: number) => {});
   const api = {
     get: async (path: string) => {
       calls.push(`GET ${path}`);
@@ -57,11 +64,21 @@ function sandbox() {
         case "tags":
           return tags;
         case "releases":
+          if (lag.error) throw Error("list unavailable");
+          if (lag.other) return [{ ...full, id: 10 }];
+          if (releases.length && lag.release-- > 0) return [];
           return releases;
         case "releases/9":
           return releases[0];
-        case "releases/9/assets":
+        case "releases/9/assets": {
+          const i = files.length - 1;
+          const delay = lag.assets[i] ?? 0;
+          if (delay > 0) {
+            lag.assets[i] = delay - 1;
+            return files.slice(0, i);
+          }
           return files;
+        }
         default:
           throw Error(path);
       }
@@ -79,8 +96,8 @@ function sandbox() {
     },
   };
   const fresh = vi.fn(async () => {});
-  const run = () => ensureDraft(api, request, assets, "first", fresh);
-  return { releases, files, tags, api, calls, fresh, run };
+  const run = () => ensureDraft(api, request, assets, "first", fresh, pause);
+  return { lag, pause, releases, files, tags, api, calls, fresh, run };
 }
 describe("draft-only releases", () => {
   it("renders the first release in English without public build diagnostics", () => {
@@ -131,6 +148,83 @@ describe("draft-only releases", () => {
     s.files.push(...assets.map(uploaded));
     await expect(s.run()).rejects.toThrow(/body/);
     expect(s.calls.every((c) => c.startsWith("GET"))).toBe(true);
+  });
+  it("waits for a new draft to reach the release list even on the last read", async () => {
+    const s = sandbox();
+    s.lag.release = 5;
+    expect(await s.run()).toBe(full.html_url);
+    expect(s.pause.mock.calls.map(([ms]) => ms)).toEqual([
+      1000, 2000, 4000, 8000, 16000,
+    ]);
+    expect(s.calls.filter((c) => c === "CREATE")).toHaveLength(1);
+    expect(s.files).toEqual(assets.map(uploaded));
+    expect(s.fresh.mock.calls.length).toBeGreaterThan(2);
+  });
+  it("stops after bounded reads without recreating a hidden draft", async () => {
+    const s = sandbox();
+    s.lag.release = 99;
+    await expect(s.run()).rejects.toThrow(/0 assets/);
+    expect(s.pause).toHaveBeenCalledTimes(5);
+    expect(s.calls.filter((c) => !c.startsWith("GET"))).toEqual(["CREATE"]);
+  });
+  it.each([
+    "tag",
+    "duplicate",
+    "wrong ID",
+    "changed draft",
+    "extra asset",
+    "stale source",
+    "read error",
+  ])(
+    "rejects %s while waiting for discovery without another write",
+    async (reason) => {
+      const s = sandbox();
+      s.lag.release = 1;
+      s.pause.mockImplementationOnce(async () => {
+        if (reason === "tag") s.tags.push({ name: notes.tag });
+        if (reason === "duplicate") s.releases.push(full);
+        if (reason === "wrong ID") s.lag.other = true;
+        if (reason === "changed draft")
+          Object.assign(s.releases[0] ?? {}, { draft: false });
+        if (reason === "extra asset")
+          s.files.push(uploaded(assets[0] as Asset));
+        if (reason === "stale source")
+          s.fresh.mockRejectedValueOnce(Error("stale"));
+        if (reason === "read error") s.lag.error = true;
+      });
+      await expect(s.run()).rejects.toThrow();
+      expect(s.pause).toHaveBeenCalledTimes(1);
+      expect(s.calls.filter((c) => !c.startsWith("GET"))).toEqual(["CREATE"]);
+    },
+  );
+  it("only waits for the most recently confirmed upload", async () => {
+    const s = sandbox();
+    s.lag.assets = [0, 2, 1, 2];
+    expect(await s.run()).toBe(full.html_url);
+    expect(s.pause).toHaveBeenCalledTimes(5);
+    expect(s.files).toEqual(assets.map(uploaded));
+  });
+  it("never retries a missing upload or resumes an incomplete draft", async () => {
+    const s = sandbox();
+    s.lag.assets = [99];
+    await expect(s.run()).rejects.toThrow();
+    expect(s.pause).toHaveBeenCalledTimes(5);
+    expect(s.files).toHaveLength(1);
+    await expect(s.run()).rejects.toThrow();
+    expect(s.pause).toHaveBeenCalledTimes(5);
+    expect(s.files).toHaveLength(1);
+  });
+  it("does not wait for a previously visible asset that disappears", async () => {
+    const s = sandbox();
+    const upload = s.api.upload;
+    s.api.upload = async (id, file) => {
+      const response = await upload(id, file);
+      if (s.files.length === 2) s.files.shift();
+      return response;
+    };
+    await expect(s.run()).rejects.toThrow();
+    expect(s.pause).not.toHaveBeenCalled();
+    expect(s.calls.filter((c) => c.startsWith("UPLOAD"))).toHaveLength(2);
   });
   it("uploads exactly four assets and reuses an identical draft without mutation", async () => {
     const s = sandbox();
