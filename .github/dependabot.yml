@@ -19,3 +19,39 @@ updates:
       actions-security:
         applies-to: security-updates
         patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "10:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 4
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "chore(dependencies)"
+    groups:
+      vitest:
+        patterns: ["vitest", "@vitest/coverage-v8"]
+        update-types: [minor, patch]
+      build-tools:
+        patterns: ["vite", "wxt"]
+        update-types: [minor, patch]
+      commit-tools:
+        patterns: ["@commitlint/*", "husky", "lint-staged"]
+        update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    # Only suppress routine version bumps. Keep security updates eligible.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # The schema URL in biome.json must change in the same commit.
+      - dependency-name: "@biomejs/biome"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"

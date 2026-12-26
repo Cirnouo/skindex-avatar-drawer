@@ -61,3 +61,67 @@ describe("Dependabot updates", () => {
     expect(pins.has("github/codeql-action")).toBe(true);
   });
 });
+
+describe("pnpm updates", () => {
+  it("uses the root pnpm project and separates scheduled and security updates", () => {
+    expect(
+      config.updates
+        .map((item: Record<string, unknown>) => item["package-ecosystem"])
+        .sort(),
+    ).toEqual(["github-actions", "npm"]);
+    const npm = config.updates.find(
+      (item: Record<string, unknown>) => item["package-ecosystem"] === "npm",
+    );
+    expect(npm.schedule).toEqual({
+      interval: "weekly",
+      day: "wednesday",
+      time: "10:00",
+      timezone: "Asia/Shanghai",
+    });
+    expect(npm.directory).toBe("/");
+    expect(npm["open-pull-requests-limit"]).toBe(4);
+    expect(npm.cooldown).toEqual({ "default-days": 3 });
+    expect(npm["commit-message"]).toEqual({ prefix: "chore(dependencies)" });
+    for (const item of config.updates) {
+      expect(item).not.toHaveProperty("target-branch");
+      expect(item).not.toHaveProperty("allow");
+    }
+    expect(npm.groups["npm-security"]).toEqual({
+      "applies-to": "security-updates",
+      patterns: ["*"],
+    });
+    const compatible = { "update-types": ["minor", "patch"] };
+    expect(npm.groups.vitest).toEqual({
+      ...compatible,
+      patterns: ["vitest", "@vitest/coverage-v8"],
+    });
+    expect(npm.groups["build-tools"]).toEqual({
+      ...compatible,
+      patterns: ["vite", "wxt"],
+    });
+    expect(npm.groups["commit-tools"]).toEqual({
+      ...compatible,
+      patterns: ["@commitlint/*", "husky", "lint-staged"],
+    });
+    expect(Object.keys(npm.groups).sort()).toEqual([
+      "build-tools",
+      "commit-tools",
+      "npm-security",
+      "vitest",
+    ]);
+    expect(npm.ignore).toEqual([
+      {
+        "dependency-name": "@types/node",
+        "update-types": ["version-update:semver-major"],
+      },
+      {
+        "dependency-name": "@biomejs/biome",
+        "update-types": [
+          "version-update:semver-major",
+          "version-update:semver-minor",
+          "version-update:semver-patch",
+        ],
+      },
+    ]);
+  });
+});
