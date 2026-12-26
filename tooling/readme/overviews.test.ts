@@ -57,6 +57,16 @@ describe.each(LOCALES)("README in %s", (locale) => {
     );
   });
 
+  it("links CodeQL to main pushes between CI and the license", () => {
+    const [header = ""] = html.split("</div>");
+    const badge =
+      '<a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push"';
+    expect(header).toContain(badge);
+    const position = header.indexOf(badge);
+    expect(header.slice(0, position)).toContain("label=CI&amp;");
+    expect(header.slice(position)).toContain("/badge/License-MIT-");
+  });
+
   it("offers three independent installation links directly below the poster", () => {
     const [header = ""] = html.split("</div>");
     const links = header.slice(header.lastIndexOf("</picture>"));

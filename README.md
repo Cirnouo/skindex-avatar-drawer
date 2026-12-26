@@ -8,6 +8,7 @@
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/badge/Downloads-0-168AF5" alt="0 GitHub release asset downloads" /></a>
     <a href="tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-91.76%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="Line coverage 91.76%" title="Vitest V8 · Line coverage 91.76%" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="CI status on main" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push" alt="CodeQL status on main" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="License: MIT" /></a>
   </p>
   <a href="docs/assets/en/hero-light.webp#gh-light-mode-only">
