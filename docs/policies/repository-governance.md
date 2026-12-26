@@ -22,6 +22,14 @@ Pin actions by full commit SHA. Review upstream revisions, workflow permissions 
 
 GitHub Actions starts when GitHub receives a push. The local pre-push hook runs before anything is sent.
 
+## Dependency review
+
+[Dependency Review](../../.github/workflows/dependency-review.yml) runs for every pull request targeting main. The action compares GitHub's dependency graph using read access. It runs without a checkout, does not execute the proposed code and does not post comments. New high or critical vulnerabilities fail review in runtime, development and unknown scopes. The development scope covers the project's build tools. The scheduled audit and release audit still check the full installed graph.
+
+Before making the check required, confirm the dependency graph includes the application's direct and transitive dependencies from the second YAML document in the pnpm lockfile. Compare a known change with GitHub's results and confirm a PR without dependency changes completes too. An empty comparison on a known change calls for investigation. Check graph availability, permissions and service errors before rerunning a failed job.
+
+After a successful run within seven days, the owner can require `Dependency Review` from GitHub Actions in the main ruleset. Preserve the five push checks below. This PR-only check does not change release evidence.
+
 ## Draft workflow
 
 [Release draft](../../.github/workflows/release.yml) runs only on an explicit dispatch for reviewed upstream main. Runs are serialized by repository and version. The verification job has read access to actions and contents. The dependent draft job retains read access to actions and receives contents write access only for draft creation and asset uploads. It uses pinned actions, no project install, no persistent checkout credentials and no administrative secrets. Neither job publishes, replaces assets or creates tags. Follow the [release procedure](releases.md#prepare-a-github-draft) for the separate administrative checks and recovery steps.
@@ -30,7 +38,7 @@ GitHub Actions starts when GitHub receives a push. The local pre-push hook runs 
 
 The [main governance ruleset](https://github.com/Cirnouo/skindex-avatar-drawer/rules/30501598) requires a pull request, linear history and an up-to-date branch. It blocks force pushes and deletion of `main`. The repository and ruleset allow only **Squash and merge**. Use the conventional PR title as the subject, retaining the PR number. Each merged PR adds one commit to `main`.
 
-All five GitHub Actions checks must pass on the current revision.
+These five GitHub Actions checks must pass on the current revision.
 
 - `Commit messages`
 - `Quality`
