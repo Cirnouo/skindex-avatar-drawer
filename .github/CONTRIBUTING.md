@@ -16,7 +16,7 @@ mise run setup
 
 - `mise install` installs Node from `mise.toml` and pnpm from the `packageManager` field in `package.json`. Stop here if you only need the tools. Check the pnpm source with `mise ls --current pnpm --json`.
 - `mise run setup` initializes each worktree. It installs frozen dependencies, generates WXT types, installs Husky hooks and runs `mise run check:repo` to check the checkout. A bare `pnpm install` only installs dependencies. Repeat setup after creating a worktree to initialize its generated files and hooks.
-- `mise run` selects the project toolchain and adds `node_modules/.bin` to the task path. Keep the `mise` executable on the PATH used by Git and your editor.
+- `mise run` selects the project toolchain. Tasks use `pnpm exec` for dependency binaries and `node` for the repository’s own tooling. Keep the `mise` executable on the PATH used by Git and your editor.
 
 ## When to install Chromium
 

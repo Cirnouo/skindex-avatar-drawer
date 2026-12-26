@@ -83,7 +83,7 @@ describe("parsed build and quality configuration", () => {
       }),
     ).toEqual([]);
   });
-  it("loads project commands from mise with no package scripts", () => {
+  it("runs package binaries via pnpm exec in mise tasks without package scripts", () => {
     const entries: { name: string; run: (string | { task: string })[] }[] =
       JSON.parse(
         execFileSync("mise", ["tasks", "ls", "--no-global", "--json"], {
@@ -129,12 +129,12 @@ describe("parsed build and quality configuration", () => {
       entries.find((task) => task.name === name)?.run;
     expect(commands("setup")).toEqual([
       "pnpm install --frozen-lockfile",
-      "wxt prepare",
-      "husky",
+      "pnpm exec wxt prepare",
+      "pnpm exec husky",
       { task: "check:repo" },
     ]);
     expect(commands("build")).toEqual([
-      "wxt build",
+      "pnpm exec wxt build",
       { task: "check:manifest" },
     ]);
     expect(commands("verify:push")).toEqual([
@@ -144,12 +144,14 @@ describe("parsed build and quality configuration", () => {
       { task: "test" },
       { task: "build" },
     ]);
-    expect(commands("hook:staged")).toEqual(["lint-staged"]);
-    expect(commands("hook:message")).toEqual(["commitlint --edit"]);
+    expect(commands("hook:staged")).toEqual(["pnpm exec lint-staged"]);
+    expect(commands("hook:message")).toEqual(["pnpm exec commitlint --edit"]);
     for (const entry of entries)
       for (const line of entry.run)
-        if (typeof line === "string" && /\bpnpm\b/.test(line))
-          expect(line).toMatch(/^pnpm (install|audit)\b/);
+        if (typeof line === "string")
+          expect(line).toMatch(
+            /^(?:node tooling\/|pnpm (?:install|audit|exec) )/,
+          );
     expect(readFileSync(".husky/pre-push", "utf8").trim()).toBe(
       "mise run verify:push",
     );
