@@ -94,7 +94,10 @@ export function detail(shot: Capture["ready"]) {
 }
 
 /** A captured popup plus the file thumbnail and pointer that browser screenshots omit. */
-export function skinDrag(capture: Capture, phase: "choose" | "drop") {
+export function skinDrag(
+  capture: Pick<Capture, "theme" | "texture" | "choose" | "drop">,
+  phase: "choose" | "drop",
+) {
   const floating = phase === "choose";
   const { src, width, height } = capture[phase];
   const dark = capture.theme === "dark";
@@ -104,7 +107,7 @@ export function skinDrag(capture: Capture, phase: "choose" | "drop") {
   const x = floating ? width - 66 : width / 2 - 72 * scale;
   const y = floating ? 66 : height - 146;
   const pointer = floating ? "412 182" : `${x + 86} ${y + 65}`;
-  const surface = dark ? "#24282f" : "#e5eaf0";
+  const surface = capture.choose.background;
   const line = dark ? "#ffa15f" : "#a64b11";
   return strip(
     width + (floating ? 92 : 0),

@@ -11,9 +11,26 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { skinDrag } from "./artwork.ts";
 import { assetNames, outputRoot, pair, publish } from "./assets.ts";
 
 describe("README media", () => {
+  it.each(["light", "dark"] as const)(
+    "extends the actual %s popup color under the floating skin",
+    (theme) => {
+      const shot = { src: "popup", width: 396, height: 424 };
+      const background =
+        theme === "light" ? "rgb(230, 230, 230)" : "rgb(32, 32, 32)";
+      const art = skinDrag(
+        { theme, choose: { ...shot, background }, drop: shot, texture: "skin" },
+        "choose",
+      );
+      expect(art.source).toContain(
+        `<rect width="100%" height="100%" fill="${background}"/>`,
+      );
+    },
+  );
+
   it("plans both themes and actions for every locale plus shared artwork", () => {
     expect(new Set(assetNames).size).toBe(96);
     expect(assetNames).not.toContain("layers.png");

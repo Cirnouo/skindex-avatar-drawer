@@ -168,7 +168,12 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
     await expect(page.locator("#choose")).toHaveText(
       translate(locale, "file.choose"),
     );
-    const choose = await shot(page);
+    const choose = {
+      ...(await shot(page)),
+      background: await page.evaluate(
+        () => getComputedStyle(document.body).backgroundColor,
+      ),
+    };
     const buffer = readFileSync(
       new URL(`fixtures/${skins[theme]}`, import.meta.url),
     );
