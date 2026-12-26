@@ -92,7 +92,7 @@ Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** an
     </tr>
     <tr>
       <td align="center"><a href="docs/assets/en/draw-light.webp#gh-light-mode-only"><img src="docs/assets/en/draw-light.webp#gh-light-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a><a href="docs/assets/en/draw-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/draw-dark.webp#gh-dark-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a></td>
-      <td align="center"><a href="docs/assets/save-light.webp#gh-light-mode-only"><img src="docs/assets/save-light.webp#gh-light-mode-only" alt="The drawn avatar and the Save button in the simulated editor" width="100%" /></a><a href="docs/assets/save-dark.webp#gh-dark-mode-only"><img src="docs/assets/save-dark.webp#gh-dark-mode-only" alt="The drawn avatar and the Save button in the simulated editor" width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/save-light.webp#gh-light-mode-only"><img src="docs/assets/en/save-light.webp#gh-light-mode-only" alt="The drawn avatar and the reminder to click Save above the button" width="100%" /></a><a href="docs/assets/en/save-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/save-dark.webp#gh-dark-mode-only" alt="The drawn avatar and the reminder to click Save above the button" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>

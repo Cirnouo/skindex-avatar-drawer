@@ -92,7 +92,7 @@
     </tr>
     <tr>
       <td align="center"><a href="../docs/assets/ru/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/draw-light.webp#gh-light-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a><a href="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/save-light.webp#gh-light-mode-only"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="Аватар и кнопка Save в правом нижнем углу макета редактора" width="100%" /></a><a href="../docs/assets/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="Аватар и кнопка Save в правом нижнем углу макета редактора" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ru/save-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/save-light.webp#gh-light-mode-only" alt="Нарисованный аватар и напоминание о сохранении над кнопкой Save" width="100%" /></a><a href="../docs/assets/ru/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/save-dark.webp#gh-dark-mode-only" alt="Нарисованный аватар и напоминание о сохранении над кнопкой Save" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>

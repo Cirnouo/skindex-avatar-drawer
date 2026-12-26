@@ -33,7 +33,7 @@ describe("README media", () => {
   );
 
   it("plans both themes and actions for every locale plus shared artwork", () => {
-    expect(new Set(assetNames).size).toBe(89);
+    expect(new Set(assetNames).size).toBe(97);
     expect(assetNames).not.toContain("layers.png");
     expect(assetNames).not.toContain("release.svg");
     for (const locale of ["en", "zh-CN", "ja", "ru", "ko"]) {
@@ -46,10 +46,11 @@ describe("README media", () => {
           "drop",
           "preview",
           "draw",
+          "save",
         ])
           expect(assetNames).toContain(`${locale}/${step}-${theme}.webp`);
         expect(assetNames).toContain(`open-${theme}.webp`);
-        expect(assetNames).toContain(`save-${theme}.webp`);
+        expect(assetNames).not.toContain(`save-${theme}.webp`);
       }
     }
     expect(outputRoot([])).toBe("docs/assets");

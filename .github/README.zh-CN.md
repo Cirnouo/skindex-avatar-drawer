@@ -92,7 +92,7 @@
     </tr>
     <tr>
       <td align="center"><a href="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a><a href="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/save-light.webp#gh-light-mode-only"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="模拟编辑器显示绘制后的头像，右下角的 Save 按钮用于手动保存" width="100%" /></a><a href="../docs/assets/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="模拟编辑器显示绘制后的头像，右下角的 Save 按钮用于手动保存" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/zh-CN/save-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/save-light.webp#gh-light-mode-only" alt="绘制后的头像和 Save 按钮上方的「点击 Save 保存头像」提示" width="100%" /></a><a href="../docs/assets/zh-CN/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/save-dark.webp#gh-dark-mode-only" alt="绘制后的头像和 Save 按钮上方的「点击 Save 保存头像」提示" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>

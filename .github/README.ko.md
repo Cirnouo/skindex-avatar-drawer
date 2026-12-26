@@ -92,7 +92,7 @@
     </tr>
     <tr>
       <td align="center"><a href="../docs/assets/ko/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/draw-light.webp#gh-light-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a><a href="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a></td>
-      <td align="center"><a href="../docs/assets/save-light.webp#gh-light-mode-only"><img src="../docs/assets/save-light.webp#gh-light-mode-only" alt="모의 편집기의 아바타와 오른쪽 아래 Save 버튼" width="100%" /></a><a href="../docs/assets/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/save-dark.webp#gh-dark-mode-only" alt="모의 편집기의 아바타와 오른쪽 아래 Save 버튼" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/save-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/save-light.webp#gh-light-mode-only" alt="그린 아바타와 Save 버튼 위에 표시된 저장 안내" width="100%" /></a><a href="../docs/assets/ko/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/save-dark.webp#gh-dark-mode-only" alt="그린 아바타와 Save 버튼 위에 표시된 저장 안내" width="100%" /></a></td>
     </tr>
   </tbody>
 </table>

@@ -18,12 +18,18 @@ export type Theme = (typeof themes)[number];
 export const assetNames = [
   ...LOCALES.flatMap((locale) =>
     themes.flatMap((theme) =>
-      ["hero", "hero-narrow", "link", "choose", "drop", "preview", "draw"].map(
-        (step) => `${locale}/${step}-${theme}.webp`,
-      ),
+      [
+        "hero",
+        "hero-narrow",
+        "link",
+        "choose",
+        "drop",
+        "preview",
+        "draw",
+        "save",
+      ].map((step) => `${locale}/${step}-${theme}.webp`),
     ),
   ),
-  ...themes.map((theme) => `save-${theme}.webp`),
   ...themes.map((theme) => `open-${theme}.webp`),
   ...LOCALES.flatMap((locale) =>
     browsers.map((browser) => `${locale}/install-${browser}.svg`),

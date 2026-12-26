@@ -118,22 +118,26 @@ export async function showDrawing(
     },
     { pixels, contract: PAGE_CONTRACT, popup },
   );
+  const success = page.locator("#success");
+  await expect(hint).toBeHidden();
   const drawn = await editorShot(page);
+  await success.evaluate((node) => node.remove());
+
+  const button = page.locator("#native-save");
+  await button.hover();
+  await expect(hint).toHaveText(reminder);
   await expect(hint).toBeVisible();
-  const popupBounds = await page.locator("#success").boundingBox();
-  const hintBounds = await hint.boundingBox();
+  const tip = await hint.boundingBox();
+  const target = await button.boundingBox();
   if (
-    !popupBounds ||
-    !hintBounds ||
-    popupBounds.y + popupBounds.height > hintBounds.y
+    !tip ||
+    !target ||
+    tip.y + tip.height > target.y ||
+    tip.x > target.x + target.width / 2 ||
+    tip.x + tip.width < target.x + target.width / 2
   )
-    throw new Error("Success popup overlaps the manual Save reminder");
-  await page.locator("#success").evaluate((node) => node.remove());
-  // The final editor illustration is shared by all locales.
-  await expect(hint).toHaveCount(0, {
-    timeout: PAGE_CONTRACT.reminderMs + 2000,
-  });
-  await page.locator("#native-save").hover();
+    throw new Error("The reminder must point to the Save button");
   const save = await editorShot(page);
+  await expect(hint).toBeVisible();
   return { drawn, save };
 }

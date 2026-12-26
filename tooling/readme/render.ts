@@ -93,10 +93,8 @@ try {
       await add(`${locale}/drop-${suffix}`, skinDrag(shot, "drop"));
       await add(`${locale}/preview-${suffix}`, detail(shot.ready));
       await add(`${locale}/draw-${suffix}`, detail(shot.drawn));
-      if (locale === "en") {
-        await add(`open-${suffix}`, detail(shot.open));
-        await add(`save-${suffix}`, detail(shot.save));
-      }
+      await add(`${locale}/save-${suffix}`, detail(shot.save));
+      if (locale === "en") await add(`open-${suffix}`, detail(shot.open));
     }
   }
 } finally {

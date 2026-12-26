@@ -79,6 +79,9 @@ describe.each(LOCALES)("README in %s", (locale) => {
         ).toBe(true);
         const step = image.split("/").pop()?.split("-")[0];
         steps.push(step);
+        if (step === "save") {
+          expect(image).toContain(`/assets/${locale}/save-`);
+        }
         if (step === "hero") {
           expect(body).toContain('media="(max-width: 640px)"');
           expect(sources).toEqual([
