@@ -16,4 +16,8 @@ Add a scope only for a stable, recurring domain or cross-cutting responsibility,
 
 ## Branch grammar
 
+CI recognizes `dependabot/npm_and_yarn/…` and `dependabot/github_actions/…` only for the GitHub Dependabot bot in the current repository. Push events must identify the bot as sender. Pull requests must identify it as author with matching head and base repositories, even if a maintainer edited the title. Local branch validation keeps the contributor grammar below.
+
+Use `chore(dependencies)` for automated updates. CI checks every non-merge commit, the PR title and the expected squash subject with its ` (#number)` suffix. Shorten an overlong PR title before merging. On a bot rebase CI validates the new branch from its merge base with `origin/main` and fails if the base cannot be found. Retain GitHub's bot identity. Sign local corrections with SSH and review automated changes before merging.
+
 The trunk is `main`. Work branches use `feat/`, `fix/`, `hotfix/`, `chore/`, `docs/`, `refactor/`, `test/`, `ci/`, or `codex/` followed by a nonempty lowercase kebab description (letters/digits separated by single hyphens). Dots and SemVer prerelease/build separators are allowed only in `release/<semver>`, with valid SemVer 2.0.0 and no leading zeros in numeric identifiers. The initial implementation used `codex/build-avatar-uploader`. Preserve compatibility with that history. For new work, use a focused topic branch with a prefix matching the change. Base dependent topics on their immediate predecessor and review each difference separately.
