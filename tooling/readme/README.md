@@ -41,6 +41,12 @@ The [Shields.io CI badge](https://shields.io/badges/git-hub-actions-workflow-sta
 
 All five READMEs use Shields.io for the [latest release](https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&color=2EA44F) and [total asset downloads](https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&color=168AF5). The download total counts requests for each release asset, including the checksum file. One person can download several assets or the same file repeatedly. Drafts do not appear in the public data. Keep the localized alt text and [overview assertions](overviews.test.ts) in sync.
 
+## Store artwork
+
+Run `mise run tools:store` from the root of the release checkout with the same Chromium and fonts as above. It rebuilds the isolated extension and runs `tools:readme --stage` first. The capture verifies the popup version before rendering. [Store artwork](store.ts) uses only these fresh staged images and the project icon. It leaves the tracked README images unchanged.
+
+Review the four 1280×800 PNG files per language in `.reports/store/{en,zh-CN,ja,ko,ru}/` in filename order. Check the drawing, skin selection, preview and manual save reminder against the matching release. The shared 440×280 promotional tile is `.reports/store/tile-440x280.png`. Repeating the command on the same machine should report zero changes. Generated files stay outside the extension packages. Uploading them to a store requires separate authorization.
+
 ## Review and recovery
 
 Compare all five languages at desktop and phone widths in both themes. Check the control labels, avatar edges, font coverage and the overlap of the two windows. Font and Chromium versions can affect pixels. A second run on the same setup should report zero changes. Review the diff before committing. The separate [guide screenshots](../../e2e/README.md#guide-screenshots) keep their own capture procedure.
