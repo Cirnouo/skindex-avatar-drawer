@@ -89,32 +89,48 @@ describe.each(LOCALES)("README in %s", (locale) => {
     const edgeUrl =
       "https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb";
     expect(links.match(/microsoftedge\.microsoft\.com/g)).toHaveLength(1);
-    for (const browser of browsers) {
-      const target = browser === "edge" ? edgeUrl : `#install-${browser}`;
+    const published = "v0.1.1";
+    const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? "";
+    const rows = table.split("<tbody>")[1]?.match(/<tr>[\s\S]*?<\/tr>/g) ?? [];
+    expect(table.match(/<th\b/g)).toHaveLength(3);
+    expect(rows).toHaveLength(3);
+    expect(table).not.toMatch(
+      /chrome:\/\/|edge:\/\/|about:debugging|manifest\.json/,
+    );
+    for (const [index, browser] of browsers.entries()) {
+      const asset = `skindex-avatar-drawer-${published}-${browser}.zip`;
+      const download = `https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/${published}/${asset}`;
+      const target = browser === "edge" ? edgeUrl : download;
+      const cells = Array.from(
+        (rows[index] ?? "").matchAll(/<td>(.*?)<\/td>/g),
+        (m) => m[1] ?? "",
+      );
+      expect(cells).toHaveLength(3);
+      expect(cells[0]).toContain(`name="install-${browser}"`);
+      if (browser === "edge")
+        expect(cells[1]).toBe(
+          `<a href="${edgeUrl}">Microsoft Edge Add-ons</a>`,
+        );
+      else expect(cells[1]).toMatch(/^[^<>]+$/);
+      expect(cells[2]).toBe(
+        `<a href="${download}" title="${asset}">${browser}.zip</a>`,
+      );
       const path = locale === "en" ? "" : "../";
       expect(links).toContain(
         `<a href="${target}"><img src="${path}docs/assets/${locale}/install-${browser}.svg"`,
       );
       expect(links).toContain(`/${locale}/install-${browser}.svg`);
       expect(html).toContain(`<a name="install-${browser}"></a>`);
-      expect(
-        readFileSync(`docs/assets/${locale}/install-${browser}.svg`, "utf8"),
-      ).toBe(installBadge(browser, locale).source);
+      const badge = readFileSync(
+        `docs/assets/${locale}/install-${browser}.svg`,
+        "utf8",
+      );
+      expect(badge).toBe(installBadge(browser, locale).source);
+      if (browser !== "edge") expect(badge).toMatch(/<text [^>]+>[^<]*ZIP/);
       expect(html).toContain(`mise run build:${browser}`);
       expect(html).toContain(`.output/${browser}-mv3/`);
     }
-    const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? "";
-    expect(
-      table.match(/<a name="install-(chrome|edge|firefox)">/g),
-    ).toHaveLength(3);
-    for (const address of [
-      "chrome://extensions",
-      "edge://extensions",
-      "about:debugging",
-    ])
-      expect(table).toContain(address);
-    expect(table).toContain("manifest.json");
-    expect(table).toContain(`<a href="${edgeUrl}">Microsoft Edge Add-ons</a>`);
+    expect(links).not.toContain('href="#install-');
     expect(html).toMatch(/^mise run build$/m);
     expect(html).toContain("mise run verify:package");
   });

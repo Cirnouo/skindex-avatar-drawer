@@ -27,7 +27,7 @@ The samples illustrate two different skins. Changing the theme in the extension 
 
 ## Installation links
 
-The Edge button links to the [published listing](https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb). Chrome and Firefox link to the manual installation rows. Keep all three row anchors and browser minimums in sync across all five overviews, including the Edge sideloading option. The [localized button generator](install.ts) uses the browser application icons from the Windows distributions of Chrome, Microsoft Edge and Mozilla Firefox. These marks identify their respective browsers and stay out of the extension packages.
+The Edge button links to the [published listing](https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb). Chrome and Firefox download the matching ZIP directly. Keep the three row anchors, browser minimums, source build links and store availability aligned across the five overviews. Use the stable release’s exact versioned download URLs in the badges and the third column. Keep the filename labels short. Refresh these links with the artwork after each publication. Starting with v0.1.2, label both Chromium downloads `chromium.zip` and point them to the same asset. Keep historical links working until the replacement assets are public. The [localized button generator](install.ts) uses the browser application icons from the Windows distributions of Chrome, Microsoft Edge and Mozilla Firefox. These marks identify their respective browsers and stay out of the extension packages.
 
 Use a matching GitHub theme fragment on each outer link, picture source and image. The two theme-specific links for the Choose step each open the matching drop image.
 

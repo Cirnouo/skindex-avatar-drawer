@@ -24,9 +24,9 @@
     </picture>
   </a>
   <p>
-    <a href="#install-chrome"><img src="../docs/assets/zh-CN/install-chrome.svg" alt="Chrome · 手动安装指南" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip"><img src="../docs/assets/zh-CN/install-chrome.svg" alt="Chrome · 下载 chrome.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/zh-CN/install-edge.svg" alt="Microsoft Edge · 从商店安装" width="248" /></a>
-    <a href="#install-firefox"><img src="../docs/assets/zh-CN/install-firefox.svg" alt="Firefox · 临时安装指南" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip"><img src="../docs/assets/zh-CN/install-firefox.svg" alt="Firefox · 下载 firefox.zip" width="248" /></a>
   </p>
   <p><a href="#使用说明">使用说明</a> · <a href="../docs/user-guide/README.zh-CN.md">用户指南</a> · <a href="#从源码构建">从源码构建</a></p>
 </div>
@@ -45,25 +45,28 @@
 
 <table>
   <thead>
-    <tr><th align="left" width="27%">浏览器</th><th align="left">加载步骤</th></tr>
+    <tr><th align="left">浏览器</th><th align="left">应用商店</th><th align="left">直接下载</th></tr>
   </thead>
   <tbody>
     <tr>
       <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
-      <td><code>chrome://extensions</code> → 开发者模式 → <b>加载已解压的扩展程序</b> → 选择文件夹</td>
+      <td>暂未上架</td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip" title="skindex-avatar-drawer-v0.1.1-chrome.zip">chrome.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
-      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a> 或 <code>edge://extensions</code> → 开发人员模式 → <b>加载解压缩的扩展</b> → 选择文件夹</td>
+      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-edge.zip" title="skindex-avatar-drawer-v0.1.1-edge.zip">edge.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
-      <td><code>about:debugging#/runtime/this-firefox</code> → <b>临时载入附加组件</b> → <code>manifest.json</code></td>
+      <td>暂未上架</td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip" title="skindex-avatar-drawer-v0.1.1-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>
 
-[发行版](https://github.com/Cirnouo/skindex-avatar-drawer/releases/latest)提供 `-chromium.zip` 时，Chrome 和 Edge 共用此包。Firefox 重启后需重新载入。
+Firefox 的临时扩展在浏览器重启后需要重新加载。
 
 ## 使用说明
 
@@ -123,7 +126,7 @@ mise run setup
 mise run build
 ```
 
-三套经过校验的 ZIP 和对应的扩展目录都在 `.output/` 下，按浏览器对应的[安装步骤](#安装)加载即可。
+三套经过校验的 ZIP 和对应的扩展目录都在 `.output/` 下。加载扩展时，请选择对应浏览器的解压目录。
 
 <details>
 <summary>单独构建与校验</summary>

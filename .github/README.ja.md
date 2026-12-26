@@ -24,9 +24,9 @@
     </picture>
   </a>
   <p>
-    <a href="#install-chrome"><img src="../docs/assets/ja/install-chrome.svg" alt="Chrome · 手動インストール" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip"><img src="../docs/assets/ja/install-chrome.svg" alt="Chrome · ダウンロード chrome.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ja/install-edge.svg" alt="Microsoft Edge · ストアから入手" width="248" /></a>
-    <a href="#install-firefox"><img src="../docs/assets/ja/install-firefox.svg" alt="Firefox · 一時インストール" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip"><img src="../docs/assets/ja/install-firefox.svg" alt="Firefox · ダウンロード firefox.zip" width="248" /></a>
   </p>
   <p><a href="#使い方">使い方</a> · <a href="../docs/user-guide/README.md">ユーザーガイド（英語）</a> · <a href="#ソースからビルド">ソースからビルド</a></p>
 </div>
@@ -45,25 +45,28 @@
 
 <table>
   <thead>
-    <tr><th align="left" width="27%">ブラウザー</th><th align="left">読み込み手順</th></tr>
+    <tr><th align="left">ブラウザー</th><th align="left">拡張機能ストア</th><th align="left">直接ダウンロード</th></tr>
   </thead>
   <tbody>
     <tr>
       <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
-      <td><code>chrome://extensions</code> → デベロッパー モード → <b>パッケージ化されていない拡張機能を読み込む</b> → フォルダーを選択</td>
+      <td>未公開</td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip" title="skindex-avatar-drawer-v0.1.1-chrome.zip">chrome.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
-      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a> または <code>edge://extensions</code> → 開発者モード → <b>展開して読み込み</b> → フォルダーを選択</td>
+      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-edge.zip" title="skindex-avatar-drawer-v0.1.1-edge.zip">edge.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
-      <td><code>about:debugging#/runtime/this-firefox</code> → <b>一時的なアドオンを読み込む</b> → <code>manifest.json</code></td>
+      <td>未公開</td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip" title="skindex-avatar-drawer-v0.1.1-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>
 
-[リリース](https://github.com/Cirnouo/skindex-avatar-drawer/releases/latest)に `-chromium.zip` がある場合は Chrome と Edge の両方で使えます。Firefox では再起動後に再度読み込んでください。
+Firefox では、ブラウザーを再起動すると一時的なアドオンが削除されます。
 
 ## 使い方
 
@@ -123,7 +126,7 @@ mise run setup
 mise run build
 ```
 
-検証済みの ZIP 3 個と対応するフォルダーは `.output/` にあります。各ブラウザーの[インストール手順](#インストール)に従ってください。
+検証済みの ZIP 3 個と対応するフォルダーは `.output/` にあります。お使いのブラウザーに対応するフォルダーを読み込んでください。
 
 <details>
 <summary>ブラウザー別のビルドと検証</summary>

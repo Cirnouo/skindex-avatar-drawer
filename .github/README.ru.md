@@ -24,9 +24,9 @@
     </picture>
   </a>
   <p>
-    <a href="#install-chrome"><img src="../docs/assets/ru/install-chrome.svg" alt="Chrome · Установка вручную" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip"><img src="../docs/assets/ru/install-chrome.svg" alt="Chrome · Скачать chrome.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ru/install-edge.svg" alt="Microsoft Edge · Установить из магазина" width="248" /></a>
-    <a href="#install-firefox"><img src="../docs/assets/ru/install-firefox.svg" alt="Firefox · Временная установка" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip"><img src="../docs/assets/ru/install-firefox.svg" alt="Firefox · Скачать firefox.zip" width="248" /></a>
   </p>
   <p><a href="#как-пользоваться">Как пользоваться</a> · <a href="../docs/user-guide/README.md">Руководство (англ.)</a> · <a href="#сборка-из-исходного-кода">Сборка из исходного кода</a></p>
 </div>
@@ -45,25 +45,28 @@
 
 <table>
   <thead>
-    <tr><th align="left" width="27%">Браузер</th><th align="left">Как загрузить</th></tr>
+    <tr><th align="left">Браузер</th><th align="left">Магазин расширений</th><th align="left">Прямая загрузка</th></tr>
   </thead>
   <tbody>
     <tr>
       <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
-      <td><code>chrome://extensions</code> → Режим разработчика → <b>Загрузить распакованное</b> → Выберите папку</td>
+      <td>Недоступно</td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip" title="skindex-avatar-drawer-v0.1.1-chrome.zip">chrome.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
-      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a> или <code>edge://extensions</code> → Режим разработчика → <b>Загрузить распакованное</b> → Выберите папку</td>
+      <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-edge.zip" title="skindex-avatar-drawer-v0.1.1-edge.zip">edge.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
-      <td><code>about:debugging#/runtime/this-firefox</code> → <b>Загрузить временное дополнение</b> → <code>manifest.json</code></td>
+      <td>Недоступно</td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip" title="skindex-avatar-drawer-v0.1.1-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>
 
-Если в [релизе](https://github.com/Cirnouo/skindex-avatar-drawer/releases/latest) есть `-chromium.zip`, используйте его для Chrome и Edge. После перезапуска Firefox загрузите расширение заново.
+Firefox удаляет временные дополнения при перезапуске браузера.
 
 ## Как пользоваться
 
@@ -125,7 +128,7 @@ mise run setup
 mise run build
 ```
 
-Три проверенных ZIP-файла и соответствующие папки находятся в `.output/`. Следуйте [инструкции по установке](#установка) для своего браузера.
+Три проверенных ZIP-файла и соответствующие папки находятся в `.output/`. Выберите папку для своего браузера.
 
 <details>
 <summary>Сборка для одного браузера и проверка</summary>
