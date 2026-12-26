@@ -4,6 +4,8 @@ The baseline is the current [mise tasks](../../mise.toml), [package pins](../../
 
 ## Outputs by purpose
 
+Production targets are desktop Chrome 148+, Edge 148+ and Firefox 140+. The default is Chrome. Use `mise run build:edge` or `mise run build:firefox` for the other unpacked directories under `.output/<browser>-mv3/`. Each build audits its own manifest. The Firefox build supplies the stable Gecko identity required by sync storage and declares no data collection. All targets set MV3 explicitly and disable automatic source archives.
+
 | Command                   | Result and limits                                                                                                                                          |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mise run build`          | Builds `.output/chrome-mv3/` and checks the manifest. It can replace an unpacked directory without updating an older ZIP.                                  |
@@ -17,7 +19,7 @@ The baseline is the current [mise tasks](../../mise.toml), [package pins](../../
 
 [The packaging adapter](../../tooling/package-cli.ts) runs WXT in a new directory inside this worktree. [The verifier](../../tooling/package.ts) requires exactly `chrome-mv3/` and `skindex-avatar-drawer-<version>-chrome.zip` in that staging directory. It verifies them before moving the pair into place. On promotion failure it attempts to restore the previous pair. Preserve staging data for recovery if that restoration fails.
 
-- The [manifest audit](../../tooling/audit.ts) checks Chrome MV3, minimum version 148, version, popup, icon paths, localized metadata and [capability limits](../policies/security-and-privacy.md).
+- The [manifest audit](../../tooling/audit.ts) checks MV3, the target’s minimum version and identity, product version, popup, icon paths, localized metadata and [capability limits](../policies/security-and-privacy.md).
 - The root license, original SVG, four PNG icons and five Chrome locale catalogs must match their sources byte for byte. The popup HTML must reference one matching script and stylesheet. Those files, HTML and manifest complete the inventory. Keep documentation outside `public/` because WXT copies its contents into the extension.
 - The verifier rejects linked output, empty files and extra files. It sorts the inventory and uses the locked WXT encoder at level 9 to reconstruct the ZIP in memory. Exact byte comparison checks names, multiplicity and data without extracting any archive path. Even an equivalent repack can fail.
 

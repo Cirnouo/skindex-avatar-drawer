@@ -87,6 +87,14 @@ run = [
 description = "Build Chrome and audit the production manifest"
 run = ["pnpm exec wxt build", { task = "check:manifest" }]
 
+[tasks."build:edge"]
+description = "Build Microsoft Edge and audit its production manifest"
+run = ["pnpm exec wxt build -b edge", "node tooling/audit-cli.ts --manifest edge"]
+
+[tasks."build:firefox"]
+description = "Build Firefox and audit its production manifest"
+run = ["pnpm exec wxt build -b firefox", "node tooling/audit-cli.ts --manifest firefox"]
+
 [tasks."build:e2e"]
 description = "Build the isolated Chromium test extension"
 run = "pnpm exec wxt build --config wxt.e2e.config.ts"

@@ -1,4 +1,6 @@
-import { APP_VERSION, LOCALES } from "../src/shared/constants.ts";
+import { isDeepStrictEqual } from "node:util";
+import { APP_VERSION, FIREFOX_ID, LOCALES } from "../src/shared/constants.ts";
+import type { BrowserTarget } from "./targets.ts";
 
 export const metadataLocales = LOCALES.map((locale) =>
   locale.replace("-", "_"),
@@ -113,7 +115,10 @@ export function auditChangelog(markdown: string, version: string): string[] {
   return [];
 }
 
-export function auditManifest(manifest: Record<string, unknown>): string[] {
+export function auditManifest(
+  manifest: Record<string, unknown>,
+  browser: BrowserTarget = "chrome",
+): string[] {
   const errors: string[] = [];
   const permissions = manifest.permissions;
   if (
@@ -138,12 +143,28 @@ export function auditManifest(manifest: Record<string, unknown>): string[] {
     if (field in manifest)
       errors.push(`Forbidden production manifest field: ${field}`);
   }
-  if (
-    manifest.manifest_version !== 3 ||
+  if (manifest.manifest_version !== 3 || manifest.version !== APP_VERSION)
+    errors.push("Production requires MV3 and the product version");
+  if (browser === "firefox") {
+    if (
+      "minimum_chrome_version" in manifest ||
+      !isDeepStrictEqual(manifest.browser_specific_settings, {
+        gecko: {
+          id: FIREFOX_ID,
+          strict_min_version: "140.0",
+          data_collection_permissions: { required: ["none"] },
+        },
+      })
+    )
+      errors.push(
+        "Firefox requires the production Gecko identity and no data collection",
+      );
+  } else if (
     manifest.minimum_chrome_version !== "148" ||
-    manifest.version !== APP_VERSION
-  )
-    errors.push("Production requires MV3, Chrome 148, and the product version");
+    "browser_specific_settings" in manifest
+  ) {
+    errors.push("Chromium targets require version 148 and no Gecko settings");
+  }
   if (
     manifest.name !== "__MSG_extensionName__" ||
     manifest.description !== "__MSG_extensionDescription__" ||

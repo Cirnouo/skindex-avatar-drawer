@@ -8,6 +8,7 @@ import {
   auditManifest,
   auditVersions,
 } from "./audit.ts";
+import { browserTarget } from "./targets.ts";
 
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 try {
@@ -41,16 +42,17 @@ try {
     if (existsSync(forbidden))
       errors.push(`Only pnpm lockfiles are allowed: ${forbidden}`);
   if (!existsSync("pnpm-lock.yaml")) errors.push("pnpm-lock.yaml is required");
-  const manifestPath = resolve(".output/chrome-mv3/manifest.json");
-  const checkManifest = process.argv.includes("--manifest");
+  const args = process.argv.slice(2);
+  const checkManifest = args[0] === "--manifest";
+  if (args.length && (!checkManifest || args.length > 2))
+    throw new Error("Expected --manifest [browser]");
   if (checkManifest) {
-    const manifest = json(manifestPath);
-    errors.push(...auditManifest(manifest));
+    const browser = browserTarget(args[1]);
+    const directory = resolve(".output", `${browser}-mv3`);
+    const manifest = json(resolve(directory, "manifest.json"));
+    errors.push(...auditManifest(manifest, browser));
     for (const path of ["popup.html", ...Object.values(manifest.icons ?? {})]) {
-      if (
-        typeof path !== "string" ||
-        !existsSync(resolve(".output/chrome-mv3", path))
-      )
+      if (typeof path !== "string" || !existsSync(resolve(directory, path)))
         errors.push(`Missing packaged file: ${path}`);
     }
   }

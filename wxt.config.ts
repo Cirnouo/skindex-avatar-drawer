@@ -1,9 +1,9 @@
 import { defineConfig } from "wxt";
-import { APP_VERSION } from "./src/shared/constants.ts";
+import { APP_VERSION, FIREFOX_ID } from "./src/shared/constants.ts";
+import { browserTarget } from "./tooling/targets.ts";
 
-export const extensionManifest = {
+const commonManifest = {
   version: APP_VERSION,
-  minimum_chrome_version: "148",
   name: "__MSG_extensionName__",
   description: "__MSG_extensionDescription__",
   default_locale: "en",
@@ -17,8 +17,26 @@ export const extensionManifest = {
   },
 };
 
+export function manifestFor(browser: string) {
+  if (browserTarget(browser) === "firefox")
+    return {
+      ...commonManifest,
+      browser_specific_settings: {
+        gecko: {
+          id: FIREFOX_ID,
+          strict_min_version: "140.0",
+          data_collection_permissions: { required: ["none" as const] },
+        },
+      },
+    };
+  return { ...commonManifest, minimum_chrome_version: "148" };
+}
+
+export const extensionManifest = manifestFor("chrome");
+
 export default defineConfig({
   srcDir: "src",
   manifestVersion: 3,
-  manifest: extensionManifest,
+  manifest: ({ browser }) => manifestFor(browser),
+  zip: { zipSources: false },
 });

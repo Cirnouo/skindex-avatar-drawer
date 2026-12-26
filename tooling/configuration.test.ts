@@ -6,7 +6,7 @@ import biome from "../biome.json";
 import commitlint from "../commitlint.config.ts";
 import pkg from "../package.json";
 import playwright from "../playwright.config.ts";
-import wxt, { extensionManifest } from "../wxt.config.ts";
+import wxt, { extensionManifest, manifestFor } from "../wxt.config.ts";
 import e2e, { e2eManifest } from "../wxt.e2e.config.ts";
 import { auditLocales, auditManifest, auditVersions } from "./audit.ts";
 import { zipName } from "./package.ts";
@@ -47,6 +47,34 @@ describe("parsed build and quality configuration", () => {
         action: { ...extensionManifest.action, default_popup: "popup.html" },
       }),
     ).toEqual([]);
+  });
+  it.each(["chrome", "edge", "firefox"] as const)(
+    "audits the %s manifest without test grants",
+    (browser) => {
+      const source = manifestFor(browser);
+      const manifest = {
+        ...source,
+        manifest_version: wxt.manifestVersion,
+        action: { ...source.action, default_popup: "popup.html" },
+      };
+      expect(wxt.zip?.zipSources).toBe(false);
+      expect(auditManifest(manifest, browser)).toEqual([]);
+      expect(
+        auditManifest(
+          { ...manifest, host_permissions: ["<all_urls>"] },
+          browser,
+        ),
+      ).not.toEqual([]);
+      expect(auditManifest({ ...manifest, key: "test" }, browser)).not.toEqual(
+        [],
+      );
+      expect(
+        auditManifest(manifest, browser === "firefox" ? "chrome" : "firefox"),
+      ).not.toEqual([]);
+    },
+  );
+  it("rejects an unknown browser instead of defaulting to Chrome", () => {
+    expect(() => manifestFor("unknown")).toThrow(/browser/i);
   });
   it("isolates the public test identity and exact-host grant from production", () => {
     expect(e2e.outDir).toBe(".output/e2e");
@@ -137,6 +165,12 @@ describe("parsed build and quality configuration", () => {
       "pnpm exec wxt build",
       { task: "check:manifest" },
     ]);
+    for (const browser of ["edge", "firefox"]) {
+      expect(commands(`build:${browser}`)).toEqual([
+        `pnpm exec wxt build -b ${browser}`,
+        `node tooling/audit-cli.ts --manifest ${browser}`,
+      ]);
+    }
     expect(commands("verify:push")).toEqual([
       { task: "check:repo" },
       { task: "lint" },
