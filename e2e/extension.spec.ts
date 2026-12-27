@@ -857,6 +857,23 @@ test("avatar hover hints at reselection without obscuring the next skin", async 
     await expect(cue).toHaveCSS("opacity", "1");
     await expect(cue).toHaveCSS("pointer-events", "none");
     await expect(cue.locator("svg")).toBeVisible();
+    await expect(cue.locator("svg")).toHaveCSS("transition-duration", "0.18s");
+    const swap = app.locator(".swap");
+    const gap = await swap.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const face = document.querySelector("#preview")?.getBoundingClientRect();
+      return (
+        box.x +
+        parseFloat(getComputedStyle(node).borderLeftWidth) -
+        (face?.right ?? 0)
+      );
+    });
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThanOrEqual(1);
+    await swap.hover();
+    await expect(cue).toHaveCSS("opacity", "1");
+    await preview.hover();
+    await expect(cue).toHaveCSS("opacity", "1");
     expect(await cue.boundingBox()).toEqual(
       await preview.locator("canvas").boundingBox(),
     );
@@ -866,6 +883,7 @@ test("avatar hover hints at reselection without obscuring the next skin", async 
     await h.popup.emulateMedia({ reducedMotion: "reduce" });
     await preview.hover();
     await expect(cue).toHaveCSS("transition-duration", "0s");
+    await expect(cue.locator("svg")).toHaveCSS("transform", "none");
     await expect(cue).toHaveCSS("opacity", "1");
     const picker = h.popup.waitForEvent("filechooser");
     await preview.click();

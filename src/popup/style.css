@@ -447,7 +447,7 @@ footer {
 .swap {
   position: absolute;
   bottom: -5px;
-  right: -40px;
+  right: -35px;
   width: 38px;
   height: 38px;
   border: 3px solid var(--page);
@@ -457,6 +457,11 @@ footer {
   display: grid;
   place-items: center;
   box-shadow: 0 2px 5px #0002;
+}
+.swap::before {
+  content: "";
+  position: absolute;
+  inset: 0 50% 0 -4px;
 }
 #replace:enabled:is(:hover, :focus-visible) .swap {
   background: var(--accent);
@@ -581,7 +586,14 @@ footer {
     display: block;
   }
   .reselect-cue {
-    transition: opacity 180ms ease;
+    transition: opacity 180ms ease-out;
+  }
+  .reselect-cue .icon {
+    transform: scale(0.86);
+    transition: transform 180ms ease-out;
+  }
+  #replace:enabled .show-cue .icon {
+    transform: scale(1);
   }
   #loading .icon,
   #app[data-state="drawing"] #draw .icon {
