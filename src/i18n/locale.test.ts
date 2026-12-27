@@ -23,11 +23,17 @@ describe("runtime locale resolution", () => {
     ["ru-invalid", "en"],
     ["japanese", "en"],
     ["ko-", "en"],
-    ["zh-TW", "en"],
-    ["zh-HK", "en"],
-    ["zh-Hant", "en"],
-    ["zh_Hant_TW", "en"],
-    ["zh-Hans-CN", "en"],
+    ["zh-TW", "zh-TW"],
+    ["zh-HK", "zh-TW"],
+    ["ZH_mo", "zh-TW"],
+    ["zh-Hant", "zh-TW"],
+    ["zh_Hant_TW", "zh-TW"],
+    ["zh-Hant-CN", "zh-TW"],
+    ["zh-Hans-HK", "zh-CN"],
+    ["zh-Hans-CN", "zh-CN"],
+    ["zh-US", "en"],
+    ["zh-Hant-bad", "en"],
+    ["zh-TW-extra", "en"],
     ["fr", "en"],
     ["unknown", "en"],
     ["", "en"],
@@ -40,7 +46,7 @@ describe("runtime locale resolution", () => {
       expect(resolveLocale("auto", () => browserLanguage)).toBe(expected);
     },
   );
-  it.each(["en", "zh-CN", "ja", "ko", "ru"] as const)(
+  it.each(["en", "zh-CN", "zh-TW", "ja", "ko", "ru"] as const)(
     "uses explicit %s without consulting the browser",
     (preference) => {
       let calls = 0;
