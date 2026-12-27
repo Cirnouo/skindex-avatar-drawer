@@ -189,6 +189,14 @@ for (const [language, theme] of [
   });
 }
 
+// Observe a native animation on Draw itself, not a descendant's spinning icon.
+function recordFeedback(button: HTMLElement | SVGElement) {
+  button.addEventListener("animationstart", (event) => {
+    if (event.target === button)
+      button.dataset.played = button.dataset.feedback;
+  });
+}
+
 test("confetti fans above the center and both sides without covering Draw", async () => {
   const h = await launch({ language: "ru" });
   try {
@@ -196,6 +204,7 @@ test("confetti fans above the center and both sides without covering Draw", asyn
     await h.popup.locator("#skin-file").setInputFiles(skin);
     const draw = h.popup.locator("#draw");
     await expect(draw).toBeVisible();
+    await draw.evaluate(recordFeedback);
     await h.popup.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
     await h.popup.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
     await h.target.bringToFront();
@@ -204,6 +213,7 @@ test("confetti fans above the center and both sides without covering Draw", asyn
       "data-state",
       "applied",
     );
+    await expect(draw).toHaveAttribute("data-played", "success");
     const burst = draw.locator("canvas.confetti");
     await expect(burst).toHaveAttribute("aria-hidden", "true");
     await expect(burst).toHaveCSS("pointer-events", "none");
@@ -252,6 +262,7 @@ test("confetti fans above the center and both sides without covering Draw", asyn
     await expect(burst).toHaveCount(0);
     await expect(draw).toBeEnabled();
     await h.popup.emulateMedia({ reducedMotion: "reduce" });
+    await draw.evaluate((button) => delete button.dataset.played);
     await h.target.bringToFront();
     await draw.click();
     await expect(h.popup.locator("#app")).toHaveAttribute(
@@ -259,6 +270,7 @@ test("confetti fans above the center and both sides without covering Draw", asyn
       "applied",
     );
     await expect(burst).toHaveCount(0);
+    await expect(draw).not.toHaveAttribute("data-played");
     await expect(draw).toBeFocused();
     await expect(draw).toHaveAccessibleName("Готово");
     expect(h.posts).toEqual([]);
@@ -1058,7 +1070,9 @@ test("known precision limitation: low-alpha Draw rolls back an existing unorm8 c
       "ready",
     );
     await h.target.bringToFront();
-    await h.popup.locator("#draw").click();
+    const draw = h.popup.locator("#draw");
+    await draw.evaluate(recordFeedback);
+    await draw.click();
     // This characterizes the unresolved full-RGBA limitation. Safe rollback is
     // required, but this is explicitly not a successful low-alpha Draw test.
     await expect(h.popup.locator("#app")).toHaveAttribute(
@@ -1068,7 +1082,9 @@ test("known precision limitation: low-alpha Draw rolls back an existing unorm8 c
     await expect(h.popup.locator("#error")).toContainText(
       "previous canvas and edit history were restored",
     );
-    await expect(h.popup.locator("#draw")).toContainText("Draw failed");
+    await expect(draw).toContainText("Draw failed");
+    await expect(draw).toHaveAttribute("data-played", "failure");
+    await expect(draw.locator(".confetti")).toHaveCount(0);
     expect(await snapshot(h.target)).toEqual({
       ...before,
       counters: { push: 1, save: 0, writes: 2 },

@@ -12,7 +12,7 @@ afterEach(() => {
 function scene(reduced = false) {
   const root = document.createElement("main");
   root.innerHTML =
-    '<input type="file"><canvas></canvas><div class="confetti"></div><button>Toggle</button>';
+    '<input type="file"><canvas id="avatar-preview"></canvas><div class="confetti"></div><button data-feedback="success"><span class="draw-previous"></span>Toggle</button>';
   document.body.append(root);
   document.documentElement.dataset.theme = "dark";
   vi.spyOn(root, "getBoundingClientRect").mockReturnValue(
@@ -82,7 +82,9 @@ it("reveals past the opposite corner and clears the inert old theme on completio
   expect(attach).toHaveBeenCalledExactlyOnceWith({ mode: "closed" });
   const shadow = attach.mock.results[0]?.value as ShadowRoot;
   expect(shadow.host).toBe(copy);
-  expect(shadow.querySelector("input, .confetti")).toBeNull();
+  expect(
+    shadow.querySelector("input, .confetti, .draw-previous, [data-feedback]"),
+  ).toBeNull();
   expect(shadow.querySelector("canvas")).not.toBeNull();
   expect(shadow.querySelector("button")?.textContent).toBe("Toggle");
   const selectors = Array.from(

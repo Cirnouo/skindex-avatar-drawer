@@ -9,6 +9,7 @@ import type { AvatarMatrix, ResolvedLocale } from "../shared/types.ts";
 
 import { artwork, flag, icon } from "./artwork.ts";
 import { celebrate } from "./confetti.ts";
+import { drawFeedback } from "./draw-feedback.ts";
 import { firefoxPreview } from "./firefox-preview.ts";
 import wordmark from "./skindex_logo.svg?inline";
 
@@ -91,7 +92,7 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
         ${icon("folder")}<span id="choose-text"></span>
       </button>
       <button id="draw" type="button" class="primary" hidden>
-        <span id="draw-symbol" aria-hidden="true"></span><span id="draw-label"></span>
+        <span class="draw-current"><span id="draw-symbol" aria-hidden="true"></span><span id="draw-label"></span></span>
       </button>
       <p id="requirements"></p>
       <footer>${icon("shield")}<span id="privacy"></span></footer>
@@ -104,20 +105,23 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
     if (!element) throw new Error(`Missing popup element: ${id}`);
     return element;
   }
+  const feedback = drawFeedback(
+    get("draw"),
+    get("draw-symbol"),
+    get("draw-label"),
+  );
   return {
     get,
     appearance(language: ResolvedLocale) {
       get("language-symbol").innerHTML = flag(language);
     },
-    drawLabel(symbol: "pen" | "spinner" | "tick" | "close", value: string) {
-      get("draw-symbol").innerHTML = icon(symbol);
-      get("draw-label").textContent = value;
-    },
+    drawLabel: feedback.show,
     celebrate() {
       stopBurst?.();
       stopBurst = celebrate(get("draw"));
     },
-    stopCelebration() {
+    stopFeedback() {
+      feedback.stop();
       stopBurst?.();
       stopBurst = undefined;
     },

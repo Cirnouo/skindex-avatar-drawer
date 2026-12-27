@@ -574,6 +574,57 @@ describe("popup composition", () => {
       );
     },
   );
+  it.each([
+    ["applied", "success"],
+    ["draw-failed-rolled-back", "failure"],
+  ] as const)(
+    "transitions to %s without duplicating the label or replaying on settings changes",
+    async (status, mode) => {
+      const h = setup();
+      await h.app.ready;
+      await h.choose();
+      const button = h.get<HTMLButtonElement>("#draw");
+      h.editor.draw.mockResolvedValueOnce({ ok: true, value: { status } });
+      const initial = button.textContent.trim();
+      button.click();
+      expect(button.dataset.feedback).toBe("pending");
+      expect(h.get(".draw-previous").dataset.caption).toBe(initial);
+      await vi.waitFor(() => expect(button.dataset.feedback).toBe(mode));
+      const old = h.get(".draw-previous");
+      expect(old.getAttribute("aria-hidden")).toBe("true");
+      expect(button.textContent.trim()).toBe(h.get("#draw-label").textContent);
+      expect(document.activeElement).toBe(button);
+      await h.preferences.setLanguage("ja");
+      expect(h.get(".draw-previous")).toBe(old);
+      expect(old.hasAttribute("aria-label")).toBe(false);
+      expect(h.editor.draw).toHaveBeenCalledOnce();
+      expect(!!button.querySelector(".confetti")).toBe(status === "applied");
+      old.dispatchEvent(new Event("animationend", { bubbles: true }));
+      expect(button.dataset.feedback).toBe(mode);
+      button.dispatchEvent(new Event("animationend"));
+      expect(button.dataset.feedback).toBeUndefined();
+      expect(button.querySelector(".draw-previous")).toBeNull();
+    },
+  );
+  it("clears button motion during an outstanding draw and respects reduced motion", async () => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    vi.spyOn(window, "matchMedia").mockReturnValue(media);
+    const h = setup();
+    await h.app.ready;
+    await h.choose();
+    const pending = deferred<EditorOperation<EditorDrawResult>>();
+    h.editor.draw.mockReturnValue(pending.promise);
+    const button = h.get<HTMLButtonElement>("#draw");
+    button.click();
+    expect(button.dataset.feedback).toBe("pending");
+    Object.defineProperty(media, "matches", { value: true });
+    media.dispatchEvent(new Event("change"));
+    expect(button.dataset.feedback).toBeUndefined();
+    pending.resolve({ ok: true, value: { status: "applied" } });
+    await vi.waitFor(() => expect(h.root.dataset.state).toBe("applied"));
+    expect(button.querySelector(".draw-previous, .confetti")).toBeNull();
+    expect(button.dataset.feedback).toBeUndefined();
+  });
   it("plays confetti once per verified draw and clears it on reselection and disposal", async () => {
     const h = setup();
     await h.app.ready;
@@ -599,6 +650,8 @@ describe("popup composition", () => {
     expect(burst()).not.toBeNull();
     h.app.dispose();
     expect(burst()).toBeNull();
+    expect(button.querySelector(".draw-previous")).toBeNull();
+    expect(button.dataset.feedback).toBeUndefined();
   });
   it("disables duplicate decode and draw interactions and exposes aria-busy", async () => {
     const h = setup();
