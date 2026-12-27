@@ -14,7 +14,7 @@ When a file enters an eligible popup, show a full-window drop prompt above the h
 
 Draw writes once per explicit activation and cannot repeat during progress or feedback. Success lasts two seconds and failure lasts three, measured from the result, then the same button returns to ready. Keep the matrix for a retry. Distinguish a confirmed rollback from an uncertain result. An unsupported page clears the current workflow. Settings changes retain the preview. Disposal cancels timers and late responses.
 
-Only a verified `applied` result launches a one-second burst of decorative confetti from the center and sides of Draw. Each of the three fans sends up 11 pieces, rising up to 111 pixels. The pieces stay above the label and ignore pointer events. Reduced motion keeps the static success feedback. Changing the skin or disposing the popup clears the effect, and changing settings cannot replay it.
+Only a verified `applied` result launches five simultaneous fans from one point 26 pixels above Draw. The 224 round and rectangular pieces rise up to 222 pixels, then fall and fade within the two-second feedback window. A separate decorative canvas stays above the label and ignores pointer events. Reduced motion keeps the static success feedback. Changing the skin or disposing the popup clears the effect, and changing settings cannot replay it.
 
 ## Editor access
 

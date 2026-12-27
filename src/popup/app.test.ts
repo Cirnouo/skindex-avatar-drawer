@@ -68,6 +68,17 @@ function setup(
     y: number;
   }[] = [];
   const nativeContext = {
+    save: vi.fn(),
+    restore: vi.fn(),
+    clearRect: vi.fn(),
+    setTransform: vi.fn(),
+    rotate: vi.fn(),
+    translate: vi.fn(),
+    scale: vi.fn(),
+    beginPath: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    fillRect: vi.fn(),
     imageSmoothingEnabled: true,
     getContextAttributes() {
       return { colorType: "float16", colorSpace: "srgb" };
@@ -574,7 +585,9 @@ describe("popup composition", () => {
     await vi.waitFor(() => expect(h.root.dataset.state).toBe("applied"));
     const first = h.get(".confetti");
     expect(first.getAttribute("aria-hidden")).toBe("true");
-    expect(first.childElementCount).toBe(33);
+    expect(first).toBeInstanceOf(HTMLCanvasElement);
+    expect(first.getAttribute("width")).toBe("640");
+    expect(first.getAttribute("height")).toBe("560");
     button.click();
     await h.preferences.setLanguage("ja");
     expect(burst()).toBe(first);

@@ -28,6 +28,7 @@ const label = (key: MessageKey) => `data-label="${key}"`;
 export function createView(root: HTMLElement, automatic: ResolvedLocale) {
   const attributes = `id="avatar-preview" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" role="img" ${label("a11y.preview")}`;
   let generation = 0;
+  let stopBurst: (() => void) | undefined;
   root.innerHTML = `
     <header>
       <h1 id="heading">
@@ -113,10 +114,12 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
       get("draw-label").textContent = value;
     },
     celebrate() {
-      celebrate(get("draw"));
+      stopBurst?.();
+      stopBurst = celebrate(get("draw"));
     },
     stopCelebration() {
-      get("draw").querySelector(".confetti")?.remove();
+      stopBurst?.();
+      stopBurst = undefined;
     },
     clear() {
       // Reset the raster as well as hiding it, so an unavailable page retains
