@@ -19,7 +19,7 @@ try {
 } catch {
   // Never log a signed URL, credentials or a service response.
   console.error(
-    `Edge ${phase} could not be confirmed. Check the release, environment approvals and Partner Center before starting a new run.`,
+    `Edge ${phase} could not be confirmed. Do not repeat the request. Inspect the run, operation status and current Partner Center draft.`,
   );
   process.exitCode = 1;
 }

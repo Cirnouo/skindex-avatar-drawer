@@ -112,7 +112,8 @@ async function latest(
   }
   return { run: { id, attempt }, repoId: repo.id };
 }
-export async function sourceEvidence(get: ReadApi, sha: string) {
+// Published tags retain the evidence for their push even after main advances.
+export async function buildEvidence(get: ReadApi, sha: string) {
   if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error("Expected a full commit");
   const { run: ci, repoId } = await latest(get, sha, "ci.yml", [
     "Commit messages",
@@ -166,8 +167,13 @@ export async function sourceEvidence(get: ReadApi, sha: string) {
   });
   if (new Set(packages.map((p) => p.id)).size !== packages.length)
     throw new Error("Duplicate artifact ID");
+  return { sha, ci, codeql: analysis.run, packages };
+}
+
+export async function sourceEvidence(get: ReadApi, sha: string) {
+  const evidence = await buildEvidence(get, sha);
   const branch = object(object(await get("git/ref/heads/main")).object);
   if (branch.type !== "commit" || branch.sha !== sha)
     throw new Error("main has changed");
-  return { sha, ci, codeql: analysis.run, packages };
+  return evidence;
 }
