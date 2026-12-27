@@ -26,9 +26,7 @@ GitHub Actions starts when GitHub receives a push. The local pre-push hook runs 
 
 [Dependency Review](../../.github/workflows/dependency-review.yml) runs for every pull request targeting main. The action compares GitHub's dependency graph using read access. It runs without a checkout, does not execute the proposed code and does not post comments. New high or critical vulnerabilities fail review in runtime, development and unknown scopes. The development scope covers the project's build tools. The scheduled audit and release audit still check the full installed graph.
 
-Before making the check required, confirm the dependency graph includes the application's direct and transitive dependencies from the second YAML document in the pnpm lockfile. Compare a known change with GitHub's results and confirm a PR without dependency changes completes too. An empty comparison on a known change calls for investigation. Check graph availability, permissions and service errors before rerunning a failed job.
-
-After a successful run within seven days, the owner can require `Dependency Review` from GitHub Actions in the main ruleset. Preserve the five push checks below. This PR-only check does not change release evidence.
+`Dependency Review` is the sixth required check in the [main ruleset](#main-branch-protection). It runs only on pull requests. The five push checks still provide release evidence. When troubleshooting, confirm the dependency graph includes direct and transitive dependencies from the second YAML document in the pnpm lockfile. Investigate an empty comparison on a known change. Check graph availability, permissions and service errors before rerunning a failed job.
 
 ## Draft workflow
 
@@ -42,19 +40,20 @@ Before enabling automatic uploads, obtain permission to configure the two protec
 
 The dispatch job reads trusted code from `main`, receives only contents read and actions write, and has no store credentials. GitHub grants actions write across workflows. Keep the API destination fixed to this repository's `edge-update.yml` on `main`. The job checks the latest stable release by ID, resolves its tag, then forwards the version and Chromium digest. Follow the [returned run link](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) to check upload status. Only the protected submit job may request certification after a separate human decision.
 
-To stop new automatic requests, remove the variable or set it to `false`. Inspect in-flight runs separately and cancel pending deployments if appropriate. Cancellation cannot undo an accepted Microsoft request. A previous run for this tag, stale release data, an ambiguous response or failed verification requires inspection of both workflows and the actual store draft. Never replay a write based solely on a timeout. Only use manual recovery after confirming what Microsoft received and obtaining authorization. Rebuilding artwork never dispatches another upload.
+To stop new automatic requests, remove the variable or set it to `false`. Inspect in-flight runs separately and cancel pending deployments if appropriate. Cancellation cannot undo an accepted Microsoft request. A previous run for this tag, stale release data, an ambiguous response or failed verification requires inspection of both workflows and the actual store draft. Never replay a write based solely on a timeout. Follow the [manual recovery procedure](releases.md#recover-an-uncertain-edge-request) for a verified acceptance record. The automatic dispatcher never supplies a recovery run ID. Rebuilding artwork never dispatches another upload.
 
 ## Main branch protection
 
 The [main governance ruleset](https://github.com/Cirnouo/skindex-avatar-drawer/rules/30501598) requires a pull request, linear history and an up-to-date branch. It blocks force pushes and deletion of `main`. The repository and ruleset allow only **Squash and merge**. Use the conventional PR title as the subject, retaining the PR number. Each merged PR adds one commit to `main`.
 
-These five GitHub Actions checks must pass on the current revision.
+These six GitHub Actions checks must pass on the current pull request revision.
 
 - `Commit messages`
 - `Quality`
 - `Browser E2E`
 - `CodeQL (javascript-typescript)`
 - `CodeQL (actions)`
+- `Dependency Review` (pull requests only)
 
 Code scanning also requires CodeQL results and blocks security alerts of high or critical severity. The ruleset has no bypass actors. Changing repository settings requires an explicit owner request.
 

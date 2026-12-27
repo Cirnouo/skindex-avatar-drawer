@@ -18,12 +18,24 @@ export function isOperationId(value: unknown): value is string {
 }
 
 // All identity fields come from independently verified release and run data.
-export function verifyUploadReceipt(value: unknown, expected: UploadIdentity) {
+function verifyOperation(
+  value: unknown,
+  expected: UploadIdentity,
+  status: "Accepted" | "Succeeded",
+) {
   const { operationId } = object(value);
   if (
     !isOperationId(operationId) ||
-    !isDeepStrictEqual(value, { ...expected, operationId, status: "Succeeded" })
+    !isDeepStrictEqual(value, { ...expected, operationId, status })
   )
-    throw new Error("Expected this run's confirmed Edge upload");
+    throw new Error("Mismatched Edge upload evidence");
   return operationId;
+}
+
+export function verifyUploadReceipt(value: unknown, expected: UploadIdentity) {
+  return verifyOperation(value, expected, "Succeeded");
+}
+
+export function verifyAcceptedUpload(value: unknown, expected: UploadIdentity) {
+  return verifyOperation(value, expected, "Accepted");
 }
