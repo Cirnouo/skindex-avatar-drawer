@@ -61,7 +61,7 @@ jobs:
   browser:
     name: Browser E2E
     needs: quality
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -72,6 +72,13 @@ jobs:
         with:
           version: "2026.12.17"
       - run: mise run setup
+      - name: Prepare artwork fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core fonts-noto-cjk
+          for lang in en zh-cn zh-tw ja ko ru; do
+            test -n "$(fc-list ":lang=$lang" family)"
+          done
       - run: mise run browser:install --with-deps
       - run: mise run build:e2e
       - run: xvfb-run --auto-servernum mise run test:e2e
