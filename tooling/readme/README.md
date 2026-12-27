@@ -1,6 +1,6 @@
 # Render README images
 
-Follow [checkout setup](../../.github/CONTRIBUTING.md#prepare-a-checkout) and [install Playwright Chromium](../../.github/CONTRIBUTING.md#when-to-install-chromium) once. Use a system with fonts for English, Simplified Chinese, Japanese, Korean and Russian. From the repository root, choose a command.
+Follow [checkout setup](../../.github/CONTRIBUTING.md#prepare-a-checkout) and [install Playwright Chromium](../../.github/CONTRIBUTING.md#when-to-install-chromium) once. Use a system with fonts for English, Simplified and Traditional Chinese, Japanese, Korean and Russian. To match the Linux workflows, use Ubuntu 24.04 with `fonts-noto-core` and `fonts-noto-cjk`. From the repository root, choose a command.
 
 | Command                         | Destination                                                                         |
 | ------------------------------- | ----------------------------------------------------------------------------------- |
@@ -24,6 +24,12 @@ The samples illustrate two different skins. Changing the theme in the extension 
 - The `choose`, `drop` and `preview` illustrations preserve the captured popup at 2× resolution. The popup keeps its 396 CSS pixel width, rounded outline and soft shadow. In `choose`, a 144-pixel skin thumbnail overlaps the right edge by 78 pixels and extends 66 pixels beyond it. Keep the surrounding area transparent and draw the pointer and arrow over the outline. The `drop` and `preview` frames retain equal 10-pixel margins. Click the illustration to see the corresponding `drop` view. The localized drop prompt appears in response to real extension event handlers receiving a simulated file drag. The renderer releases the same file and captures the resulting `preview`. The header uses the existing extension icon.
 - [The editor illustration](editor.ts) applies [presentation styles](editor.css) only to the isolated browser fixture. It uses the project's existing Skindex logo and sample controls. Only the blank editor is shared across languages.
 - The Draw illustration places the 237-pixel-wide success popup 15 pixels from the right edge and 79 pixels from the top. The fixture hides the reminder while this popup is visible. The renderer requests reduced motion to keep confetti out of the screenshot. It compares all 200×200 canvas pixels with the corresponding 8×8 preview blocks. For the Save illustration, it removes the popup and hovers over the fixture’s Save control without clicking. It verifies that the live reminder is in the correct language and points to Save before capturing each locale and theme. No live page, account or browser toolbar appears in the images.
+
+## Check the Save reminder
+
+Run `mise run test:focus --browser e2e/extension.spec.ts -g "release artwork"` to check the Russian reminder in both themes. [Browser E2E](../../.github/workflows/ci.yml) includes these cases in the existing Chromium suite. The tests check the system font first, then expand the reminder to its maximum width and check the arrow again. Only the test changes the width.
+
+The 592×392 editor leaves room for the widest reminder between the canvas and the right edge. If you see the canvas message in a capture, check the canvas, reminder and Save bounds in [the fixture](editor.css). The extension falls back to the canvas when pointing at Save would cover the drawing. Keep that fallback intact. After a layout change, run `mise run tools:store` and inspect the [full gallery](#store-artwork) and both themes in all six languages.
 
 ## Installation links
 
@@ -57,7 +63,7 @@ The renderer prints how many local PNGs it replaced. Repeating a render on the s
 
 ## Release artwork workflow
 
-Publishing a stable, immutable GitHub Release triggers [Release artwork](../../.github/workflows/artwork.yml). Publish the reviewed draft as a maintainer. GitHub suppresses most follow-up events caused by the repository's own `GITHUB_TOKEN`. For recovery, dispatch the workflow from `main` with the exact published tag. Releases through v0.1.1 predate `tools:store` and require the original local rendering process.
+Publishing a stable, immutable GitHub Release triggers [Release artwork](../../.github/workflows/artwork.yml). Publish the reviewed draft as a maintainer. GitHub suppresses most follow-up events caused by the repository's own `GITHUB_TOKEN`. For recovery, dispatch the workflow from `main` with the exact published tag. Both paths render the tag's checkout. A later fixture fix on `main` therefore applies only to releases that include it. Releases through v0.1.1 predate `tools:store` and require the original local rendering process.
 
 The job verifies the release ID, tag, commit and package version before capturing the isolated extension. Download the matching `readme-`, `store-`, `downloads-` and `store-report-` artifacts from the same successful attempt within 30 days. Each name includes the tag, commit, run ID and attempt. Check both themes and all six languages. Review README replacements in a separate signed documentation PR. Review any authorized store changes before submitting the version. The workflow has read-only repository access and cannot change a release, a branch or a store listing.
 

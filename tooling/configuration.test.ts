@@ -353,8 +353,23 @@ describe("workflow enforcement", () => {
       "mise run test:coverage --reporter=default --reporter=json --outputFile.json=unit-results.json",
       "mise run build",
     ]);
+    const artwork = parse(readFileSync(".github/workflows/artwork.yml", "utf8"))
+      .jobs.artwork;
+    const fonts = (ci.jobs.browser.steps as Step[]).find(
+      (step) => step.name === "Prepare artwork fonts",
+    )?.run;
+    expect(ci.jobs.browser["runs-on"]).toBe(artwork["runs-on"]);
+    expect(fonts).toContain(
+      "sudo apt-get install -y fonts-noto-core fonts-noto-cjk",
+    );
+    expect(fonts).toContain("for lang in en zh-cn zh-tw ja ko ru");
+    expect(fonts).toContain('test -n "$(fc-list ":lang=$lang" family)"');
+    expect(artwork.steps).toContainEqual(
+      expect.objectContaining({ run: expect.stringContaining(fonts ?? "") }),
+    );
     expect(commands("browser")).toEqual([
       install,
+      fonts,
       "mise run browser:install --with-deps",
       "mise run build:e2e",
       "xvfb-run --auto-servernum mise run test:e2e",
