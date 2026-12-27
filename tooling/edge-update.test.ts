@@ -14,6 +14,7 @@ import { expect, it, onTestFinished, vi } from "vitest";
 import { parse } from "yaml";
 import { updateEdge } from "./edge-update.ts";
 import { buildFixture } from "./fixtures/release-source.ts";
+import { expression } from "./fixtures/workflow.ts";
 import { canonicalZip } from "./package.ts";
 
 const sha = (data: string) => createHash("sha256").update(data).digest("hex");
@@ -514,7 +515,9 @@ it.each(["missing", "digest", "operation", "superseded", "cancelled"])(
         "submit",
         reason === "digest"
           ? {
-              EDGE_SOURCE_DIGEST: "${{ needs.upload.outputs.source_digest }}",
+              EDGE_SOURCE_DIGEST: expression(
+                "needs.upload.outputs.source_digest",
+              ),
               EDGE_RECEIPT_SHA256: sha("wrong"),
             }
           : {},
@@ -1081,7 +1084,9 @@ function checkWorkflow(text: string) {
     required: false,
     default: "",
   });
-  expect(wf["run-name"]).toBe("Edge store update for ${{ inputs.tag }}");
+  expect(wf["run-name"]).toBe(
+    `Edge store update for ${expression("inputs.tag")}`,
+  );
   expect(wf.permissions).toEqual({ contents: "read", actions: "read" });
   expect(wf.concurrency).toEqual({
     group: "edge-store-update",
@@ -1090,11 +1095,11 @@ function checkWorkflow(text: string) {
   expect(Object.keys(wf.jobs)).toEqual(["upload", "submit"]);
   expect(wf.jobs.submit.needs).toBe("upload");
   expect(wf.jobs.upload.outputs).toEqual({
-    receipt_sha256: "${{ steps.edge.outputs.receipt_sha256 }}",
-    source_digest: "${{ steps.source.outputs.source_digest }}",
+    receipt_sha256: expression("steps.edge.outputs.receipt_sha256"),
+    source_digest: expression("steps.source.outputs.source_digest"),
   });
-  const name = "edge-receipt-${{ github.run_id }}-${{ github.run_attempt }}";
-  const path = "${{ runner.temp }}/edge-receipt";
+  const name = `edge-receipt-${expression("github.run_id")}-${expression("github.run_attempt")}`;
+  const path = `${expression("runner.temp")}/edge-receipt`;
   expect(wf.jobs.upload.steps[2].id).toBe("accept");
   expect(wf.jobs.upload.steps[2].run).toBe("mise run store:edge upload");
   expect(wf.jobs.upload.steps[2].if).toBe("inputs.recover_from_run == ''");
@@ -1103,19 +1108,19 @@ function checkWorkflow(text: string) {
     if: "inputs.recover_from_run != ''",
     run: "mise run store:edge source",
     env: {
-      EDGE_RECOVER_FROM_RUN: "${{ inputs.recover_from_run }}",
-      EDGE_TAG: "${{ inputs.tag }}",
-      GH_TOKEN: "${{ github.token }}",
+      EDGE_RECOVER_FROM_RUN: expression("inputs.recover_from_run"),
+      EDGE_TAG: expression("inputs.tag"),
+      GH_TOKEN: expression("github.token"),
     },
   });
   expect(wf.jobs.upload.steps[5]).toEqual({
     if: "inputs.recover_from_run != '' && steps.source.outputs.source_artifact != ''",
     uses: "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
     with: {
-      "github-token": "${{ github.token }}",
-      "run-id": "${{ inputs.recover_from_run }}",
-      "artifact-ids": "${{ steps.source.outputs.source_artifact }}",
-      path: "${{ runner.temp }}/edge-recovery",
+      "github-token": expression("github.token"),
+      "run-id": expression("inputs.recover_from_run"),
+      "artifact-ids": expression("steps.source.outputs.source_artifact"),
+      path: `${expression("runner.temp")}/edge-recovery`,
       "skip-decompress": true,
       "digest-mismatch": "error",
     },
@@ -1125,16 +1130,16 @@ function checkWorkflow(text: string) {
     run: "mise run store:edge confirm",
     env: {
       ...wf.jobs.upload.steps[2].env,
-      EDGE_ACCEPTED_SHA256: "${{ steps.accept.outputs.accepted_sha256 }}",
-      EDGE_SOURCE_DIGEST: "${{ steps.source.outputs.source_digest }}",
+      EDGE_ACCEPTED_SHA256: expression("steps.accept.outputs.accepted_sha256"),
+      EDGE_SOURCE_DIGEST: expression("steps.source.outputs.source_digest"),
     },
   });
   expect(wf.jobs.upload.steps[3]).toEqual({
     if: "inputs.recover_from_run == ''",
     uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
     with: {
-      name: "edge-accepted-${{ github.run_id }}-${{ github.run_attempt }}",
-      path: "${{ runner.temp }}/edge-accepted/accepted.json",
+      name: `edge-accepted-${expression("github.run_id")}-${expression("github.run_attempt")}`,
+      path: `${expression("runner.temp")}/edge-accepted/accepted.json`,
       "if-no-files-found": "error",
       "retention-days": 30,
     },
@@ -1161,22 +1166,26 @@ function checkWorkflow(text: string) {
     );
     expect(job.steps).toHaveLength(phase === "submit" ? 4 : 8);
     expect(job.steps[0].with).toEqual({
-      ref: "${{ github.sha }}",
+      ref: expression("github.sha"),
       "persist-credentials": false,
     });
     const index = phase === "submit" ? 3 : 2;
     expect(job.steps[index].run).toBe(`mise run store:edge ${phase}`);
     expect(job.steps[index].env).toEqual({
-      GH_TOKEN: "${{ github.token }}",
-      EDGE_RECOVER_FROM_RUN: "${{ inputs.recover_from_run }}",
-      EDGE_TAG: "${{ inputs.tag }}",
-      EDGE_SHA256: "${{ inputs.sha256 }}",
-      EDGE_CLIENT_ID: "${{ secrets.EDGE_CLIENT_ID }}",
-      EDGE_API_KEY: "${{ secrets.EDGE_API_KEY }}",
+      GH_TOKEN: expression("github.token"),
+      EDGE_RECOVER_FROM_RUN: expression("inputs.recover_from_run"),
+      EDGE_TAG: expression("inputs.tag"),
+      EDGE_SHA256: expression("inputs.sha256"),
+      EDGE_CLIENT_ID: expression("secrets.EDGE_CLIENT_ID"),
+      EDGE_API_KEY: expression("secrets.EDGE_API_KEY"),
       ...(phase === "submit"
         ? {
-            EDGE_SOURCE_DIGEST: "${{ needs.upload.outputs.source_digest }}",
-            EDGE_RECEIPT_SHA256: "${{ needs.upload.outputs.receipt_sha256 }}",
+            EDGE_SOURCE_DIGEST: expression(
+              "needs.upload.outputs.source_digest",
+            ),
+            EDGE_RECEIPT_SHA256: expression(
+              "needs.upload.outputs.receipt_sha256",
+            ),
           }
         : {}),
     });

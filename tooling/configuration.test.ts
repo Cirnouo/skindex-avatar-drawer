@@ -9,6 +9,7 @@ import playwright from "../playwright.config.ts";
 import wxt, { commonManifest, manifestFor } from "../wxt.config.ts";
 import e2e, { e2eManifest } from "../wxt.e2e.config.ts";
 import { auditLocales, auditManifest, auditVersions } from "./audit.ts";
+import { expression } from "./fixtures/workflow.ts";
 import { packagePaths } from "./package.ts";
 import { browserTarget } from "./targets.ts";
 
@@ -280,7 +281,6 @@ describe("parsed build and quality configuration", () => {
 });
 
 describe("workflow enforcement", () => {
-  const expression = (value: string) => `\${{ ${value} }}`;
   const ci = parse(readFileSync(".github/workflows/ci.yml", "utf8"));
   type Step = {
     name?: string;
@@ -432,7 +432,7 @@ describe("workflow enforcement", () => {
       on: { pull_request: { branches: ["main"] } },
       permissions: { contents: "read" },
       concurrency: {
-        group: "dependency-review-${{ github.event.pull_request.number }}",
+        group: `dependency-review-${expression("github.event.pull_request.number")}`,
         "cancel-in-progress": true,
       },
       jobs: {
