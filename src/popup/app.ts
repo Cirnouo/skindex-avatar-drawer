@@ -154,7 +154,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     const theme = get<HTMLButtonElement>("theme");
     theme.title = action;
     theme.setAttribute("aria-label", action);
-    view.appearance(locale, snapshot.theme);
+    view.appearance(locale);
     theme.disabled = !initialized;
   }
   function transition(next: PopupState) {
@@ -343,6 +343,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   });
   listen(get("target-address"), "auxclick", (event) => event.preventDefault());
   listen(get("theme"), "click", () => {
+    get("theme-symbol").classList.add("changing");
     void saveChoice(preferences.setTheme(nextTheme()));
   });
   function dispose() {

@@ -5,11 +5,7 @@ import {
   LOCALES,
   TARGET_URL,
 } from "../shared/constants.ts";
-import type {
-  AvatarMatrix,
-  ResolvedLocale,
-  ResolvedTheme,
-} from "../shared/types.ts";
+import type { AvatarMatrix, ResolvedLocale } from "../shared/types.ts";
 
 import { artwork, flag, icon } from "./artwork.ts";
 import { celebrate } from "./confetti.ts";
@@ -39,7 +35,7 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
         <small class="version">v${APP_VERSION}</small>
       </h1>
       <button type="button" id="theme" class="control" disabled>
-        <span id="theme-symbol" aria-hidden="true"></span>
+        <span id="theme-symbol" aria-hidden="true">${icon("theme")}</span>
       </button>
       <div class="language-picker">
         <button id="language" type="button" role="combobox" class="control" aria-haspopup="listbox" aria-controls="language-list" aria-expanded="false" aria-describedby="language-value" ${label("language.label")} disabled>
@@ -108,8 +104,7 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
   }
   return {
     get,
-    appearance(language: ResolvedLocale, theme: ResolvedTheme) {
-      get("theme-symbol").innerHTML = icon(theme === "dark" ? "moon" : "sun");
+    appearance(language: ResolvedLocale) {
       get("language-symbol").innerHTML = flag(language);
     },
     drawLabel(symbol: "pen" | "spinner" | "tick" | "close", value: string) {

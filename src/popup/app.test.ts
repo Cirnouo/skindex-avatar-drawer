@@ -221,6 +221,16 @@ describe("popup composition", () => {
     expect(symbol()).toBe(option("ja"));
     expect(document.documentElement.lang).toBe("ja");
   });
+  it("keeps one outlined day and night symbol across renders", async () => {
+    const h = setup();
+    await h.app.ready;
+    const disc = h.get("#theme-symbol .disc");
+    expect(h.get("#theme-symbol .rays")).toBeTruthy();
+    h.get("#theme").click();
+    await h.preferences.setLanguage("ru");
+    expect(h.get("#theme-symbol .disc")).toBe(disc);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
   it("pairs the Skindex wordmark with a localized, accessible full name", async () => {
     const h = setup({ browserLanguage: "zh-CN" });
     await h.app.ready;
@@ -794,14 +804,14 @@ describe("popup composition", () => {
     await h.app.ready;
     const button = h.get<HTMLButtonElement>("button#theme");
     expect(h.root.querySelector("select#theme")).toBeNull();
-    expect(h.get("#theme-symbol svg circle")).toBeTruthy();
+    expect(h.get("#theme-symbol .disc")).toBeTruthy();
     h.media.matches = true;
     await h.preferences.setLanguage("zh-CN");
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(h.matchMedia).toHaveBeenCalledOnce();
     button.click();
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(h.root.querySelector("#theme-symbol svg circle")).toBeNull();
+    expect(h.get("#theme-symbol").classList.contains("changing")).toBe(true);
     expect(button.getAttribute("aria-label")).toBe(
       translate("zh-CN", "theme.switchTo.light"),
     );
