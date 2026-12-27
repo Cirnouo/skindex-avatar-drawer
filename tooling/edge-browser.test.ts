@@ -1,0 +1,157 @@
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { readSettings, signIn, useSession } from "./edge-session.ts";
+import { product } from "./edge-update.ts";
+
+const launch = vi.hoisted(() => vi.fn());
+vi.mock("@playwright/test", () => ({
+  chromium: { launchPersistentContext: launch },
+}));
+
+const entry =
+  "https://partner.microsoft.com/dashboard/microsoftedge/" +
+  product +
+  "/overview";
+let dir: string;
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), "listing-test-"));
+  mkdirSync(join(dir, "Chrome"));
+});
+afterEach(() => {
+  launch.mockReset();
+  rmSync(dir, { force: true, recursive: true });
+});
+
+function profile() {
+  const page = {
+    setDefaultTimeout: vi.fn(),
+    on: vi.fn(),
+    goto: vi.fn(),
+    waitForURL: vi.fn(),
+    url: vi.fn(() => entry),
+  };
+  const browser = {
+    pages: vi.fn(() => [page]),
+    newPage: vi.fn(async () => page),
+    close: vi.fn(),
+    route: vi.fn(),
+  };
+  launch.mockResolvedValue(browser);
+  function navigate(url: string, navigation = true) {
+    const route = {
+      request: () => ({
+        url: () => url,
+        isNavigationRequest: () => navigation,
+      }),
+      abort: vi.fn(),
+      continue: vi.fn(),
+    };
+    browser.route.mock.calls[0]?.[1](route);
+    return route;
+  }
+  return { browser, page, navigate };
+}
+
+function saved(publisher = "Test studio") {
+  writeFileSync(
+    join(dir, "listing.json"),
+    JSON.stringify({ url: entry, publisher }),
+  );
+}
+
+it("records only the chosen dashboard and publisher after interactive login", async () => {
+  const { browser, page } = profile();
+  browser.pages.mockReturnValue([]);
+  await signIn(dir, " Test studio ");
+  expect(launch).toHaveBeenCalledWith(
+    join(dir, "Chrome"),
+    expect.objectContaining({ headless: false }),
+  );
+  expect(browser.newPage).toHaveBeenCalledOnce();
+  const matches = page.waitForURL.mock.calls[0]?.[0];
+  expect(matches(new URL("https://login.live.com/"))).toBe(false);
+  expect(matches(new URL(entry))).toBe(true);
+  expect(readSettings(dir)).toEqual({ url: entry, publisher: "Test studio" });
+  expect(browser.close).toHaveBeenCalledOnce();
+});
+
+it("revalidates the final URL before writing a session file", async () => {
+  const { browser, page } = profile();
+  page.url.mockReturnValue(entry + "?token=synthetic");
+  await expect(signIn(dir, "Test studio")).rejects.toThrow("AUTH_REQUIRED");
+  expect(existsSync(join(dir, "listing.json"))).toBe(false);
+  expect(browser.close).toHaveBeenCalledOnce();
+});
+
+it.each([" ", "other\npublisher", "a".repeat(201)])(
+  "rejects malformed publisher data before launch (%#)",
+  async (publisher) => {
+    saved(publisher);
+    await expect(useSession(dir, vi.fn())).rejects.toThrow("AUTH_REQUIRED");
+    expect(launch).not.toHaveBeenCalled();
+  },
+);
+
+it("opens the stored listing headlessly and closes the context even when the task fails", async () => {
+  const { browser, page, navigate } = profile();
+  saved();
+  const task = vi.fn(async () => {
+    throw Error("CHECK_REQUIRED");
+  });
+  await expect(useSession(dir, task)).rejects.toThrow("CHECK_REQUIRED");
+  expect(launch).toHaveBeenCalledWith(
+    join(dir, "Chrome"),
+    expect.objectContaining({ headless: true, serviceWorkers: "block" }),
+  );
+  expect(page.goto).toHaveBeenCalledWith(entry, {
+    waitUntil: "domcontentloaded",
+  });
+  expect(navigate(entry).continue).toHaveBeenCalledOnce();
+  expect(
+    navigate("https://assets.example.test/icon.png", false).continue,
+  ).toHaveBeenCalledOnce();
+  expect(task).toHaveBeenCalledExactlyOnceWith(page, "Test studio");
+  expect(browser.close).toHaveBeenCalledOnce();
+});
+
+it.each([
+  "https://login.live.com/",
+  "https://partner.microsoft.com/other",
+  entry + "/signin",
+])("blocks a challenge before running any work on %s", async (target) => {
+  const { browser, page, navigate } = profile();
+  saved();
+  const task = vi.fn();
+  let blocked: ReturnType<typeof navigate> | undefined;
+  page.goto.mockImplementation(() => {
+    blocked = navigate(target);
+  });
+  await expect(useSession(dir, task)).rejects.toThrow("AUTH_REQUIRED");
+  expect(browser.route).toHaveBeenCalledWith("**/*", expect.any(Function));
+  expect(blocked?.abort).toHaveBeenCalledOnce();
+  expect(blocked?.continue).not.toHaveBeenCalled();
+  expect(task).not.toHaveBeenCalled();
+  expect(browser.close).toHaveBeenCalledOnce();
+});
+
+it("dismisses an unexpected dialog and withholds success even after the task completes", async () => {
+  const { browser, page } = profile();
+  saved();
+  const dismiss = vi.fn(async () => {});
+  await expect(
+    useSession(dir, async () => {
+      await page.on.mock.calls[0]?.[1]({ dismiss });
+    }),
+  ).rejects.toThrow("AUTH_REQUIRED");
+  expect(dismiss).toHaveBeenCalledOnce();
+  expect(page.on).toHaveBeenCalledWith("dialog", expect.any(Function));
+  expect(browser.close).toHaveBeenCalledOnce();
+});
