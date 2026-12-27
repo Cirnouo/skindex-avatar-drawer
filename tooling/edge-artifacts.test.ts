@@ -161,8 +161,27 @@ async function fixture() {
       async (id: number) => archive.get(id) ?? Buffer.alloc(0),
       baseline,
     );
-  return { run, config, art, edge, archive, release, artwork };
+  return { run, config, art, edge, archive, release, artwork, edgeArtifacts };
 }
+it("never treats acceptance as the receipt authorizing screenshot review", async () => {
+  const f = await fixture();
+  const bytes = Buffer.from(JSON.stringify({ ...receipt, status: "Accepted" }));
+  const provisional = await canonicalZip([["accepted.json", bytes]]);
+  f.archive.set(34, provisional);
+  const first = f.edgeArtifacts[0];
+  if (!first) throw Error("Missing fixture");
+  f.edgeArtifacts.push({
+    ...first,
+    name: "edge-accepted-24-1",
+    id: 34,
+    digest: "sha256:" + hash(provisional),
+  });
+  expect((await f.run()).operationId).toBe(receipt.operationId);
+  const forged = await canonicalZip([["receipt.json", bytes]]);
+  f.archive.set(33, forged);
+  first.digest = "sha256:" + hash(forged);
+  await expect(f.run()).rejects.toThrow(/upload evidence/);
+});
 it("binds the exact two runs and checks waiting status again", async () => {
   const f = await fixture();
   const plan = await f.run();

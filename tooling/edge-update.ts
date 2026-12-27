@@ -15,6 +15,7 @@ import {
   type Request,
 } from "./edge-operation.ts";
 import { verifyAcceptedUpload, verifyUploadReceipt } from "./edge-receipt.ts";
+import { recoveredOperation, recoverySource } from "./edge-recovery.ts";
 import { checkProgress } from "./release.ts";
 import {
   buildEvidence,
@@ -28,7 +29,7 @@ export const product = "bf4b3b91-e17b-4a09-9c37-39d6ea54b108";
 const submissions = `https://api.addons.microsoftedge.microsoft.com/v1/products/${product}/submissions`;
 const api = `https://api.github.com/repos/${repository}/`;
 const hex = /^[a-f0-9]{64}$/;
-type Phase = "upload" | "confirm" | "submit";
+type Phase = "upload" | "source" | "confirm" | "submit";
 
 function metadata(file: Record<string, unknown>) {
   const hash = String(file.digest).slice(7);
@@ -219,11 +220,20 @@ async function execute(
     RUNNER_TEMP: temp,
     GITHUB_OUTPUT: output,
     GITHUB_STEP_SUMMARY: summary,
+    EDGE_RECOVER_FROM_RUN: from,
+    EDGE_SOURCE_DIGEST: sourceDigest,
   } = env;
   if (
-    (phase !== "upload" && phase !== "confirm" && phase !== "submit") ||
+    (phase !== "upload" &&
+      phase !== "confirm" &&
+      phase !== "submit" &&
+      phase !== "source") ||
+    (phase === "upload" && !!from) ||
+    (phase === "source" && !from) ||
+    (from && env.EDGE_ACCEPTED_SHA256) ||
+    (!from && sourceDigest) ||
     env.GITHUB_ACTIONS !== "true" ||
-    env.GITHUB_JOB !== (phase === "confirm" ? "upload" : phase) ||
+    env.GITHUB_JOB !== (phase === "submit" ? "submit" : "upload") ||
     env.GITHUB_EVENT_NAME !== "workflow_dispatch" ||
     env.GITHUB_REPOSITORY !== repository ||
     env.GITHUB_WORKFLOW_REF !==
@@ -239,13 +249,9 @@ async function execute(
     !temp ||
     !output ||
     !summary ||
-    !client ||
-    !key ||
     !token ||
     !tag ||
-    !tag.startsWith("v") ||
-    !expected ||
-    !hex.test(expected)
+    !tag.startsWith("v")
   )
     throw new Error(
       "Expected a fresh dispatch on main with release evidence and Edge credentials",
@@ -254,6 +260,24 @@ async function execute(
   const runId = positive(Number(run));
   const repositoryId = positive(Number(repo));
   const get = (path: string) => github(request, token, path);
+  progress.enter("recovery-source");
+  const source = from
+    ? await recoverySource(get, from, runId, repositoryId, tag)
+    : undefined;
+  if (phase === "source") {
+    if (!source) throw Error("Missing recovery source");
+    await activeRun(get, runId, workflowSha, repositoryId);
+    appendFileSync(
+      output,
+      `source_artifact=${source.artifact}\nsource_digest=${source.digest}\n`,
+    );
+    return;
+  }
+  if (source && source.digest !== sourceDigest)
+    throw Error("Recovery source changed");
+  progress.enter("context", "invalid");
+  if (!client || !key || !expected || !hex.test(expected))
+    throw Error("Missing Edge credentials or package digest");
   progress.enter("release-verification");
   const { zip, releaseId, assetId, tagSha } = await releasePackage(
     get,
@@ -286,13 +310,23 @@ async function execute(
   let confirmedId: string | undefined;
   if (phase === "confirm") {
     progress.enter("acceptance-verification");
-    const bytes = readFileSync(accepted);
-    if (receiptDigest(bytes) !== env.EDGE_ACCEPTED_SHA256)
-      throw new Error("Acceptance digest mismatch");
-    confirmedId = verifyAcceptedUpload(
-      JSON.parse(bytes.toString("utf8")),
-      identity,
-    );
+    if (source) {
+      confirmedId = recoveredOperation(temp, source, identity);
+      if ([token, client, key].some((secret) => confirmedId?.includes(secret)))
+        throw Error("Unexpected operation ID");
+      appendFileSync(
+        summary,
+        `Read-only recovery from run ${source.id}, artifact ${source.artifact}, operation \`${confirmedId}\`. Review the current draft before a fresh approval.\n\n`,
+      );
+    } else {
+      const bytes = readFileSync(accepted);
+      if (receiptDigest(bytes) !== env.EDGE_ACCEPTED_SHA256)
+        throw new Error("Acceptance digest mismatch");
+      confirmedId = verifyAcceptedUpload(
+        JSON.parse(bytes.toString("utf8")),
+        identity,
+      );
+    }
     await confirmOperation(
       progress,
       request,
@@ -325,6 +359,16 @@ async function execute(
       true,
     );
   }
+  if (source && from) {
+    progress.enter("recovery-recheck");
+    const latest = await recoverySource(get, from, runId, repositoryId, tag);
+    if (
+      latest.sha !== source.sha ||
+      latest.artifact !== source.artifact ||
+      latest.digest !== source.digest
+    )
+      throw Error("Recovery evidence changed");
+  }
   // The latest stable release may have changed during downloads or approval.
   progress.enter("release-recheck");
   const current = await latestRelease(get, tag, expected);
@@ -349,6 +393,10 @@ async function execute(
     return;
   }
 
+  if (phase === "submit") {
+    progress.enter("approval-recheck");
+    await requireApproval(get, runId, actor);
+  }
   // Preserve the guard even on timeout. Another job or run needs separate review.
   progress.enter("write-guard", "storage");
   writeFileSync(join(temp, `edge-${phase}-started`), "", { flag: "wx" });
