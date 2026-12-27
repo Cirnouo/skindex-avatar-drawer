@@ -142,6 +142,7 @@ async function checkDraft(page: Page, options: Options, original: string) {
   await title.waitFor({ timeout });
   const matches = await main.evaluate(
     (element, expected) => {
+      // biome-ignore lint/performance/useDomNodeTextContent: Draft fields need rendered line breaks and must exclude hidden status text (edge-page.spec.ts).
       const lines = (element as HTMLElement).innerText
         .split("\n")
         .map((s) => s.trim())
@@ -170,6 +171,7 @@ async function checkDraft(page: Page, options: Options, original: string) {
       (await save.evaluate(
         (node) =>
           node instanceof HTMLButtonElement &&
+          // biome-ignore lint/performance/useDomNodeTextContent: Hidden text must not complete the visible Save label (edge-page.spec.ts).
           /^Save(?: changes)?$/i.test(node.innerText.trim()) &&
           !node.hasAttribute("formaction"),
       )),
