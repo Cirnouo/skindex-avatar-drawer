@@ -4,6 +4,18 @@ All notable changes are recorded here using Keep a Changelog categories and Sema
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-28
+
+### Added
+
+- The toolbar fox turns gray with a red and white minus sign outside Avatar Maker. Click it to open the popup and find the editor link.
+- Firefox requests access to www.minecraftskins.com to switch the icon. If you revoke access, the original orange fox stays visible on every page.
+
+### Changed
+
+- The Draw button now animates as it switches between drawing, success and error messages.
+- A successful draw launches five taller, fuller bursts of confetti. Both effects respect your reduced motion preference.
+
 ## [0.1.2] - 2026-12-27
 
 ### Added
