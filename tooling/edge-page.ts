@@ -8,6 +8,7 @@ import {
   listingState,
   type TextState,
 } from "./edge-listing.ts";
+import { reviewPortal } from "./edge-portal.ts";
 import { validateEntry } from "./edge-session.ts";
 import { storeSteps } from "./readme/assets.ts";
 
@@ -21,12 +22,14 @@ type Screenshot = {
   adoptedSha256?: string;
   status: string;
 };
-type Options = {
+export type Options = {
   productId: string;
   publisher: string;
   version: string;
   files: readonly Screenshot[];
   recheck: () => Promise<void>;
+  tileBytes?: Buffer;
+  progressFile?: string;
   apply: boolean;
   listing?: ListingReview;
   reviewed: boolean;
@@ -435,7 +438,10 @@ async function run(
   }
   await options.recheck();
   const initial = plan.find((item) => item.state !== "EXISTING");
-  if (initial) {
+  if (
+    initial ||
+    (options.listing?.reviewedDraft && !options.listing.initialize)
+  ) {
     const approval = options.listing;
     requireCheck(approval);
     const token = draftDigest(
@@ -445,15 +451,14 @@ async function run(
       options.version,
       plan,
     );
-    approval.preview(initial.state, token);
+    approval.preview(initial?.state ?? "EXISTING", token);
     if (options.apply) {
-      requireCheck(
-        approval.initialize &&
-          options.reviewed &&
-          approval.reviewedDraft === token,
-      );
-      // Provision the new listing before replacing any existing screenshot.
-      plan.sort((a, b) => Number(b === initial) - Number(a === initial));
+      requireCheck(options.reviewed && approval.reviewedDraft === token);
+      if (initial) {
+        requireCheck(approval.initialize);
+        // Provision the new listing before replacing any existing screenshot.
+        plan.sort((a, b) => Number(b === initial) - Number(a === initial));
+      }
     }
   }
   if (options.apply && options.listing?.initialize && !initial) {
@@ -611,6 +616,8 @@ export async function updateGallery(page: Page, options: Options) {
   };
   page.on("response", observe);
   try {
+    if (page.url().endsWith("/packages/dashboard"))
+      return await reviewPortal(page, options);
     await run(page, options, responses);
   } catch (error) {
     // Browser exceptions may include the publisher name or signed URLs.

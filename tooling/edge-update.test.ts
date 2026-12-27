@@ -607,7 +607,7 @@ it("exits without exposing service errors or credentials", () => {
     [
       "--import",
       `data:text/javascript,${encodeURIComponent(mock)}`,
-      "tooling/edge-update-cli.ts",
+      "tooling/edge-cli.ts",
       "upload",
     ],
     {

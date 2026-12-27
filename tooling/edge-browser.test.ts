@@ -35,6 +35,8 @@ function profile() {
     setDefaultTimeout: vi.fn(),
     on: vi.fn(),
     goto: vi.fn(),
+    getByRole: vi.fn(),
+    close: vi.fn(async () => {}),
     waitForURL: vi.fn(),
     url: vi.fn(() => entry),
   };
@@ -66,6 +68,91 @@ function saved(publisher = "Test studio") {
     JSON.stringify({ url: entry, publisher }),
   );
 }
+
+it("uses the dedicated dashboard directly and stops all actions on a new login challenge", async () => {
+  const { page, navigate } = profile();
+  saved();
+  await expect(
+    signIn(dir, "Test studio", async () => {
+      expect(page.goto).toHaveBeenCalledWith(entry, {
+        waitUntil: "domcontentloaded",
+      });
+      navigate("https://login.live.com/");
+      expect(page.close).toHaveBeenCalledOnce();
+    }),
+  ).rejects.toThrow("AUTH_REQUIRED");
+});
+it("never changes the saved publisher implicitly or enters a denied product", async () => {
+  const { page } = profile();
+  saved("Original");
+  const task = vi.fn();
+  await expect(signIn(dir, "Different", task)).rejects.toThrow("AUTH_REQUIRED");
+  page.goto.mockResolvedValue({ status: () => 403 });
+  await expect(signIn(dir, "Original", task)).rejects.toThrow("ACCESS_DENIED");
+  expect(task).not.toHaveBeenCalled();
+  expect(readSettings(dir).publisher).toBe("Original");
+});
+it.each(["correct", "foreign", "duplicate"])(
+  "resolves only the unique reviewed product on return from Microsoft (%s)",
+  async (mode) => {
+    const { page } = profile();
+    const list =
+      "https://partner.microsoft.com/zh-cn/dashboard/microsoftedge/overview";
+    const detail = list.replace(
+      "/overview",
+      "/" + product + "/packages/dashboard",
+    );
+    page.url.mockReturnValue(list);
+    page.goto.mockImplementation(async (url) => {
+      if (url === detail) page.url.mockReturnValue(detail);
+    });
+    page.getByRole.mockReturnValue({
+      waitFor: vi.fn(),
+      count: async () => (mode === "duplicate" ? 2 : 1),
+      getAttribute: async () =>
+        mode === "foreign"
+          ? detail.replace("partner.microsoft.com", "example.test")
+          : detail,
+    });
+    const inspect = vi.fn();
+    const task = signIn(dir, "Test studio", inspect);
+    if (mode === "correct") {
+      await task;
+      expect(page.goto).toHaveBeenCalledTimes(2);
+      expect(page.getByRole).toHaveBeenCalledWith("link", {
+        name: "Skindex Avatar Drawer",
+        exact: true,
+      });
+      expect(inspect).toHaveBeenCalledOnce();
+    } else {
+      await expect(task).rejects.toThrow("AUTH_REQUIRED");
+      expect(page.goto).toHaveBeenCalledOnce();
+      expect(inspect).not.toHaveBeenCalled();
+    }
+    const match = page.waitForURL.mock.calls[0]?.[0];
+    expect(match(new URL(list))).toBe(true);
+    expect(match(new URL(list + "?other=1"))).toBe(false);
+  },
+);
+it("keeps one explicitly opened interactive context through the review", async () => {
+  const { browser, page } = profile();
+  const inspect = vi.fn(async () => {
+    expect(browser.close).not.toHaveBeenCalled();
+  });
+  await signIn(dir, "Test studio", inspect);
+  expect(inspect).toHaveBeenCalledWith(page, "Test studio");
+  expect(browser.close).toHaveBeenCalledOnce();
+});
+it("stops on HTTP 403 without launching a visible fallback", async () => {
+  const { page, browser } = profile();
+  saved();
+  page.goto.mockResolvedValue({ status: () => 403 });
+  const task = vi.fn();
+  await expect(useSession(dir, task)).rejects.toThrow("ACCESS_DENIED");
+  expect(task).not.toHaveBeenCalled();
+  expect(launch).toHaveBeenCalledOnce();
+  expect(browser.close).toHaveBeenCalledOnce();
+});
 
 it("records only the chosen dashboard and publisher after interactive login", async () => {
   const { browser, page } = profile();

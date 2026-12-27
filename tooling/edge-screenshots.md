@@ -1,66 +1,104 @@
 # Updating the Edge gallery from Windows
 
-Use the signed, reviewed checkout for the release. Install the pinned tools and frozen dependencies as described in [Contributing](../.github/CONTRIBUTING.md). The screenshot task runs locally when a maintainer or an authorized agent starts it. GitHub Actions never connects to the PC. Only the upload and certification jobs use the Microsoft API key.
+Run this command yourself in a private Windows terminal to **update all six existing screenshot galleries** for the latest eligible stable release.
+
+```powershell
+mise run store:edge screenshots
+```
+
+Running `screenshots` without flags authorizes the update. To inspect the proposed changes without editing the draft, use `mise run store:edge screenshots --preview`. Running `mise run store:edge` alone or `mise run store:edge --help` prints help and stops.
+
+Use the signed, reviewed checkout and [install the pinned tools](../.github/CONTRIBUTING.md#prepare-a-checkout). Wait for [Release artwork](../.github/workflows/artwork.yml) to finish and [Edge store update](../.github/workflows/edge-update.yml) to be waiting at `edge-submit`. Keep other editors out of the draft.
+
+The update requests one minimized, dedicated Chrome window. It previews the draft, applies changes and checks each saved gallery in that window. A valid session needs no further input. If Microsoft requests authentication, open that window, complete sign-in yourself and minimize it again. Chrome and Windows control window activation. The update leaves the promotional tile, listing text and [first-time Traditional Chinese setup](#initialize-the-traditional-chinese-listing) outside its scope.
+
+The `screenshots` command never approves a deployment, requests certification or publishes a listing. The [Edge release workflows](../docs/policies/releases.md#microsoft-edge-updates) use the separate `store:edge` subcommands `dispatch`, `upload`, `source`, `confirm` and `submit` in CI.
 
 ## Prepare one dedicated session
 
-Use a private Windows account with Google Chrome, GitHub CLI and the 1Password browser extension. The local GitHub identity must be able to read releases, Actions runs, pending environments and artifacts. Authenticate before running background tasks. Do not paste credentials into a command or chat.
+Use a private Windows account with Google Chrome and GitHub CLI. The local GitHub identity needs read access to releases, Actions runs, pending environments and artifacts. Authenticate GitHub CLI in advance. GitHub Actions never connects to the PC. Keep Microsoft API keys and browser credentials out of the terminal, reports and chat.
 
-Set `EDGE_STORE_PUBLISHER` in the interactive terminal to the public publisher display name, then run:
+For first use, set `EDGE_STORE_PUBLISHER` in the terminal to the public publisher display name. The update and inspection commands can reuse the saved name on subsequent runs. To prepare or renew the profile separately, run the following command with the publisher set.
 
 ```powershell
-mise run store:edge:login
+mise run store:edge login
 ```
 
-This is the only command that opens a visible window. If necessary, install and unlock the official [1Password extension](https://support.1password.com/save-use-passkeys/) in that dedicated profile. Check the Microsoft sign-in origin, choose the intended passkey and approve it yourself. Open this product's English draft dashboard in that same tab. The login task waits for a matching Partner Center address for up to ten minutes and closes its window. It stores the public publisher name and a dashboard address without query parameters or fragments. The headless preflight independently checks the actual draft. Session lifetime and additional verification are controlled by Microsoft.
+If necessary, install and unlock the official [1Password extension](https://support.1password.com/save-use-passkeys/) in the dedicated profile. Check the Microsoft sign-in origin, choose the intended passkey and approve it yourself. If Microsoft returns you to the Edge product list, the command follows only a unique Skindex Avatar Drawer link to the configured product on Partner Center. It stops on ambiguous listings. The profile records the public publisher name and a checked dashboard address without query parameters or fragments. Microsoft controls session lifetime and additional verification.
 
 The directory `%LOCALAPPDATA%\SkindexAvatarDrawer-Edge` holds the dedicated profile, including sensitive session data. Keep it out of worktrees, sync folders, CI, artifacts and other users' sessions. Never copy your everyday Chrome profile or export cookies. A separate directory cannot isolate processes running as the same user. Run only reviewed code under a trusted account. The tool rejects linked profile roots and concurrent access. After an interrupted process, check that no task or dedicated browser still has the profile open before removing a stale `busy` file. To retire the profile, revoke the Microsoft session, close the dedicated browser and remove only the verified dedicated directory.
 
 ## Inspect before writing
 
-Wait for [Release artwork](../.github/workflows/artwork.yml) to finish and [Edge store update](../.github/workflows/edge-update.yml) to be waiting at `edge-submit`. Keep all other editors out of the draft until the submission finishes.
+For a read-only check, reuse the saved profile in a headless browser. The command still writes [local evidence](#local-evidence).
 
 ```powershell
-mise run store:edge:screenshots
+mise run store:edge screenshots --preview
 ```
 
-The default is read-only. It selects one pending Edge upload and one successful automatic artwork run for the latest immutable stable release. To specify both IDs, including for a manual artwork recovery, use `mise run store:edge:screenshots -- --edge-run EDGE_ID --artwork-run ARTWORK_ID`. Use the same pair for each subsequent action. Never mix attempts. Absent, ambiguous, expired or inconsistent evidence stops the task.
+If the headless request returned HTTP 403 or you need to sign in, run this check in an interactive terminal. It asks Chrome to start the dedicated window minimized and leaves the draft unchanged.
+
+```powershell
+mise run store:edge screenshots --preview --session
+```
+
+Automatic selection requires one pending Edge upload and one successful publication-triggered artwork run for the latest immutable stable release. For ambiguous results or manual artwork recovery, specify both IDs together.
+
+```powershell
+mise run store:edge screenshots --preview --edge-run EDGE_ID --artwork-run ARTWORK_ID
+```
+
+Add `--session` to this preview if you need the Chrome window. Explicit run IDs require either `--preview` or `--apply`. These flags are mutually exclusive. Keep the same run pair for each subsequent explicit action. Never mix attempts. Missing, expired or inconsistent evidence stops the task.
 
 The tool verifies the tag commit separately from the workflow commits. It checks the Edge upload receipt, run and pending environment, the release's Chromium asset ID and SHA-256, and the report and store artifact digests. All three downloaded ZIPs are bounded and checked in memory against closed file inventories. Use the [reviewed artwork record](readme/README.md#store-artwork) for that release. Review the 440×280 tile separately. Only the four 1280×800 screenshots in each of the six languages are eligible for replacement.
 
+### Local evidence
+
+After validating the release inputs, the command stages local evidence under `.reports/edge-store/vX.Y.Z/`. Keep the directory private and outside version control. Open `review.html` locally to inspect the 24 proposed PNGs in gallery order. The page embeds the images and makes no network requests.
+
+| File            | What to check                                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `plan.json`     | Version, run IDs, tag commit, Chromium digest, report digest, screenshot slots and the draft digest when available.           |
+| `review.html`   | Proposed images, names and hashes. Each status compares against the recorded source.                                          |
+| `progress.json` | Package dashboard checkpoints created as changes begin. Keep these across interruptions.                                      |
+| `result.json`   | Current attempt status and verification by language. A completed update requires `verified: true` and `VERIFIED` for the run. |
+
+The package dashboard serves resized previews. The tool checks their ordered asset identities against the upload checkpoints. A matching filename alone cannot verify a replacement. It checks the other fields before each change, appends a new image before removing the corresponding old one, saves one language at a time and reopens it. A final read-only pass verifies all six. A repeated update skips galleries already verified for this release and draft.
+
 ## Initialize the Traditional Chinese listing
 
-Run the read-only gallery command with both run IDs first. It verifies the release, upload receipt, pending submission and all existing galleries before showing a plan. Review the exact [Traditional Chinese description](edge-listing.ts), the four full-resolution screenshots in slot order, the two run IDs and the current draft. Only the missing description and empty screenshot slots in this listing can be initialized. The other five galleries follow their normal reviewed replacement rules in the same run.
+First [preview the draft with both run IDs](#inspect-before-writing). Review the exact [Traditional Chinese description](edge-listing.ts), the [local 128 px icon](../public/icons/icon-128.png), the 440 × 280 tile from the artwork run, the four full-resolution PNGs, the two run IDs and the current draft. The tool saves the new listing before updating the other five galleries.
 
-- `MISSING` requires one explicit Add Chinese (Traditional) button. No generic language picker or copy command is used.
-- `EMPTY` and `PARTIAL` require a named Description field and exactly four numbered inputs. Every occupied slot must match the corresponding image. The tool stops on unexpected text, images, product, languages or layout.
+- On the package dashboard, `MISSING` requires a unique Chinese (Taiwan) entry under Add language. An existing incomplete form must have no media and either an empty description (`EMPTY`) or the exact proposed text (`PARTIAL`). Reconcile conflicting text or partially populated media manually.
+- On the layout with individually numbered inputs, a missing language requires one explicit Add Chinese (Traditional) button. An incomplete listing requires a named Description field and four numbered inputs. Every occupied slot must match the corresponding image. The tool fills only the missing description and empty screenshot slots.
 - The report digest covers the images. The separate draft digest binds the reviewed description, release, upload, runs, publisher, fields and ordered slots. Neither replaces the owner's approval. The tool only prints the proposed text and digests, never the observed listing text.
 
-After explicit approval for these changes, substitute the reviewed values in this command.
+After explicit approval for these changes, substitute the reviewed values in this command. This initialization is the only operation that permits `--session` together with `--apply`.
 
 ```powershell
-mise run store:edge:screenshots -- --edge-run EDGE_RUN --artwork-run ARTWORK_RUN --apply --initialize-zh-tw --reviewed REPORT_SHA256 --reviewed-draft DRAFT_SHA256
+mise run store:edge screenshots --apply --initialize-zh-tw --session --edge-run EDGE_RUN --artwork-run ARTWORK_RUN --reviewed REPORT_SHA256 --reviewed-draft DRAFT_SHA256
 ```
 
 A stale digest stops the operation. A partially completed save requires fresh inspection and approval for the remaining changes. Once initialized, use the ordinary gallery command for future releases. Recheck the saved description and all six galleries before requesting separate submission approval. No command here publishes the draft. If a control differs from the offline fixture, leave the draft for manual review.
 
-## Apply and recheck
+## Apply a separately reviewed plan
 
-Obtain the owner's approval for the draft changes. Where an adopted source exists, a replacement must match the expected prior screenshot or already have the desired bytes. For a first update or missing source, inspect the original artwork and all proposed replacements separately. After explicit confirmation pass the exact 64-character report digest printed by preflight as `--reviewed REPORT_SHA256`. It identifies the report from that attempt. A flag cannot establish that a human reviewed it.
+For an explicitly selected run pair, review the proposed images and the current draft. After approval, supply both 64-character digests from the matching preview. This path uses the saved profile in a headless browser. The ordinary `mise run store:edge screenshots` command binds its own fresh preview automatically.
 
 ```powershell
-mise run store:edge:screenshots --apply
-mise run store:edge:screenshots
+mise run store:edge screenshots --apply --edge-run EDGE_RUN --artwork-run ARTWORK_RUN --reviewed REPORT_SHA256 --reviewed-draft DRAFT_SHA256
 ```
 
-If your mise version consumes option-like arguments, use the explicit separator, for example `mise run store:edge:screenshots -- --apply --reviewed REPORT_SHA256`.
+The layout with individually numbered inputs also supports `--apply` without a draft digest for ordinary replacements. If you supply a draft digest, it must match the current draft before any edit. The tool checks the original PNG bytes against the adopted sources. A missing source requires explicit `--reviewed REPORT_SHA256`. Keep the promotional tile and all changes outside the screenshots under separate review.
 
-The background task uses a headless browser. It never opens a native file chooser, sends desktop input, starts login, switches to a visible browser or approves a deployment. It checks the product GUID, publisher, version and editable state. It preflights all languages before writing. Only individually addressable file inputs for the original four slots and a draft Save control are supported. An unfamiliar layout, translated controls, a missing original PNG or a transcoded thumbnail requires review. Never delete an entire gallery or use Duplicate across languages.
+## Recover an interrupted update
 
-Each changed language is saved separately and reopened. A final read-only pass checks all six languages. `VERIFIED` means the saved gallery matched. `SAVED` identifies an individual language saved and reread. `CHANGE_REQUIRED` and `REVIEW_REQUIRED` leave work outstanding. A successful command alone does not authorize submission.
+Keep the reports and dedicated profile intact. Use the read-only check to inspect the draft before retrying. The tool checks the release, uploader, draft fields and current image order against the saved checkpoints. An unexpected change requires inspection. Never delete the gallery or discard the checkpoint to force a retry.
 
-- `AUTH_REQUIRED` means the maintainer must renew the session at a convenient time. No automatic login follows.
-- `CHECK_REQUIRED` means a prerequisite, identity, page control, save result or approval could not be confirmed. Stop and inspect the last confirmed language. Do not blindly retry a write. Run the read-only command again after resolving the cause. Already matching images are skipped. Never automatically roll back another editor's changes.
+- `VERIFIED` identifies a matching gallery. `SAVED` means one language was saved and reopened. `CHANGE_REQUIRED` and `REVIEW_REQUIRED` leave work outstanding.
+- `AUTH_REQUIRED` means the maintainer must renew the Microsoft session. Run `mise run store:edge login` or [inspect the draft interactively](#inspect-before-writing).
+- `ACCESS_DENIED` means access was refused. If a headless request returned HTTP 403, run `mise run store:edge screenshots --preview --session`. A persistent denial needs separate account or service investigation.
+- `CHECK_REQUIRED` means a prerequisite, identity, page control, save result or approval could not be confirmed. Stop and inspect the last confirmed language. Recheck after resolving the cause. Never automatically roll back another editor's changes.
 - If the pending review ends or another edit appears, stop. After owner authorization, repeat the read-only checks immediately before the [single deployment approval](../docs/policies/releases.md#authorize-one-edge-submission). Verify the permissions, tile, descriptions and all other pending changes independently. The Microsoft endpoint submits the current draft and cannot lock it to a previous check.
 
-[Offline browser cases](../e2e/edge-page.spec.ts) exercise synthetic pages. A passing fixture cannot establish compatibility with the current live Partner Center. Keep real account checks, store writes and final certification under separate owner authorization.
+The [package dashboard](../e2e/edge-portal.spec.ts) and [numbered inputs](../e2e/edge-page.spec.ts) tests exercise synthetic pages. A passing fixture cannot establish compatibility with the current live Partner Center. The gallery command has no certification step.
