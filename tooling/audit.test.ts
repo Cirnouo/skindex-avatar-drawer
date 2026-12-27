@@ -16,11 +16,12 @@ describe("Chrome metadata locales", () => {
   const all = {
     en: metadata,
     zh_CN: metadata,
+    zh_TW: metadata,
     ja: metadata,
     ko: metadata,
     ru: metadata,
   };
-  it("accepts only the five supported locales", () => {
+  it("accepts only the six supported locales", () => {
     expect(auditLocales(all)).toEqual([]);
     expect(auditLocales({ ...all, fr: metadata })).not.toEqual([]);
     expect(auditLocales({ en: metadata, zh_CN: metadata })).not.toEqual([]);

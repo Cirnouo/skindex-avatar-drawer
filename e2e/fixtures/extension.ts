@@ -47,7 +47,7 @@ export async function launch(
   options: {
     target?: boolean;
     mismatch?: boolean;
-    language?: "en" | "zh-CN" | "ja" | "ko" | "ru";
+    language?: "en" | "zh-CN" | "zh-TW" | "ja" | "ko" | "ru";
     theme?: "light" | "dark";
     deviceScaleFactor?: number;
   } = {},

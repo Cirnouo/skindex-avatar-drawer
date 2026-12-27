@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { png } from "../../e2e/fixtures/png.ts";
+import { LOCALES } from "../../src/shared/constants.ts";
 import { compareArtwork } from "./store-manifest.ts";
 
 const screenshot = { width: 1280, height: 800 };
@@ -54,7 +55,9 @@ describe("reviewed store artwork", () => {
     const reviewed = JSON.parse(
       readFileSync("docs/evidences/store-artwork.json", "utf8"),
     );
-    expect(compareArtwork(gallery, reviewed)).toHaveLength(25);
+    expect(compareArtwork(gallery, reviewed)).toHaveLength(
+      LOCALES.length * 4 + 1,
+    );
   });
 
   it("compares bytes with adopted slots only, independently across releases", () => {
@@ -84,13 +87,15 @@ describe("reviewed store artwork", () => {
       files: files.slice(-1),
     });
     const result = compareArtwork(next, partial);
-    expect(result.filter((f) => f.status === "unverified")).toHaveLength(16);
+    expect(result.filter((f) => f.status === "unverified")).toHaveLength(
+      (LOCALES.length - 1) * 4,
+    );
     expect(result.at(-1)?.status).toBe("changed");
     // Simulate a version-only change, then a font change in one Save caption.
     const version = new Map(gallery);
     for (const name of version.keys())
       if (/\/[123]-/.test(name)) version.set(name, variant);
-    expect(changes(version)).toHaveLength(15);
+    expect(changes(version)).toHaveLength(LOCALES.length * 3);
     version.set("ja/4-save-dark.png", variant);
     expect(changes(version)).toContain("ja/4-save-dark.png");
   });

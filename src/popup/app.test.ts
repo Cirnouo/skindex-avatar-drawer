@@ -214,7 +214,7 @@ describe("popup composition", () => {
     const option = (key: string) => h.get(`#language-${key} .flag`).outerHTML;
     expect(symbol()).toBe(option("ru"));
     expect(option("auto")).toBe(option("ja"));
-    expect(h.root.querySelectorAll("#language-list .flag")).toHaveLength(6);
+    expect(h.root.querySelectorAll("#language-list .flag")).toHaveLength(7);
     h.get("#language").click();
     h.get("#language-auto").click();
     expect(h.preferences.getSnapshot().language).toBe("auto");
@@ -258,6 +258,20 @@ describe("popup composition", () => {
     await h.choose();
     expect(shown()).toBe(false);
   });
+  it("uses the Taiwan flag for automatic Hant and keeps the manual value independent", async () => {
+    const h = setup({
+      browserLanguage: "zh_Hant_HK",
+      stored: { language: "auto" },
+    });
+    await h.app.ready;
+    const flag = (selector: string) => h.get(selector + " .flag").outerHTML;
+    expect(flag("#language-symbol")).toBe(flag("#language-zh-TW"));
+    expect(h.get("#language-zh-TW").textContent).toContain("繁體中文");
+    h.get("#language").click();
+    h.get("#language-zh-CN").click();
+    expect(flag("#language-symbol")).toBe(flag("#language-zh-CN"));
+    expect(flag("#language-auto")).toBe(flag("#language-zh-TW"));
+  });
   it("pairs the Skindex wordmark with a localized, accessible full name", async () => {
     const h = setup({ browserLanguage: "zh-CN" });
     await h.app.ready;
@@ -277,7 +291,7 @@ describe("popup composition", () => {
     await h.app.ready;
     expect(h.get("h2").textContent).toBe("Draw a Skindex avatar");
     expect(h.root.querySelectorAll(".trio svg")).toHaveLength(3);
-    expect(h.root.querySelectorAll('[role="option"]').length).toBe(6);
+    expect(h.root.querySelectorAll('[role="option"]').length).toBe(7);
     expect(h.get("button#theme").getAttribute("aria-label")).toBe(
       translate("en", "theme.switchTo.dark"),
     );
@@ -767,7 +781,7 @@ describe("popup composition", () => {
     expect(h.get("#draw").textContent).toContain("Draw on canvas");
     expect(h.convert).toHaveBeenCalledTimes(2);
   });
-  it.each(["en", "zh-CN", "ja", "ko", "ru"] as const)(
+  it.each(["en", "zh-CN", "zh-TW", "ja", "ko", "ru"] as const)(
     "resolves %s and applies settings live without replacing focused controls",
     async (language) => {
       const h = setup({ browserLanguage: language, stored: { theme: "dark" } });

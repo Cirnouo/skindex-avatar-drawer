@@ -1018,7 +1018,7 @@ test("known precision limitation: low-alpha Draw rolls back an existing unorm8 c
   }
 });
 
-for (const locale of ["zh-CN", "en", "ja", "ko", "ru"] as const) {
+for (const locale of ["zh-CN", "zh-TW", "en", "ja", "ko", "ru"] as const) {
   test(`inline layout and file recovery in ${locale}`, async () => {
     const h = await launch({ language: locale, theme: "dark" });
     try {
@@ -1068,6 +1068,28 @@ for (const locale of ["zh-CN", "en", "ja", "ko", "ru"] as const) {
       await app.screenshot({
         path: test.info().outputPath(`compact-${locale}.png`),
       });
+      const language = app.locator("#language");
+      await language.click();
+      const list = app.getByRole("listbox");
+      await expect(list.locator(".flag")).toHaveCount(7);
+      await expect(
+        list.getByRole("option", { selected: true }),
+      ).toHaveAttribute("id", `language-${locale}`);
+      expect(
+        await list.evaluate(
+          (el) =>
+            el.scrollHeight === el.clientHeight &&
+            el.getBoundingClientRect().left >= 0 &&
+            el.getBoundingClientRect().bottom <= innerHeight,
+        ),
+      ).toBe(true);
+      await app.screenshot({
+        path: test.info().outputPath(`menu-${locale}.png`),
+      });
+      await language.press("End");
+      await language.press("Escape");
+      await expect(language).toBeFocused();
+      await expect(language).toHaveJSProperty("value", locale);
       await h.popup.setViewportSize({ width: 396, height: 600 });
       await h.popup.locator("#skin-file").setInputFiles(skin);
       await expect(app).toHaveAttribute("data-state", "ready");
