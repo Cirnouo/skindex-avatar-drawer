@@ -1,10 +1,28 @@
 import { expect, test } from "@playwright/test";
 import { APP_VERSION, TARGET_URL } from "../src/shared/constants.ts";
+import { checkCaptureVersion } from "../tooling/readme/capture.ts";
 import { launch, snapshot } from "./fixtures/extension.ts";
 import { png } from "./fixtures/png.ts";
 import { guideSkin, skins, verifyPreview } from "./fixtures/sample.ts";
 
 const skin = { name: "local-skin.png", mimeType: "image/png", buffer: png() };
+
+test("store artwork rejects a transparent or clipped popup version", async () => {
+  const h = await launch();
+  try {
+    await checkCaptureVersion(h.popup);
+    const label = h.popup.locator("header .version");
+    for (const style of ["opacity:0", "transform:translateX(500px)"]) {
+      await label.evaluate(
+        (node, value) => node.setAttribute("style", value),
+        style,
+      );
+      await expect(checkCaptureVersion(h.popup)).rejects.toThrow(/version/i);
+    }
+  } finally {
+    await h.context.close();
+  }
+});
 
 for (const [language, theme] of [
   ["en", "light"],

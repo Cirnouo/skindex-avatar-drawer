@@ -42,12 +42,25 @@ export const storeSteps = [
   "preview-light",
   "save-dark",
 ] as const;
-const storeNames = [
-  "tile-440x280.png",
+export const storeSlots = [
   ...LOCALES.flatMap((locale) =>
-    storeSteps.map((step, i) => `${locale}/${i + 1}-${step}.png`),
+    storeSteps.map((step, i) => ({
+      locale,
+      slot: i + 1,
+      path: `${locale}/${i + 1}-${step}.png`,
+      width: 1280,
+      height: 800,
+    })),
   ),
+  {
+    locale: null,
+    slot: null,
+    path: "tile-440x280.png",
+    width: 440,
+    height: 280,
+  },
 ];
+const storeNames = storeSlots.map((s) => s.path);
 
 export function outputRoot(args: string[]) {
   if (!args.length) return "docs/assets";

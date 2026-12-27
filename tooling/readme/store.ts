@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { chromium, type Page } from "@playwright/test";
 import { APP_VERSION, LOCALES } from "../../src/shared/constants.ts";
 import { publish, storeSteps } from "./assets.ts";
+import { readBaseline, renderReport } from "./store-manifest.ts";
 
 const captions = {
   en: [
@@ -177,6 +178,7 @@ try {
   });
   const images = await render(page);
   const updated = publish(process.cwd(), ".reports/store", images);
+  console.log(renderReport(process.cwd(), images, readBaseline()));
   console.log(
     `Checked ${images.size} store images for v${APP_VERSION} in .reports/store, changed ${updated}.`,
   );

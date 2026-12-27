@@ -28,17 +28,39 @@ it("rebuilds media after stable publication with a manual recovery on main", () 
   });
   const commands = steps.map((s: { run?: string }) => s.run).filter(Boolean);
   expect(steps[0].run).toContain("$RUNNER_TEMP/skindex-release.json");
-  expect(commands.slice(-4)).toEqual([
+  expect(commands.slice(-5)).toEqual([
     "mise run setup",
     "mise run browser:install --with-deps",
     "mise run tools:store",
     'mise run tools:readme:downloads "$RUNNER_TEMP/skindex-release.json"',
+    "mise run tools:store:report",
   ]);
+  const uploads = steps.filter((s: { uses?: string }) =>
+    s.uses?.startsWith("actions/upload-artifact@"),
+  );
   expect(
-    steps.slice(-3).map((step: { with: { path: string } }) => step.with.path),
-  ).toEqual([".reports/readme/", ".reports/store/", ".reports/downloads/"]);
-  expect(steps.at(-1).with["include-hidden-files"]).toBe(true);
-  for (const step of steps.slice(-3)) {
+    uploads.map((step: { with: { path: string } }) => step.with.path),
+  ).toEqual([
+    ".reports/readme/",
+    ".reports/store/",
+    ".reports/downloads/",
+    ".reports/store-report/",
+  ]);
+  expect(uploads[2].with["include-hidden-files"]).toBe(true);
+  expect(uploads[1].id).toBe("store");
+  expect(steps.at(-2).env).toMatchObject({
+    STORE_ARTIFACT_ID: "${{ steps.store.outputs.artifact-id }}",
+    STORE_ARTIFACT_SHA256: "${{ steps.store.outputs.artifact-digest }}",
+    RELEASE_ID: "${{ steps.release.outputs.id }}",
+    RELEASE_SHA: releaseSha,
+    RELEASE_TAG: "${{ steps.release.outputs.tag }}",
+  });
+  expect(steps[0].run).toContain("RELEASE_ID");
+  expect(uploads[3].with.name).toBe(
+    "store-report-${{ steps.release.outputs.tag }}-${{ steps.release.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}",
+  );
+  for (const step of uploads) {
+    expect(step.with["retention-days"]).toBe(30);
     expect(step.uses).toMatch(/^actions\/upload-artifact@[a-f0-9]{40}$/);
     expect(step.with["if-no-files-found"]).toBe("error");
     expect(step.with.name).toContain(releaseSha);
