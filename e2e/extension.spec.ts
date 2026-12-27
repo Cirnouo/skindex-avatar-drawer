@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { translate } from "../src/i18n/catalogs.ts";
 import { APP_VERSION, TARGET_URL } from "../src/shared/constants.ts";
 import { checkCaptureVersion } from "../tooling/readme/capture.ts";
+import { prepareEditor } from "../tooling/readme/editor.ts";
 import { launch, selectLanguage, snapshot } from "./fixtures/extension.ts";
 import { png } from "./fixtures/png.ts";
 import { guideSkin, skins, verifyPreview } from "./fixtures/sample.ts";
@@ -254,6 +256,49 @@ test("confetti fans above the center and both sides without covering Draw", asyn
 });
 
 for (const theme of ["light", "dark"] as const) {
+  test(`release artwork keeps the Russian Save arrow clear of the canvas (${theme})`, async () => {
+    const h = await launch({ language: "ru", theme, deviceScaleFactor: 2 });
+    try {
+      const page = h.target;
+      await prepareEditor(page);
+      const before = await snapshot(page);
+      await h.popup.locator("#skin-file").setInputFiles(skin);
+      await page.bringToFront();
+      await h.popup.locator("#draw").click();
+      const hint = page.locator("[data-skindex-save-reminder]");
+      const button = page.locator("#native-save");
+      await button.hover();
+      const canvas = await page.locator("#avatarCanvas").boundingBox();
+      const save = await button.boundingBox();
+      if (!canvas || !save) throw new Error("Missing artwork controls");
+      for (const width of ["natural", "maximum"]) {
+        if (width === "maximum") {
+          // Exercise the extension's own max-width even on narrower system fonts.
+          await page.addStyleTag({
+            content: "[data-skindex-save-reminder] { width: 100vw !important }",
+          });
+          await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+        }
+        await expect(hint, width).toHaveText(translate("ru", "reminder.save"));
+        await expect(hint).toBeVisible();
+        const box = await hint.boundingBox();
+        const tip = await hint.locator("[data-arrow]").boundingBox();
+        if (!box || !tip) throw new Error("Missing artwork Save arrow");
+        expect(box.x).toBeGreaterThanOrEqual(canvas.x + canvas.width);
+        expect(tip.x + tip.width / 2).toBeCloseTo(save.x + save.width / 2, 0);
+        expect(tip.y + tip.height).toBeLessThan(save.y);
+      }
+      const after = await snapshot(page);
+      expect(after.counters).toEqual({ push: 1, save: 0, writes: 1 });
+      expect(after.history).toEqual([before.canvas, after.canvas]);
+      expect(after.grid).toBe(before.grid);
+      expect(h.posts).toEqual([]);
+      expect(h.network).toEqual([`GET ${TARGET_URL}`]);
+    } finally {
+      await h.context.close();
+    }
+  });
+
   test(`manual Save reminder uses the webpage background with a ${theme} popup`, async () => {
     const h = await launch({ language: "zh-CN", theme });
     try {
