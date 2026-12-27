@@ -154,16 +154,17 @@ export class Partner {
     this.listed = true;
     this.incomplete = false;
     await this.route("listings");
-    const values = await this.page
-      .locator("tr")
-      .evaluateAll((rs) =>
-        rs
-          .slice(1)
-          .map((r) => [
-            r.querySelector("td")?.innerText.trim(),
-            r instanceof HTMLElement ? r.innerText : "",
-          ]),
-      );
+    const values = await this.page.locator("tr").evaluateAll((rs) => {
+      // biome-ignore lint/performance/useDomNodeTextContent: Hidden text cannot establish a listing's language or completion status (edge-portal.spec.ts).
+      const rendered = (element: HTMLElement) => element.innerText;
+      return rs.slice(1).map((row) => {
+        const cell = row.querySelector("td");
+        return [
+          cell ? rendered(cell).trim() : undefined,
+          row instanceof HTMLElement ? rendered(row) : "",
+        ];
+      });
+    });
     const entries = new Map<Language, string>();
     for (const [value, text] of values) {
       const locale = LOCALES.find((l) => value && labels[l].includes(value));
@@ -276,6 +277,7 @@ export class Partner {
           await img.decode();
           const src = new URL(img.src);
           const caption =
+            // biome-ignore lint/performance/useDomNodeTextContent: Only a rendered caption prompt identifies an empty caption (edge-portal.spec.ts).
             slot instanceof HTMLElement ? slot.innerText.trim() : "";
           if (
             src.protocol !== "https:" ||
@@ -507,10 +509,9 @@ export class Partner {
             let p = n.parentElement;
             for (let i = 0; p && i < 5; i++, p = p.parentElement) {
               if (p.querySelectorAll("input[type=file]").length !== 1) break;
-              if (
-                p.innerText.includes(dimension) &&
-                /添加图像|Add image/i.test(p.innerText)
-              )
+              // biome-ignore lint/performance/useDomNodeTextContent: Hidden dimensions or prompts cannot identify the upload target (edge-portal.spec.ts).
+              const text = p.innerText;
+              if (text.includes(dimension) && /添加图像|Add image/i.test(text))
                 return true;
             }
             return false;

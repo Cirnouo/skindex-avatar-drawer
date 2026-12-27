@@ -68,9 +68,11 @@ async function setup(page: Page, mode = "") {
     unexpected.push("dialog");
     void dialog.dismiss();
   });
+  const separator = mode === "wrapped" ? "<br>" : " ";
   const html = `<!doctype html><meta charset="utf-8"><main>
     <h1>Skindex Avatar Drawer</h1>
-    <p>Publisher: Test studio</p><p>Package version: 1.2.3</p><p>Status: ${mode === "closed" ? "In review" : "Draft"}</p>
+    <p>Publisher:${separator}Test studio</p><p>Package version:${separator}1.2.3</p>
+    <p>Status: <span ${mode === "hidden-draft" ? "hidden" : ""}>${mode === "closed" ? "In review" : "Draft"}</span></p>
     <label>Listing description<textarea>Keep this text</textarea></label>
     <div role="tablist">${names.map((name) => `<button type="button" role="tab">${name}</button>`).join("")}</div>
     <button id="create" type="button" hidden>Add Chinese (Traditional)</button>
@@ -99,6 +101,11 @@ async function setup(page: Page, mode = "") {
         save.disabled=false;
       };
       const save = document.querySelector('#save');
+      if(mode==="hidden-save"){
+        save.setAttribute("aria-label","Save");
+        save.innerHTML="Sa<span hidden>ve</span>";
+      }
+      if(mode==="wrapped")save.innerHTML="Save changes<span hidden> to draft</span>";
       let language, images;
       function select(i) {
         language = i;
@@ -223,6 +230,28 @@ test("preflights all six galleries, saves only the changed slots and resumes wit
   expect(await h.observed()).toEqual(after);
   expect(h.unexpected).toEqual([]);
 });
+
+test("reads publisher and version on separate lines and ignores hidden Save notes", async ({
+  page,
+}) => {
+  const h = await setup(page, "wrapped");
+  await updateGallery(page, { ...h.options, apply: false });
+  expect(h.progress).toEqual(LOCALES.map((l) => `${l}/CHANGE_REQUIRED`));
+  expect(await h.observed()).toEqual({ saves: 0, writes: "", event: "" });
+  expect(h.unexpected).toEqual([]);
+});
+
+for (const mode of ["hidden-draft", "hidden-save"]) {
+  test(`rejects ${mode} text before uploading or saving`, async ({ page }) => {
+    const h = await setup(page, mode);
+    await expect(updateGallery(page, h.options)).rejects.toThrow(
+      "CHECK_REQUIRED",
+    );
+    expect(await h.observed()).toEqual({ saves: 0, writes: "", event: "" });
+    expect(h.progress).toEqual([]);
+    expect(h.unexpected).toEqual([]);
+  });
+}
 
 test("stops before writing on wrong origin, product, publisher, version, approval or missing review", async ({
   page,
