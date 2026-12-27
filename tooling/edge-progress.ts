@@ -41,7 +41,7 @@ export function journal(path: string | undefined, binding: string) {
     rows.set(locale, state);
     if (!path) return;
     refuseLink(path);
-    const tmp = path + "." + randomUUID();
+    const tmp = `${path}.${randomUUID()}`;
     writeFileSync(tmp, JSON.stringify({ binding, rows: [...rows] }), {
       flag: "wx",
       mode: 0o600,

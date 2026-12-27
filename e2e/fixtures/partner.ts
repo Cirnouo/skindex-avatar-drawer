@@ -7,7 +7,7 @@ export function partnerFixture(mode: string) {
     (l) =>
       JSON.parse(
         readFileSync(
-          "public/_locales/" + l.replace("-", "_") + "/messages.json",
+          `public/_locales/${l.replace("-", "_")}/messages.json`,
           "utf8",
         ),
       ).extensionName.message,
@@ -15,7 +15,7 @@ export function partnerFixture(mode: string) {
   return `<!doctype html><meta charset=utf-8><main></main><script>
  const main=document.querySelector("main"),mode=${JSON.stringify(mode)},names=${JSON.stringify(names)};
  const base=location.pathname.replace("packages/dashboard",""), locales=${JSON.stringify(LOCALES)};
- const files=${JSON.stringify(storeSteps.map((step, i) => i + 1 + "-" + step + ".png"))};
+ const files=${JSON.stringify(storeSteps.map((step, i) => `${i + 1}-${step}.png`))};
  const label={"zh-CN":"中文(中国)","zh-TW":"中文(台湾)",en:"英语",ko:"朝鲜语",ru:"俄语",ja:"日语"};
  function path(s){history.replaceState(null,"",base+s)}
  function count(key){localStorage[key]=Number(localStorage[key]||0)+1}

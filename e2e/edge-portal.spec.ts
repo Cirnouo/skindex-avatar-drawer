@@ -21,7 +21,7 @@ const address =
   "/packages/dashboard";
 const files = LOCALES.flatMap((locale) =>
   storeSteps.map((step, i) => {
-    const path = locale + "/" + (i + 1) + "-" + step + ".png",
+    const path = `${locale}/${i + 1}-${step}.png`,
       bytes = Buffer.from(path);
     return {
       locale,
@@ -72,7 +72,7 @@ async function portal(page: Page, mode = "", progressFile?: string) {
     reviewed: false,
     recheck: async () => {},
     onProgress: (locale: string, state: string) => {
-      progress.push(locale + " " + state);
+      progress.push(`${locale} ${state}`);
     },
     listing: {
       initialize: false,
@@ -231,7 +231,7 @@ for (const reason of [
   "caption",
   "extra",
 ]) {
-  test("refuses a changed Partner Center page: " + reason, async ({ page }) => {
+  test(`refuses a changed Partner Center page: ${reason}`, async ({ page }) => {
     const s = await portal(page, reason);
     await expect(s.inspect()).rejects.toThrow("CHECK_REQUIRED");
     expect(await page.evaluate(() => localStorage.length)).toBe(0);

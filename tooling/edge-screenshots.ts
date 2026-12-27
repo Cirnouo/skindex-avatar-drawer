@@ -106,25 +106,25 @@ export async function selectRuns(get: ReadApi): Promise<RunPair> {
   const tag = object(await get("releases/latest")).tag_name;
   if (typeof tag !== "string" || !/^v\d+\.\d+\.\d+$/.test(tag))
     throw Error("Missing release");
-  const sha = object(await get("commits/refs/tags/" + tag)).sha;
+  const sha = object(await get(`commits/refs/tags/${tag}`)).sha;
   if (typeof sha !== "string" || !/^[a-f0-9]{40}$/.test(sha))
     throw Error("Missing release commit");
   const search = (file: string, filters: string) =>
     paged(
       get,
-      "actions/workflows/" + file + ".yml/runs?" + filters,
+      `actions/workflows/${file}.yml/runs?${filters}`,
       "workflow_runs",
     );
   const edge = await search(
     "edge-update",
     "event=workflow_dispatch&branch=main&status=waiting",
   );
-  const artwork = await search("artwork", "event=release&head_sha=" + sha);
+  const artwork = await search("artwork", `event=release&head_sha=${sha}`);
   return {
     edge: one(
       edge.filter(
         (r) =>
-          r.display_title === "Edge store update for " + tag &&
+          r.display_title === `Edge store update for ${tag}` &&
           r.status === "waiting" &&
           r.event === "workflow_dispatch" &&
           r.head_branch === "main",
@@ -152,7 +152,7 @@ function github(path: string) {
       "github.com",
       "--method",
       "GET",
-      "repos/" + repository + "/" + path,
+      `repos/${repository}/${path}`,
     ],
     {
       windowsHide: true,
@@ -187,7 +187,7 @@ export async function screenshots(args: string[]) {
     const plan = await prepareScreenshots(
       ids,
       get,
-      async (id) => github("actions/artifacts/" + positive(id) + "/zip"),
+      async (id) => github(`actions/artifacts/${positive(id)}/zip`),
       readBaseline(),
     );
     if (opts.reviewed && opts.reviewed !== plan.manifestDigest)

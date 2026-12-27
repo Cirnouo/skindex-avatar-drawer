@@ -59,7 +59,7 @@ export function localProfile(base: string) {
     throw auth();
   const dir = join(realpathSync(base), "SkindexAvatarDrawer-Edge");
   const rel = relative(realpathSync(process.cwd()), dir);
-  if (!isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + sep))
+  if (!isAbsolute(rel) && rel !== ".." && !rel.startsWith(`..${sep}`))
     throw auth();
   if (!refuseLink(dir)) mkdirSync(dir, { mode: 0o700 });
   if (!refuseLink(dir)?.isDirectory() || realpathSync(dir) !== resolve(dir))
@@ -184,7 +184,7 @@ export async function signIn(
   try {
     const page = browser.pages()[0] ?? (await browser.newPage());
     const dashboard =
-      prior?.url ?? partner + root + product + "/packages/dashboard";
+      prior?.url ?? `${partner}${root}${product}/packages/dashboard`;
     const response = await page.goto(dashboard, {
       waitUntil: "domcontentloaded",
     });

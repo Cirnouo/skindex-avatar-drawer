@@ -24,9 +24,9 @@ it("recognizes only the verified localized product dashboard, never submission p
   expect(validateEntry(dashboard, product)).toBe(dashboard);
   for (const bad of [
     dashboard.replace("zh-cn", "en-us/x"),
-    dashboard.replace(product, product + "a"),
+    dashboard.replace(product, `${product}a`),
     url.replace("overview", "submission"),
-    dashboard + "?token=test",
+    `${dashboard}?token=test`,
     url.replace("overview", "login"),
   ])
     expect(() => validateEntry(bad, product)).toThrow();
@@ -35,8 +35,8 @@ it("only allows a real product dashboard and omits query and fragment tokens", (
   expect(validateEntry(url, product)).toBe(url);
   for (const bad of [
     url.replace("https:", "http:"),
-    url + "?auth=secret",
-    url + "#secret",
+    `${url}?auth=secret`,
+    `${url}#secret`,
     url.replace(product, "other"),
     url.replace(".com/", ".com.evil/"),
     url.replace("partner.", "user@partner."),

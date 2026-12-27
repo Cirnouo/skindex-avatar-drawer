@@ -128,8 +128,7 @@ afterEach(() => {
 
 function portal(mode = "") {
   const productId = "8be0b838-519e-4ff6-b751-d0557ffec781";
-  const pathname =
-    "/zh-cn/dashboard/microsoftedge/" + productId + "/packages/dashboard";
+  const pathname = `/zh-cn/dashboard/microsoftedge/${productId}/packages/dashboard`;
   let path = pathname;
   const state: Record<string, string | number> = {};
   const script = partnerFixture(mode)
@@ -173,7 +172,7 @@ function portal(mode = "") {
     setTimeout: (render: () => void) => render(),
   });
   const root = new Query(() => [document.documentElement]);
-  const url = () => "https://partner.microsoft.com" + path;
+  const url = () => `https://partner.microsoft.com${path}`;
   const page = Object.assign(root, {
     url,
     waitForURL: (expected: string) => expect(url()).toBe(expected),
@@ -204,7 +203,7 @@ function portal(mode = "") {
     publisher: "Test studio",
     files: LOCALES.flatMap((locale) =>
       names.map((name, i) => {
-        const bytes = Buffer.from(locale + "/" + name);
+        const bytes = Buffer.from(`${locale}/${name}`);
         return {
           path: bytes.toString(),
           locale,
