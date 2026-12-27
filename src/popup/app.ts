@@ -7,6 +7,7 @@ import type { AvatarMatrix, PopupState } from "../shared/types.ts";
 import type { convertSkinFile } from "../skin-conversion/decode.ts";
 import type { createEditorAdapter } from "../skindex-editor/adapter.ts";
 import { languagePicker } from "./language-picker.ts";
+import { themeReveal } from "./theme-reveal.ts";
 import { createView } from "./view.ts";
 
 export interface PopupDependencies {
@@ -342,7 +343,9 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     }
   });
   listen(get("target-address"), "auxclick", (event) => event.preventDefault());
+  const reveal = themeReveal(root, events.signal);
   listen(get("theme"), "click", () => {
+    reveal();
     get("theme-symbol").classList.add("changing");
     void saveChoice(preferences.setTheme(nextTheme()));
   });

@@ -35,6 +35,25 @@
 #app [hidden] {
   display: none;
 }
+@property --theme-radius {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+.theme-snapshot {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: hidden;
+  z-index: 10;
+  pointer-events: none;
+  background: var(--page);
+  color: var(--body);
+  mask-image: radial-gradient(
+    circle at 100% 0%,
+    transparent var(--theme-radius),
+    black calc(var(--theme-radius) + 1px)
+  );
+}
 body {
   margin: 0;
   width: 396px;
