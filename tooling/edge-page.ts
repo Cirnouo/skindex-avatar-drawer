@@ -1,0 +1,390 @@
+import { createHash } from "node:crypto";
+import type { Locator, Page, Response } from "@playwright/test";
+import { LOCALES, PNG_SIGNATURE } from "../src/shared/constants.ts";
+import { validateEntry } from "./edge-session.ts";
+import { storeSteps } from "./readme/assets.ts";
+
+type Locale = (typeof LOCALES)[number];
+type Screenshot = {
+  locale: string;
+  slot: number;
+  path: string;
+  bytes: Buffer;
+  sha256: string;
+  adoptedSha256?: string;
+  status: string;
+};
+type Options = {
+  productId: string;
+  publisher: string;
+  version: string;
+  files: readonly Screenshot[];
+  recheck: () => Promise<void>;
+  apply: boolean;
+  reviewed: boolean;
+  onProgress: (locale: string, state: string) => void;
+};
+
+const languages: Record<Locale, RegExp> = {
+  en: /^(?:English(?: \(United States\))?|en(?:-US)?)$/i,
+  "zh-CN": /^(?:Chinese \(Simplified\)|Simplified Chinese|zh-CN)$/i,
+  ja: /^(?:Japanese|ja(?:-JP)?)$/i,
+  ko: /^(?:Korean|ko(?:-KR)?)$/i,
+  ru: /^(?:Russian|ru(?:-RU)?)$/i,
+};
+const timeout = 5000;
+const digest = (bytes: Buffer) =>
+  createHash("sha256").update(bytes).digest("hex");
+const saved = /^(?:changes saved|saved(?: successfully)?)[.!]?$/i;
+class SignIn extends Error {}
+function requireCheck(value: unknown): asserts value {
+  if (!value) throw new Error("CHECK_REQUIRED");
+}
+
+function checkedFiles(files: readonly Screenshot[], locale: Locale) {
+  return storeSteps.map((step, index) => {
+    const slot = index + 1;
+    const file = files.find((f) => f.locale === locale && f.slot === slot);
+    requireCheck(
+      file &&
+        file.path === `${locale}/${slot}-${step}.png` &&
+        digest(file.bytes) === file.sha256 &&
+        ["changed", "unchanged", "unverified"].includes(file.status),
+    );
+    return file;
+  });
+}
+
+function checkLocation(page: Page, productId: string, original: string) {
+  const url = new URL(page.url());
+  if (
+    ["login.microsoftonline.com", "login.live.com"].includes(url.hostname) ||
+    (url.hostname === "partner.microsoft.com" &&
+      /\/login\/?$/i.test(url.pathname))
+  )
+    throw new SignIn();
+  requireCheck(
+    page.url() === original && validateEntry(original, productId) === original,
+  );
+}
+
+// Keep listing text inside the page. Only an ephemeral equality check leaves
+// the browser, so a simultaneous edit cannot be bundled into our Save.
+async function otherFields(main: Locator) {
+  return main.evaluate(async (element) => {
+    const values = Array.from(
+      element.querySelectorAll(
+        "input:not([type=file],[type=hidden],[type=button],[type=submit]),textarea,select,[contenteditable=true]",
+      ),
+      (node) => {
+        if (node instanceof HTMLInputElement)
+          return [node.name, node.value, node.checked];
+        if (
+          node instanceof HTMLSelectElement ||
+          node instanceof HTMLTextAreaElement
+        )
+          return [node.name, node.value];
+        return node.textContent;
+      },
+    );
+    const data = new TextEncoder().encode(JSON.stringify(values));
+    return new Uint8Array(await crypto.subtle.digest("SHA-256", data)).join(
+      ",",
+    );
+  });
+}
+
+async function checkDraft(page: Page, options: Options, original: string) {
+  checkLocation(page, options.productId, original);
+  if (
+    await page
+      .locator(
+        'input[type="password"]:visible,input[autocomplete="username"]:visible',
+      )
+      .count()
+  )
+    throw new SignIn();
+  const main = page.getByRole("main");
+  const title = main.getByRole("heading", {
+    name: "Skindex Avatar Drawer",
+    exact: true,
+  });
+  await title.waitFor({ timeout });
+  const matches = await main.evaluate(
+    (element, expected) => {
+      const lines = (element as HTMLElement).innerText
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const field = (label: RegExp) => {
+        const values = lines.flatMap((line, index) => {
+          const prefix = line.match(label)?.[0];
+          return prefix
+            ? [line.slice(prefix.length).trim() || lines[index + 1]]
+            : [];
+        });
+        return values.length === 1 ? values[0] : undefined;
+      };
+      return (
+        field(/^Publisher(?: name)?(?:\s*:|$)/i) === expected.publisher &&
+        field(/^(?:Package )?Version(?:\s*:|$)/i) === expected.version &&
+        /^Draft$/i.test(field(/^(?:Submission )?Status(?:\s*:|$)/i) ?? "")
+      );
+    },
+    { publisher: options.publisher, version: options.version },
+  );
+  requireCheck(matches && !(await main.getByRole("alert").count()));
+  const save = main.getByRole("button", { name: /^Save(?: changes)?$/i });
+  requireCheck(
+    (await save.isVisible()) &&
+      (await save.evaluate(
+        (node) =>
+          node instanceof HTMLButtonElement &&
+          /^Save(?: changes)?$/i.test(node.innerText.trim()) &&
+          !node.hasAttribute("formaction"),
+      )),
+  );
+  return { main, save };
+}
+
+// Only inspect bytes the browser obtained while rendering this page. Never
+// replay private image URLs or treat a resized/re-encoded preview as evidence.
+async function imageDigest(src: string, responses: Map<string, Response>) {
+  const prefix = "data:image/png;base64,";
+  let bytes: Buffer;
+  if (src.startsWith(prefix)) {
+    bytes = Buffer.from(src.slice(prefix.length), "base64");
+  } else {
+    const response = responses.get(src);
+    requireCheck(
+      response &&
+        src.startsWith("https://") &&
+        response.status() === 200 &&
+        response.headers()["content-type"]?.split(";")[0] === "image/png",
+    );
+    bytes = await response.body();
+  }
+  requireCheck(PNG_SIGNATURE.every((byte, i) => bytes[i] === byte));
+  return digest(bytes);
+}
+
+function gallery(main: Locator, locale: Locale) {
+  const name = languages[locale];
+  const tab = main.getByRole("tab", { name });
+  const panel = main.getByRole("tabpanel", { name });
+  const group = panel
+    .getByRole("group", { name: /^Screenshots$/i })
+    .or(panel.getByRole("region", { name: /^Screenshots$/i }));
+  const rows = group.getByRole("listitem");
+  const input = (slot: number) => {
+    const row = rows.nth(slot - 1);
+    return row
+      .locator('input[type="file"]:not([multiple])')
+      .and(row.getByLabel(new RegExp(`^Replace screenshot ${slot}$`, "i")));
+  };
+  return { tab, group, rows, input };
+}
+
+async function inspect(
+  main: Locator,
+  locale: Locale,
+  responses: Map<string, Response>,
+) {
+  const { tab, group, rows, input } = gallery(main, locale);
+  requireCheck(
+    (await tab.getAttribute("aria-selected", { timeout })) === "true",
+  );
+  requireCheck(
+    (await group.isVisible()) &&
+      (await rows.count()) === storeSteps.length &&
+      (await group.locator('input[type="file"]').count()) ===
+        storeSteps.length &&
+      (await group.locator("img").count()) === storeSteps.length,
+  );
+  return Promise.all(
+    storeSteps.map(async (_, index) => {
+      const slot = index + 1;
+      const image = rows.nth(index).getByRole("img", {
+        name: new RegExp(`^Screenshot ${slot}$`, "i"),
+      });
+      const control = input(slot);
+      requireCheck(
+        (await control.count()) === 1 &&
+          (await control.isEnabled()) &&
+          (await image.isVisible()),
+      );
+      const src = await image.evaluate(async (node) => {
+        if (!(node instanceof HTMLImageElement)) return "";
+        await node.decode();
+        return node.naturalWidth === 1280 && node.naturalHeight === 800
+          ? node.currentSrc
+          : "";
+      });
+      return imageDigest(src, responses);
+    }),
+  );
+}
+
+function same(actual: string[], expected: string[]) {
+  requireCheck(
+    actual.length === expected.length &&
+      actual.every((sha, i) => sha === expected[i]),
+  );
+}
+
+async function run(
+  page: Page,
+  options: Options,
+  responses: Map<string, Response>,
+) {
+  const original = page.url();
+  const draft = () => checkDraft(page, options, original);
+  const refresh = async () => {
+    checkLocation(page, options.productId, original);
+    responses.clear();
+    await page.reload({ waitUntil: "domcontentloaded" });
+    checkLocation(page, options.productId, original);
+    await page.getByRole("main").waitFor({ timeout });
+    return draft();
+  };
+  const open = async (locale: Locale) => {
+    const { main, save } = await draft();
+    requireCheck(await save.isDisabled());
+    const { tab, group } = gallery(main, locale);
+    requireCheck(
+      (await tab.isVisible()) &&
+        (await tab.evaluate(
+          (element) =>
+            element instanceof HTMLButtonElement &&
+            (!element.form || element.type === "button"),
+        )),
+    );
+    if ((await tab.getAttribute("aria-selected")) !== "true") {
+      await tab.click({ timeout });
+      await group.waitFor({ timeout });
+    }
+    await draft();
+    requireCheck(await save.isDisabled());
+    return {
+      hashes: await inspect(main, locale, responses),
+      fields: await otherFields(main),
+    };
+  };
+
+  requireCheck(
+    options.files.length === LOCALES.length * storeSteps.length &&
+      options.publisher.trim(),
+  );
+  const { save } = await draft();
+  requireCheck(await save.isDisabled());
+  await options.recheck();
+  await refresh();
+  const plan = [];
+  // Require a safe route through all locales before touching the first one.
+  for (const locale of LOCALES) {
+    const files = checkedFiles(options.files, locale);
+    const { hashes: before, fields } = await open(locale);
+    const changes = files.filter((file, i) => before[i] !== file.sha256);
+    for (const f of changes)
+      requireCheck(
+        f.status === "unverified" ||
+          (f.status === "changed" && f.adoptedSha256 === before[f.slot - 1]),
+      );
+    const review =
+      changes.some((file) => file.status === "unverified") && !options.reviewed;
+    if (options.apply) requireCheck(!review);
+    plan.push({ locale, before, fields, changes, review, files });
+  }
+  await options.recheck();
+  for (const { locale, before, fields, changes, review, files } of plan) {
+    if (!changes.length || !options.apply) {
+      options.onProgress(
+        locale,
+        !changes.length
+          ? "VERIFIED"
+          : review
+            ? "REVIEW_REQUIRED"
+            : "CHANGE_REQUIRED",
+      );
+      continue;
+    }
+    await refresh();
+    const currentGallery = await open(locale);
+    same(currentGallery.hashes, before);
+    requireCheck(currentGallery.fields === fields);
+    const expected = [...before];
+    for (const file of changes) {
+      await options.recheck();
+      const { main } = await draft();
+      same(await inspect(main, locale, responses), expected);
+      requireCheck((await otherFields(main)) === fields);
+      const { input, rows } = gallery(main, locale);
+      const preview = rows.nth(file.slot - 1).locator("img");
+      const prior = await preview.getAttribute("src");
+      checkLocation(page, options.productId, original);
+      const control = await input(file.slot).elementHandle({ timeout });
+      await control.setInputFiles(
+        {
+          name: file.path.slice(locale.length + 1),
+          mimeType: "image/png",
+          buffer: file.bytes,
+        },
+        { timeout },
+      );
+      expected[file.slot - 1] = file.sha256;
+      // Wait only for the visible preview. Never retry the upload.
+      await page.waitForFunction(
+        ({ number, prior }) => {
+          const image = document.querySelector<HTMLImageElement>(
+            `[role="tabpanel"] img[alt="Screenshot ${number}" i]`,
+          );
+          return image && image.getAttribute("src") !== prior && image.complete;
+        },
+        { number: file.slot, prior },
+        { timeout },
+      );
+    }
+    await options.recheck();
+    const current = await draft();
+    same(await inspect(current.main, locale, responses), expected);
+    requireCheck((await otherFields(current.main)) === fields);
+    const confirmation = current.main
+      .getByRole("status")
+      .filter({ hasText: saved });
+    requireCheck(
+      !(await confirmation.count()) && (await current.save.isEnabled()),
+    );
+    checkLocation(page, options.productId, original);
+    const button = await current.save.elementHandle({ timeout });
+    await button.click({ timeout });
+    await confirmation.waitFor({ timeout });
+    await refresh();
+    const persisted = await open(locale);
+    same(
+      persisted.hashes,
+      files.map((file) => file.sha256),
+    );
+    requireCheck(persisted.fields === fields);
+    await options.recheck();
+    options.onProgress(locale, "SAVED");
+  }
+}
+
+export async function updateGallery(page: Page, options: Options) {
+  const responses = new Map<string, Response>();
+  const observe = (response: Response) => {
+    if (response.request().resourceType() === "image")
+      responses.set(response.url(), response);
+  };
+  page.on("response", observe);
+  try {
+    await run(page, options, responses);
+  } catch (error) {
+    // Browser exceptions may include the publisher name or signed URLs.
+    throw new Error(
+      error instanceof SignIn ? "AUTH_REQUIRED" : "CHECK_REQUIRED",
+    );
+  } finally {
+    page.off("response", observe);
+  }
+}

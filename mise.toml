@@ -164,6 +164,10 @@ run = [{ task = "check:repo" }, "node tooling/release-workflow-cli.ts preview"]
 description = "Read immutable release settings and scanning alerts using the maintainer's GitHub CLI"
 run = "node tooling/release-workflow-cli.ts admin"
 
+[tasks."store:edge:screenshots"]
+description = "Review Edge gallery evidence and optionally apply changes in a headless browser"
+run = "node tooling/edge-screenshots-cli.ts"
+
 [tasks."store:edge:login"]
 description = "Open the dedicated Chrome profile for a maintainer-initiated Edge sign-in"
 run = "node tooling/edge-login-cli.ts"
