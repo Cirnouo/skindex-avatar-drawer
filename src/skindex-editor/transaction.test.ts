@@ -42,6 +42,57 @@ it.each(["success", "rollback"] as const)(
   },
 );
 
+it.each(["button", "input"] as const)(
+  "anchors to a visible Save %s and falls back when its label changes",
+  (tag) => {
+    const f = pageFixture();
+    const save = document.createElement(tag);
+    save.type = "button";
+    save.setAttribute("aria-label", "Save");
+    const label = (text: string) => {
+      if (save instanceof HTMLInputElement) save.value = text;
+      else save.textContent = text;
+    };
+    label(" Save ");
+    document.body.append(save);
+    const click = vi.fn();
+    save.addEventListener("click", click);
+    // Happy DOM has no layout. Keep the control, text and reminder DOM real.
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+      800,
+    );
+    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(
+      600,
+    );
+    vi.spyOn(document, "elementFromPoint").mockReturnValue(save);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        if (this === f.canvas) return new DOMRect(60, 60, 200, 200);
+        if (this === save) return new DOMRect(600, 400, 80, 32);
+        return new DOMRect(0, 0, 160, 32);
+      },
+    );
+    try {
+      const result = drawInPage({
+        ...f.request,
+        reminder: { language: "en", save: "Click Save", canvas: "Drawn" },
+      });
+      expect(result.status).toBe("applied");
+      const hint = document.getElementById(f.request.contract.reminderId);
+      expect(hint?.shadowRoot?.textContent).toBe("Click Save");
+      expect(hint?.shadowRoot?.querySelector("[data-arrow]")).toBeTruthy();
+      label("Cancel");
+      window.dispatchEvent(new Event("resize"));
+      expect(hint?.shadowRoot?.textContent).toBe("Drawn");
+      expect(hint?.shadowRoot?.querySelector("[data-arrow]")).toBeNull();
+      expect(click).not.toHaveBeenCalled();
+      expect(f.presetsVm.saveAvatar).not.toHaveBeenCalled();
+    } finally {
+      window.dispatchEvent(new Event("pagehide"));
+    }
+  },
+);
+
 it("clears a successful Draw reminder if the next edit cannot roll back", () => {
   const f = pageFixture();
   const request: EditorDrawRequest = {
