@@ -8,6 +8,7 @@ import {
   listingState,
   type TextState,
 } from "./edge-listing.ts";
+import { reviewPortal } from "./edge-portal.ts";
 import { validateEntry } from "./edge-session.ts";
 import { storeSteps } from "./readme/assets.ts";
 
@@ -21,7 +22,7 @@ type Screenshot = {
   adoptedSha256?: string;
   status: string;
 };
-type Options = {
+export type Options = {
   productId: string;
   publisher: string;
   version: string;
@@ -611,6 +612,8 @@ export async function updateGallery(page: Page, options: Options) {
   };
   page.on("response", observe);
   try {
+    if (page.url().endsWith("/packages/dashboard"))
+      return await reviewPortal(page, options);
     await run(page, options, responses);
   } catch (error) {
     // Browser exceptions may include the publisher name or signed URLs.
