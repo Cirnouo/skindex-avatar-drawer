@@ -119,11 +119,20 @@ export async function showDrawing(
     { pixels, contract: PAGE_CONTRACT, popup },
   );
   const success = page.locator("#success");
+  // The reminder resets all styles inline. Hide it only during the Draw capture.
+  const display = await hint.evaluate((node) => {
+    const original = node.style.display;
+    node.style.display = "none";
+    return original;
+  });
   await expect(hint).toBeHidden();
   const drawn = await editorShot(page);
   await expect(success).toBeVisible();
   await expect(success).toBeInViewport({ ratio: 1 });
   await success.evaluate((node) => node.remove());
+  await hint.evaluate((node, original) => {
+    node.style.display = original;
+  }, display);
 
   const button = page.locator("#native-save");
   await button.hover();
