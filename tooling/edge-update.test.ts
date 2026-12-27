@@ -764,8 +764,7 @@ it("finishes the write step before polling and refuses altered acceptance", asyn
 });
 const operationPath =
   "/v1/products/bf4b3b91-e17b-4a09-9c37-39d6ea54b108/submissions/draft/package/operations/ab12-3456";
-const operationUrl =
-  "https://api.addons.microsoftedge.microsoft.com" + operationPath;
+const operationUrl = `https://api.addons.microsoftedge.microsoft.com${operationPath}`;
 it.each([operationPath, operationUrl])(
   "recognizes only the exact operation path %s",
   async (location) => {
@@ -777,8 +776,8 @@ it.each([operationPath, operationUrl])(
   },
 );
 it.each([
-  operationPath + "?private",
-  operationUrl + "#private",
+  `${operationPath}?private`,
+  `${operationUrl}#private`,
   operationPath.replace("package", "private"),
   operationUrl.replace("https://", "https://private@"),
   operationUrl.replace("https://", "//"),
@@ -804,7 +803,7 @@ it("never uploads a package when recovery evidence is missing", async () => {
 });
 async function recovery(change: Record<string, unknown> = {}) {
   const s = fixture();
-  const title = "Edge store update for " + tag;
+  const title = `Edge store update for ${tag}`;
   const origin = {
     ...s.current,
     display_title: title,
@@ -837,7 +836,7 @@ async function recovery(change: Record<string, unknown> = {}) {
     id: 56,
     expired: false,
     size_in_bytes: bytes.length,
-    digest: "sha256:" + digest,
+    digest: `sha256:${digest}`,
     workflow_run: {
       id: 41,
       head_sha: origin.head_sha,
@@ -1033,7 +1032,7 @@ it.each([
       s.artifacts.push(s.artifact);
       break;
     case "digest":
-      s.artifact.digest = "sha256:" + sha("wrong");
+      s.artifact.digest = `sha256:${sha("wrong")}`;
       break;
     case "wrong-origin":
       s.artifact.workflow_run.repository_id++;

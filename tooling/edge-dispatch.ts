@@ -26,8 +26,7 @@ function stable(raw: unknown, id: number, tag: string) {
   const packages = release.assets
     .map(object)
     .filter(
-      (asset) =>
-        asset.name === "skindex-avatar-drawer-" + tag + "-chromium.zip",
+      (asset) => asset.name === `skindex-avatar-drawer-${tag}-chromium.zip`,
     );
   const file = packages[0];
   if (
@@ -65,11 +64,11 @@ export async function dispatchEdge(
     env.GITHUB_RUN_ATTEMPT !== "1" ||
     typeof tag !== "string" ||
     !releaseTag.test(tag) ||
-    env.GITHUB_REF !== "refs/tags/" + tag ||
+    env.GITHUB_REF !== `refs/tags/${tag}` ||
     !env.GITHUB_SHA ||
     !/^[a-f0-9]{40}$/.test(env.GITHUB_SHA) ||
     env.GITHUB_WORKFLOW_REF !==
-      repository + "/.github/workflows/edge-dispatch.yml@" + env.GITHUB_REF
+      `${repository}/.github/workflows/edge-dispatch.yml@${env.GITHUB_REF}`
   )
     throw Error("Unexpected Edge publication event");
   checkProgress(tag.slice(1), "0.1.1");
@@ -89,13 +88,13 @@ export async function dispatchEdge(
       "/runs?branch=main&event=workflow_dispatch",
     "workflow_runs",
   );
-  if (runs.some((run) => run.display_title === "Edge store update for " + tag))
+  if (runs.some((run) => run.display_title === `Edge store update for ${tag}`))
     throw Error(
       "Existing Edge run for this release. Inspect it before manual recovery.",
     );
   for (const delay of [0, 1000, 2000, 4000, 8000, 16000]) {
     if (delay) await wait(delay);
-    const current = object(await get("releases/" + id)),
+    const current = object(await get(`releases/${id}`)),
       latest = object(await get("releases/latest"));
     if (current.id !== id || current.tag_name !== tag)
       throw Error("Release identity mismatch");
@@ -111,7 +110,7 @@ export async function dispatchEdge(
       live.id !== file.id ||
       live.size !== file.size ||
       file.sha256 !== live.sha256 ||
-      object(await get("commits/refs/tags/" + tag)).sha !== env.GITHUB_SHA
+      object(await get(`commits/refs/tags/${tag}`)).sha !== env.GITHUB_SHA
     )
       throw Error("Release evidence changed");
     const result = object(
@@ -137,13 +136,13 @@ export async function dispatchPublication(
   if (!token) throw Error("Missing GitHub authorization");
   async function api(path: string, body?: unknown) {
     const response = await request(
-      "https://api.github.com/repos/" + repository + "/" + path,
+      `https://api.github.com/repos/${repository}/${path}`,
       {
         method: body ? "POST" : "GET",
         redirect: "error",
         signal: AbortSignal.timeout(20000),
         headers: {
-          Authorization: "Bearer " + token,
+          Authorization: `Bearer ${token}`,
           Accept: "application/vnd.github+json",
           "X-GitHub-Api-Version": "2026-03-10",
           "Content-Type": "application/json",
@@ -158,6 +157,6 @@ export async function dispatchPublication(
     return response.json();
   }
   return dispatchEdge(env, event, api, (body) =>
-    api("actions/workflows/" + workflow + "/dispatches", body),
+    api(`actions/workflows/${workflow}/dispatches`, body),
   );
 }

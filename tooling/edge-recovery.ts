@@ -27,9 +27,9 @@ export async function recoverySource(
   if (!/^[1-9]\d*$/.test(raw)) throw Error("Invalid source run");
   const id = positive(Number(raw));
   if (id === currentId) throw Error("Cannot recover this run");
-  const path = "actions/runs/" + id;
+  const path = `actions/runs/${id}`;
   const source = object(await get(path));
-  const title = "Edge store update for " + tag;
+  const title = `Edge store update for ${tag}`;
   const sha = source.head_sha;
   if (
     source.id !== id ||
@@ -72,7 +72,7 @@ export async function recoverySource(
   )
     throw Error("Source superseded or ambiguous");
 
-  const jobs = await paged(get, path + "/attempts/1/jobs", "jobs");
+  const jobs = await paged(get, `${path}/attempts/1/jobs`, "jobs");
   if (
     jobs.length !== 2 ||
     jobs.some(
@@ -87,17 +87,17 @@ export async function recoverySource(
   )
     throw Error("Expected failed upload and skipped submission");
   for (const endpoint of ["approvals", "pending_deployments"]) {
-    const list = await get(path + "/" + endpoint);
+    const list = await get(`${path}/${endpoint}`);
     if (!Array.isArray(list) || list.length !== 0)
       throw Error("Source review is not empty");
   }
 
-  const files = await paged(get, path + "/artifacts", "artifacts");
+  const files = await paged(get, `${path}/artifacts`, "artifacts");
   const file = files[0];
   if (
     files.length !== 1 ||
     !file ||
-    file.name !== "edge-accepted-" + id + "-1" ||
+    file.name !== `edge-accepted-${id}-1` ||
     file.expired !== false ||
     positive(file.size_in_bytes) > limit ||
     typeof file.digest !== "string" ||
