@@ -585,11 +585,49 @@ it("exits without exposing service errors or credentials", () => {
   );
   expect(result.status).toBe(1);
   expect(result.stderr).toContain("could not be confirmed");
+  expect(result.stderr).toContain("stage=release-verification");
   expect(result.stderr + result.stdout).not.toMatch(
     /signed\.example|test-secret|test-github|test-client/,
   );
   expect(existsSync(s.receiptPath)).toBe(false);
 });
+it("records a sanitized stage for an ambiguous POST", async () => {
+  const s = fixture();
+  s.config.timeout = true;
+  await expect(s.run()).rejects.toThrow();
+  expect(s.posts).toHaveLength(1);
+  const summary = readFileSync(s.files.GITHUB_STEP_SUMMARY, "utf8");
+  expect(summary).toContain("stage=request");
+  expect(summary).not.toMatch(
+    /response lost|test-secret|test-client|test-github|https:/,
+  );
+});
+it.each([
+  [{ post: 503 }, "stage=request code=http http=503 attempts=0"],
+  [
+    { location: "https://example.org/test-secret" },
+    "stage=acceptance code=invalid-location http=202 attempts=0",
+  ],
+  [{ status: "Failed" }, "stage=status code=failed http=200 attempts=1"],
+  [{ pollId: "private" }, "stage=status code=id-mismatch http=200 attempts=1"],
+  [
+    { status: "unknown-private" },
+    "stage=status code=unexpected-status http=200 attempts=1",
+  ],
+] as const)(
+  "limits diagnostics to known stages and codes for %j",
+  async (change, expected) => {
+    const s = fixture();
+    Object.assign(s.config, change);
+    await expect(s.run()).rejects.toThrow();
+    const summary = readFileSync(s.files.GITHUB_STEP_SUMMARY, "utf8");
+    expect(summary).toContain(expected);
+    expect(summary).not.toMatch(
+      /private|example|test-secret|test-github|test-client/,
+    );
+    expect(s.posts).toHaveLength(1);
+  },
+);
 it("isolates the two environments and transfers a single same-run receipt", () => {
   const wf = parse(readFileSync(".github/workflows/edge-update.yml", "utf8"));
   expect(Object.keys(wf.on)).toEqual(["workflow_dispatch"]);

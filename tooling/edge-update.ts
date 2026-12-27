@@ -163,20 +163,44 @@ async function github(
   return response.json();
 }
 
+// Only these local categories and numeric response metadata may reach Actions.
+class Progress {
+  stage = "context";
+  code = "invalid";
+  http?: number;
+  attempts = 0;
+  enter(stage: string, code = "verification") {
+    this.stage = stage;
+    this.code = code;
+    this.http = undefined;
+  }
+  diagnostic() {
+    return `stage=${this.stage} code=${this.code} http=${this.http ?? "none"} attempts=${this.attempts}`;
+  }
+}
+
 async function operationStatus(
+  progress: Progress,
   request: Request,
   headers: HeadersInit,
   endpoint: string,
   id: string,
 ) {
+  progress.enter("status", "transport");
+  progress.attempts++;
   const poll = await request(`${endpoint}/operations/${id}`, {
     headers,
     redirect: "error",
     signal: AbortSignal.timeout(15000),
   });
+  progress.http = poll.status;
+  progress.code = "http";
   if (poll.status !== 200) throw new Error("Cannot verify Edge operation");
+  progress.code = "invalid-json";
   const state = object(await poll.json());
+  progress.code = "id-mismatch";
   if (state.id !== id) throw new Error("Mismatched operation ID");
+  progress.code = state.status === "Failed" ? "failed" : "unexpected-status";
   return state.status;
 }
 
@@ -189,6 +213,34 @@ export async function updateEdge(
   env: NodeJS.ProcessEnv,
   request: Request = fetch,
   wait: (ms: number) => Promise<void> = pause,
+  onFailure?: (diagnostic: string) => void,
+) {
+  const progress = new Progress();
+  try {
+    await execute(phase, env, request, wait, progress);
+  } catch (error) {
+    const diagnostic = progress.diagnostic();
+    onFailure?.(diagnostic);
+    if (env.GITHUB_STEP_SUMMARY && progress.stage !== "context") {
+      try {
+        appendFileSync(
+          env.GITHUB_STEP_SUMMARY,
+          `Edge ${phase} failed · \`${diagnostic}\`\n\n`,
+        );
+      } catch {
+        // Preserve the original failure when the summary cannot be written.
+      }
+    }
+    throw error;
+  }
+}
+
+async function execute(
+  phase: "upload" | "submit",
+  env: NodeJS.ProcessEnv,
+  request: Request,
+  wait: (ms: number) => Promise<void>,
+  progress: Progress,
 ) {
   const {
     EDGE_CLIENT_ID: client,
@@ -237,6 +289,7 @@ export async function updateEdge(
   const runId = positive(Number(run));
   const repositoryId = positive(Number(repo));
   const get = (path: string) => github(request, token, path);
+  progress.enter("release-verification");
   const { zip, releaseId, assetId, tagSha } = await releasePackage(
     get,
     request,
@@ -261,10 +314,12 @@ export async function updateEdge(
   const headers = { Authorization: `ApiKey ${key}`, "X-ClientID": client };
   const folder = join(temp, "edge-receipt");
   const receipt = join(folder, "receipt.json");
+  progress.enter("run-verification");
   const actor = await activeRun(get, runId, workflowSha, repositoryId);
   if (upload) {
     mkdirSync(folder);
   } else {
+    progress.enter("receipt-verification");
     const bytes = readFileSync(receipt);
     if (receiptDigest(bytes) !== env.EDGE_RECEIPT_SHA256)
       throw new Error("Upload receipt digest mismatch");
@@ -272,14 +327,16 @@ export async function updateEdge(
       JSON.parse(bytes.toString("utf8")),
       identity,
     );
+    progress.enter("approval");
     await requireApproval(get, runId, actor);
     if (
-      (await operationStatus(request, headers, draft, operation)) !==
+      (await operationStatus(progress, request, headers, draft, operation)) !==
       "Succeeded"
     )
       throw new Error("Cannot reconfirm the package upload");
   }
   // The latest stable release may have changed during downloads or approval.
+  progress.enter("release-recheck");
   const current = await latestRelease(get, tag, expected);
   if (current.releaseId !== releaseId || current.chromium.id !== assetId)
     throw new Error("Release changed during verification");
@@ -291,7 +348,9 @@ export async function updateEdge(
     throw new Error("Workflow actor changed during review");
 
   // Preserve the guard even on timeout. Another job or run needs separate review.
+  progress.enter("write-guard", "storage");
   writeFileSync(join(temp, `edge-${phase}-started`), "", { flag: "wx" });
+  progress.enter("request", "transport");
   const response = await request(endpoint, {
     method: "POST",
     headers: {
@@ -306,20 +365,32 @@ export async function updateEdge(
     redirect: "error",
     signal: AbortSignal.timeout(60000),
   });
+  progress.http = response.status;
+  progress.code = "http";
+  if (response.status !== 202) throw new Error("Unconfirmed Edge operation");
+  progress.stage = "acceptance";
+  progress.code = "invalid-location";
   const id = response.headers.get("location");
   if (
-    response.status !== 202 ||
     !isOperationId(id) ||
     [token, client, key].some((secret) => id.includes(secret))
   )
     throw new Error("Unconfirmed Edge operation");
   // Preserve only the operation ID for read-only recovery if polling fails.
+  progress.enter("summary", "storage");
   appendFileSync(summary, `Edge ${phase} operation \`${id}\`\n\n`);
   for (let attempt = 0; attempt < 40; attempt++) {
     await wait(6000);
-    const status = await operationStatus(request, headers, endpoint, id);
+    const status = await operationStatus(
+      progress,
+      request,
+      headers,
+      endpoint,
+      id,
+    );
     if (status === "Succeeded") {
       if (upload) {
+        progress.enter("receipt", "storage");
         const body = JSON.stringify({ ...identity, operationId: id, status });
         writeFileSync(receipt, body, { flag: "wx" });
         appendFileSync(output, `receipt_sha256=${receiptDigest(body)}\n`);
@@ -329,5 +400,6 @@ export async function updateEdge(
     if (status !== "InProgress")
       throw new Error("Edge operation did not succeed");
   }
+  progress.code = "timeout";
   throw new Error("Timed out waiting for Edge");
 }
