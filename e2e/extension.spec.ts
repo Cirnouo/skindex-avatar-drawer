@@ -1,11 +1,33 @@
 import { expect, test } from "@playwright/test";
 import { APP_VERSION, TARGET_URL } from "../src/shared/constants.ts";
 import { checkCaptureVersion } from "../tooling/readme/capture.ts";
-import { launch, snapshot } from "./fixtures/extension.ts";
+import { launch, selectLanguage, snapshot } from "./fixtures/extension.ts";
 import { png } from "./fixtures/png.ts";
 import { guideSkin, skins, verifyPreview } from "./fixtures/sample.ts";
 
 const skin = { name: "local-skin.png", mimeType: "image/png", buffer: png() };
+
+test("keyboard language picker stays above the unavailable overlay", async () => {
+  const h = await launch({ target: false, language: "en" });
+  try {
+    const picker = h.popup.getByRole("combobox");
+    await picker.focus();
+    await picker.press("Enter");
+    await expect(h.popup.getByRole("listbox")).toBeVisible();
+    await picker.press("End");
+    await picker.press("Escape");
+    await expect(picker).toBeFocused();
+    await expect(h.popup.locator("html")).toHaveAttribute("lang", "en");
+    await picker.click();
+    await picker.press("Home");
+    await picker.press("ArrowDown");
+    await picker.press("Enter");
+    await expect(h.popup.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(picker).toBeFocused();
+  } finally {
+    await h.context.close();
+  }
+});
 
 test("store artwork rejects a transparent or clipped popup version", async () => {
   const h = await launch();
@@ -527,7 +549,7 @@ test("non-target popup centers a blocking overlay and opens only the foreground 
     expect(h.context.pages()).toHaveLength(pages);
     expect(h.target.url()).toBe("https://example.test/");
 
-    await h.popup.locator("#language").selectOption("zh-CN");
+    await selectLanguage(h.popup, "zh-CN");
     await h.popup.locator("#theme").click();
     await expect(h.popup.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(h.popup.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -650,7 +672,7 @@ test("losing target eligibility before Draw clears the workflow until the popup 
     await expect(h.popup.locator("#unavailable button")).toHaveCount(0);
     await expect(h.popup.locator("#target-address")).toBeFocused();
 
-    await h.popup.locator("#language").selectOption("zh-CN");
+    await selectLanguage(h.popup, "zh-CN");
     await h.popup.locator("#theme").click();
     await expect(h.popup.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(h.popup.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -736,7 +758,7 @@ test("file drop overlay covers the popup and restores the preview on exit", asyn
     await expect(overlay).toBeHidden();
     await expect(app).toHaveAttribute("data-state", "ready");
     await h.popup.locator("#theme").click();
-    await h.popup.locator("#language").selectOption("en");
+    await selectLanguage(h.popup, "en");
     const avatar = app.locator("#avatar-preview");
     await avatar.dispatchEvent("dragenter", { dataTransfer });
     await expect(overlay).toHaveText("Drop a skin here");

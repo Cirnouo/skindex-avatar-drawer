@@ -166,6 +166,47 @@ describe("popup composition", () => {
       expect(h.get("header .version").textContent).toBe(`v${APP_VERSION}`);
     }
   });
+  it("navigates the language list without committing until an explicit choice", async () => {
+    const h = setup({ target: false });
+    await h.app.ready;
+    const button = h.get<HTMLButtonElement>("#language");
+    const key = (key: string) =>
+      button.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+      );
+    button.focus();
+    button.click();
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(h.get("#language-auto").getAttribute("aria-selected")).toBe("true");
+    key("End");
+    expect(button.getAttribute("aria-activedescendant")).toBe("language-ru");
+    expect(h.preferences.getSnapshot().language).toBe("auto");
+    key("Escape");
+    expect(h.get("#language-list").hidden).toBe(true);
+    expect(document.activeElement).toBe(button);
+    key("ArrowDown");
+    key("Home");
+    key("ArrowDown");
+    key("Enter");
+    expect(document.documentElement.lang).toBe("zh-CN");
+    expect(button.value).toBe("zh-CN");
+    key("E");
+    key(" ");
+    expect(button.value).toBe("en");
+    button.click();
+    key("ArrowUp");
+    key("Tab");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(button.value).toBe("en");
+    button.click();
+    document.body.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true }),
+    );
+    expect(h.get("#language-list").hidden).toBe(true);
+    h.app.dispose();
+    button.click();
+    expect(h.get("#language-list").hidden).toBe(true);
+  });
   it("pairs the Skindex wordmark with a localized, accessible full name", async () => {
     const h = setup({ browserLanguage: "zh-CN" });
     await h.app.ready;
@@ -185,7 +226,7 @@ describe("popup composition", () => {
     await h.app.ready;
     expect(h.get("h2").textContent).toBe("Draw a Skindex avatar");
     expect(h.root.querySelectorAll(".trio svg")).toHaveLength(3);
-    expect(h.get<HTMLSelectElement>("#language").options.length).toBe(6);
+    expect(h.root.querySelectorAll('[role="option"]').length).toBe(6);
     expect(h.get("button#theme").getAttribute("aria-label")).toBe(
       translate("en", "theme.switchTo.dark"),
     );
@@ -261,7 +302,7 @@ describe("popup composition", () => {
     expect(h.get("#workbench").inert).toBe(true);
     expect(h.get("#preview").hidden).toBe(true);
     expect(h.get("#draw").hidden).toBe(true);
-    expect(h.get<HTMLSelectElement>("#language").disabled).toBe(false);
+    expect(h.get<HTMLButtonElement>("#language").disabled).toBe(false);
     expect(h.get<HTMLAnchorElement>("#target-address").href).toBe(TARGET_URL);
     const click = new MouseEvent("click", { bubbles: true, cancelable: true });
     h.get("#target-address").dispatchEvent(click);
@@ -641,12 +682,12 @@ describe("popup composition", () => {
         expect(executeScript).not.toHaveBeenCalled();
       }
 
-      const language = h.get<HTMLSelectElement>("#language");
+      const language = h.get<HTMLButtonElement>("#language");
       const theme = h.get<HTMLButtonElement>("#theme");
       expect(language.disabled).toBe(false);
       expect(theme.disabled).toBe(false);
-      language.value = "zh-CN";
-      language.dispatchEvent(new Event("change"));
+      language.click();
+      h.get("#language-zh-CN").click();
       theme.click();
       expect(document.documentElement.lang).toBe("zh-CN");
       expect(document.documentElement.dataset.theme).toBe("dark");
@@ -682,10 +723,10 @@ describe("popup composition", () => {
       await h.app.ready;
       expect(document.documentElement.lang).toBe(language);
       expect(document.documentElement.dataset.theme).toBe("dark");
-      const select = h.get<HTMLSelectElement>("#language");
+      const select = h.get<HTMLButtonElement>("#language");
       select.focus();
-      select.value = language === "en" ? "zh-CN" : "en";
-      select.dispatchEvent(new Event("change"));
+      select.click();
+      h.get(language === "en" ? "#language-zh-CN" : "#language-en").click();
       expect(document.documentElement.lang).toBe(select.value);
       expect(document.activeElement).toBe(select);
       const theme = h.get<HTMLButtonElement>("#theme");
@@ -705,9 +746,9 @@ describe("popup composition", () => {
       });
       await h.app.ready;
       if (error === "storage-write-failed") {
-        const language = h.get<HTMLSelectElement>("#language");
-        language.value = "zh-CN";
-        language.dispatchEvent(new Event("change"));
+        const language = h.get<HTMLButtonElement>("#language");
+        language.click();
+        h.get("#language-zh-CN").click();
       }
       await vi.waitFor(() => expect(h.get("#warning").hidden).toBe(false));
       expect(h.get("#warning").textContent).toContain(
@@ -769,7 +810,7 @@ describe("popup composition", () => {
   it("does not register listeners or render after the popup closes during startup", async () => {
     const loading = deferred<Record<string, unknown>>();
     const h = setup({ loadResult: loading.promise });
-    expect(h.get<HTMLSelectElement>("#language").disabled).toBe(true);
+    expect(h.get<HTMLButtonElement>("#language").disabled).toBe(true);
     window.dispatchEvent(new Event("pagehide"));
     loading.resolve({ language: "zh-CN", theme: "dark" });
     await h.app.ready;

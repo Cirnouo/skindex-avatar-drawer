@@ -7,6 +7,14 @@ import { TARGET_URL } from "../../src/shared/constants.ts";
 const extensionPath = resolve(".output/e2e/chrome-mv3");
 const fixture = readFileSync(new URL("./editor.html", import.meta.url), "utf8");
 
+export async function selectLanguage(popup: Page, language: string) {
+  await popup.locator("#language").click();
+  await popup.locator(`#language-${language}`).click();
+  await expect(popup.locator("#language")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+}
 export async function snapshot(page: Page) {
   return page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>("#avatarCanvas");
@@ -122,8 +130,7 @@ export async function launch(
     );
     // Settings are real product UI; no test hooks or fake product adapters are bundled.
     if (options.language || options.theme) {
-      if (options.language)
-        await popup.locator("#language").selectOption(options.language);
+      if (options.language) await selectLanguage(popup, options.language);
       if (options.theme)
         await expect(popup.locator("html")).toHaveAttribute(
           "data-theme",

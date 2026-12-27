@@ -42,12 +42,15 @@ export function createView(root: HTMLElement) {
       <button type="button" id="theme" class="control" disabled>
         <span id="theme-symbol" aria-hidden="true"></span>
       </button>
-      <div class="control">
-        <span id="language-symbol" aria-hidden="true">${icon("globe")}</span>
-        <select id="language" ${label("language.label")} disabled>
-          <option value="auto" data-text="language.auto"></option>
-          ${LOCALES.map((locale) => `<option lang="${locale}" value="${locale}">${languageNames[locale]}</option>`).join("")}
-        </select>
+      <div class="language-picker">
+        <button id="language" type="button" role="combobox" class="control" aria-haspopup="listbox" aria-controls="language-list" aria-expanded="false" aria-describedby="language-value" ${label("language.label")} disabled>
+          <span id="language-symbol" aria-hidden="true"></span>
+          <span id="language-value" class="sr-only"></span>
+        </button>
+        <div id="language-list" role="listbox" ${label("language.label")} hidden>
+          <div role="option" id="language-auto">${text("language.auto")}</div>
+          ${LOCALES.map((locale) => `<div role="option" id="language-${locale}" lang="${locale}">${languageNames[locale]}</div>`).join("")}
+        </div>
       </div>
     </header>
     <p id="status" class="sr-only" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" ${label("a11y.status")}></p>

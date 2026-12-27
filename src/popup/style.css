@@ -68,14 +68,12 @@ strong {
   color: var(--heading);
 }
 button,
-select,
-option {
+[role="option"] {
   font: inherit;
   cursor: pointer;
   color: inherit;
 }
-button,
-select {
+button {
   border: 0;
   padding: 0;
   background: transparent;
@@ -157,7 +155,7 @@ h1 span {
   place-items: center;
 }
 .control:hover,
-.control:has(select:open) {
+.control[aria-expanded="true"] {
   background: var(--panel);
   color: var(--heading);
 }
@@ -181,56 +179,55 @@ footer .icon {
   display: block;
   box-shadow: 0 0 0 1px #8994a434;
 }
-select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  font-size: 0;
-  appearance: none;
+.language-picker {
+  position: relative;
 }
-option {
-  font-size: 14px;
+#language-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  min-width: 185px;
+  max-width: calc(100vw - 22px);
+  max-height: calc(100vh - 64px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
   background: var(--panel);
   color: var(--heading);
+  box-shadow: 0 8px 22px #0003;
+  padding: 5px;
+  font-size: 14px;
+  text-align: left;
 }
-@supports (appearance: base-select) {
-  select,
-  select::picker(select) {
-    appearance: base-select;
-  }
-  select::picker-icon {
-    display: none;
-  }
-  select::picker(select) {
-    min-width: 185px;
-    position-area: bottom span-left;
-    justify-self: end;
-    align-self: start;
-    margin-top: 6px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--panel);
-    box-shadow: 0 8px 22px #0003;
-    padding: 5px;
-  }
-  option {
-    padding: 8px 11px;
-    border-radius: 9px;
-    gap: 8px;
-  }
-  option:checked {
-    background: color-mix(in srgb, var(--accent) 13%, var(--panel));
-  }
-  option:is(:hover, :focus-visible) {
-    background: var(--elevated);
-  }
-  option::checkmark {
-    color: var(--accent-text);
-    order: 1;
-    margin-left: auto;
-  }
+[role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 9px;
+}
+[role="option"][aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 13%, var(--panel));
+}
+[role="option"]::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  border: solid transparent;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(40deg);
+  margin: 0 4px 2px auto;
+}
+[role="option"][aria-selected="true"]::after {
+  border-color: var(--accent-text);
+}
+[role="option"].active:not([aria-selected="true"]) {
+  background: var(--elevated);
+}
+#language:focus-visible + #language-list .active {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
 }
 #workbench {
   padding: 0 12px 14px;
@@ -685,7 +682,7 @@ a {
     width: 44px;
     height: 44px;
   }
-  option,
+  [role="option"],
   .primary {
     min-height: 44px;
   }
