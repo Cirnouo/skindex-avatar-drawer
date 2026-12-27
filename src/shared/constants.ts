@@ -7,6 +7,15 @@ export const TARGET_URL = "https://www.minecraftskins.com/avatar-maker/";
 export const TARGET_PROTOCOL = "https:";
 export const TARGET_HOSTNAME = "www.minecraftskins.com";
 export const TARGET_PATHNAME = "/avatar-maker";
+export const TOOLBAR_HOST = `https://${TARGET_HOSTNAME}/*`;
+export const INACTIVE_ICONS = {
+  16: "icons/inactive-16.png",
+  32: "icons/inactive-32.png",
+} as const;
+export const ACTIVE_ICONS = {
+  16: "icons/icon-16.png",
+  32: "icons/icon-32.png",
+} as const;
 export const SKIN_SIZE = 64;
 export const AVATAR_SIZE = 8;
 export const BASE_HEAD = { x: 8, y: 8 } as const;

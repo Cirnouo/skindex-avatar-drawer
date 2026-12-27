@@ -55,7 +55,7 @@ export async function launch(
   const manifest = JSON.parse(
     readFileSync(resolve(extensionPath, "manifest.json"), "utf8"),
   );
-  expect(manifest.background).toBeUndefined();
+  expect(manifest.background).toEqual({ service_worker: "background.js" });
   expect(manifest.host_permissions).toEqual([
     "https://www.minecraftskins.com/*",
   ]);

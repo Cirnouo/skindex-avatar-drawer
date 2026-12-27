@@ -167,22 +167,38 @@ export function auditManifest(
 ): string[] {
   const errors: string[] = [];
   const permissions = manifest.permissions;
+  const firefox = browser === "firefox";
+  const expected = ["activeTab", "scripting", "storage"];
+  if (!firefox) expected.push("declarativeContent");
   if (
     !Array.isArray(permissions) ||
-    permissions.length !== 3 ||
-    !["activeTab", "scripting", "storage"].every((permission) =>
-      permissions.includes(permission),
-    )
+    permissions.length !== expected.length ||
+    !expected.every((permission) => permissions.includes(permission))
   )
     errors.push(
-      "Production permissions must be exactly activeTab, scripting, storage",
+      `Production permissions must be exactly ${expected.join(", ")}`,
     );
+  if (
+    !isDeepStrictEqual(
+      manifest.background,
+      firefox
+        ? { scripts: ["background.js"] }
+        : { service_worker: "background.js" },
+    )
+  )
+    errors.push("Production requires the toolbar background entrypoint");
+  if (
+    firefox &&
+    !isDeepStrictEqual(manifest.host_permissions, [
+      "https://www.minecraftskins.com/*",
+    ])
+  )
+    errors.push("Firefox requires only the Skindex HTTPS host");
   for (const field of [
-    "host_permissions",
+    ...(!firefox ? ["host_permissions"] : []),
     "optional_host_permissions",
     "optional_permissions",
     "content_scripts",
-    "background",
     "web_accessible_resources",
     "key",
   ]) {
@@ -217,12 +233,23 @@ export function auditManifest(
     manifest.default_locale !== "en"
   )
     errors.push("Production extension metadata must be localized");
-  const action = manifest.action as Record<string, unknown> | undefined;
   if (
-    action?.default_title !== "__MSG_actionTitle__" ||
-    action?.default_popup !== "popup.html"
+    !isDeepStrictEqual(manifest.action, {
+      default_title: "__MSG_actionTitle__",
+      default_popup: "popup.html",
+      ...(firefox
+        ? {}
+        : {
+            default_icon: {
+              16: "icons/inactive-16.png",
+              32: "icons/inactive-32.png",
+            },
+          }),
+    })
   )
-    errors.push("Production action requires localized title and popup.html");
+    errors.push(
+      "Production action requires a clickable, localized toolbar popup",
+    );
   const icons = manifest.icons as Record<string, unknown> | undefined;
   if (
     ![16, 32, 48, 128].every(

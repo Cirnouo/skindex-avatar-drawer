@@ -30,6 +30,6 @@ Read the relevant rows only. For each affected source path, consult its specific
 
 ## Boundaries for every change
 
-Production permissions stay exactly `activeTab`, `scripting` and `storage`. Keep all image processing local. Never add network calls, telemetry, host grants, background workers, content scripts or web-accessible resources. Only explicit Draw may write to the editor. Never invoke the website’s Save action, upload or navigate an existing tab. Only a direct activation of the unavailable-page editor link may open the fixed `TARGET_URL` in a new foreground tab. Use isolated local fixtures with synthetic data.
+Keep `activeTab`, `scripting` and `storage`. Only the [toolbar indicator](docs/decisions/0004-toolbar-status.md) may use a background entrypoint, with `declarativeContent` on Chromium or the sole `https://www.minecraftskins.com/*` host grant on Firefox. Keep all image processing local. Never add network calls, telemetry, other grants, content scripts or web-accessible resources. Only explicit Draw may write to the editor. Never invoke the website’s Save action, upload or navigate an existing tab. Only a direct activation of the unavailable-page editor link may open the fixed `TARGET_URL` in a new foreground tab. Use isolated local fixtures with synthetic data.
 
 Keep shared invariants in [constants.ts](src/shared/constants.ts). Keep popup composition out of the other domains. Obtain explicit authorization for each push, PR, merge, settings change, tag or publication.

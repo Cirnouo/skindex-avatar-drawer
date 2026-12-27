@@ -1,6 +1,6 @@
 # Security and privacy
 
-Production uses Manifest V3 and exactly `activeTab`, `scripting`, `storage`. No host or optional host permissions, content scripts, background/service worker, web-accessible resources, analytics, telemetry, external fonts, remote fetches, uploaded logs, or stored image data. Draw rechecks the exact HTTPS `www.minecraftskins.com/avatar-maker` page after removing trailing slashes; query/hash do not affect eligibility.
+Production uses Manifest V3 with `activeTab`, `scripting` and `storage`. The [toolbar indicator](../decisions/0004-toolbar-status.md) adds only `declarativeContent` on Chrome and Edge or the `https://www.minecraftskins.com/*` host permission on Firefox. Only its background entrypoint may use these capabilities to change the icon. Never store or transmit URLs. No other host grants, optional permissions, content scripts, web-accessible resources, analytics, telemetry, external fonts, remote fetches, uploaded logs or stored image data. Draw rechecks the exact HTTPS `www.minecraftskins.com/avatar-maker` page after removing trailing slashes; query/hash do not affect eligibility.
 
 Accept a decodable PNG with its eight-byte signature, at most 5 MiB, exactly 64×64 pixels. Process locally; no Python/Pillow, scaling, cropping, legacy 64×32 format, remote URL import, avatar export, or matrix export. Never show raw internal exceptions; map structured errors to localized catalog entries.
 

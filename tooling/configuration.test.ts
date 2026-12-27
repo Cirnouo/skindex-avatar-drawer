@@ -48,6 +48,7 @@ describe("parsed build and quality configuration", () => {
       auditManifest(
         {
           ...extensionManifest,
+          background: { service_worker: "background.js" },
           manifest_version: wxt.manifestVersion,
           action: { ...extensionManifest.action, default_popup: "popup.html" },
         },
@@ -61,6 +62,10 @@ describe("parsed build and quality configuration", () => {
       const source = manifestFor(browser);
       const manifest = {
         ...source,
+        background:
+          browser === "firefox"
+            ? { scripts: ["background.js"] }
+            : { service_worker: "background.js" },
         manifest_version: wxt.manifestVersion,
         action: { ...source.action, default_popup: "popup.html" },
       };
@@ -93,6 +98,7 @@ describe("parsed build and quality configuration", () => {
       auditManifest(
         {
           ...e2eManifest,
+          background: { service_worker: "background.js" },
           manifest_version: 3,
           action: { ...e2eManifest.action, default_popup: "popup.html" },
         },

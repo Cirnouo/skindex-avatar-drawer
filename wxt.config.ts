@@ -1,5 +1,11 @@
 import { defineConfig } from "wxt";
-import { APP_VERSION, FIREFOX_ID } from "./src/shared/constants.ts";
+import {
+  ACTIVE_ICONS,
+  APP_VERSION,
+  FIREFOX_ID,
+  INACTIVE_ICONS,
+  TOOLBAR_HOST,
+} from "./src/shared/constants.ts";
 import { browserTarget } from "./tooling/targets.ts";
 
 export const commonManifest = {
@@ -10,8 +16,7 @@ export const commonManifest = {
   permissions: ["activeTab", "scripting", "storage"],
   action: { default_title: "__MSG_actionTitle__" },
   icons: {
-    16: "icons/icon-16.png",
-    32: "icons/icon-32.png",
+    ...ACTIVE_ICONS,
     48: "icons/icon-48.png",
     128: "icons/icon-128.png",
   },
@@ -21,6 +26,7 @@ export function manifestFor(browser: string) {
   if (browserTarget(browser) === "firefox")
     return {
       ...commonManifest,
+      host_permissions: [TOOLBAR_HOST],
       browser_specific_settings: {
         gecko: {
           id: FIREFOX_ID,
@@ -29,7 +35,12 @@ export function manifestFor(browser: string) {
         },
       },
     };
-  return { ...commonManifest, minimum_chrome_version: "148" };
+  return {
+    ...commonManifest,
+    minimum_chrome_version: "148",
+    permissions: [...commonManifest.permissions, "declarativeContent"],
+    action: { ...commonManifest.action, default_icon: INACTIVE_ICONS },
+  };
 }
 
 export default defineConfig({

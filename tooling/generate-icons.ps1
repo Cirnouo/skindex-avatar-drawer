@@ -2,32 +2,9 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $iconDirectory = Join-Path $PSScriptRoot '../public/icons'
-$palette = [ordered]@{
-  k = '#311f2d'
-  o = '#f8792e'
-  y = '#ffac49'
-  w = '#fff6d9'
-  c = '#ffc987'
-  r = '#b74624'
-}
-$face = @(
-  '................'
-  '.kk..........kk.'
-  '.koo........ook.'
-  '.koyo......oyok.'
-  '.krooorrrrooork.'
-  '.kroooyyyyooork.'
-  '.roooooooooooor.'
-  '.oooooyyyyooooo.'
-  '.ookkoyyyyokkoo.'
-  '.wwkkoyyyyokkww.'
-  '.wwwwooyyoowwww.'
-  '..wwwwkkkkwwww..'
-  '...cwwwkkwwwc...'
-  '....ccwwwwcc....'
-  '......cccc......'
-  '................'
-)
+$fox = Get-Content -Raw (Join-Path $PSScriptRoot '../src/toolbar/fox.json') | ConvertFrom-Json -AsHashtable
+$palette = $fox.colors
+$face = $fox.rows
 $svg = @(
   '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 16 16" shape-rendering="crispEdges">'
   '  <title>Pixel fox</title>'
@@ -55,6 +32,26 @@ foreach ($size in @(16, 32, 48, 128)) {
       }
     }
     $bitmap.Save((Join-Path $iconDirectory "icon-$size.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+    if ($size -le 32) {
+      # Keep a transparent keyline around the red badge on both toolbar themes.
+      for ($y = 0; $y -lt $size; $y++) {
+        for ($x = 0; $x -lt $size; $x++) {
+          $pixel = $bitmap.GetPixel($x, $y)
+          $gray = [int](0.2126 * $pixel.R + 0.7152 * $pixel.G + 0.0722 * $pixel.B)
+          $dx = ($x + 0.5) / $scale - 12
+          $dy = ($y + 0.5) / $scale - 12
+          $radius = [Math]::Sqrt($dx * $dx + $dy * $dy)
+          $color = [System.Drawing.Color]::FromArgb($pixel.A, $gray, $gray, $gray)
+          if ($radius -lt 5) { $color = [System.Drawing.Color]::FromArgb(0, 0, 0, 0) }
+          if ($radius -le 4) { $color = [System.Drawing.Color]::FromArgb(218, 48, 57) }
+          if ([Math]::Abs($dx) -le 2.25 -and [Math]::Abs($dy) -lt 1) {
+            $color = [System.Drawing.Color]::White
+          }
+          $bitmap.SetPixel($x, $y, $color)
+        }
+      }
+      $bitmap.Save((Join-Path $iconDirectory "inactive-$size.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+    }
   } finally {
     $bitmap.Dispose()
   }
