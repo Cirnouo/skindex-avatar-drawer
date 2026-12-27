@@ -25,7 +25,7 @@ export function partnerFixture(mode: string) {
  }
  function home(){
    path("packages/dashboard");
-   main.innerHTML="<h1>Skindex Avatar Drawer</h1><p>"+(mode==="other-account"?"Stranger":"Test studio")+"</p><p>djdcmbceckehpalfiikjhmpmgmaoindb</p><p>更新 - Skindex Avatar Drawer 版本 2.3.4</p><p>"+(mode==="pending"?"正在审阅":"正在草拟")+"</p>";
+   main.innerHTML="<h1>Skindex Avatar Drawer</h1><p>"+(mode==="other-account"?"Stranger":"Test studio")+"</p><p>扩展 ID djdcmbceckehpalfiikjhmpmgmaoindb</p><p>更新 - Skindex Avatar Drawer 版本 2.3.4</p><p>"+(mode==="pending"?"正在审阅":"正在草拟")+"</p>";
    button(main,"编辑",pack);button(main,"发布",()=>count("forbidden"));
  }
  function pack(){
@@ -35,7 +35,12 @@ export function partnerFixture(mode: string) {
  function list(){
   path("listings");main.innerHTML="<h1>Microsoft Store 清单</h1><table><tr><th>语言</th></tr></table>";
   button(main,"扩展概述",home);button(main,"发布",()=>count("forbidden"));
+  button(main,"添加语言",()=>{
+    const a=document.createElement("a");a.href="#";a.textContent=label["zh-TW"];
+    a.onclick=e=>{e.preventDefault();count("created");detail(locales.indexOf("zh-TW"))};main.append(a)
+  });
   for(const [i,l] of locales.entries()){
+   if(mode==="missing"&&l==="zh-TW"&&!localStorage[l])continue;
    const r=document.querySelector("table").insertRow();
    r.insertCell().textContent=label[l];r.insertCell().textContent="已完成";
    button(r.insertCell(),"编辑详细信息",()=>detail(i),"编辑 "+label[l]+" 语言详细信息页");
@@ -45,10 +50,28 @@ export function partnerFixture(mode: string) {
   const l=locales[i];
   main.innerHTML='<app-language-details><h2>'+label[l]+'的详细信息</h2><input disabled id="formly_input_title_0"><textarea id="formly_textarea_description_1">Preserve</textarea><screenshots><ul class="sortable"></ul><input type="file" accept=".png" hidden></screenshots></app-language-details>';
   const d=main.firstChild;d.querySelector("input").value=mode==="wrong-language"?"Different":names[i];
-  const save=button(d,"保存草稿",()=>{count("saved");localStorage[l]=JSON.stringify(rows);save.disabled=true});save.disabled=true;
-  button(d,"关闭",list);
+  const fresh=mode==="missing"&&l==="zh-TW"&&!localStorage[l];
+  const desc=d.querySelector("textarea");
+  desc.minLength=250;desc.maxLength=10000;
+  if(fresh)desc.value="";else if(localStorage["desc"+l])desc.value=localStorage["desc"+l];
+  const footer=document.createElement("footer");main.append(footer);
+  function footerButton(text,fn){
+    const btn=document.createElement("v6_he-button");const span=document.createElement("span");span.textContent=text;btn.append(span);btn.onclick=fn;footer.append(btn);return btn;
+  }
+  const save=footerButton("保存草稿",()=>{
+    count("saved");localStorage[l]=JSON.stringify(rows);localStorage["desc"+l]=desc.value;save.disabled=true;
+    const ok=document.createElement('div');ok.role='alert';ok.textContent="草稿已成功保存";main.append(ok);
+  });save.disabled=true;
+  footerButton("关闭",list);
+  for(const [size,type] of [["300 x 300","icon-128.png"],["440 x 280","tile-440x280.png"]]){
+    const div=document.createElement("div");d.append(div);div.textContent=size+" 添加图像";
+    const asset=()=>{const img=document.createElement("img");img.alt=type;img.className="assetImage";img.src="https://image.example.test/"+type;div.append(img)};
+    if(!fresh){asset();continue}
+    const input=document.createElement('input');input.type='file';input.accept='.png';div.append(input);
+    input.onchange=()=>{if(input.files[0].name!==type)count("forbidden");input.remove();count("assets");asset()};
+  }
   const ul=d.querySelector("ul");
-  const rows=localStorage[l]?JSON.parse(localStorage[l]):files.map((f,j)=>({name:f,id:l+"-old-"+j}));if(mode==="extra")rows.push(rows[0]);
+  const rows=localStorage[l]?JSON.parse(localStorage[l]):fresh?[]:files.map((f,j)=>({name:f,id:l+"-old-"+j}));if(mode==="extra")rows.push(rows[0]);
   function render(){
   ul.replaceChildren();
   for(const item of rows){
@@ -62,8 +85,8 @@ export function partnerFixture(mode: string) {
     },"删除屏幕截图 "+item.name);
     button(li,mode==="caption"?"My caption":"添加图像描述",()=>count("forbidden"));
   }}
-  render();
-  const input=d.querySelector('input[type=file]');
+  setTimeout(render,50);
+  const input=d.querySelector('screenshots input[type=file]');
   input.onchange=()=>{
     const file=input.files[0];count("add");
     const id=l+"-new-"+localStorage.add;

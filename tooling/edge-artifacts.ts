@@ -244,6 +244,7 @@ export async function prepareScreenshots(
     recheck,
     environment,
     manifestDigest: report.sha256,
+    tileBytes: store.files.get("tile-440x280.png"),
     tile: expected.find((f) => f.locale === null)?.status,
   };
 }

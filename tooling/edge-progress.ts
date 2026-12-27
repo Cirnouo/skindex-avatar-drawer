@@ -70,6 +70,12 @@ export function journal(path: string | undefined, binding: string) {
     }
     const ids = [...state.before, ...state.added].map((x) => x.id);
     check(new Set(ids).size === ids.length);
+    if (state.verified && state.added.length === 0) {
+      check(
+        row.locale === "zh-TW" && isDeepStrictEqual(row.images, state.before),
+      );
+      return { index: 4, extra: false, done: true, state };
+    }
     // An interrupted edit may have persisted the new fifth image, the rotated
     // quartet, or only the last saved quartet. Never infer identity from names.
     for (let k = state.added.length; k >= 0; k--) {

@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import type { Locator, Page } from "@playwright/test";
-import { LOCALES } from "../src/shared/constants.ts";
+import { LOCALES, PNG_SIGNATURE } from "../src/shared/constants.ts";
+import { description } from "./edge-listing.ts";
 import type { Options } from "./edge-page.ts";
 import { journal } from "./edge-progress.ts";
 import { validateEntry } from "./edge-session.ts";
@@ -45,6 +47,8 @@ export async function click(control: Locator) {
   await control.click();
 }
 export class Partner {
+  incomplete = false;
+  listed = false;
   readonly page: Page;
   readonly base: string;
   readonly opts: Options;
@@ -67,16 +71,22 @@ export class Partner {
     this.description = this.detail.locator(
       'textarea[id*="_textarea_description_"]',
     );
-    this.save = exact(this.detail, /^(保存草稿|Save draft)$/i);
+    this.save = exact(page, /^(保存草稿|Save draft)$/i);
   }
   async route(suffix: string) {
     ensure(this.page.url() === this.base + suffix);
+    ensure(!(await this.page.locator("input[type=password]:visible").count()));
+    const alerts = await this.page
+      .locator("[role=alert]:visible")
+      .allInnerTexts();
     ensure(
-      (await this.page
-        .locator(
-          "input[type=password]:visible,[role=alert]:visible:not(:empty)",
-        )
-        .count()) === 0,
+      alerts.every(
+        (t) =>
+          !t.trim() ||
+          /^(草稿已成功保存|已成功保存草稿|Draft saved successfully)[。.!]?$/i.test(
+            t.trim(),
+          ),
+      ),
     );
   }
   async open() {
@@ -88,14 +98,28 @@ export class Partner {
       .split(/\r?\n/)
       .map((s) => s.trim());
     const v = this.opts.version;
+    const publisher =
+      lines.includes(this.opts.publisher) ||
+      (await p
+        .locator("[aria-label]:visible,[title]:visible")
+        .evaluateAll(
+          (els, name) =>
+            els.some((n) =>
+              [n.getAttribute("aria-label"), n.getAttribute("title")].includes(
+                name,
+              ),
+            ),
+          this.opts.publisher,
+        ));
+    const body = lines.join(" ");
     ensure(
-      lines.includes(extensionId) &&
-        lines.includes(this.opts.publisher) &&
-        lines.some(
+      body.includes(extensionId) &&
+        publisher &&
+        lines.filter(
           (x) =>
             x === "更新 - Skindex Avatar Drawer 版本 " + v ||
             x === "Update - Skindex Avatar Drawer Version " + v,
-        ) &&
+        ).length === 1 &&
         lines.filter((x) => /^(正在草拟|In draft|Draft)$/i.test(x)).length ===
           1 &&
         !lines.some((x) => /^(正在审阅|In review|In certification)$/i.test(x)),
@@ -113,13 +137,22 @@ export class Partner {
     const summary = await row.innerText();
     ensure(
       /已完成|Completed/i.test(summary) &&
-        LOCALES.every((l) => labels[l].some((name) => summary.includes(name))),
+        (LOCALES.every((l) =>
+          labels[l].some((name) => summary.includes(name)),
+        ) ||
+          (/显示所有\s*6\s*语言|Show all 6 languages/i.test(body) &&
+            !LOCALES.some((l) => labels[l].some((n) => summary.includes(n))))),
     );
     await click(exact(p, /^(Store 一览|Store listings)$/i));
     await this.table();
   }
   async table() {
     await this.page.locator("tr").nth(5).waitFor();
+    const sixth = this.page.locator("tr").nth(6);
+    if (!this.listed && !(await sixth.isVisible()))
+      await sixth.waitFor({ timeout: 1600 }).catch(() => {});
+    this.listed = true;
+    this.incomplete = false;
     await this.route("listings");
     const values = await this.page
       .locator("tr")
@@ -139,11 +172,19 @@ export class Partner {
           value &&
           text &&
           !entries.has(locale) &&
-          /已完成|\bCompleted\b/i.test(text),
+          (/已完成|\bCompleted\b/i.test(text) ||
+            (locale === "zh-TW" && /未完成|Incomplete/i.test(text))),
       );
+      if (locale === "zh-TW" && /未完成|Incomplete/i.test(text))
+        this.incomplete = true;
       entries.set(locale, value);
     }
-    ensure(entries.size === 6);
+    ensure(
+      entries.size === 6 ||
+        (entries.size === 5 &&
+          !entries.has("zh-TW") &&
+          (await exact(this.page, /^(添加语言|Add language)$/i).isVisible())),
+    );
     return entries;
   }
   async openLanguage(locale: Language) {
@@ -158,6 +199,18 @@ export class Partner {
     await click(item);
     await this.description.waitFor();
     await this.identity(locale);
+    if (locale !== "zh-TW" || !this.incomplete) {
+      await this.slots
+        .nth(3)
+        .locator("img.assetImage")
+        .waitFor({ timeout: 30000 });
+      const other = this.detail.locator("img.assetImage:not(screenshots *)");
+      await other.nth(1).waitFor({ timeout: 30000 });
+      ensure((await other.count()) === 2);
+      await other.evaluateAll(async (imgs) =>
+        Promise.all(imgs.map((n) => (n as HTMLImageElement).decode())),
+      );
+    }
   }
   async identity(locale: Language) {
     await this.route("listings");
@@ -171,7 +224,7 @@ export class Partner {
         "utf8",
       ),
     ).extensionName.message;
-    const lines = (await this.detail.innerText())
+    const lines = (await this.page.locator("body").innerText())
       .split(/\r?\n/)
       .map((s) => s.trim());
     ensure(
@@ -342,46 +395,174 @@ export class Partner {
         .locator("textarea.ng-invalid,input.ng-invalid")
         .count()) === 0,
     );
+    await this.waitSave(false);
+    await this.matches(row);
     await click(this.save);
-    await this.page.waitForFunction(
-      (node) =>
-        node.closest("button:disabled,v6_he-button[disabled]") ||
-        Reflect.get(node, "disabled") === true ||
-        Reflect.get(node.parentElement ?? node, "disabled") === true,
-      await this.save.elementHandle(),
-      { timeout: 30000 },
-    );
+    await this.waitSave(true);
     await this.matches(row);
     await this.close();
     await this.openLanguage(row.locale);
-    ensure(sha(await this.read(row.locale)) === sha(row));
+    ensure(isDeepStrictEqual(await this.read(row.locale), row));
     await this.close();
   }
-  async close() {
-    ensure(
-      await this.save.evaluate(
-        (n) =>
-          !!n.closest("button:disabled,v6_he-button[disabled]") ||
-          Reflect.get(n.parentElement ?? n, "disabled") === true ||
-          Reflect.get(n, "disabled") === true,
-      ),
+  async waitSave(disabled: boolean) {
+    await this.page.waitForFunction(
+      ({ node, disabled }) => {
+        const button = node.closest("button,v6_he-button");
+        return button && Reflect.get(button, "disabled") === disabled;
+      },
+      { node: await this.save.elementHandle(), disabled },
+      { timeout: 30000 },
     );
-    await click(exact(this.detail, /^(关闭|Close)$/i));
+  }
+  async clean() {
+    ensure(
+      await this.save.evaluate((n) => {
+        const button = n.closest("button,v6_he-button");
+        return !!button && Reflect.get(button, "disabled") === true;
+      }),
+    );
+  }
+  async close() {
+    await this.clean();
+    await click(exact(this.page, /^(关闭|Close)$/i));
     await this.detail.waitFor({ state: "hidden" });
     await this.table();
+  }
+  async blank() {
+    const text = await this.description.inputValue();
+    ensure(
+      (!text || text === description) &&
+        !(await this.slots.count()) &&
+        !(await this.detail.locator("img.assetImage").count()),
+    );
+    return { state: text ? "PARTIAL" : "EMPTY", fields: await this.fields() };
+  }
+  async initialize(
+    expected: { state: string; fields?: string },
+    media: ReturnType<typeof branding>,
+  ) {
+    const locale = "zh-TW";
+    const present = (await this.table()).has(locale);
+    if (expected.state === "MISSING") {
+      ensure(!present);
+      await click(exact(this.page, /^(添加语言|Add language)$/i));
+      const pick = exact(this.page, /^(中文\(台湾\)|Chinese \(Taiwan\))$/i);
+      ensure(
+        await pick.evaluate((n) => {
+          const a = n.closest("a");
+          return (
+            a &&
+            (!a.getAttribute("href") ||
+              a.getAttribute("href") === "#" ||
+              new URL(a.href).origin === location.origin)
+          );
+        }),
+      );
+      await this.route("listings");
+      ensure(!(await this.page.locator("tr").filter({ has: pick }).count()));
+      await pick.click();
+      await this.description
+        .or(this.page.locator("tr").nth(6))
+        .first()
+        .waitFor();
+      if (!(await this.description.isVisible())) {
+        await this.table();
+        ensure(this.incomplete);
+        await this.openLanguage(locale);
+      }
+    } else {
+      ensure(present && this.incomplete);
+      await this.openLanguage(locale);
+      await this.clean();
+    }
+    await this.identity(locale);
+    const initial = await this.blank();
+    ensure(!expected.fields || initial.fields === expected.fields);
+    ensure(
+      await this.description.evaluate(
+        (n, length) =>
+          n instanceof HTMLTextAreaElement &&
+          n.minLength <= length &&
+          (n.maxLength === -1 || length <= n.maxLength),
+        description.length,
+      ),
+    );
+    if (initial.state === "EMPTY") await this.description.fill(description);
+    for (const { name, bytes, dimension } of media) {
+      await this.identity(locale);
+      ensure((await this.description.inputValue()) === description);
+      const candidates = this.detail.locator(
+        "input[type=file]:not(screenshots *)",
+      );
+      const matches = await candidates.evaluateAll(
+        (inputs, dimension) =>
+          inputs.map((n) => {
+            if (
+              !(n instanceof HTMLInputElement) ||
+              n.disabled ||
+              n.accept !== ".png"
+            )
+              return false;
+            let p = n.parentElement;
+            for (let i = 0; p && i < 5; i++, p = p.parentElement) {
+              if (p.querySelectorAll("input[type=file]").length !== 1) break;
+              if (
+                p.innerText.includes(dimension) &&
+                /添加图像|Add image/i.test(p.innerText)
+              )
+                return true;
+            }
+            return false;
+          }),
+        dimension,
+      );
+      ensure(matches.filter(Boolean).length === 1);
+      await candidates
+        .nth(matches.indexOf(true))
+        .setInputFiles({ name, mimeType: "image/png", buffer: bytes });
+      const image = this.detail.locator('img.assetImage[alt$="' + name + '"]');
+      await image.waitFor({ timeout: 60000 });
+      await image.evaluate((n) => (n as HTMLImageElement).decode());
+    }
+    const row: Listing = { locale, fields: await this.fields(), images: [] };
+    for (let i = 0; i < 4; i++) row.images = await this.append(row, i);
+    return row;
   }
   async dashboard() {
     await click(exact(this.page, /^(扩展概述|Extension overview)$/i));
     await this.page.waitForURL(this.base + "packages/dashboard");
   }
 }
+function branding(opts: Options) {
+  const logo = readFileSync("public/icons/icon-128.png"),
+    tile = opts.tileBytes;
+  ensure(
+    tile &&
+      Buffer.from(PNG_SIGNATURE).equals(tile.subarray(0, 8)) &&
+      tile.readUInt32BE(16) === 440 &&
+      tile.readUInt32BE(20) === 280,
+  );
+  return [
+    { name: "icon-128.png", dimension: "300 x 300", bytes: logo },
+    { name: "tile-440x280.png", dimension: "440 x 280", bytes: tile },
+  ];
+}
 export async function reviewPortal(page: Page, opts: Options) {
   const ui = new Partner(page, opts);
   await ui.open();
+  const entries = await ui.table();
+  let setup: { state: string; fields?: string } | undefined;
   const listings: Listing[] = [];
   for (const locale of LOCALES) {
+    if (!entries.has(locale)) {
+      ensure(locale === "zh-TW");
+      setup = { state: "MISSING" };
+      continue;
+    }
     await ui.openLanguage(locale);
-    listings.push(await ui.read(locale));
+    if (locale === "zh-TW" && ui.incomplete) setup = await ui.blank();
+    else listings.push(await ui.read(locale));
     await ui.close();
   }
   await ui.dashboard();
@@ -398,13 +579,21 @@ export async function reviewPortal(page: Page, opts: Options) {
     row,
     ...progress.resume(row, names),
   }));
-  const token = sha({ binding, listings });
-  opts.listing?.preview("EXISTING", token);
+  const media = setup ? branding(opts) : undefined;
+  const token = sha({
+    binding,
+    listings,
+    setup,
+    changes: media && [description, ...media.map((f) => sha(f.bytes))],
+  });
+  opts.listing?.preview(setup?.state ?? "EXISTING", token);
+  if (setup) opts.onProgress("zh-TW", setup.state);
   for (const { row, done } of plans)
     opts.onProgress(row.locale, done ? "VERIFIED" : "REVIEW_REQUIRED");
   if (!opts.apply) return;
   ensure(
     opts.reviewed &&
+      Boolean(setup) === Boolean(opts.listing?.initialize) &&
       opts.listing?.reviewedDraft === token &&
       opts.files.length === 24,
   );
@@ -420,10 +609,24 @@ export async function reviewPortal(page: Page, opts: Options) {
       );
     }
   await ui.open();
+  if (setup && media) {
+    await opts.recheck();
+    const tw = await ui.initialize(setup, media);
+    const created = {
+      fields: tw.fields,
+      before: tw.images,
+      added: [],
+      verified: true,
+    };
+    await ui.saveDraft(tw);
+    progress.record("zh-TW", created);
+    opts.onProgress("zh-TW", "SAVED");
+  }
   for (const { row, state, done, index, extra } of plans) {
     if (done) continue;
     await opts.recheck();
     await ui.openLanguage(row.locale);
+    await ui.clean();
     await ui.matches(row);
     progress.record(row.locale, state);
     for (let i = index; i < 4; i++) {
