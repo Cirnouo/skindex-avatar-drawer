@@ -49,7 +49,7 @@ function withCheckout(check: (root: string) => void) {
   }
 }
 
-it("produces an applicable five-page patch, preserves store links and rolls forward again", () => {
+it("produces an applicable six-page patch, preserves store links and rolls forward again", () => {
   withCheckout((root) => {
     // Match the repository's Markdown line endings when Git applies the patch on Windows.
     execFileSync("git", ["init", "--quiet"], { cwd: root });
@@ -60,7 +60,7 @@ it("produces an applicable five-page patch, preserves store links and rolls forw
       stageDownloads(root, output, tag, release(tag));
       const patch = join(output, "README.patch");
       expect(readFileSync(patch, "utf8").match(/^diff --git /gm)).toHaveLength(
-        5,
+        pages.length,
       );
       for (const [i, p] of pages.entries())
         expect(readFileSync(join(root, p), "utf8")).toBe(before[i]);

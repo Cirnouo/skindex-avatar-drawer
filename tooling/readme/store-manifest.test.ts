@@ -10,7 +10,7 @@ const sample = png(screenshot);
 const variant = png({ ...screenshot, portrait: true });
 const tilePath = "tile-440x280.png";
 const gallery = new Map<string, Buffer>(
-  ["zh-CN", "en", "ja", "ko", "ru"].flatMap((locale) =>
+  ["zh-CN", "zh-TW", "en", "ja", "ko", "ru"].flatMap((locale) =>
     ["1-draw-light", "2-choose-dark", "3-preview-light", "4-save-dark"].map(
       (name) => [`${locale}/${name}.png`, sample] as const,
     ),
@@ -54,7 +54,7 @@ describe("reviewed store artwork", () => {
     const reviewed = JSON.parse(
       readFileSync("docs/evidences/store-artwork.json", "utf8"),
     );
-    expect(compareArtwork(gallery, reviewed)).toHaveLength(21);
+    expect(compareArtwork(gallery, reviewed)).toHaveLength(25);
   });
 
   it("compares bytes with adopted slots only, independently across releases", () => {

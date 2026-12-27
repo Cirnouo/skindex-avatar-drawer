@@ -8,6 +8,7 @@ type Browser = (typeof browsers)[number];
 const downloadLabels = {
   en: "Download ZIP",
   "zh-CN": "下载 ZIP",
+  "zh-TW": "下載 ZIP",
   ja: "ZIP をダウンロード",
   ko: "ZIP 다운로드",
   ru: "Скачать ZIP",
@@ -16,6 +17,7 @@ const downloadLabels = {
 const edgeLabels = {
   en: "Get it from the store",
   "zh-CN": "从商店安装",
+  "zh-TW": "從商店安裝",
   ja: "ストアから入手",
   ko: "스토어에서 설치",
   ru: "Установить из магазина",

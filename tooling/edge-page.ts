@@ -27,6 +27,8 @@ type Options = {
 
 const languages: Record<Locale, RegExp> = {
   en: /^(?:English(?: \(United States\))?|en(?:-US)?)$/i,
+  "zh-TW":
+    /^(?:Chinese \(Traditional\)|Traditional Chinese|Chinese \(Traditional, Taiwan\)|zh-TW)$/i,
   "zh-CN": /^(?:Chinese \(Simplified\)|Simplified Chinese|zh-CN)$/i,
   ja: /^(?:Japanese|ja(?:-JP)?)$/i,
   ko: /^(?:Korean|ko(?:-KR)?)$/i,

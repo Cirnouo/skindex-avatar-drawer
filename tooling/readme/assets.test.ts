@@ -45,10 +45,10 @@ describe("README media", () => {
   );
 
   it("plans both themes and actions for every locale plus shared artwork", () => {
-    expect(new Set(assetNames).size).toBe(97);
+    expect(new Set(assetNames).size).toBe(116);
     expect(assetNames).not.toContain("layers.png");
     expect(assetNames).not.toContain("release.svg");
-    for (const locale of ["en", "zh-CN", "ja", "ru", "ko"]) {
+    for (const locale of ["en", "zh-CN", "zh-TW", "ja", "ru", "ko"]) {
       for (const theme of ["light", "dark"]) {
         for (const step of [
           "hero",
@@ -100,14 +100,14 @@ describe("README output ownership", () => {
   it("stages the store tile and four screenshots per language separately", () => {
     const names = [
       "tile-440x280.png",
-      ...["en", "zh-CN", "ja", "ko", "ru"].flatMap((locale) =>
+      ...["en", "zh-CN", "zh-TW", "ja", "ko", "ru"].flatMap((locale) =>
         ["1-draw-light", "2-choose-dark", "3-preview-light", "4-save-dark"].map(
           (step) => `${locale}/${step}.png`,
         ),
       ),
     ];
     const data = new Map(names.map((name) => [name, Buffer.from(name)]));
-    expect(publish(root, ".reports/store", data)).toBe(21);
+    expect(publish(root, ".reports/store", data)).toBe(25);
     expect(publish(root, ".reports/store", data)).toBe(0);
     for (const name of names)
       expect(readFileSync(join(root, ".reports/store", name), "utf8")).toBe(

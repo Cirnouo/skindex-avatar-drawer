@@ -166,7 +166,7 @@ async function fixture() {
 it("binds the exact two runs and checks waiting status again", async () => {
   const f = await fixture();
   const plan = await f.run();
-  expect(plan.files).toHaveLength(20);
+  expect(plan.files).toHaveLength(24);
   expect(plan.version).toBe("1.2.3");
   expect(plan.files[0]?.status).toBe("unverified");
   f.config.waiting = false;
