@@ -389,6 +389,51 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("manual Save reminder ignores hidden text in button labels", async () => {
+  const h = await launch({ language: "en", theme: "light" });
+  try {
+    const page = h.target;
+    await page.setViewportSize({ width: 960, height: 600 });
+    const save = page.locator("#native-save");
+    await save.evaluate((button) => {
+      button.style.cssText =
+        "position:fixed;right:100px;top:200px;width:120px;height:40px";
+      button.setAttribute("aria-label", "Save");
+      button.innerHTML = "Sa<span hidden>ve</span>";
+    });
+    const hint = page.locator("[data-skindex-save-reminder]");
+    const arrow = hint.locator("[data-arrow]");
+    await h.popup.locator("#skin-file").setInputFiles(skin);
+    await page.bringToFront();
+    await h.popup.locator("#draw").click();
+    await expect(hint).toHaveText("Drawn. Save your avatar on the webpage.");
+    await expect(arrow).toHaveCount(0);
+
+    await save.evaluate((button) => {
+      button.removeAttribute("aria-label");
+      button.innerHTML = "Save<span hidden> draft</span>";
+      window.dispatchEvent(new Event("resize"));
+    });
+    await expect(hint).toHaveText("Click Save to save your avatar.");
+    await expect(arrow).toBeVisible();
+
+    await save.evaluate((button) => {
+      const cover = document.createElement("div");
+      cover.style.cssText = button.style.cssText;
+      document.body.append(cover);
+      window.dispatchEvent(new Event("resize"));
+    });
+    await expect(hint).toHaveText("Drawn. Save your avatar on the webpage.");
+    await expect(arrow).toHaveCount(0);
+    await expect(save).not.toBeFocused();
+    expect((await snapshot(page)).counters.save).toBe(0);
+    expect(h.posts).toEqual([]);
+    expect(h.network).toEqual([`GET ${TARGET_URL}`]);
+  } finally {
+    await h.context.close();
+  }
+});
+
 test("manual Save reminder points to the editor's Save link beside Cancel", async () => {
   const h = await launch({ language: "en", theme: "light" });
   try {

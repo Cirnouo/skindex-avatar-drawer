@@ -368,6 +368,11 @@ export function drawInPage(request: EditorDrawRequest): EditorDrawResult {
       }
       return getComputedStyle(document.documentElement).colorScheme === "dark";
     }
+    function visibleLabel(element: HTMLElement) {
+      if (element instanceof HTMLInputElement) return element.value;
+      // biome-ignore lint/performance/useDomNodeTextContent: Hidden text must neither complete nor obscure the visible Save label.
+      return element.innerText;
+    }
     function position() {
       if (!bubble.isConnected || !canvas.isConnected) return dismiss();
       const { clientWidth: width, clientHeight: height } =
@@ -389,10 +394,7 @@ export function drawInPage(request: EditorDrawRequest): EditorDrawResult {
           })
         )
           continue;
-        const label =
-          element instanceof HTMLInputElement
-            ? element.value
-            : element.innerText;
+        const label = visibleLabel(element);
         if (
           (
             label?.trim() || element.getAttribute("aria-label")?.trim()
