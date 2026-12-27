@@ -3,13 +3,10 @@ import { resolveLocale } from "../i18n/locale.ts";
 import type { PreferenceStore, StorageWarning } from "../preferences/store.ts";
 import type { MatchMedia } from "../preferences/theme.ts";
 import { DRAW_FEEDBACK_MS } from "../shared/constants.ts";
-import type {
-  AvatarMatrix,
-  LanguagePreference,
-  PopupState,
-} from "../shared/types.ts";
+import type { AvatarMatrix, PopupState } from "../shared/types.ts";
 import type { convertSkinFile } from "../skin-conversion/decode.ts";
 import type { createEditorAdapter } from "../skindex-editor/adapter.ts";
+import { languagePicker } from "./language-picker.ts";
 import { createView } from "./view.ts";
 
 export interface PopupDependencies {
@@ -25,13 +22,19 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   const { preferences, editor, convert, getBrowserLanguage } = dependencies;
   const document = root.ownerDocument;
   const events = new AbortController();
-  const view = createView(root);
+  const automatic = resolveLocale("auto", getBrowserLanguage);
+  const view = createView(root, automatic);
   const { get } = view;
-  let state: PopupState = "checking-page";
-  let locale = resolveLocale(
-    preferences.getSnapshot().language,
-    getBrowserLanguage,
+  const picker = languagePicker(
+    get<HTMLButtonElement>("language"),
+    get("language-list"),
+    events.signal,
+    (language) => {
+      void saveChoice(preferences.setLanguage(language));
+    },
   );
+  let state: PopupState = "checking-page";
+  let locale = automatic;
   let dimensions:
     | { readonly width: number; readonly height: number }
     | undefined;
@@ -146,13 +149,12 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     } else view.drawLabel("pen", t("action.draw"));
     get("warning").hidden = !warning;
     get("warning").textContent = warning ? t(`error.${warning}`) : "";
-    get<HTMLSelectElement>("language").value = snapshot.language;
+    picker.update(snapshot.language, initialized);
     const action = t(`theme.switchTo.${nextTheme()}`);
     const theme = get<HTMLButtonElement>("theme");
     theme.title = action;
     theme.setAttribute("aria-label", action);
-    view.appearance(snapshot.language, snapshot.theme);
-    get<HTMLSelectElement>("language").disabled = !initialized;
+    view.appearance(locale, snapshot.theme);
     theme.disabled = !initialized;
   }
   function transition(next: PopupState) {
@@ -340,13 +342,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     }
   });
   listen(get("target-address"), "auxclick", (event) => event.preventDefault());
-  listen(get("language"), "change", () => {
-    void saveChoice(
-      preferences.setLanguage(
-        get<HTMLSelectElement>("language").value as LanguagePreference,
-      ),
-    );
-  });
   listen(get("theme"), "click", () => {
     void saveChoice(preferences.setTheme(nextTheme()));
   });
@@ -365,14 +360,12 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     warning = loaded.warning;
     subscriptions.push(
       preferences.subscribe((snapshot) => {
-        locale = resolveLocale(snapshot.language, getBrowserLanguage);
+        locale = snapshot.language === "auto" ? automatic : snapshot.language;
         render();
       }),
     );
-    locale = resolveLocale(
-      preferences.getSnapshot().language,
-      getBrowserLanguage,
-    );
+    const { language } = preferences.getSnapshot();
+    locale = language === "auto" ? automatic : language;
     initialized = true;
     await checkPage();
   })();
