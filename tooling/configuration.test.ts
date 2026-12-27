@@ -216,6 +216,7 @@ describe("parsed build and quality configuration", () => {
         `node tooling/audit-cli.ts --manifest ${browser}`,
       ]);
     }
+    expect(commands("lint")).toEqual(["node tooling/lint-cli.ts"]);
     expect(commands("verify:push")).toEqual([
       { task: "check:repo" },
       { task: "lint" },
@@ -267,6 +268,7 @@ describe("parsed build and quality configuration", () => {
   });
   it("loads local linter, commitlint, and browser test configuration", () => {
     expect(biome.linter.enabled).toBe(true);
+    expect(biome.linter.rules.preset).toBe("recommended");
     expect(commitlint.extends).toContain("@commitlint/config-conventional");
     expect(playwright.testDir).toBe("./e2e");
     const firefox = playwright.projects?.find(
