@@ -275,7 +275,7 @@ describe("popup composition", () => {
       stored: { language: "auto" },
     });
     await h.app.ready;
-    const flag = (selector: string) => h.get(selector + " .flag").outerHTML;
+    const flag = (selector: string) => h.get(`${selector} .flag`).outerHTML;
     expect(flag("#language-symbol")).toBe(flag("#language-zh-TW"));
     expect(h.get("#language-zh-TW").textContent).toContain("繁體中文");
     h.get("#language").click();

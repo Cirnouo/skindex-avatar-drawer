@@ -136,7 +136,7 @@ it(
       null,
       2,
     );
-    writeFileSync(path, baseline.replace('"start": 0', '"start":1') + "\n");
+    writeFileSync(path, `${baseline.replace('"start": 0', '"start":1')}\n`);
     repo.git("add", "--", file);
     writeFileSync(
       path,
