@@ -28,6 +28,22 @@ The default is read-only. It selects one pending Edge upload and one successful 
 
 The tool verifies the tag commit separately from the workflow commits. It checks the Edge upload receipt, run and pending environment, the release's Chromium asset ID and SHA-256, and the report and store artifact digests. All three downloaded ZIPs are bounded and checked in memory against closed file inventories. Use the [reviewed artwork record](readme/README.md#store-artwork) for that release. Review the 440×280 tile separately. Only the four 1280×800 screenshots in each of the six languages are eligible for replacement.
 
+## Initialize the Traditional Chinese listing
+
+Run the read-only gallery command with both run IDs first. It verifies the release, upload receipt, pending submission and all existing galleries before showing a plan. Review the exact [Traditional Chinese description](edge-listing.ts), the four full-resolution screenshots in slot order, the two run IDs and the current draft. Only the missing description and empty screenshot slots in this listing can be initialized. The other five galleries follow their normal reviewed replacement rules in the same run.
+
+- `MISSING` requires one explicit Add Chinese (Traditional) button. No generic language picker or copy command is used.
+- `EMPTY` and `PARTIAL` require a named Description field and exactly four numbered inputs. Every occupied slot must match the corresponding image. The tool stops on unexpected text, images, product, languages or layout.
+- The report digest covers the images. The separate draft digest binds the reviewed description, release, upload, runs, publisher, fields and ordered slots. Neither replaces the owner's approval. The tool only prints the proposed text and digests, never the observed listing text.
+
+After explicit approval for these changes, substitute the reviewed values in this command.
+
+```powershell
+mise run store:edge:screenshots -- --edge-run EDGE_RUN --artwork-run ARTWORK_RUN --apply --initialize-zh-tw --reviewed REPORT_SHA256 --reviewed-draft DRAFT_SHA256
+```
+
+A stale digest stops the operation. A partially completed save requires fresh inspection and approval for the remaining changes. Once initialized, use the ordinary gallery command for future releases. Recheck the saved description and all six galleries before requesting separate submission approval. No command here publishes the draft. If a control differs from the offline fixture, leave the draft for manual review.
+
 ## Apply and recheck
 
 Obtain the owner's approval for the draft changes. Where an adopted source exists, a replacement must match the expected prior screenshot or already have the desired bytes. For a first update or missing source, inspect the original artwork and all proposed replacements separately. After explicit confirmation pass the exact 64-character report digest printed by preflight as `--reviewed REPORT_SHA256`. It identifies the report from that attempt. A flag cannot establish that a human reviewed it.
