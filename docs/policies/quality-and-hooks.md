@@ -10,6 +10,14 @@ The [workspace policy](../../pnpm-workspace.yaml) enforces a 24-hour minimum age
 
 Run `mise run release:audit` with development dependencies included. Both the scheduled and release audits fail on high or critical findings and registry errors. For an urgent fix blocked by age, check the advisory, upstream release and provenance. Prefer waiting for the package to mature. If an exception is essential, obtain maintainer approval for a separate reviewed change naming only the affected package and exact version. Record the reason, owner and expiry, adapt the policy guard and remove the exception as soon as the release passes the age check. Never disable validation for the whole project.
 
+## Biome checks
+
+Run `mise run lint` without arguments. The repository check requires zero errors, warnings and information diagnostics across the [configured files](../../biome.json). It includes formatting and import organization. The same task runs in `check`, `test:full`, `verify:push` and the CI Quality job. See [local verification](../../tooling/README.md#local-verification) for failures and reporter upgrades.
+
+Fix the cause and test the affected behavior. Review the semantics of suggested fixes, especially when changing visible text or string conversion. Keep the recommended rules, severity levels and file coverage intact.
+
+If a rule conflicts with required behavior, limit the exception to the affected statement. Name the rule, explain the constraint at that line and cover it with a regression test. Review each exception in the PR and remove it when the constraint no longer applies. Run the focused test and full lint check again.
+
 ## Local hooks
 
 `mise run setup` installs frozen dependencies, prepares WXT, runs `husky` and checks the repository. Each worktree needs its own setup. Git's shell runs the POSIX-compatible hooks on Windows. Make sure Git can find mise even when you commit from an editor.
