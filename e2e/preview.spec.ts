@@ -17,7 +17,7 @@ test("withholds an unverified preview when the precision API fails", async ({
         popupView: typeof import("../src/popup/view.ts");
       }
     ).popupView;
-    const view = createView(document.body);
+    const view = createView(document.body, "en");
     const image = view.get<HTMLCanvasElement | HTMLImageElement>(
       "avatar-preview",
     );
@@ -50,7 +50,7 @@ test("preserves the displayed source of all 64 low-alpha pixels", async ({
         };
       }
     ).popupView;
-    const view = createView(document.body);
+    const view = createView(document.body, "en");
     const matrix = Array.from({ length: 8 }, () =>
       Array(8).fill("#01FF8001"),
     ) as unknown as AvatarMatrix;

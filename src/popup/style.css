@@ -179,6 +179,11 @@ footer .icon {
   display: block;
   box-shadow: 0 0 0 1px #8994a434;
 }
+#language-list .flag {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
 .language-picker {
   position: relative;
 }

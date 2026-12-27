@@ -207,6 +207,20 @@ describe("popup composition", () => {
     button.click();
     expect(h.get("#language-list").hidden).toBe(true);
   });
+  it("shows the resolved automatic flag independently of the manual choice", async () => {
+    const h = setup({ browserLanguage: "ja-JP", stored: { language: "ru" } });
+    await h.app.ready;
+    const symbol = () => h.get("#language-symbol").innerHTML;
+    const option = (key: string) => h.get(`#language-${key} .flag`).outerHTML;
+    expect(symbol()).toBe(option("ru"));
+    expect(option("auto")).toBe(option("ja"));
+    expect(h.root.querySelectorAll("#language-list .flag")).toHaveLength(6);
+    h.get("#language").click();
+    h.get("#language-auto").click();
+    expect(h.preferences.getSnapshot().language).toBe("auto");
+    expect(symbol()).toBe(option("ja"));
+    expect(document.documentElement.lang).toBe("ja");
+  });
   it("pairs the Skindex wordmark with a localized, accessible full name", async () => {
     const h = setup({ browserLanguage: "zh-CN" });
     await h.app.ready;

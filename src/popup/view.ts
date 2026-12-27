@@ -7,7 +7,6 @@ import {
 } from "../shared/constants.ts";
 import type {
   AvatarMatrix,
-  LanguagePreference,
   ResolvedLocale,
   ResolvedTheme,
 } from "../shared/types.ts";
@@ -29,7 +28,7 @@ const languageNames: Record<ResolvedLocale, string> = {
 const text = (key: MessageKey) => `<span data-text="${key}"></span>`;
 const label = (key: MessageKey) => `data-label="${key}"`;
 
-export function createView(root: HTMLElement) {
+export function createView(root: HTMLElement, automatic: ResolvedLocale) {
   const attributes = `id="avatar-preview" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" role="img" ${label("a11y.preview")}`;
   let generation = 0;
   root.innerHTML = `
@@ -48,8 +47,8 @@ export function createView(root: HTMLElement) {
           <span id="language-value" class="sr-only"></span>
         </button>
         <div id="language-list" role="listbox" ${label("language.label")} hidden>
-          <div role="option" id="language-auto">${text("language.auto")}</div>
-          ${LOCALES.map((locale) => `<div role="option" id="language-${locale}" lang="${locale}">${languageNames[locale]}</div>`).join("")}
+          <div role="option" id="language-auto">${flag(automatic)}${text("language.auto")}</div>
+          ${LOCALES.map((locale) => `<div role="option" id="language-${locale}" lang="${locale}">${flag(locale)}${languageNames[locale]}</div>`).join("")}
         </div>
       </div>
     </header>
@@ -109,10 +108,9 @@ export function createView(root: HTMLElement) {
   }
   return {
     get,
-    appearance(language: LanguagePreference, theme: ResolvedTheme) {
+    appearance(language: ResolvedLocale, theme: ResolvedTheme) {
       get("theme-symbol").innerHTML = icon(theme === "dark" ? "moon" : "sun");
-      get("language-symbol").innerHTML =
-        language === "auto" ? icon("globe") : flag(language);
+      get("language-symbol").innerHTML = flag(language);
     },
     drawLabel(symbol: "pen" | "spinner" | "tick" | "close", value: string) {
       get("draw-symbol").innerHTML = icon(symbol);

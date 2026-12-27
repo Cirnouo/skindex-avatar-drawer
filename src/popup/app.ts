@@ -22,7 +22,8 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   const { preferences, editor, convert, getBrowserLanguage } = dependencies;
   const document = root.ownerDocument;
   const events = new AbortController();
-  const view = createView(root);
+  const automatic = resolveLocale("auto", getBrowserLanguage);
+  const view = createView(root, automatic);
   const { get } = view;
   const picker = languagePicker(
     get<HTMLButtonElement>("language"),
@@ -33,10 +34,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     },
   );
   let state: PopupState = "checking-page";
-  let locale = resolveLocale(
-    preferences.getSnapshot().language,
-    getBrowserLanguage,
-  );
+  let locale = automatic;
   let dimensions:
     | { readonly width: number; readonly height: number }
     | undefined;
@@ -156,7 +154,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     const theme = get<HTMLButtonElement>("theme");
     theme.title = action;
     theme.setAttribute("aria-label", action);
-    view.appearance(snapshot.language, snapshot.theme);
+    view.appearance(locale, snapshot.theme);
     theme.disabled = !initialized;
   }
   function transition(next: PopupState) {
@@ -362,14 +360,12 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     warning = loaded.warning;
     subscriptions.push(
       preferences.subscribe((snapshot) => {
-        locale = resolveLocale(snapshot.language, getBrowserLanguage);
+        locale = snapshot.language === "auto" ? automatic : snapshot.language;
         render();
       }),
     );
-    locale = resolveLocale(
-      preferences.getSnapshot().language,
-      getBrowserLanguage,
-    );
+    const { language } = preferences.getSnapshot();
+    locale = language === "auto" ? automatic : language;
     initialized = true;
     await checkPage();
   })();
