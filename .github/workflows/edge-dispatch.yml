@@ -1,0 +1,37 @@
+name: Start Edge upload
+run-name: Start Edge upload for ${{ github.event.release.tag_name }}
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: edge-publication-${{ github.event.release.id }}
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: >-
+      github.repository == 'Cirnouo/skindex-avatar-drawer' &&
+      vars.EDGE_AUTO_UPLOAD == 'true' &&
+      github.run_attempt == '1' &&
+      !github.event.release.prerelease && !github.event.release.draft
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          version: "2026.12.17"
+      - run: mise run store:edge:dispatch
+        env:
+          EDGE_AUTO_UPLOAD: ${{ vars.EDGE_AUTO_UPLOAD }}
+          GH_TOKEN: ${{ github.token }}
