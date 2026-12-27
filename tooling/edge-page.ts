@@ -430,7 +430,22 @@ async function run(
       plan,
     );
     approval.preview(initial.state, token);
-    requireCheck(!options.apply);
+    if (options.apply) {
+      requireCheck(
+        approval.initialize &&
+          options.reviewed &&
+          approval.reviewedDraft === token,
+      );
+      // Provision the new listing before replacing any existing screenshot.
+      plan.sort((a, b) => Number(b === initial) - Number(a === initial));
+    }
+  }
+  if (options.apply && options.listing?.initialize && !initial) {
+    // A retry may only verify an already completed plan.
+    requireCheck(
+      plan.every((entry) => !entry.changes.length) &&
+        plan.find((item) => item.locale === "zh-TW")?.text === "matches",
+    );
   }
   for (const {
     locale,
@@ -442,11 +457,12 @@ async function run(
     text,
     state,
   } of plan) {
-    if (state !== "EXISTING") {
+    const creating = state !== "EXISTING";
+    if (creating && !options.apply) {
       options.onProgress(locale, state);
       continue;
     }
-    if (!changes.length || !options.apply) {
+    if ((!creating && !changes.length) || !options.apply) {
       options.onProgress(
         locale,
         !changes.length
@@ -457,26 +473,63 @@ async function run(
       );
       continue;
     }
-    await refresh();
-    const currentGallery = await open(locale);
-    same(currentGallery.hashes, before);
-    requireCheck(
-      currentGallery.fields === fields && currentGallery.text === text,
-    );
+    const refreshed = await refresh();
+    let expectedText = text;
+    if (state === "MISSING") {
+      await options.recheck();
+      const { main, save } = await draft();
+      requireCheck(
+        (await save.isDisabled()) &&
+          (await checkTabs(main)) &&
+          (await otherFields(main)) === fields,
+      );
+      checkLocation(page, options.productId, original);
+      await addLanguage(main).click({ timeout });
+      await gallery(main, locale).group.waitFor({ timeout });
+      await draft();
+      requireCheck(
+        !(await checkTabs(main)) &&
+          (await textState(main)) === "empty" &&
+          (await otherFields(main, true)) === fields,
+      );
+      same(await inspect(main, locale, responses), before);
+      expectedText = "empty";
+    } else {
+      requireCheck(!(await checkTabs(refreshed.main)));
+      const currentGallery = await open(locale);
+      same(currentGallery.hashes, before);
+      requireCheck(
+        currentGallery.fields === fields && currentGallery.text === text,
+      );
+    }
+    if (creating && expectedText === "empty") {
+      await options.recheck();
+      const { main } = await draft();
+      same(await inspect(main, locale, responses), before);
+      requireCheck(
+        (await textState(main)) === "empty" &&
+          (await otherFields(main, true)) === fields,
+      );
+      checkLocation(page, options.productId, original);
+      await detail(main).fill(description, { timeout });
+      requireCheck((await textState(main)) === "matches");
+      expectedText = "matches";
+    }
     const expected = [...before];
     for (const file of changes) {
       await options.recheck();
       const { main } = await draft();
       same(await inspect(main, locale, responses), expected);
       requireCheck(
-        (await otherFields(main, text !== "unavailable")) === fields &&
-          (locale !== "zh-TW" || (await textState(main)) === text),
+        (await otherFields(main, expectedText !== "unavailable")) === fields &&
+          (locale !== "zh-TW" || (await textState(main)) === expectedText),
       );
       const { input, rows } = gallery(main, locale);
       const preview = rows.nth(file.slot - 1).locator("img");
-      const prior = await preview.getAttribute("src");
+      const empty = !expected[file.slot - 1];
+      const prior = empty ? null : await preview.getAttribute("src");
       checkLocation(page, options.productId, original);
-      const control = await input(file.slot).elementHandle({ timeout });
+      const control = await input(file.slot, empty).elementHandle({ timeout });
       await control.setInputFiles(
         {
           name: file.path.slice(locale.length + 1),
@@ -502,8 +555,10 @@ async function run(
     const current = await draft();
     same(await inspect(current.main, locale, responses), expected);
     requireCheck(
-      (await otherFields(current.main, text !== "unavailable")) === fields &&
-        (locale !== "zh-TW" || (await textState(current.main)) === text),
+      (await otherFields(current.main, expectedText !== "unavailable")) ===
+        fields &&
+        (locale !== "zh-TW" ||
+          (await textState(current.main)) === expectedText),
     );
     const confirmation = current.main
       .getByRole("status")
@@ -521,7 +576,9 @@ async function run(
       persisted.hashes,
       files.map((file) => file.sha256),
     );
-    requireCheck(persisted.fields === fields && persisted.text === text);
+    requireCheck(
+      persisted.fields === fields && persisted.text === expectedText,
+    );
     await options.recheck();
     options.onProgress(locale, "SAVED");
   }

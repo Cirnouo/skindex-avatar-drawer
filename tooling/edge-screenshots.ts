@@ -22,6 +22,8 @@ export function parseOptions(input: string[]) {
   const args = [...input];
   if (args[0] === "--") args.shift();
   let apply = false,
+    initialize = false,
+    reviewedDraft: string | undefined,
     reviewed: string | undefined,
     edge: number | undefined,
     artwork: number | undefined;
@@ -31,7 +33,20 @@ export function parseOptions(input: string[]) {
       apply = true;
       continue;
     }
+    if (flag === "--initialize-zh-tw" && !initialize) {
+      initialize = true;
+      continue;
+    }
     const value = args.shift();
+    if (
+      flag === "--reviewed-draft" &&
+      !reviewedDraft &&
+      value &&
+      /^[a-f0-9]{64}$/.test(value)
+    ) {
+      reviewedDraft = value;
+      continue;
+    }
     if (
       flag === "--reviewed" &&
       !reviewed &&
@@ -47,10 +62,18 @@ export function parseOptions(input: string[]) {
       artwork = positive(Number(value));
     else throw Error("Unexpected option");
   }
+  if (
+    initialize
+      ? !(apply && reviewedDraft && reviewed && edge && artwork)
+      : !!reviewedDraft
+  )
+    throw Error("Incomplete listing review");
   if (Boolean(edge) !== Boolean(artwork) || (!apply && reviewed))
     throw Error("Missing companion option");
   return {
     apply,
+    initialize,
+    reviewedDraft,
     reviewed,
     runs: edge && artwork ? { edge, artwork } : undefined,
   };
@@ -171,7 +194,8 @@ export async function screenshots(args: string[]) {
             operationId: plan.operationId,
             report: plan.manifestDigest,
           },
-          initialize: false,
+          initialize: opts.initialize,
+          reviewedDraft: opts.reviewedDraft,
           preview: (state: string, digest: string) =>
             console.log(
               JSON.stringify({ language: "zh-TW", state, description, digest }),

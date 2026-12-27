@@ -61,3 +61,35 @@ it("finds one exact publication and one pending upload and fails closed on ambig
   runs.push({ ...edge, id: 9 });
   await expect(selectRuns(get)).rejects.toThrow();
 });
+
+it("binds the zh-TW initialization to a reviewed draft", () => {
+  const flags = [
+    "--apply",
+    "--initialize-zh-tw",
+    "--reviewed",
+    "a".repeat(64),
+    "--reviewed-draft",
+    "b".repeat(64),
+    "--edge-run",
+    "1",
+    "--artwork-run",
+    "2",
+  ];
+  expect(parseOptions(flags)).toMatchObject({
+    initialize: true,
+    reviewedDraft: "b".repeat(64),
+  });
+  for (const [from, count] of [
+    [0, 1],
+    [1, 1],
+    [2, 2],
+    [4, 2],
+    [6, 2],
+    [8, 2],
+  ] as const)
+    expect(() => parseOptions(flags.toSpliced(from, count))).toThrow();
+  expect(() => parseOptions([...flags, "--initialize-zh-tw"])).toThrow();
+  expect(() =>
+    parseOptions([...flags, "--reviewed-draft", "a".repeat(64)]),
+  ).toThrow();
+});

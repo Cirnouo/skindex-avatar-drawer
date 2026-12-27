@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { deflateSync } from "node:zlib";
 import { expect, type Page, test } from "@playwright/test";
 import { LOCALES, PNG_SIGNATURE } from "../src/shared/constants.ts";
+import { description } from "../tooling/edge-listing.ts";
 import { updateGallery } from "../tooling/edge-page.ts";
 import { storeSteps } from "../tooling/readme/assets.ts";
 import { chunk } from "./fixtures/png.ts";
@@ -72,7 +73,8 @@ async function setup(page: Page, mode = "") {
     <p>Publisher: Test studio</p><p>Package version: 1.2.3</p><p>Status: ${mode === "closed" ? "In review" : "Draft"}</p>
     <label>Listing description<textarea>Keep this text</textarea></label>
     <div role="tablist">${names.map((name) => `<button type="button" role="tab">${name}</button>`).join("")}</div>
-    <section role="tabpanel"><fieldset><legend>Screenshots</legend><ol></ol></fieldset></section>
+    <button id="create" type="button" hidden>Add Chinese (Traditional)</button>
+    <section role="tabpanel"><div id="detail"></div><fieldset><legend>Screenshots</legend><ol></ol></fieldset></section>
     <button id="save" disabled>Save changes</button>
     <button onclick="localStorage.event='publish'">Publish</button>
     <p role="status"></p>
@@ -80,6 +82,21 @@ async function setup(page: Page, mode = "") {
       const mode = ${JSON.stringify(mode)};
       const initial = ${JSON.stringify(gallery.map((f) => (mode === "fresh" ? uri(previous) : f.status === "changed" ? "https://assets.example.test/original.png?token=synthetic" : uri(f.bytes))))};
       const tabs = [...document.querySelectorAll('[role=tab]')];
+      const create=document.querySelector("#create");
+      const tw=${LOCALES.indexOf("zh-TW")};
+      const translated=${JSON.stringify(description)};
+      const initializing=mode.startsWith('tw-');
+      if((mode==='tw-absent'||mode==='tw-unknown')&&!localStorage.created){
+        tabs[tw].remove();
+        create.hidden=mode==='tw-unknown';
+      }
+      create.onclick=()=>{
+        localStorage.added=Number(localStorage.added||0)+1;
+        tabs[tw-1].after(tabs[tw]);
+        create.hidden=true;
+        select(tw);
+        save.disabled=false;
+      };
       const save = document.querySelector('#save');
       let language, images;
       function select(i) {
@@ -87,6 +104,17 @@ async function setup(page: Page, mode = "") {
         tabs.forEach((tab, n) => tab.setAttribute('aria-selected', String(i === n)));
         document.querySelector('[role=tabpanel]').setAttribute('aria-label', tabs[i].textContent);
         images = JSON.parse(localStorage.getItem(i)) || initial.slice(i*4,i*4+4);
+        const detail=document.querySelector("#detail");
+        detail.replaceChildren();
+        if(initializing&&i===tw){
+          const field=document.createElement("textarea");
+          field.name="description";
+          field.setAttribute("aria-label","Description");
+          field.value=localStorage.desc||(mode==="tw-conflict"?"Different text":mode==="tw-partial"?translated:"");
+          field.oninput=()=>{save.disabled=false;};
+          detail.append(field);
+          if(!localStorage.getItem(i)) images=images.map((src,n)=>mode==="tw-partial"&&n%2===0?src:"");
+        }
         const list = document.querySelector('ol');
         list.replaceChildren();
         images.forEach((src, index) => {
@@ -96,12 +124,20 @@ async function setup(page: Page, mode = "") {
           const image = item.querySelector('img');
           image.src = src;
           const input = item.querySelector('input');
+          if(!src){
+            image.remove();
+            input.setAttribute("aria-label","Add screenshot "+number);
+          }
           if (mode === 'missing' && i === 4) input.remove();
           input.onchange = () => {
             const file = input.files[0];
             localStorage.log = (localStorage.log || '') + ' ' + i + '/' + file.name;
             const reader = new FileReader();
             reader.onload = () => {
+              if(!src){
+                item.prepend(image);
+                input.setAttribute("aria-label","Replace screenshot "+number);
+              }
               images[index] = image.src = reader.result;
               save.disabled = false;
               if (mode === 'concurrent') item.nextElementSibling.querySelector('img').src = images[0];
@@ -116,7 +152,12 @@ async function setup(page: Page, mode = "") {
       save.onclick = () => {
         localStorage.saves = Number(localStorage.saves || 0) + 1;
         if (mode !== 'lost') localStorage.setItem(language, JSON.stringify(images));
+        if(initializing && language===tw){
+         localStorage.desc=document.querySelector("#detail textarea").value;
+         localStorage.created="1";
+        }
         save.disabled = true;
+        if(mode==="tw-timeout")return;
         document.querySelector('[role=status]').textContent = 'Changes saved';
       };
       select(0);
@@ -279,3 +320,69 @@ test("requires initial review before assigning all twenty-four slots in order", 
   });
   expect(h.unexpected).toEqual([]);
 });
+
+const source = {
+  edge: 91,
+  artwork: 92,
+  tagSha: "c".repeat(40),
+  report: "d".repeat(64),
+  operationId: "upload-1",
+};
+for (const [mode, state] of [
+  ["tw-absent", "MISSING"],
+  ["tw-empty", "EMPTY"],
+  ["tw-partial", "PARTIAL"],
+] as const) {
+  test(`reviews and safely initializes ${state} Traditional Chinese details`, async ({
+    page,
+  }) => {
+    const h = await setup(page, mode);
+    let token = "";
+    const listing = {
+      source,
+      initialize: false,
+      preview: (observed: string, sha: string) => {
+        expect(observed).toBe(state);
+        token = sha;
+      },
+    };
+    const options = { ...h.options, reviewed: true, listing };
+    await updateGallery(page, { ...options, apply: false });
+    const approved = token;
+    expect(approved).toMatch(/^[0-9a-f]{64}$/);
+    await expect(updateGallery(page, options)).rejects.toThrow(
+      "CHECK_REQUIRED",
+    );
+    const consent = { ...listing, initialize: true, reviewedDraft: approved };
+    await expect(
+      updateGallery(page, {
+        ...options,
+        listing: { ...consent, source: { ...source, edge: 93 } },
+      }),
+    ).rejects.toThrow("CHECK_REQUIRED");
+    expect(await h.observed()).toEqual({ saves: 0, writes: "", event: "" });
+    expect(await page.evaluate(() => localStorage.added)).toBeUndefined();
+    await updateGallery(page, { ...options, listing: consent });
+    expect(await page.evaluate(() => localStorage.desc)).toBe(description);
+    expect(await page.evaluate(() => Number(localStorage.added || 0))).toBe(
+      state === "MISSING" ? 1 : 0,
+    );
+    const after = await h.observed();
+    expect(after.saves).toBe(LOCALES.length);
+    expect(
+      after.writes.split(" ").filter((item) => item.startsWith("1/")),
+    ).toEqual(
+      storeSteps.flatMap((step, index) =>
+        state === "PARTIAL" && index % 2 === 0
+          ? []
+          : [`1/${index + 1}-${step}.png`],
+      ),
+    );
+    expect(after.event).toBe("");
+    h.progress.length = 0;
+    await updateGallery(page, { ...options, listing: consent });
+    expect(h.progress).toEqual(LOCALES.map((l) => l + "/VERIFIED"));
+    expect(await h.observed()).toEqual(after);
+    expect(h.unexpected).toEqual([]);
+  });
+}
