@@ -7,6 +7,26 @@ import type { ResolvedLocale } from "../../src/shared/types.ts";
 import type { Theme } from "./assets.ts";
 import { prepareEditor, showDrawing } from "./editor.ts";
 
+export async function checkCaptureVersion(page: Page) {
+  const label = page.locator("#app header .version");
+  await expect(label).toHaveText(`v${APP_VERSION}`);
+  await expect(label).toBeVisible();
+  // A transparent or out-of-frame element can still have a layout box.
+  const visible = await label.evaluate((node) => {
+    const app = node.closest("#app")?.getBoundingClientRect();
+    const box = node.getBoundingClientRect();
+    return (
+      node.checkVisibility({ opacityProperty: true }) &&
+      app &&
+      box.left >= app.left &&
+      box.top >= app.top &&
+      box.right <= app.right &&
+      box.bottom <= app.bottom
+    );
+  });
+  if (!visible) throw new Error("Popup version outside the visible capture");
+}
+
 // Capture only the popup or its unavailable-page prompt.
 async function shot(page: Page, region = "#app") {
   await page.evaluate(async () => {
@@ -16,6 +36,7 @@ async function shot(page: Page, region = "#app") {
   const app = await page.locator("#app").boundingBox();
   if (app?.width !== 396 || app.y < 0 || app.y + app.height > 600)
     throw new Error("Unexpected popup layout");
+  if (region === "#app") await checkCaptureVersion(page);
   const content =
     region === "#app" ? app : await page.locator(region).boundingBox();
   if (!content) throw new Error("Missing capture region");
@@ -104,7 +125,6 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
     const before = await snapshot(h.target);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    await expect(page.locator(".version")).toHaveText(`v${APP_VERSION}`);
     await expect(page.locator("#choose")).toHaveText(
       translate(locale, "file.choose"),
     );

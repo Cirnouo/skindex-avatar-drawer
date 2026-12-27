@@ -121,6 +121,8 @@ export async function showDrawing(
   const success = page.locator("#success");
   await expect(hint).toBeHidden();
   const drawn = await editorShot(page);
+  await expect(success).toBeVisible();
+  await expect(success).toBeInViewport({ ratio: 1 });
   await success.evaluate((node) => node.remove());
 
   const button = page.locator("#native-save");
