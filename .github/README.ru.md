@@ -24,9 +24,9 @@
     </picture>
   </a>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip"><img src="../docs/assets/ru/install-chrome.svg" alt="Chrome · Скачать chrome.zip" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip"><img src="../docs/assets/ru/install-chrome.svg" alt="Chrome · Скачать chromium.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ru/install-edge.svg" alt="Microsoft Edge · Установить из магазина" width="248" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip"><img src="../docs/assets/ru/install-firefox.svg" alt="Firefox · Скачать firefox.zip" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-firefox.zip"><img src="../docs/assets/ru/install-firefox.svg" alt="Firefox · Скачать firefox.zip" width="248" /></a>
   </p>
   <p><a href="#как-пользоваться">Как пользоваться</a> · <a href="../docs/user-guide/README.md">Руководство (англ.)</a> · <a href="#сборка-из-исходного-кода">Сборка из исходного кода</a></p>
 </div>
@@ -51,17 +51,17 @@
     <tr>
       <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
       <td>Недоступно</td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip" title="skindex-avatar-drawer-v0.1.1-chrome.zip">chrome.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip" title="skindex-avatar-drawer-v0.1.2-chromium.zip">chromium.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
       <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a></td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-edge.zip" title="skindex-avatar-drawer-v0.1.1-edge.zip">edge.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip" title="skindex-avatar-drawer-v0.1.2-chromium.zip">chromium.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
       <td>Недоступно</td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip" title="skindex-avatar-drawer-v0.1.1-firefox.zip">firefox.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-firefox.zip" title="skindex-avatar-drawer-v0.1.2-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>

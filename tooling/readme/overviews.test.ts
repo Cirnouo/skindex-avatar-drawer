@@ -113,6 +113,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
       /\/releases\/download\/(v\d+\.\d+\.\d+)\//,
     )?.[1];
     expect(published).toBeTruthy();
+    expect(html).not.toContain("繁體中文介面預計於 v0.1.2 推出");
     const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? "";
     const rows = table.split("<tbody>")[1]?.match(/<tr>[\s\S]*?<\/tr>/g) ?? [];
     expect(table.match(/<th\b/g)).toHaveLength(3);
