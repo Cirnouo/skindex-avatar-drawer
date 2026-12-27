@@ -2,8 +2,11 @@ import { appendFileSync } from "node:fs";
 import { updateEdge } from "./edge-update.ts";
 
 const phase = process.argv[2];
-if ((phase !== "upload" && phase !== "submit") || process.argv.length !== 3)
-  throw new Error("Expected upload or submit");
+if (
+  (phase !== "upload" && phase !== "submit" && phase !== "confirm") ||
+  process.argv.length !== 3
+)
+  throw new Error("Expected upload, confirm or submit");
 let diagnostic = "stage=summary code=storage";
 try {
   await updateEdge(phase, process.env, fetch, undefined, (value) => {
@@ -11,8 +14,10 @@ try {
   });
   const result =
     phase === "upload"
-      ? "Package uploaded. Review the version, screenshots and pending changes in Partner Center before approving edge-submit."
-      : "Submitted for certification. Check Partner Center for the review decision.";
+      ? "Upload accepted. Archive the operation before checking its status."
+      : phase === "confirm"
+        ? "Package uploaded. Review the version, screenshots and pending changes in Partner Center before approving edge-submit."
+        : "Submitted for certification. Check Partner Center for the review decision.";
   console.log(result);
   if (process.env.GITHUB_STEP_SUMMARY)
     appendFileSync(

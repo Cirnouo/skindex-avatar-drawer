@@ -220,26 +220,52 @@ function fixture() {
       message: "private vendor message",
     });
   });
-  const run = (phase: "upload" | "submit" = "upload", overrides = {}) => {
+  const acceptedPath = join(root, "edge-accepted", "accepted.json");
+  const delays: number[] = [];
+  const run = async (
+    phase: "upload" | "submit" | "start" | "confirm" = "upload",
+    overrides: NodeJS.ProcessEnv = {},
+  ) => {
     const body = JSON.stringify(receipt);
     if (phase === "submit" && !config.missing) {
       mkdirSync(join(root, "edge-receipt"), { recursive: true });
       writeFileSync(receiptPath, body);
     }
-    return updateEdge(
-      phase,
-      {
-        ...env,
-        ...files,
-        GITHUB_JOB: phase,
-        EDGE_RECEIPT_SHA256: phase === "submit" ? sha(body) : undefined,
-        ...overrides,
-      },
-      request,
-      async () => {},
-    );
+    const invoke = (step: "upload" | "confirm" | "submit") =>
+      updateEdge(
+        step,
+        {
+          ...env,
+          ...files,
+          GITHUB_JOB: step === "confirm" ? "upload" : step,
+          EDGE_RECEIPT_SHA256: step === "submit" ? sha(body) : undefined,
+          ...(step === "upload"
+            ? { GITHUB_OUTPUT: join(root, "start-output") }
+            : {}),
+          ...(step === "confirm"
+            ? {
+                EDGE_ACCEPTED_SHA256: readFileSync(
+                  join(root, "start-output"),
+                  "utf8",
+                )
+                  .trim()
+                  .split("=")[1],
+              }
+            : {}),
+          ...overrides,
+        },
+        request,
+        async (ms) => {
+          delays.push(ms);
+        },
+      );
+    if (phase === "submit" || phase === "confirm") return invoke(phase);
+    await invoke("upload");
+    if (phase === "upload") await invoke("confirm");
   };
   return {
+    delays,
+    acceptedPath,
     release,
     config,
     request,
@@ -628,6 +654,140 @@ it.each([
     expect(s.posts).toHaveLength(1);
   },
 );
+it("keeps acceptance separate and recovers a transient status read without reposting", async () => {
+  const s = fixture();
+  const accepted = join(s.files.RUNNER_TEMP, "edge-accepted", "accepted.json");
+  const original = s.request.getMockImplementation();
+  let reads = 0;
+  s.request.mockImplementation(async (url, init) => {
+    if (url.includes("/draft/package/operations/")) {
+      expect(JSON.parse(readFileSync(accepted, "utf8"))).toEqual({
+        ...s.receipt,
+        status: "Accepted",
+      });
+      expect(existsSync(s.receiptPath)).toBe(false);
+      if (++reads === 1) return new Response("private", { status: 503 });
+    }
+    if (!original) throw Error("Missing fixture");
+    return original(url, init);
+  });
+  await s.run();
+  expect(reads).toBe(2);
+  expect(s.posts).toHaveLength(1);
+  expect(JSON.parse(readFileSync(s.receiptPath, "utf8"))).toEqual(s.receipt);
+});
+it.each([408, 429, 500, 502, 503, 504, "timeout"] as const)(
+  "bounds transient status retries for %s",
+  async (status) => {
+    const s = fixture();
+    const original = s.request.getMockImplementation();
+    if (!original) throw Error("Missing fixture");
+    s.request.mockImplementation(async (url, init) => {
+      if (url.includes("/draft/package/operations/")) {
+        if (status === "timeout")
+          throw new DOMException("private", "TimeoutError");
+        return new Response("private", { status });
+      }
+      return original(url, init);
+    });
+    await expect(s.run()).rejects.toThrow();
+    expect(s.posts).toHaveLength(1);
+    expect(s.delays).toEqual([6000, 1000, 2000, 4000, 8000]);
+    expect(existsSync(s.receiptPath)).toBe(false);
+    expect(readFileSync(s.files.GITHUB_STEP_SUMMARY, "utf8")).toMatch(
+      /code=retry-limit .*attempts=5/,
+    );
+  },
+);
+it.each([401, 403, 404, 400, 200])(
+  "rejects a permanent or malformed status response %i",
+  async (status) => {
+    const s = fixture();
+    const original = s.request.getMockImplementation();
+    if (!original) throw Error("Missing fixture");
+    s.request.mockImplementation(async (url, init) =>
+      url.includes("/operations/")
+        ? new Response("private", { status })
+        : original(url, init),
+    );
+    await expect(s.run()).rejects.toThrow();
+    expect(s.delays).toEqual([6000]);
+    expect(s.posts).toHaveLength(1);
+    expect(existsSync(s.receiptPath)).toBe(false);
+  },
+);
+it("does not wait past the poll deadline for a rate limit", async () => {
+  const s = fixture();
+  const original = s.request.getMockImplementation();
+  if (!original) throw Error("Missing fixture");
+  s.request.mockImplementation(async (url, init) =>
+    url.includes("/operations/")
+      ? new Response(null, { status: 429, headers: { "retry-after": "600" } })
+      : original(url, init),
+  );
+  await expect(s.run()).rejects.toThrow();
+  expect(s.delays).toEqual([6000]);
+  expect(s.posts).toHaveLength(1);
+  expect(readFileSync(s.files.GITHUB_STEP_SUMMARY, "utf8")).toContain(
+    "code=timeout",
+  );
+});
+it("finishes the write step before polling and refuses altered acceptance", async () => {
+  const s = fixture();
+  await s.run("start");
+  expect(s.delays).toEqual([]);
+  expect(
+    s.request.mock.calls.some(([url]) => url.includes("/operations/")),
+  ).toBe(false);
+  expect(existsSync(s.receiptPath)).toBe(false);
+  const bytes = readFileSync(s.acceptedPath, "utf8");
+  expect(JSON.parse(bytes)).toEqual({ ...s.receipt, status: "Accepted" });
+  expect(readFileSync(join(s.files.RUNNER_TEMP, "start-output"), "utf8")).toBe(
+    `accepted_sha256=${sha(bytes)}\n`,
+  );
+  await expect(
+    s.run("confirm", { EDGE_ACCEPTED_SHA256: sha("wrong") }),
+  ).rejects.toThrow();
+  const wrong = JSON.stringify({ ...s.receipt, runId: 41, status: "Accepted" });
+  writeFileSync(s.acceptedPath, wrong);
+  await expect(
+    s.run("confirm", { EDGE_ACCEPTED_SHA256: sha(wrong) }),
+  ).rejects.toThrow();
+  expect(s.delays).toEqual([]);
+  expect(s.posts).toHaveLength(1);
+});
+const operationPath =
+  "/v1/products/bf4b3b91-e17b-4a09-9c37-39d6ea54b108/submissions/draft/package/operations/ab12-3456";
+const operationUrl =
+  "https://api.addons.microsoftedge.microsoft.com" + operationPath;
+it.each([operationPath, operationUrl])(
+  "recognizes only the exact operation path %s",
+  async (location) => {
+    const s = fixture();
+    s.config.location = location;
+    await s.run();
+    expect(s.posts).toHaveLength(1);
+    expect(JSON.parse(readFileSync(s.receiptPath, "utf8"))).toEqual(s.receipt);
+  },
+);
+it.each([
+  operationPath + "?private",
+  operationUrl + "#private",
+  operationPath.replace("package", "private"),
+  operationUrl.replace("https://", "https://private@"),
+  operationUrl.replace("https://", "//"),
+  operationPath.replace("ab12-3456", "test-secret"),
+  operationPath.replace("/draft/package", ""),
+])("never follows untrusted location %s", async (location) => {
+  const s = fixture();
+  s.config.location = location;
+  await expect(s.run()).rejects.toThrow();
+  expect(s.delays).toEqual([]);
+  expect(existsSync(s.acceptedPath)).toBe(false);
+  expect(readFileSync(s.files.GITHUB_STEP_SUMMARY, "utf8")).not.toMatch(
+    /private|test-secret|https:|operations/,
+  );
+});
 it("isolates the two environments and transfers a single same-run receipt", () => {
   const wf = parse(readFileSync(".github/workflows/edge-update.yml", "utf8"));
   expect(Object.keys(wf.on)).toEqual(["workflow_dispatch"]);
@@ -648,8 +808,26 @@ it("isolates the two environments and transfers a single same-run receipt", () =
   });
   const name = "edge-receipt-${{ github.run_id }}-${{ github.run_attempt }}";
   const path = "${{ runner.temp }}/edge-receipt";
-  expect(wf.jobs.upload.steps[2].id).toBe("edge");
+  expect(wf.jobs.upload.steps[2].id).toBe("accept");
+  expect(wf.jobs.upload.steps[2].run).toBe("mise run store:edge upload");
+  expect(wf.jobs.upload.steps[4]).toEqual({
+    id: "edge",
+    run: "mise run store:edge confirm",
+    env: {
+      ...wf.jobs.upload.steps[2].env,
+      EDGE_ACCEPTED_SHA256: "${{ steps.accept.outputs.accepted_sha256 }}",
+    },
+  });
   expect(wf.jobs.upload.steps[3]).toEqual({
+    uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    with: {
+      name: "edge-accepted-${{ github.run_id }}-${{ github.run_attempt }}",
+      path: "${{ runner.temp }}/edge-accepted/accepted.json",
+      "if-no-files-found": "error",
+      "retention-days": 30,
+    },
+  });
+  expect(wf.jobs.upload.steps[5]).toEqual({
     uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
     with: {
       name,
@@ -669,7 +847,7 @@ it("isolates the two environments and transfers a single same-run receipt", () =
     expect(job.if).toBe(
       "github.repository == 'Cirnouo/skindex-avatar-drawer' && github.ref == 'refs/heads/main' && github.run_attempt == '1'",
     );
-    expect(job.steps).toHaveLength(4);
+    expect(job.steps).toHaveLength(phase === "submit" ? 4 : 6);
     expect(job.steps[0].with).toEqual({
       ref: "${{ github.sha }}",
       "persist-credentials": false,
@@ -686,9 +864,11 @@ it("isolates the two environments and transfers a single same-run receipt", () =
         ? { EDGE_RECEIPT_SHA256: "${{ needs.upload.outputs.receipt_sha256 }}" }
         : {}),
     });
-    expect(JSON.stringify(job.steps.toSpliced(index, 1))).not.toContain(
-      "secrets.",
-    );
+    expect(
+      JSON.stringify(
+        job.steps.filter((_: unknown, i: number) => i !== index && i !== 4),
+      ),
+    ).not.toContain("secrets.");
     expect(job.env).toBeUndefined();
   }
   expect(wf.env).toBeUndefined();
