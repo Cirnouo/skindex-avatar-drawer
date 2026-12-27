@@ -2,7 +2,7 @@
   <a href="https://github.com/Cirnouo/skindex-avatar-drawer"><img src="public/icons/icon-128.png" alt="Skindex Avatar Drawer" width="88" height="88" /></a>
   <h1>Skindex Avatar Drawer</h1>
   <p><b>Draw your Minecraft skin’s avatar in <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> with one click.</b></p>
-  <p><b>English</b> · <a href=".github/README.zh-CN.md">简体中文</a> · <a href=".github/README.ja.md">日本語</a> · <a href=".github/README.ko.md">한국어</a> · <a href=".github/README.ru.md">Русский</a></p>
+  <p><b>English</b> · <a href=".github/README.zh-CN.md">简体中文</a> · <a href=".github/README.zh-TW.md">繁體中文</a> · <a href=".github/README.ja.md">日本語</a> · <a href=".github/README.ko.md">한국어</a> · <a href=".github/README.ru.md">Русский</a></p>
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=2EA44F" alt="Latest stable release" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5" alt="Total GitHub release asset downloads" /></a>
@@ -35,7 +35,7 @@
 
 - **Preview**  Choose or drop in a Minecraft skin to see its 8×8 avatar. Click the preview to try another skin.
 - **One-click drawing**  Fill all 64 squares at once without picking colors by hand. You can still edit the result in Skindex.
-- **Languages**  English, 简体中文, 日本語, 한국어 and Русский.
+- **Languages**  English, 简体中文, 繁體中文, 日本語, 한국어 and Русский.
 
 <a name="install-in-chrome"></a>
 

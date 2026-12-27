@@ -2,7 +2,7 @@
   <a href="https://github.com/Cirnouo/skindex-avatar-drawer"><img src="../public/icons/icon-128.png" alt="Редактор аватаров Skindex" width="88" height="88" /></a>
   <h1>Редактор аватаров Skindex</h1>
   <p><b>Перенесите лицо со скина Minecraft на холст в <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> одним нажатием.</b></p>
-  <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <b>Русский</b></p>
+  <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <b>Русский</b></p>
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=2EA44F" alt="Последняя стабильная версия" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5" alt="Всего скачиваний файлов релизов на GitHub" /></a>
@@ -35,7 +35,7 @@
 
 - **Предпросмотр**  Выберите или перетащите скин Minecraft, чтобы увидеть аватар 8×8 пикселей. Нажмите на лицо, чтобы сменить скин.
 - **Рисование в один клик**  Перенесите аватар целиком, не подбирая цвет для каждой из 64 клеток. Рисунок можно доработать в редакторе.
-- **Языки**  Русский, English, 简体中文, 日本語 и 한국어.
+- **Языки**  Русский, English, 简体中文, 繁體中文, 日本語 и 한국어.
 
 <a name="установка-в-chrome"></a>
 

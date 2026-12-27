@@ -2,7 +2,7 @@
   <a href="https://github.com/Cirnouo/skindex-avatar-drawer"><img src="../public/icons/icon-128.png" alt="Skindex アバター作成ツール" width="88" height="88" /></a>
   <h1>Skindex アバター作成ツール</h1>
   <p><b>Minecraft スキンの顔を <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> のキャンバスにワンクリックで描画</b></p>
-  <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>日本語</b> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
+  <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>日本語</b> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=2EA44F" alt="最新の安定版" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5" alt="GitHub リリースの添付ファイルの総ダウンロード数" /></a>
@@ -35,7 +35,7 @@
 
 - **プレビュー**　Minecraft スキンを選択するかドロップすると、8×8 のアバターを表示します。顔をクリックすると別のスキンを試せます。
 - **ワンクリックで描画**　色を選んで 64 マスを一つずつ塗る手間を省けます。描画後もエディターで手直しできます。
-- **対応言語**　日本語、简体中文、English、한국어、Русский に対応しています。
+- **対応言語**　日本語、简体中文、繁體中文、English、한국어、Русский に対応しています。
 
 <a name="chrome-にインストール"></a>
 
