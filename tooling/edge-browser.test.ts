@@ -67,6 +67,26 @@ function saved(publisher = "Test studio") {
   );
 }
 
+it("keeps one explicitly opened interactive context through the review", async () => {
+  const { browser, page } = profile();
+  const inspect = vi.fn(async () => {
+    expect(browser.close).not.toHaveBeenCalled();
+  });
+  await signIn(dir, "Test studio", inspect);
+  expect(inspect).toHaveBeenCalledWith(page, "Test studio");
+  expect(browser.close).toHaveBeenCalledOnce();
+});
+it("stops on HTTP 403 without launching a visible fallback", async () => {
+  const { page, browser } = profile();
+  saved();
+  page.goto.mockResolvedValue({ status: () => 403 });
+  const task = vi.fn();
+  await expect(useSession(dir, task)).rejects.toThrow("ACCESS_DENIED");
+  expect(task).not.toHaveBeenCalled();
+  expect(launch).toHaveBeenCalledOnce();
+  expect(browser.close).toHaveBeenCalledOnce();
+});
+
 it("records only the chosen dashboard and publisher after interactive login", async () => {
   const { browser, page } = profile();
   browser.pages.mockReturnValue([]);

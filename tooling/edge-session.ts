@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { chromium, type Page } from "@playwright/test";
+import { type BrowserContext, chromium, type Page } from "@playwright/test";
 import { product } from "./edge-update.ts";
 import { refuseLink } from "./package.ts";
 import { object } from "./release-source.ts";
@@ -19,23 +19,24 @@ const auth = () => new Error("AUTH_REQUIRED");
 
 export function validateEntry(value: string, id: string) {
   const url = new URL(value);
-  const path = url.pathname.toLowerCase();
-  const ids = path
-    .split("/")
-    .filter((part) =>
-      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(part),
-    );
+  const segments = url.pathname
+    .toLowerCase()
+    .replace(/^\/[a-z]{2}-[a-z]{2}(?=\/dashboard\/)/, "");
   if (
     url.origin !== partner ||
     url.username ||
     url.password ||
     url.search ||
     url.hash ||
-    !path.startsWith(root) ||
-    !/^\/[a-z0-9/_-]+$/.test(path) ||
-    ids.length !== 1 ||
-    ids[0] !== id ||
-    url.href !== value
+    !/^[a-f0-9-]{36}$/.test(id) ||
+    ![
+      `${root}${id}/overview`,
+      `${root}extensions/${id}/overview`,
+      `${root}${id}/packages/dashboard`,
+    ].includes(segments) ||
+    url.href !== value ||
+    value.endsWith("?") ||
+    value.endsWith("#")
   )
     throw auth();
   return value;
@@ -134,7 +135,13 @@ export function backgroundOptions() {
 
 // The maintainer alone operates login. Do not inspect identity-provider forms
 // or switch to another account. Only retain the chosen product dashboard URL.
-export async function signIn(dir: string, publisher: string) {
+type SessionTask = (page: Page, publisher: string) => Promise<void>;
+
+export async function signIn(
+  dir: string,
+  publisher: string,
+  inspect?: SessionTask,
+) {
   const name = publisherName(publisher);
   const browser = await chromium.launchPersistentContext(
     join(dir, "Chrome"),
@@ -142,7 +149,7 @@ export async function signIn(dir: string, publisher: string) {
   );
   try {
     const page = browser.pages()[0] ?? (await browser.newPage());
-    await page.goto(partner + root + "public/login", {
+    await page.goto(partner + root + "public/login?ref=dd", {
       waitUntil: "domcontentloaded",
     });
     await page.waitForURL(
@@ -161,6 +168,7 @@ export async function signIn(dir: string, publisher: string) {
     writeFileSync(target, JSON.stringify({ url: entry, publisher: name }), {
       mode: 0o600,
     });
+    if (inspect) await guarded(browser, page, name, inspect);
   } finally {
     await browser.close();
   }
@@ -175,9 +183,23 @@ export async function useSession(
     join(dir, "Chrome"),
     backgroundOptions(),
   );
-  let challenged = false;
   try {
     const page = browser.pages()[0] ?? (await browser.newPage());
+    await guarded(browser, page, publisher, task, url);
+  } finally {
+    await browser.close();
+  }
+}
+
+async function guarded(
+  browser: BrowserContext,
+  page: Page,
+  publisher: string,
+  task: SessionTask,
+  url?: string,
+) {
+  let challenged = false;
+  try {
     page.setDefaultTimeout(12000);
     page.on("dialog", async (dialog) => {
       challenged = true;
@@ -189,7 +211,9 @@ export async function useSession(
       if (
         request.isNavigationRequest() &&
         (target.origin !== partner ||
-          !target.pathname.toLowerCase().startsWith(root) ||
+          !/^\/(?:[a-z]{2}-[a-z]{2}\/)?dashboard\/microsoftedge\//i.test(
+            target.pathname,
+          ) ||
           /\/(login|signin|auth)(\/|$)/i.test(target.pathname))
       ) {
         challenged = true;
@@ -197,22 +221,28 @@ export async function useSession(
       }
       return route.continue();
     });
-    await page.goto(url, { waitUntil: "domcontentloaded" });
+    if (url) {
+      const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+      if (response?.status() === 403) throw Error("ACCESS_DENIED");
+      if (response && response.status() >= 400) throw auth();
+    }
+    validateEntry(page.url(), product);
     if (challenged) throw auth();
     await task(page, publisher);
     if (challenged) throw auth();
   } catch (err) {
     if (challenged) throw auth();
     throw err;
-  } finally {
-    await browser.close();
   }
 }
 
 export function reportFailure(error: unknown) {
   const reason =
-    error instanceof Error && error.message === "AUTH_REQUIRED"
-      ? "AUTH_REQUIRED"
+    error instanceof Error &&
+    ["AUTH_REQUIRED", "ACCESS_DENIED", "REVIEW_REQUIRED"].includes(
+      error.message,
+    )
+      ? error.message
       : "CHECK_REQUIRED";
   console.error(reason);
   process.exitCode = 1;

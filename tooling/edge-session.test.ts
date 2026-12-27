@@ -17,6 +17,20 @@ const url =
   "https://partner.microsoft.com/dashboard/microsoftedge/" +
   product +
   "/overview";
+it("recognizes only the verified localized product dashboard, never submission pages", () => {
+  const dashboard = url
+    .replace("/dashboard/", "/zh-cn/dashboard/")
+    .replace("/overview", "/packages/dashboard");
+  expect(validateEntry(dashboard, product)).toBe(dashboard);
+  for (const bad of [
+    dashboard.replace("zh-cn", "en-us/x"),
+    dashboard.replace(product, product + "a"),
+    url.replace("overview", "submission"),
+    dashboard + "?token=test",
+    url.replace("overview", "login"),
+  ])
+    expect(() => validateEntry(bad, product)).toThrow();
+});
 it("only allows a real product dashboard and omits query and fragment tokens", () => {
   expect(validateEntry(url, product)).toBe(url);
   for (const bad of [

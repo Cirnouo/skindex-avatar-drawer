@@ -6,7 +6,13 @@ it("uses separate local entrypoints with a read-only default and binds first ado
   const mise = readFileSync("mise.toml", "utf8");
   expect(mise).toContain('[tasks."store:edge:screenshots"]');
   expect(mise).toContain("node tooling/edge-screenshots-cli.ts");
-  expect(parseOptions([])).toMatchObject({ apply: false });
+  expect(parseOptions([])).toMatchObject({ apply: false, session: false });
+  expect(parseOptions(["--session"])).toMatchObject({
+    apply: false,
+    session: true,
+  });
+  expect(() => parseOptions(["--session", "--apply"])).toThrow();
+  expect(() => parseOptions(["--session", "--session"])).toThrow();
   const digest = "a".repeat(64);
   expect(
     parseOptions([

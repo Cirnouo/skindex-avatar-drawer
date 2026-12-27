@@ -6,6 +6,7 @@ import {
   checkHost,
   localProfile,
   readSettings,
+  signIn,
   useSession,
   withProfileLock,
 } from "./edge-session.ts";
@@ -21,7 +22,8 @@ import {
 export function parseOptions(input: string[]) {
   const args = [...input];
   if (args[0] === "--") args.shift();
-  let apply = false,
+  let session = false,
+    apply = false,
     initialize = false,
     reviewedDraft: string | undefined,
     reviewed: string | undefined,
@@ -29,6 +31,10 @@ export function parseOptions(input: string[]) {
     artwork: number | undefined;
   while (args.length) {
     const flag = args.shift();
+    if (flag === "--session" && !session) {
+      session = true;
+      continue;
+    }
     if (flag === "--apply" && !apply) {
       apply = true;
       continue;
@@ -68,9 +74,11 @@ export function parseOptions(input: string[]) {
       : !!reviewedDraft
   )
     throw Error("Incomplete listing review");
+  if (session && apply) throw Error("Start a session in preview mode");
   if (Boolean(edge) !== Boolean(artwork) || (!apply && reviewed))
     throw Error("Missing companion option");
   return {
+    session,
     apply,
     initialize,
     reviewedDraft,
@@ -156,7 +164,9 @@ export async function screenshots(args: string[]) {
   const opts = parseOptions(args);
   const dir = localProfile(process.env.LOCALAPPDATA ?? "");
   await withProfileLock(dir, async () => {
-    readSettings(dir);
+    if (opts.session && (!process.stdin.isTTY || !process.stdout.isTTY))
+      throw Error("Interactive login only");
+    if (!opts.session) readSettings(dir);
     const get: ReadApi = async (path) => JSON.parse(github(path).toString());
     const ids = opts.runs ?? (await selectRuns(get));
     const plan = await prepareScreenshots(
@@ -179,7 +189,11 @@ export async function screenshots(args: string[]) {
         tile: plan.tile,
       }),
     );
-    await useSession(dir, async (page, publisher) => {
+    const start = opts.session
+      ? (folder: string, task: Parameters<typeof useSession>[1]) =>
+          signIn(folder, process.env.EDGE_STORE_PUBLISHER ?? "", task)
+      : useSession;
+    await start(dir, async (page, publisher) => {
       const onProgress = (locale: string, state: string) =>
         console.log(locale, state);
       const options = {
