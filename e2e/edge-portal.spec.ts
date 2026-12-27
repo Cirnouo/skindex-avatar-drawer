@@ -85,6 +85,40 @@ async function portal(page: Page, mode = "") {
     token: () => digest,
   };
 }
+test("replaces one at a time despite identical names, never using Publish", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const s = await portal(page);
+  await s.inspect();
+  await updateGallery(page, {
+    ...s.options,
+    apply: true,
+    reviewed: true,
+    listing: { ...s.options.listing, reviewedDraft: s.token() },
+  });
+  expect(
+    await page.evaluate(() => [
+      localStorage.saved,
+      localStorage.add,
+      localStorage.remove,
+      localStorage.forbidden,
+    ]),
+  ).toEqual(["6", "24", "24", undefined]);
+  expect(s.traffic).toEqual([]);
+});
+test("refuses a stale draft before touching any gallery", async ({ page }) => {
+  const s = await portal(page);
+  await expect(
+    updateGallery(page, {
+      ...s.options,
+      apply: true,
+      reviewed: true,
+      listing: { ...s.options.listing, reviewedDraft: "c".repeat(64) },
+    }),
+  ).rejects.toThrow("CHECK_REQUIRED");
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
 test("reviews six localized detail pages without touching the draft", async ({
   page,
 }) => {

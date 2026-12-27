@@ -253,6 +253,109 @@ export class Partner {
     ensure(images.length === 4 && images.every((x, i) => x.name === names[i]));
     return { locale, images, fields: await this.fields() };
   }
+  async matches(row: Listing) {
+    await this.identity(row.locale);
+    ensure(
+      (await this.fields()) === row.fields &&
+        sha(await this.pictures()) === sha(row.images),
+    );
+  }
+  async append(row: Listing, i: number) {
+    const input = this.screen.locator("input[type=file]");
+    const file = this.opts.files.find(
+      (f) => f.locale === row.locale && f.slot === i + 1,
+    );
+    const name = names[i];
+    ensure(
+      file &&
+        name &&
+        file.path === row.locale + "/" + name &&
+        createHash("sha256").update(file.bytes).digest("hex") === file.sha256 &&
+        (await input.count()) === 1 &&
+        (await input.evaluate(
+          (n) =>
+            n instanceof HTMLInputElement &&
+            !n.disabled &&
+            /(\.png|image\/png)/i.test(n.accept),
+        )),
+    );
+    await this.matches(row);
+    await input.setInputFiles({
+      name,
+      mimeType: "image/png",
+      buffer: file.bytes,
+    });
+    await this.slots
+      .nth(row.images.length)
+      .locator("img.assetImage")
+      .waitFor({ timeout: 60000 });
+    const images = await this.pictures();
+    ensure(
+      images.length === row.images.length + 1 &&
+        images.at(-1)?.name === name &&
+        sha(images.slice(0, -1)) === sha(row.images),
+    );
+    await this.matches({ ...row, images });
+    return images;
+  }
+  async removeFirst(row: Listing) {
+    const first = row.images[0],
+      last = row.images.at(-1);
+    ensure(
+      row.images.length === 5 &&
+        first &&
+        last &&
+        first.name === last.name &&
+        first.id !== last.id,
+    );
+    await this.matches(row);
+    const control = this.slots.first().getByRole("button", {
+      name: new RegExp(
+        "^(删除屏幕截图|Delete screenshot) " +
+          first.name.replace(".", "\\.") +
+          "$",
+        "i",
+      ),
+    });
+    await click(control);
+    const dialog = this.page.locator("[role=dialog]:visible");
+    await dialog.waitFor();
+    ensure(
+      /^(删除屏幕截图是否确定要继续删除此屏幕截图[?？]确认取消|DeletescreenshotAreyousureyouwanttocontinuedeletingthisscreenshot\?ConfirmCancel)$/i.test(
+        (await dialog.innerText()).replace(/\s+/g, ""),
+      ),
+    );
+    await this.matches(row);
+    await click(exact(dialog, /^(确认|Confirm)$/i));
+    await dialog.waitFor({ state: "hidden" });
+    await this.slots.nth(4).waitFor({ state: "detached" });
+    const images = row.images.slice(1);
+    await this.matches({ ...row, images });
+    return images;
+  }
+  async saveDraft(row: Listing) {
+    await this.opts.recheck();
+    await this.matches(row);
+    ensure(
+      (await this.detail
+        .locator("textarea.ng-invalid,input.ng-invalid")
+        .count()) === 0,
+    );
+    await click(this.save);
+    await this.page.waitForFunction(
+      (node) =>
+        node.closest("button:disabled,v6_he-button[disabled]") ||
+        Reflect.get(node, "disabled") === true ||
+        Reflect.get(node.parentElement ?? node, "disabled") === true,
+      await this.save.elementHandle(),
+      { timeout: 30000 },
+    );
+    await this.matches(row);
+    await this.close();
+    await this.openLanguage(row.locale);
+    ensure(sha(await this.read(row.locale)) === sha(row));
+    await this.close();
+  }
   async close() {
     ensure(
       await this.save.evaluate(
@@ -292,5 +395,34 @@ export async function reviewPortal(page: Page, opts: Options) {
   });
   opts.listing?.preview("EXISTING", token);
   for (const row of listings) opts.onProgress(row.locale, "REVIEW_REQUIRED");
-  ensure(!opts.apply);
+  if (!opts.apply) return;
+  ensure(
+    opts.reviewed &&
+      opts.listing?.reviewedDraft === token &&
+      opts.files.length === 24,
+  );
+  for (const locale of LOCALES)
+    for (const [i, name] of names.entries()) {
+      const f = opts.files.find(
+        (item) => item.locale === locale && item.slot === i + 1,
+      );
+      ensure(
+        f &&
+          f.path === locale + "/" + name &&
+          createHash("sha256").update(f.bytes).digest("hex") === f.sha256,
+      );
+    }
+  await ui.open();
+  for (const row of listings) {
+    await opts.recheck();
+    await ui.openLanguage(row.locale);
+    await ui.matches(row);
+    for (let i = 0; i < 4; i++) {
+      row.images = await ui.append(row, i);
+      row.images = await ui.removeFirst(row);
+    }
+    await ui.saveDraft(row);
+    opts.onProgress(row.locale, "SAVED");
+  }
+  await ui.dashboard();
 }
