@@ -4,6 +4,20 @@ All notable changes are recorded here using Keep a Changelog categories and Sema
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-27
+
+### Added
+
+- Use Avatar Drawer in Traditional Chinese. System default recognizes Traditional Chinese browser settings for Taiwan, Hong Kong and Macao.
+- Switch languages in the same keyboard-accessible menu in Chrome, Edge and Firefox. Flags identify each language, including the one selected by System default.
+
+### Changed
+
+- Switch between a gold sun and a lavender moon as the new theme spreads from the top right. Both animations respect reduced motion.
+- Hover over the avatar or its adjacent swap icon to see the same folder hint. Click either to choose a different skin.
+- Chinese popup messages now omit the final full stop.
+- Chrome and Edge share the Chromium ZIP. Firefox still has its own ZIP, and you can also install Avatar Drawer from Microsoft Edge Add-ons.
+
 ## [0.1.1] - 2026-12-26
 
 ### Fixed

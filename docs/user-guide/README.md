@@ -20,7 +20,7 @@ Keep the folder and reload the extension after replacing its files.
 
 ![English light popup showing the white bear hood preview and enabled Draw on canvas button](../assets/guide-en-light.png)
 
-At this point the page is unchanged. Hover over the avatar to see the folder icon. Click the avatar or its swap icon, press Enter or Space on the focused preview, or drop a new file. Dragging a file over the popup shows **Drop a skin here**. Move it out to keep the current preview or release it to choose the new file. Cancelling the picker also keeps the preview. You can choose the same file again. If an image fails validation, its error replaces the preview. Choose a valid file to resume.
+At this point the page is unchanged. Hover over the avatar or its swap icon to see a folder fade in over the preview. Click the avatar or its swap icon, press Enter or Space on the focused preview, or drop a new file. Dragging a file over the popup shows **Drop a skin here**. Move it out to keep the current preview or release it to choose the new file. Cancelling the picker also keeps the preview. You can choose the same file again. If an image fails validation, its error replaces the preview. Choose a valid file to resume.
 
 ## Draw, inspect and decide whether to save
 
@@ -32,7 +32,9 @@ After drawing, the page can read the avatar pixels from its canvas. The original
 
 ## Adjust language and theme
 
-Use the round controls at the top right to change the theme or language without losing the preview. On first use the extension remembers the system theme. The sun indicates light mode and the moon indicates dark mode. Click once to switch and save the new theme. Language follows your browser interface by default. You can choose Simplified Chinese, English, Japanese, Korean or Russian. Unsupported languages use English. Your browser may sync both choices. The image is never synced.
+Use the two controls at the top right without losing your preview. The gold sun means light mode. The lavender moon means dark mode. The first time you open the extension, it remembers the system theme. Click the icon to switch. The new theme spreads from the top right unless you prefer reduced motion.
+
+Open the flag menu to choose Simplified Chinese, Traditional Chinese, English, Japanese, Korean or Russian. **System default** shows the flag for the language matched to your browser. Unsupported languages use English. The checkmark shows your choice. Use the arrow keys to browse, Enter to confirm or Escape to cancel. Your browser may sync these preferences. The image is never synced.
 
 ## Recover from a problem
 
