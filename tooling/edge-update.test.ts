@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 import { parse } from "yaml";
 import { updateEdge } from "./edge-update.ts";
+import { buildFixture } from "./fixtures/release-source.ts";
 
 const sha = (data: string) => createHash("sha256").update(data).digest("hex");
 const zip = "verified package",
@@ -11,7 +12,9 @@ const zip = "verified package",
 const chromium = `skindex-avatar-drawer-${tag}-chromium.zip`;
 const firefox = chromium.replace("chromium", "firefox");
 const sums = `${hash}  ${chromium}\n${sha("firefox")}  ${firefox}\n`;
+const tagSha = "a".repeat(40);
 const env = {
+  GITHUB_SHA: "b".repeat(40),
   GITHUB_REPOSITORY: "Cirnouo/skindex-avatar-drawer",
   GITHUB_WORKFLOW_REF:
     "Cirnouo/skindex-avatar-drawer/.github/workflows/edge-update.yml@refs/heads/main",
@@ -26,7 +29,14 @@ const env = {
   GH_TOKEN: "test-github",
 };
 function fixture() {
+  const build = buildFixture(tagSha, hash, sha("firefox"));
+  const ref = {
+    ref: `refs/tags/${tag}`,
+    object: { type: "commit", sha: tagSha },
+  };
+  const annotation = { tag, sha: "c".repeat(40), object: ref.object };
   const release = {
+    id: 301,
     immutable: true,
     draft: false,
     prerelease: false,
@@ -89,7 +99,11 @@ function fixture() {
             environments: [{ name: config.environment }],
           },
         ]);
-      throw new Error("Unknown GitHub path");
+      if (url.endsWith(`/git/ref/tags/${tag}`)) return Response.json(ref);
+      if (url.endsWith(`/git/tags/${annotation.sha}`))
+        return Response.json(annotation);
+      const path = url.split(`/repos/${env.GITHUB_REPOSITORY}/`)[1] ?? "";
+      return Response.json(await build.get(path));
     }
     expect(url).toMatch(
       /^https:\/\/api\.addons\.microsoftedge\.microsoft\.com\/v1\/products\/bf4b3b91-e17b-4a09-9c37-39d6ea54b108\/submissions/,
@@ -123,8 +137,86 @@ function fixture() {
   });
   const run = (phase: "upload" | "submit" = "upload", overrides = {}) =>
     updateEdge(phase, { ...env, ...overrides }, request, async () => {});
-  return { release, config, request, posts, run };
+  return { release, config, request, posts, run, ref, annotation, build };
 }
+it("checks the annotated release tag and its main push after main advances", async () => {
+  const s = fixture();
+  s.ref.object = { type: "tag", sha: s.annotation.sha };
+  await s.run();
+  const paths = s.request.mock.calls.map(([url]) => url);
+  expect(paths).toContainEqual(
+    expect.stringContaining(`git/tags/${s.annotation.sha}`),
+  );
+  for (const file of ["ci.yml", "codeql.yml"])
+    expect(paths).toContainEqual(
+      expect.stringContaining(
+        `workflows/${file}/runs?event=push&branch=main&head_sha=${tagSha}`,
+      ),
+    );
+  expect(paths.some((url) => url.includes("git/ref/heads/main"))).toBe(false);
+  expect(s.posts).toHaveLength(1);
+});
+it.each([
+  "ref",
+  "annotation",
+  "target",
+  "commit",
+  "branch",
+  "origin",
+  "CodeQL",
+  "expired",
+  "missing",
+])(
+  "refuses invalid published provenance before upload or submission (%s)",
+  async (reason) => {
+    for (const phase of ["upload", "submit"] as const) {
+      const s = fixture();
+      switch (reason) {
+        case "ref":
+          s.ref.ref = "refs/tags/v2.0.0";
+          break;
+        case "annotation":
+          s.ref.object = { type: "tag", sha: s.annotation.sha };
+          s.annotation.tag = "v2.0.0";
+          break;
+        case "target":
+          s.ref.object.type = "tree";
+          break;
+        case "commit":
+          s.ref.object.sha = env.GITHUB_SHA;
+          break;
+        case "branch":
+          s.build.run.head_branch = "topic";
+          break;
+        case "origin":
+          s.build.run.head_repository = { full_name: "fork/project", id: 99 };
+          break;
+        case "CodeQL":
+          s.build.qlJobs.pop();
+          break;
+        case "expired":
+          for (const file of s.build.artifacts) file.expired = true;
+          break;
+        case "missing":
+          s.build.artifacts.pop();
+          break;
+      }
+      await expect(s.run(phase)).rejects.toThrow();
+      expect(s.posts).toEqual([]);
+    }
+  },
+);
+it.each(["chrome", "edge", "firefox"])(
+  "refuses a different inner %s ZIP even when the release hashes agree",
+  async (browser) => {
+    const s = fixture();
+    for (const file of s.build.artifacts)
+      if (file.name.startsWith(`${browser}-`))
+        file.name = file.name.slice(0, -64) + sha("different build");
+    await expect(s.run()).rejects.toThrow();
+    expect(s.posts).toEqual([]);
+  },
+);
 it("downloads the verified Chromium release without forwarding credentials to the CDN", async () => {
   const s = fixture();
   s.config.redirect = "https://release-assets.githubusercontent.com/test";
@@ -161,6 +253,8 @@ it.each([
   { GITHUB_EVENT_NAME: "push" },
   { GITHUB_REPOSITORY: "fork/project" },
   { EDGE_TAG: "v1.2.3-rc" },
+  { EDGE_TAG: "v0.0.0" },
+  { EDGE_TAG: "v1.0.65536" },
   { EDGE_SHA256: "123" },
   { EDGE_API_KEY: "" },
 ])("rejects unsafe input %j", async (overrides) => {
@@ -169,6 +263,7 @@ it.each([
   expect(s.request).not.toHaveBeenCalled();
 });
 it.each([
+  { id: 0 },
   { immutable: false },
   { draft: true },
   { prerelease: true },

@@ -1,6 +1,13 @@
 import { createHash } from "node:crypto";
 import { setTimeout as pause } from "node:timers/promises";
-import { object, positive, repository } from "./release-source.ts";
+import { checkProgress } from "./release.ts";
+import {
+  buildEvidence,
+  object,
+  positive,
+  type ReadApi,
+  repository,
+} from "./release-source.ts";
 
 const product = "bf4b3b91-e17b-4a09-9c37-39d6ea54b108";
 const submissions = `https://api.addons.microsoftedge.microsoft.com/v1/products/${product}/submissions`;
@@ -57,13 +64,32 @@ async function download(
   return data;
 }
 
+async function tagCommit(get: ReadApi, tag: string) {
+  const ref = object(await get(`git/ref/tags/${tag}`));
+  if (ref.ref !== `refs/tags/${tag}`) throw new Error("Unexpected release ref");
+  let target = object(ref.object);
+  if (target.type === "tag") {
+    if (typeof target.sha !== "string" || !/^[a-f0-9]{40}$/.test(target.sha))
+      throw new Error("Invalid tag object ID");
+    const annotation = object(await get(`git/tags/${target.sha}`));
+    if (annotation.sha !== target.sha || annotation.tag !== tag)
+      throw new Error("Mismatched annotated tag");
+    target = object(annotation.object);
+  }
+  if (target.type !== "commit" || typeof target.sha !== "string")
+    throw new Error("Release tag must resolve to a commit");
+  return target.sha;
+}
+
 async function releasePackage(
   request: Request,
   token: string,
   tag: string,
   expected: string,
 ) {
-  const release = object(await github(request, token, "releases/latest"));
+  const get = (path: string) => github(request, token, path);
+  const release = object(await get("releases/latest"));
+  const releaseId = positive(release.id);
   const { assets } = release;
   if (
     release.tag_name !== tag ||
@@ -84,13 +110,24 @@ async function releasePackage(
     firefox = find(firefoxName);
   if (chromium.hash !== expected)
     throw new Error("The reviewed ZIP digest does not match");
-  const sums = await download(request, token, find("SHA256SUMS.txt"));
+  const checksums = find("SHA256SUMS.txt");
+  if (new Set([chromium.id, firefox.id, checksums.id]).size !== 3)
+    throw new Error("Duplicate release asset ID");
+  const tagSha = await tagCommit(get, tag);
+  const { packages } = await buildEvidence(get, tagSha);
+  for (const pkg of packages) {
+    const published = pkg.browser === "firefox" ? firefox : chromium;
+    if (pkg.sha256 !== published.hash)
+      throw new Error("Published ZIP differs from the verified CI build");
+  }
+  const sums = await download(request, token, checksums);
   if (
     sums.toString() !==
     `${chromium.hash}  ${chromiumName}\n${firefox.hash}  ${firefoxName}\n`
   )
     throw new Error("Unexpected release checksums");
-  return download(request, token, chromium);
+  const zip = await download(request, token, chromium);
+  return { zip, releaseId, tagSha, assetId: chromium.id };
 }
 
 async function github(
@@ -159,15 +196,16 @@ export async function updateEdge(
     !key ||
     !token ||
     !tag ||
-    !/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(tag) ||
+    !tag.startsWith("v") ||
     !expected ||
     !hex.test(expected)
   )
     throw new Error(
       "Expected a fresh manual run on main with release evidence and Edge credentials",
     );
+  checkProgress(tag.slice(1), "first");
   if (phase === "submit") await requireApproval(request, token, run);
-  const zip = await releasePackage(request, token, tag, expected);
+  const { zip } = await releasePackage(request, token, tag, expected);
   const upload = phase === "upload";
   const endpoint = upload ? `${submissions}/draft/package` : submissions;
   const headers = { Authorization: `ApiKey ${key}`, "X-ClientID": client };
