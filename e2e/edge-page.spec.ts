@@ -68,13 +68,14 @@ async function setup(page: Page, mode = "") {
     unexpected.push("dialog");
     void dialog.dismiss();
   });
-  const html = `<!doctype html><main>
+  const html = `<!doctype html><meta charset="utf-8"><main>
     <h1>Skindex Avatar Drawer</h1>
     <p>Publisher: Test studio</p><p>Package version: 1.2.3</p><p>Status: ${mode === "closed" ? "In review" : "Draft"}</p>
     <label>Listing description<textarea>Keep this text</textarea></label>
     <div role="tablist">${names.map((name) => `<button type="button" role="tab">${name}</button>`).join("")}</div>
     <button id="create" type="button" hidden>Add Chinese (Traditional)</button>
     <section role="tabpanel"><div id="detail"></div><fieldset><legend>Screenshots</legend><ol></ol></fieldset></section>
+    ${mode === "extra-panel" ? '<section role="tabpanel" hidden><textarea>Other</textarea></section>' : ""}
     <button id="save" disabled>Save changes</button>
     <button onclick="localStorage.event='publish'">Publish</button>
     <p role="status"></p>
@@ -106,14 +107,19 @@ async function setup(page: Page, mode = "") {
         images = JSON.parse(localStorage.getItem(i)) || initial.slice(i*4,i*4+4);
         const detail=document.querySelector("#detail");
         detail.replaceChildren();
-        if(initializing&&i===tw){
+        if(i===tw&&mode!=="no-description"){
           const field=document.createElement("textarea");
           field.name="description";
           field.setAttribute("aria-label","Description");
-          field.value=localStorage.desc||(mode==="tw-conflict"?"Different text":mode==="tw-partial"?translated:"");
+          field.value=!initializing?translated:localStorage.desc||(mode==="tw-conflict"?"Different text":mode==="tw-partial"?translated:"");
           field.oninput=()=>{save.disabled=false;};
           detail.append(field);
-          if(!localStorage.getItem(i)) images=images.map((src,n)=>mode==="tw-partial"&&n%2===0?src:"");
+          if(initializing&&!localStorage.getItem(i)) images=images.map((src,n)=>mode==="tw-partial"&&n%2===0?src:"");
+        }else if(i!==tw){
+          const field=document.createElement("textarea");
+          field.name="description";
+          field.value="Listing for "+tabs[i].textContent;
+          detail.append(field);
         }
         const list = document.querySelector('ol');
         list.replaceChildren();
@@ -160,7 +166,7 @@ async function setup(page: Page, mode = "") {
         if(mode==="tw-timeout")return;
         document.querySelector('[role=status]').textContent = 'Changes saved';
       };
-      select(0);
+      select(mode==="tw-absent"?2:0);
     </script></main>`;
   await page.context().route("**/*", (route) =>
     route.request().url() ===
@@ -170,7 +176,7 @@ async function setup(page: Page, mode = "") {
           body: mode === "transcoded" ? picture(221) : previous,
         })
       : route.request().isNavigationRequest()
-        ? route.fulfill({ contentType: "text/html", body: html })
+        ? route.fulfill({ contentType: "text/html; charset=utf-8", body: html })
         : route.abort(),
   );
   await page.goto(url);
@@ -189,8 +195,8 @@ async function setup(page: Page, mode = "") {
   const observed = () =>
     page.evaluate(() => ({
       saves: Number(localStorage.saves || 0),
-      writes: localStorage.log || "",
-      event: localStorage.event || "",
+      writes: localStorage.getItem("log") ?? "",
+      event: localStorage.getItem("event") ?? "",
     }));
   return { options, progress, unexpected, observed };
 }
@@ -263,6 +269,8 @@ for (const mode of [
   "description",
   "closed",
   "transcoded",
+  "no-description",
+  "extra-panel",
 ]) {
   test(`stops without blind retries on ${mode} gallery evidence`, async ({
     page,
@@ -273,6 +281,34 @@ for (const mode of [
     );
     expect((await h.observed()).saves).toBe(mode === "lost" ? 1 : 0);
     expect(h.progress).toEqual([]);
+    expect(h.unexpected).toEqual([]);
+  });
+}
+
+for (const mode of ["tw-conflict", "tw-unknown", "tw-timeout"]) {
+  test(`stops without publishing or retrying on ${mode}`, async ({ page }) => {
+    const h = await setup(page, mode);
+    let token = "";
+    const listing = {
+      source,
+      initialize: false,
+      preview: (_state: string, value: string) => {
+        token = value;
+      },
+    };
+    const options = { ...h.options, reviewed: true, listing };
+    if (mode === "tw-timeout")
+      await updateGallery(page, { ...options, apply: false });
+    await expect(
+      updateGallery(page, {
+        ...options,
+        listing: { ...listing, initialize: true, reviewedDraft: token },
+      }),
+    ).rejects.toThrow("CHECK_REQUIRED");
+    const after = await h.observed();
+    expect(after.saves).toBe(mode === "tw-timeout" ? 1 : 0);
+    if (mode !== "tw-timeout") expect(after.writes).toBe("");
+    expect(after.event).toBe("");
     expect(h.unexpected).toEqual([]);
   });
 }

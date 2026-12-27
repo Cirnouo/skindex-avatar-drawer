@@ -80,32 +80,45 @@ function checkLocation(page: Page, productId: string, original: string) {
 
 // Keep listing text inside the page. Only an ephemeral equality check leaves
 // the browser, so a simultaneous edit cannot be bundled into our Save.
-async function otherFields(main: Locator, skipDescription = false) {
-  const approved = skipDescription
-    ? await detail(main).elementHandle({ timeout })
-    : null;
-  return main.evaluate(async (element, excluded) => {
-    const values = Array.from(
-      element.querySelectorAll(
-        "input:not([type=file],[type=hidden],[type=button],[type=submit]),textarea,select,[contenteditable=true]",
-      ),
-      (node) => {
-        if (node === excluded) return null;
-        if (node instanceof HTMLInputElement)
-          return [node.name, node.value, node.checked];
-        if (
-          node instanceof HTMLSelectElement ||
-          node instanceof HTMLTextAreaElement
-        )
-          return [node.name, node.value];
-        return node.textContent;
-      },
-    ).filter((value) => value !== null);
-    const data = new TextEncoder().encode(JSON.stringify(values));
-    return new Uint8Array(await crypto.subtle.digest("SHA-256", data)).join(
-      ",",
-    );
-  }, approved);
+async function otherFields(
+  main: Locator,
+  skipDescription: boolean | "outside" = false,
+) {
+  const approved =
+    skipDescription === true
+      ? await detail(main).elementHandle({ timeout })
+      : null;
+  return main.evaluate(
+    async (element, { excluded, outside }) => {
+      const values = Array.from(
+        element.querySelectorAll(
+          "input:not([type=file],[type=hidden],[type=button],[type=submit]),textarea,select,[contenteditable=true]",
+        ),
+        (node) => {
+          // A missing translation has no panel. Compare only the common fields
+          // until Add opens it, then require exactly the authorized description.
+          if (
+            node === excluded ||
+            (outside && node.closest('[role="tabpanel"]'))
+          )
+            return null;
+          if (node instanceof HTMLInputElement)
+            return [node.name, node.value, node.checked];
+          if (
+            node instanceof HTMLSelectElement ||
+            node instanceof HTMLTextAreaElement
+          )
+            return [node.name, node.value];
+          return node.textContent;
+        },
+      ).filter((value) => value !== null);
+      const data = new TextEncoder().encode(JSON.stringify(values));
+      return new Uint8Array(await crypto.subtle.digest("SHA-256", data)).join(
+        ",",
+      );
+    },
+    { excluded: approved, outside: skipDescription === "outside" },
+  );
 }
 
 async function checkDraft(page: Page, options: Options, original: string) {
@@ -188,6 +201,9 @@ function addLanguage(main: Locator) {
   });
 }
 async function checkTabs(main: Locator) {
+  // This adapter requires a single live language panel. A retained, hidden
+  // panel could otherwise be mistaken for the active listing during Save.
+  requireCheck((await main.locator('[role="tabpanel"]').count()) === 1);
   const tabs = main.getByRole("tablist");
   requireCheck((await tabs.count()) === 1);
   const present = await gallery(main, "zh-TW").tab.count();
@@ -379,7 +395,7 @@ async function run(
     } = absent
       ? {
           hashes: storeSteps.map(() => ""),
-          fields: await otherFields((await draft()).main),
+          fields: await otherFields((await draft()).main, "outside"),
           text: "unavailable" as const,
         }
       : await open(locale);
@@ -481,7 +497,7 @@ async function run(
       requireCheck(
         (await save.isDisabled()) &&
           (await checkTabs(main)) &&
-          (await otherFields(main)) === fields,
+          (await otherFields(main, "outside")) === fields,
       );
       checkLocation(page, options.productId, original);
       await addLanguage(main).click({ timeout });
@@ -519,6 +535,7 @@ async function run(
     for (const file of changes) {
       await options.recheck();
       const { main } = await draft();
+      requireCheck(!(await checkTabs(main)));
       same(await inspect(main, locale, responses), expected);
       requireCheck(
         (await otherFields(main, expectedText !== "unavailable")) === fields &&
@@ -553,6 +570,7 @@ async function run(
     }
     await options.recheck();
     const current = await draft();
+    requireCheck(!(await checkTabs(current.main)));
     same(await inspect(current.main, locale, responses), expected);
     requireCheck(
       (await otherFields(current.main, expectedText !== "unavailable")) ===
@@ -570,7 +588,8 @@ async function run(
     const button = await current.save.elementHandle({ timeout });
     await button.click({ timeout });
     await confirmation.waitFor({ timeout });
-    await refresh();
+    const reopened = await refresh();
+    requireCheck(!(await checkTabs(reopened.main)));
     const persisted = await open(locale);
     same(
       persisted.hashes,

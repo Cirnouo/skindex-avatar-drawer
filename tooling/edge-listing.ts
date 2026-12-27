@@ -30,13 +30,9 @@ export function listingState(
   wanted: string[],
 ) {
   if (missing) return "MISSING";
-  if (text === "conflict") return "CONFLICT";
+  if (text === "conflict" || text === "unavailable") return "CONFLICT";
   if (before.every(Boolean) && text !== "empty") return "EXISTING";
-  if (
-    text === "unavailable" ||
-    before.some((sha, i) => sha && sha !== wanted[i])
-  )
-    return "CONFLICT";
+  if (before.some((sha, i) => sha && sha !== wanted[i])) return "CONFLICT";
   return before.every((sha) => !sha) && text === "empty" ? "EMPTY" : "PARTIAL";
 }
 

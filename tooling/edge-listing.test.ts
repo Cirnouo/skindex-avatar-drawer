@@ -11,6 +11,7 @@ it("distinguishes new translated listings from replacements and blocks mixed ima
   expect(listingState(false, "matches", ["a", "x", "", ""], target)).toBe(
     "CONFLICT",
   );
+  expect(listingState(false, "unavailable", target, target)).toBe("CONFLICT");
   expect(listingState(false, "conflict", target, target)).toBe("CONFLICT");
   expect(listingState(false, "matches", target, target)).toBe("EXISTING");
 });
