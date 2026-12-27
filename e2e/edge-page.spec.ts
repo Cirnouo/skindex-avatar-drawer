@@ -417,7 +417,7 @@ for (const [mode, state] of [
     expect(after.event).toBe("");
     h.progress.length = 0;
     await updateGallery(page, { ...options, listing: consent });
-    expect(h.progress).toEqual(LOCALES.map((l) => l + "/VERIFIED"));
+    expect(h.progress).toEqual(LOCALES.map((l) => `${l}/VERIFIED`));
     expect(await h.observed()).toEqual(after);
     expect(h.unexpected).toEqual([]);
   });

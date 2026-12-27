@@ -23,7 +23,7 @@ export const sha = (value: unknown) =>
 export function ensure(value: unknown): asserts value {
   if (!value) throw Error("CHECK_REQUIRED");
 }
-export const names = storeSteps.map((step, i) => i + 1 + "-" + step + ".png");
+export const names = storeSteps.map((step, i) => `${i + 1}-${step}.png`);
 const extensionId = "djdcmbceckehpalfiikjhmpmgmaoindb";
 export type Picture = { id: string; name: string };
 export type Listing = { locale: Language; fields: string; images: Picture[] };
@@ -117,8 +117,8 @@ export class Partner {
         publisher &&
         lines.filter(
           (x) =>
-            x === "更新 - Skindex Avatar Drawer 版本 " + v ||
-            x === "Update - Skindex Avatar Drawer Version " + v,
+            x === `更新 - Skindex Avatar Drawer 版本 ${v}` ||
+            x === `Update - Skindex Avatar Drawer Version ${v}`,
         ).length === 1 &&
         lines.filter((x) => /^(正在草拟|In draft|Draft)$/i.test(x)).length ===
           1 &&
@@ -215,12 +215,12 @@ export class Partner {
   async identity(locale: Language) {
     await this.route("listings");
     const headings = labels[locale].flatMap((l) => [
-      l + "的详细信息",
-      "Details for " + l,
+      `${l}的详细信息`,
+      `Details for ${l}`,
     ]);
     const name = JSON.parse(
       readFileSync(
-        "public/_locales/" + locale.replace("-", "_") + "/messages.json",
+        `public/_locales/${locale.replace("-", "_")}/messages.json`,
         "utf8",
       ),
     ).extensionName.message;
@@ -323,7 +323,7 @@ export class Partner {
     ensure(
       file &&
         name &&
-        file.path === row.locale + "/" + name &&
+        file.path === `${row.locale}/${name}` &&
         createHash("sha256").update(file.bytes).digest("hex") === file.sha256 &&
         (await input.count()) === 1 &&
         (await input.evaluate(
@@ -521,7 +521,7 @@ export class Partner {
       await candidates
         .nth(matches.indexOf(true))
         .setInputFiles({ name, mimeType: "image/png", buffer: bytes });
-      const image = this.detail.locator('img.assetImage[alt$="' + name + '"]');
+      const image = this.detail.locator(`img.assetImage[alt$="${name}"]`);
       await image.waitFor({ timeout: 60000 });
       await image.evaluate((n) => (n as HTMLImageElement).decode());
     }
@@ -531,7 +531,7 @@ export class Partner {
   }
   async dashboard() {
     await click(exact(this.page, /^(扩展概述|Extension overview)$/i));
-    await this.page.waitForURL(this.base + "packages/dashboard");
+    await this.page.waitForURL(`${this.base}packages/dashboard`);
   }
 }
 function branding(opts: Options) {
@@ -604,7 +604,7 @@ export async function reviewPortal(page: Page, opts: Options) {
       );
       ensure(
         f &&
-          f.path === locale + "/" + name &&
+          f.path === `${locale}/${name}` &&
           createHash("sha256").update(f.bytes).digest("hex") === f.sha256,
       );
     }

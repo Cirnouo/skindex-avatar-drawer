@@ -31,7 +31,7 @@ function verifiedRun(raw: unknown, id: number, file: string) {
     head = object(r.head_repository);
   if (
     r.id !== id ||
-    r.path !== ".github/workflows/" + file + ".yml" ||
+    r.path !== `.github/workflows/${file}.yml` ||
     head.full_name !== repository ||
     repo.full_name !== repository ||
     positive(repo.id) !== head.id ||
@@ -48,11 +48,7 @@ async function archives(
   run: number,
   sha: string,
 ) {
-  const rows = await paged(
-    get,
-    "actions/runs/" + run + "/artifacts",
-    "artifacts",
-  );
+  const rows = await paged(get, `actions/runs/${run}/artifacts`, "artifacts");
   return async (name: string, paths: string[]) => {
     const artifact = only(rows, name);
     const origin = object(artifact.workflow_run);
@@ -65,7 +61,7 @@ async function archives(
     const id = positive(artifact.id);
     const data = await download(id),
       sha256 = digest(data);
-    if ("sha256:" + sha256 !== artifact.digest)
+    if (`sha256:${sha256}` !== artifact.digest)
       throw Error("Artifact digest mismatch");
     return { id, sha256, files: readArchive(data, paths) };
   };
@@ -92,7 +88,7 @@ export async function prepareScreenshots(
     throw Error("Invalid release");
   const version = tag.slice(1);
   checkProgress(version, "0.1.1");
-  const name = "skindex-avatar-drawer-" + tag + "-chromium.zip";
+  const name = `skindex-avatar-drawer-${tag}-chromium.zip`;
   const asset = only(release.assets.map(object), name);
   if (
     typeof asset.digest !== "string" ||
@@ -101,12 +97,12 @@ export async function prepareScreenshots(
     throw Error("Missing package digest");
   const sha256 = asset.digest.slice(7),
     assetId = positive(asset.id);
-  const tagSha = object(await get("commits/refs/tags/" + tag)).sha;
+  const tagSha = object(await get(`commits/refs/tags/${tag}`)).sha;
   if (typeof tagSha !== "string" || !/^[0-9a-f]{40}$/.test(tagSha))
     throw Error("Missing tag commit");
   const edgeRun = async () => {
     const { run, sha, attempt } = verifiedRun(
-      await get("actions/runs/" + edge),
+      await get(`actions/runs/${edge}`),
       edge,
       "edge-update",
     );
@@ -114,7 +110,7 @@ export async function prepareScreenshots(
       run.event !== "workflow_dispatch" ||
       run.head_branch !== "main" ||
       attempt !== 1 ||
-      run.display_title !== "Edge store update for " + tag ||
+      run.display_title !== `Edge store update for ${tag}` ||
       !["waiting", "in_progress"].includes(String(run.status)) ||
       run.conclusion !== null
     )
@@ -123,7 +119,7 @@ export async function prepareScreenshots(
   };
   const workflowSha = await edgeRun();
   const submission = async () => {
-    const pending = await get("actions/runs/" + edge + "/pending_deployments");
+    const pending = await get(`actions/runs/${edge}/pending_deployments`);
     if (!Array.isArray(pending) || pending.length !== 1)
       throw Error("Expected one pending deployment");
     const environment = object(object(pending[0]).environment);
@@ -132,7 +128,7 @@ export async function prepareScreenshots(
   };
   const environment = await submission();
   const { run, sha, attempt } = verifiedRun(
-    await get("actions/runs/" + artwork),
+    await get(`actions/runs/${artwork}`),
     artwork,
     "artwork",
   );
@@ -146,9 +142,7 @@ export async function prepareScreenshots(
   )
     throw Error("Artwork source is not eligible");
   const edgeFiles = await archives(get, download, edge, workflowSha);
-  const receipt = await edgeFiles("edge-receipt-" + edge + "-1", [
-    "receipt.json",
-  ]);
+  const receipt = await edgeFiles(`edge-receipt-${edge}-1`, ["receipt.json"]);
   const operationId = verifyUploadReceipt(
     JSON.parse(receipt.files.get("receipt.json")?.toString() ?? ""),
     {
@@ -165,7 +159,7 @@ export async function prepareScreenshots(
   );
   const artFiles = await archives(get, download, artwork, sha);
   const suffix = [tag, tagSha, artwork, attempt].join("-");
-  const report = await artFiles("store-report-" + suffix, [
+  const report = await artFiles(`store-report-${suffix}`, [
     "manifest.json",
     "summary.md",
   ]);
@@ -174,7 +168,7 @@ export async function prepareScreenshots(
   );
   const source = artworkSource(manifest);
   const store = await artFiles(
-    "store-" + suffix,
+    `store-${suffix}`,
     storeSlots.map((s) => s.path),
   );
   if (
@@ -228,7 +222,7 @@ export async function prepareScreenshots(
       latest.state !== "uploaded" ||
       (await edgeRun()) !== workflowSha ||
       (await submission()) !== environment ||
-      verifiedRun(await get("actions/runs/" + artwork), artwork, "artwork")
+      verifiedRun(await get(`actions/runs/${artwork}`), artwork, "artwork")
         .attempt !== attempt
     )
       throw Error("Review is stale");

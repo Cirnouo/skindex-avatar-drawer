@@ -89,7 +89,7 @@ async function fixture() {
     run_attempt,
     repository: source,
     head_repository: source,
-    path: ".github/workflows/" + file + ".yml",
+    path: `.github/workflows/${file}.yml`,
     event: "workflow_dispatch",
     head_branch: "main",
     status: "completed",
@@ -100,7 +100,7 @@ async function fixture() {
     ...make(24, "edge-update", main, 1),
     status: "waiting",
     conclusion: null,
-    display_title: "Edge store update for " + tag,
+    display_title: `Edge store update for ${tag}`,
   };
   const release = {
     immutable: true,
@@ -111,32 +111,32 @@ async function fixture() {
     prerelease: false,
     assets: [
       {
-        name: "skindex-avatar-drawer-" + tag + "-chromium.zip",
-        digest: "sha256:" + zipHash,
+        name: `skindex-avatar-drawer-${tag}-chromium.zip`,
+        digest: `sha256:${zipHash}`,
         state: "uploaded",
         id: 53,
       },
     ],
   };
   const config = { waiting: true, wrongReceipt: false };
-  const suffix = tag + "-" + sha + "-21-2";
+  const suffix = `${tag}-${sha}-21-2`;
   const artifact = (id: number, name: string, run: number) => ({
     id,
     name,
     expired: false,
-    digest: "sha256:" + hash(archive.get(id) ?? Buffer.alloc(0)),
+    digest: `sha256:${hash(archive.get(id) ?? Buffer.alloc(0))}`,
     workflow_run: { id: run, head_sha: main },
   });
   const art = [
-    artifact(31, "store-" + suffix, 21),
-    artifact(32, "store-report-" + suffix, 21),
+    artifact(31, `store-${suffix}`, 21),
+    artifact(32, `store-report-${suffix}`, 21),
   ];
   const edgeArtifacts = [artifact(33, "edge-receipt-24-1", 24)];
   const get = async (path: string) => {
     switch (path.split("?")[0]) {
       case "releases/latest":
         return release;
-      case "commits/refs/tags/" + tag:
+      case `commits/refs/tags/${tag}`:
         return { sha };
       case "actions/runs/24":
         return edge;
@@ -151,7 +151,7 @@ async function fixture() {
       case "actions/runs/21/artifacts":
         return { artifacts: art };
       default:
-        throw Error("Unexpected read: " + path);
+        throw Error(`Unexpected read: ${path}`);
     }
   };
   const run = () =>
@@ -174,12 +174,12 @@ it("never treats acceptance as the receipt authorizing screenshot review", async
     ...first,
     name: "edge-accepted-24-1",
     id: 34,
-    digest: "sha256:" + hash(provisional),
+    digest: `sha256:${hash(provisional)}`,
   });
   expect((await f.run()).operationId).toBe(receipt.operationId);
   const forged = await canonicalZip([["receipt.json", bytes]]);
   f.archive.set(33, forged);
-  first.digest = "sha256:" + hash(forged);
+  first.digest = `sha256:${hash(forged)}`;
   await expect(f.run()).rejects.toThrow(/upload evidence/);
 });
 it("binds the exact two runs and checks waiting status again", async () => {

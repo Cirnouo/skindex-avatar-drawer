@@ -7,17 +7,16 @@ import { repository } from "./release-source.ts";
 const tag = "v1.2.3",
   hash = "a".repeat(64),
   sha = "b".repeat(40);
-const url = "https://github.com/" + repository + "/actions/runs/33";
+const url = `https://github.com/${repository}/actions/runs/33`;
 function fixture() {
   const env = {
     GITHUB_REPOSITORY: repository,
     GITHUB_EVENT_NAME: "release",
     GITHUB_RUN_ATTEMPT: "1",
-    GITHUB_REF: "refs/tags/" + tag,
+    GITHUB_REF: `refs/tags/${tag}`,
     GITHUB_SHA: sha,
     EDGE_AUTO_UPLOAD: "true",
-    GITHUB_WORKFLOW_REF:
-      repository + "/.github/workflows/edge-dispatch.yml@refs/tags/" + tag,
+    GITHUB_WORKFLOW_REF: `${repository}/.github/workflows/edge-dispatch.yml@refs/tags/${tag}`,
   };
   const release = {
     id: 13,
@@ -29,10 +28,10 @@ function fixture() {
     assets: [
       {
         id: 51,
-        name: "skindex-avatar-drawer-" + tag + "-chromium.zip",
+        name: `skindex-avatar-drawer-${tag}-chromium.zip`,
         state: "uploaded",
         size: 99,
-        digest: "sha256:" + hash,
+        digest: `sha256:${hash}`,
       },
     ],
   };
@@ -57,15 +56,15 @@ function fixture() {
       return config.delay-- > 0 ? { ...release, id: 12 } : release;
     if (path === "releases/13")
       return { ...release, id: config.wrongId ? 11 : 13 };
-    if (path === "commits/refs/tags/" + tag)
+    if (path === `commits/refs/tags/${tag}`)
       return { sha: config.wrongSha ? "c".repeat(40) : sha };
     if (path.startsWith("actions/workflows/edge-update.yml/runs?"))
       return {
         workflow_runs: config.duplicates
-          ? [{ display_title: "Edge store update for " + tag, id: 93 }]
+          ? [{ display_title: `Edge store update for ${tag}`, id: 93 }]
           : [],
       };
-    throw Error("Unexpected read " + path);
+    throw Error(`Unexpected read ${path}`);
   });
   const run = () => dispatchEdge(env, event, get, write, async () => {});
   return { get, run, write, config, release, env, event };
@@ -166,7 +165,7 @@ it("tolerates read lag but never repeats an uncertain dispatch", async () => {
 });
 it("only posts to the main Edge workflow and rejects ambiguous HTTP outcomes", async () => {
   const f = fixture(),
-    base = "https://api.github.com/repos/" + repository + "/";
+    base = `https://api.github.com/repos/${repository}/`;
   let writes = 0;
   const request: typeof fetch = async (url, init) => {
     expect(String(url).startsWith(base)).toBe(true);

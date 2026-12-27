@@ -100,7 +100,7 @@ const entry = `https://partner.microsoft.com/dashboard/microsoftedge/extensions/
 const hash = (bytes: Buffer) =>
   createHash("sha256").update(bytes).digest("hex");
 const url = (bytes: Buffer) =>
-  "data:image/png;base64," + bytes.toString("base64");
+  `data:image/png;base64,${bytes.toString("base64")}`;
 const old = Buffer.from([...PNG_SIGNATURE, 0]);
 const files = LOCALES.flatMap((locale, i) =>
   storeSteps.map((step, j) => {
@@ -201,7 +201,7 @@ function dashboard(
           row.querySelector("img")?.remove();
           const img = document.createElement("img");
           img.setAttribute("role", "img");
-          img.alt = "Screenshot " + slot;
+          img.alt = `Screenshot ${slot}`;
           img.setAttribute("aria-label", img.alt);
           img.src = value;
           Object.defineProperties(img, {
@@ -224,7 +224,7 @@ function dashboard(
             name: string;
             mimeType: string;
           }) {
-            writes.push(locale + "/" + name + " " + mimeType);
+            writes.push(`${locale}/${name} ${mimeType}`);
             current[index] = url(buffer);
             show(url(buffer));
             save.disabled = false;
@@ -281,7 +281,7 @@ function dashboard(
     files,
     recheck: vi.fn(async () => {}),
     onProgress: (locale: string, state: string) =>
-      progress.push(locale + "/" + state),
+      progress.push(`${locale}/${state}`),
   };
   const run = (overrides: Partial<Parameters<typeof updateGallery>[1]> = {}) =>
     updateGallery(api as unknown as Page, { ...options, ...overrides });
@@ -305,7 +305,7 @@ it("keeps preflight read-only, changes one slot and verifies persisted bytes bef
   expect(h.progress).toContain("en/SAVED");
   h.progress.length = 0;
   await h.run({ apply: true });
-  expect(h.progress).toEqual(LOCALES.map((locale) => locale + "/VERIFIED"));
+  expect(h.progress).toEqual(LOCALES.map((locale) => `${locale}/VERIFIED`));
   expect(h.saveLog).toEqual(["en"]);
   expect(h.writes).toHaveLength(1);
 });
@@ -368,7 +368,7 @@ it("requires the exact reviewed draft and saves the missing translation before e
   expect(h.writes).toEqual([
     ...files
       .filter((f) => f.locale === "zh-TW")
-      .map((f) => f.path + " image/png"),
+      .map((f) => `${f.path} image/png`),
     "en/2-choose-dark.png image/png",
   ]);
   await h.run(options);
@@ -438,7 +438,7 @@ it("distinguishes sign-in redirects from a changed product without exposing URL 
   const h = dashboard();
   h.api.url.mockReturnValue("https://login.live.com/?synthetic=private");
   await expect(h.run()).rejects.toEqual(Error("AUTH_REQUIRED"));
-  h.api.url.mockReturnValue(entry + "?synthetic=private");
+  h.api.url.mockReturnValue(`${entry}?synthetic=private`);
   await expect(h.run()).rejects.toEqual(Error("CHECK_REQUIRED"));
   expect(h.api.reload).not.toHaveBeenCalled();
   expect(h.writes).toEqual([]);

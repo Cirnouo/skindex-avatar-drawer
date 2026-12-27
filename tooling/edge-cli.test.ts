@@ -17,7 +17,7 @@ function cli(...args: string[]) {
     process.execPath,
     [
       "--import",
-      "data:text/javascript," + encodeURIComponent(isolated),
+      `data:text/javascript,${encodeURIComponent(isolated)}`,
       "tooling/edge-cli.ts",
       ...args,
     ],
@@ -46,9 +46,7 @@ it.each(["dispatch", "upload", "source", "confirm", "submit"])(
   (phase) => {
     const result = cli(phase);
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain(
-      "Edge " + phase + " could not be confirmed",
-    );
+    expect(result.stderr).toContain(`Edge ${phase} could not be confirmed`);
     if (phase !== "dispatch") expect(result.stderr).toContain("stage=context");
   },
 );
@@ -69,6 +67,6 @@ it("refuses unknown commands and extra arguments without echoing them", () => {
 it("documents the same entry point as the workflow", () => {
   const doc = readFileSync("tooling/edge-screenshots.md", "utf8");
   for (const sub of ["--help", "screenshots", "screenshots --preview", "login"])
-    expect(doc).toContain("mise run store:edge " + sub);
+    expect(doc).toContain(`mise run store:edge ${sub}`);
   expect(doc).not.toMatch(/store:edge:|edge:gallery|--update-gallery/);
 });

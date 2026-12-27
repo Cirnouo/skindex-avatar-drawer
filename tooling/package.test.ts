@@ -167,7 +167,7 @@ describe("production identity", () => {
             await stage(dir);
             renameSync(
               join(dir, zipName),
-              join(dir, zipName.replace("-v", "-" + prefix)),
+              join(dir, zipName.replace("-v", `-${prefix}`)),
             );
           },
           "chrome",

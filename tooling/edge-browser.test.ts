@@ -98,10 +98,7 @@ it.each(["correct", "foreign", "duplicate"])(
     const { page } = profile();
     const list =
       "https://partner.microsoft.com/zh-cn/dashboard/microsoftedge/overview";
-    const detail = list.replace(
-      "/overview",
-      "/" + product + "/packages/dashboard",
-    );
+    const detail = list.replace("/overview", `/${product}/packages/dashboard`);
     page.url.mockReturnValue(list);
     page.goto.mockImplementation(async (url) => {
       if (url === detail) page.url.mockReturnValue(detail);
@@ -131,7 +128,7 @@ it.each(["correct", "foreign", "duplicate"])(
     }
     const match = page.waitForURL.mock.calls[0]?.[0];
     expect(match(new URL(list))).toBe(true);
-    expect(match(new URL(list + "?other=1"))).toBe(false);
+    expect(match(new URL(`${list}?other=1`))).toBe(false);
   },
 );
 it("keeps one explicitly opened interactive context through the review", async () => {
@@ -172,7 +169,7 @@ it("records only the chosen dashboard and publisher after interactive login", as
 
 it("revalidates the final URL before writing a session file", async () => {
   const { browser, page } = profile();
-  page.url.mockReturnValue(entry + "?token=synthetic");
+  page.url.mockReturnValue(`${entry}?token=synthetic`);
   await expect(signIn(dir, "Test studio")).rejects.toThrow("AUTH_REQUIRED");
   expect(existsSync(join(dir, "listing.json"))).toBe(false);
   expect(browser.close).toHaveBeenCalledOnce();
@@ -212,7 +209,7 @@ it("opens the stored listing headlessly and closes the context even when the tas
 it.each([
   "https://login.live.com/",
   "https://partner.microsoft.com/other",
-  entry + "/signin",
+  `${entry}/signin`,
 ])("blocks a challenge before running any work on %s", async (target) => {
   const { browser, page, navigate } = profile();
   saved();

@@ -28,7 +28,7 @@ function destination(root: string, version: string) {
     throw Error("Invalid gallery version");
   let dir = resolve(root);
   if (!refuseLink(dir)?.isDirectory()) throw Error("Missing project root");
-  for (const part of [".reports", "edge-store", "v" + version]) {
+  for (const part of [".reports", "edge-store", `v${version}`]) {
     dir = join(dir, part);
     if (!refuseLink(dir)) mkdirSync(dir, { mode: 0o700 });
     if (!refuseLink(dir)?.isDirectory())
@@ -59,9 +59,9 @@ export function galleryReport(
     value: object | string,
   ) => {
     const target = join(destination(root, version), name);
-    const temp = join(dir, "." + randomUUID());
+    const temp = join(dir, `.${randomUUID()}`);
     const body =
-      typeof value === "string" ? value : JSON.stringify(value, null, 2) + "\n";
+      typeof value === "string" ? value : `${JSON.stringify(value, null, 2)}\n`;
     writeFileSync(temp, body, { flag: "wx", mode: 0o600 });
     try {
       renameSync(temp, target);

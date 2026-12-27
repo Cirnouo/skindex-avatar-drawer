@@ -28,7 +28,7 @@ export function acceptedId(
   const location = response.headers.get("location");
   if (!location) throw new Error("Missing Edge operation");
   const prefix = [endpoint, new URL(endpoint).pathname]
-    .map((base) => base + "/operations/")
+    .map((base) => `${base}/operations/`)
     .find((base) => location.startsWith(base));
   const id = prefix ? location.slice(prefix.length) : location;
   if (!isOperationId(id) || secrets.some((secret) => id.includes(secret)))
