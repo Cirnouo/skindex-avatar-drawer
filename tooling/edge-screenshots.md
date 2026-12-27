@@ -26,7 +26,7 @@ mise run store:edge:screenshots
 
 The default is read-only. It selects one pending Edge upload and one successful automatic artwork run for the latest immutable stable release. To specify both IDs, including for a manual artwork recovery, use `mise run store:edge:screenshots -- --edge-run EDGE_ID --artwork-run ARTWORK_ID`. Use the same pair for each subsequent action. Never mix attempts. Absent, ambiguous, expired or inconsistent evidence stops the task.
 
-The tool verifies the tag commit separately from the workflow commits. It checks the Edge upload receipt, run and pending environment, the release's Chromium asset ID and SHA-256, and the report and store artifact digests. All three downloaded ZIPs are bounded and checked in memory against closed file inventories. Use the [reviewed artwork record](readme/README.md#store-artwork) for that release. Review the 440×280 tile separately. Only the four 1280×800 screenshots in each of the five languages are eligible for replacement.
+The tool verifies the tag commit separately from the workflow commits. It checks the Edge upload receipt, run and pending environment, the release's Chromium asset ID and SHA-256, and the report and store artifact digests. All three downloaded ZIPs are bounded and checked in memory against closed file inventories. Use the [reviewed artwork record](readme/README.md#store-artwork) for that release. Review the 440×280 tile separately. Only the four 1280×800 screenshots in each of the six languages are eligible for replacement.
 
 ## Apply and recheck
 
@@ -41,7 +41,7 @@ If your mise version consumes option-like arguments, use the explicit separator,
 
 The background task uses a headless browser. It never opens a native file chooser, sends desktop input, starts login, switches to a visible browser or approves a deployment. It checks the product GUID, publisher, version and editable state. It preflights all languages before writing. Only individually addressable file inputs for the original four slots and a draft Save control are supported. An unfamiliar layout, translated controls, a missing original PNG or a transcoded thumbnail requires review. Never delete an entire gallery or use Duplicate across languages.
 
-Each changed language is saved separately and reopened. A final read-only pass checks all five languages. `VERIFIED` means the saved gallery matched. `SAVED` identifies an individual language saved and reread. `CHANGE_REQUIRED` and `REVIEW_REQUIRED` leave work outstanding. A successful command alone does not authorize submission.
+Each changed language is saved separately and reopened. A final read-only pass checks all six languages. `VERIFIED` means the saved gallery matched. `SAVED` identifies an individual language saved and reread. `CHANGE_REQUIRED` and `REVIEW_REQUIRED` leave work outstanding. A successful command alone does not authorize submission.
 
 - `AUTH_REQUIRED` means the maintainer must renew the session at a convenient time. No automatic login follows.
 - `CHECK_REQUIRED` means a prerequisite, identity, page control, save result or approval could not be confirmed. Stop and inspect the last confirmed language. Do not blindly retry a write. Run the read-only command again after resolving the cause. Already matching images are skipped. Never automatically roll back another editor's changes.

@@ -10,10 +10,29 @@ describe.each(LOCALES)("README in %s", (locale) => {
   const exists = (url: string) =>
     existsSync(resolve(dirname(file), url.split("#")[0] ?? ""));
 
+  it("links every other supported overview once in the language switcher", () => {
+    const switcher =
+      html
+        .split("\n")
+        .find(
+          (line) => line.includes("繁體中文") && line.includes("Русский"),
+        ) ?? "";
+    expect(switcher.match(/<a href=/g)).toHaveLength(LOCALES.length - 1);
+    for (const other of LOCALES) {
+      if (other === locale) continue;
+      const url =
+        other === "en"
+          ? "../README.md"
+          : `${locale === "en" ? ".github/" : ""}README.${other}.md`;
+      expect(switcher).toContain(`href="${url}"`);
+      expect(exists(url)).toBe(true);
+    }
+  });
   it("ends the localized license section with just the MIT link", () => {
     const heading = {
       en: "License",
       "zh-CN": "许可证",
+      "zh-TW": "授權條款",
       ja: "ライセンス",
       ko: "라이선스",
       ru: "Лицензия",

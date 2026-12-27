@@ -23,12 +23,12 @@
 
 ## Preferences and language
 
-- **Language preference** — `auto`, `en`, `zh-CN`, `ja`, `ko` or `ru`.
+- **Language preference** — `auto`, `en`, `zh-CN`, `zh-TW`, `ja`, `ko` or `ru`.
 - **Theme preference** — `light` or `dark`.
 - **Session choice** — A preference applied in memory for the current popup.
 - **Sync warning** — A persistence problem that leaves the session choice active.
 - **Runtime catalog** — The complete typed set of popup strings for one language.
-- **Resolved locale** — The effective popup language, `en` or `zh-CN`.
+- **Resolved locale** — The effective popup language, one of the six supported values in `LOCALES`.
 - **Auto locale** — A locale resolved from the browser UI language.
 - **Metadata locale** — Chrome’s extension name, description and toolbar title catalog.
 

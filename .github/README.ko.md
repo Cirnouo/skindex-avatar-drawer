@@ -2,7 +2,7 @@
   <a href="https://github.com/Cirnouo/skindex-avatar-drawer"><img src="../public/icons/icon-128.png" alt="Skindex 아바타 그리기 도우미" width="88" height="88" /></a>
   <h1>Skindex 아바타 그리기 도우미</h1>
   <p><b>클릭 한 번으로 Minecraft 스킨의 얼굴을 <a href="https://www.minecraftskins.com/avatar-maker/">Skindex Avatar Maker</a> 캔버스에 그려 보세요</b></p>
-  <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b> · <a href="README.ru.md">Русский</a></p>
+  <p><a href="../README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b> · <a href="README.ru.md">Русский</a></p>
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=2EA44F" alt="최신 안정 버전" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5" alt="GitHub 릴리스 파일 총 다운로드 수" /></a>
@@ -35,7 +35,7 @@
 
 - **미리 보기**  Minecraft 스킨을 선택하거나 끌어다 놓으면 8×8 아바타가 표시됩니다. 얼굴을 클릭하면 다른 스킨으로 바꿀 수 있습니다.
 - **한 번에 그리기**  직접 색상을 골라 64칸을 하나씩 칠할 필요가 없습니다. 그린 뒤에도 편집기에서 수정할 수 있습니다.
-- **지원 언어**  한국어, 简体中文, English, 日本語, Русский를 지원합니다.
+- **지원 언어**  한국어, 简体中文, 繁體中文, English, 日本語, Русский를 지원합니다.
 
 <a name="chrome에-설치하기"></a>
 

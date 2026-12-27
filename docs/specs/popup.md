@@ -34,4 +34,4 @@ Both themes use apricot actions and a subtle field of dots that fades out before
 
 ## When changing this domain
 
-Keep extraction and page mutations in their respective domains. Test file selection, drop, keyboard focus, live status, duplicate actions and same-file reselection through DOM interactions. Exercise all five languages and both themes, including settings on unsupported pages. See the [browser cases](../../e2e/extension.spec.ts) for real canvas checks and the [editor outcomes](skindex-editor.md) for recovery.
+Keep extraction and page mutations in their respective domains. Test file selection, drop, keyboard focus, live status, duplicate actions and same-file reselection through DOM interactions. Exercise all six languages and both themes, including settings on unsupported pages. See the [browser cases](../../e2e/extension.spec.ts) for real canvas checks and the [editor outcomes](skindex-editor.md) for recovery.

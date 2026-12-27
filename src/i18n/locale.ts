@@ -12,9 +12,14 @@ export function resolveLocale(
     const primary = /^(ja|ko|ru)(?:-[a-z]{2}|-[0-9]{3})?$/.exec(language)?.[1];
     if (primary === "ja" || primary === "ko" || primary === "ru")
       return primary;
-    return ["zh", "zh-cn", "zh-sg", "zh-hans"].includes(language)
-      ? "zh-CN"
-      : "en";
+    const chinese = /^zh(?:-(hans|hant))?(?:-([a-z]{2}|[0-9]{3}))?$/.exec(
+      language,
+    );
+    if (!chinese) return "en";
+    const [, script, region] = chinese;
+    if (script) return script === "hant" ? "zh-TW" : "zh-CN";
+    if (!region || region === "cn" || region === "sg") return "zh-CN";
+    return ["hk", "mo", "tw"].includes(region) ? "zh-TW" : "en";
   } catch {
     return "en";
   }

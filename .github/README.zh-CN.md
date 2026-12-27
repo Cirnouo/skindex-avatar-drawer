@@ -2,7 +2,7 @@
   <a href="https://github.com/Cirnouo/skindex-avatar-drawer"><img src="../public/icons/icon-128.png" alt="Skindex 头像绘制助手" width="88" height="88" /></a>
   <h1>Skindex 头像绘制助手</h1>
   <p><b>将 Minecraft 皮肤的头像一键绘制到 <a href="https://www.minecraftskins.com/avatar-maker/">Skindex 头像编辑器</a> 的画布上</b></p>
-  <p><a href="../README.md">English</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
+  <p><a href="../README.md">English</a> · <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.ru.md">Русский</a></p>
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=2EA44F" alt="最新正式版" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5" alt="GitHub 发布附件总下载量" /></a>
@@ -35,7 +35,7 @@
 
 - **预览头像**　选择或拖入 Minecraft 皮肤，即可预览对应的 8×8 头像，点击头像可以更换皮肤
 - **一键绘制**　将预览中的头像画到 Skindex 画布上，省去逐格取色和填色的步骤，绘制后仍可继续编辑
-- **语言**　支持简体中文、English、日本語、한국어 和 Русский
+- **语言**　支持简体中文、繁體中文、English、日本語、한국어 和 Русский
 
 <a name="在-chrome-中安装"></a>
 

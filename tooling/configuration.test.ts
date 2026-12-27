@@ -255,6 +255,9 @@ describe("parsed build and quality configuration", () => {
         en: JSON.parse(
           readFileSync("public/_locales/en/messages.json", "utf8"),
         ),
+        zh_TW: JSON.parse(
+          readFileSync("public/_locales/zh_TW/messages.json", "utf8"),
+        ),
         zh_CN: JSON.parse(
           readFileSync("public/_locales/zh_CN/messages.json", "utf8"),
         ),

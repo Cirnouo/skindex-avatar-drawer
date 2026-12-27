@@ -33,7 +33,7 @@ Use a disposable profile, [load the production package](../.github/CONTRIBUTING.
 
 ## Guide screenshots
 
-The guide captures reuse the two [README skins](../tooling/readme/fixtures/) in English/light and Chinese/dark. Refresh the five localized project overviews separately with the [README renderer](../tooling/readme/README.md).
+The guide captures reuse the two [README skins](../tooling/readme/fixtures/) in English/light and Chinese/dark. Refresh the six localized project overviews separately with the [README renderer](../tooling/readme/README.md).
 
 After [installing Chromium](../.github/CONTRIBUTING.md#when-to-install-chromium), run the two offline cases from the repository root.
 

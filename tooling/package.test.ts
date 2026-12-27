@@ -38,6 +38,7 @@ function sample() {
     "_locales/ko/messages.json",
     "_locales/ru/messages.json",
     "_locales/zh_CN/messages.json",
+    "_locales/zh_TW/messages.json",
   ])
     files.set(name, readFileSync(join("public", name)));
   files.set("manifest.json", Buffer.from(JSON.stringify(manifest)));
@@ -182,6 +183,7 @@ describe("production identity", () => {
     "_locales/ko/messages.json",
     "_locales/ru/messages.json",
     "_locales/zh_CN/messages.json",
+    "_locales/zh_TW/messages.json",
     "chunks/popup-a1.js",
     "manifest.json",
   ])("requires %s even if missing in both copies", async (name) => {

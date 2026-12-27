@@ -17,6 +17,7 @@ const productId = "8be0b838-519e-4ff6-b751-d0557ffec781";
 const url = `https://partner.microsoft.com/dashboard/microsoftedge/extensions/${productId}/overview`;
 const names = [
   "Chinese (Simplified)",
+  "Chinese (Traditional)",
   "English",
   "Japanese",
   "Korean",
@@ -153,7 +154,7 @@ async function setup(page: Page, mode = "") {
   return { options, progress, unexpected, observed };
 }
 
-test("preflights all five galleries, saves only the changed slots and resumes without writing", async ({
+test("preflights all six galleries, saves only the changed slots and resumes without writing", async ({
   page,
 }) => {
   const h = await setup(page);
@@ -165,7 +166,7 @@ test("preflights all five galleries, saves only the changed slots and resumes wi
   expect(h.progress).toEqual(LOCALES.map((l) => `${l}/SAVED`));
   const after = await h.observed();
   expect(after).toEqual({
-    saves: 5,
+    saves: LOCALES.length,
     writes: names.map((_, i) => ` ${i}/2-choose-dark.png`).join(""),
     event: "",
   });
@@ -251,13 +252,13 @@ test("rechecks pending approval before saving and reports only confirmed locales
   expect(h.unexpected).toEqual([]);
   await page.reload();
   await updateGallery(page, { ...h.options, recheck: async () => {} });
-  expect((await h.observed()).saves).toBe(5);
+  expect((await h.observed()).saves).toBe(LOCALES.length);
   expect(h.progress.slice(1)).toEqual(
     LOCALES.map((locale, i) => `${locale}/${i === 0 ? "VERIFIED" : "SAVED"}`),
   );
 });
 
-test("requires initial review before assigning all twenty slots in order", async ({
+test("requires initial review before assigning all twenty-four slots in order", async ({
   page,
 }) => {
   const h = await setup(page, "fresh");
@@ -270,7 +271,7 @@ test("requires initial review before assigning all twenty slots in order", async
   expect(h.progress).toEqual(LOCALES.map((l) => `${l}/REVIEW_REQUIRED`));
   await updateGallery(page, { ...h.options, files, reviewed: true });
   expect(await h.observed()).toEqual({
-    saves: 5,
+    saves: LOCALES.length,
     writes: files
       .map((f) => ` ${LOCALES.indexOf(f.locale)}/${f.path.split("/")[1]}`)
       .join(""),
