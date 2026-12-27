@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=2EA44F" alt="Последняя стабильная версия" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5" alt="Всего скачиваний файлов релизов на GitHub" /></a>
-    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-89.2%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="Покрытие строк 89.2%" title="Vitest V8 · Покрытие строк 89.2%" /></a>
+    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-92.57%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="Покрытие строк 92.57%" title="Vitest V8 · Покрытие строк 92.57%" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="Статус CI в ветке main" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push" alt="Статус CodeQL в ветке main" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="Лицензия MIT" /></a>
