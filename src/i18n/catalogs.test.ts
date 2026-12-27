@@ -67,6 +67,11 @@ describe("complete runtime catalogs", () => {
       }
     },
   );
+  it("omits paragraph-final periods in Chinese controls, announcements and errors", () => {
+    for (const [key, message] of Object.entries(catalogs["zh-CN"]))
+      expect(message, key).not.toMatch(/。$/);
+    expect(catalogs["zh-CN"]["applied.manualSave"]).toContain("。");
+  });
   it("has exact runtime key parity", () => {
     expect(Object.keys(catalogs).sort()).toEqual([
       "en",
