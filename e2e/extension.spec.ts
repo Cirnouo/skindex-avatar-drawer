@@ -189,54 +189,80 @@ for (const [language, theme] of [
   });
 }
 
+// Observe a native animation on Draw itself, not a descendant's spinning icon.
+function recordFeedback(button: HTMLElement | SVGElement) {
+  button.addEventListener("animationstart", (event) => {
+    if (event.target === button)
+      button.dataset.played = button.dataset.feedback;
+  });
+}
+
 test("confetti fans above the center and both sides without covering Draw", async () => {
   const h = await launch({ language: "ru" });
   try {
     await h.popup.setViewportSize({ width: 320, height: 532 });
     await h.popup.locator("#skin-file").setInputFiles(skin);
     const draw = h.popup.locator("#draw");
+    await expect(draw).toBeVisible();
+    await draw.evaluate(recordFeedback);
+    await h.popup.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+    await h.popup.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
     await h.target.bringToFront();
     await draw.click();
     await expect(h.popup.locator("#app")).toHaveAttribute(
       "data-state",
       "applied",
     );
-    const burst = draw.locator(".confetti");
+    await expect(draw).toHaveAttribute("data-played", "success");
+    const burst = draw.locator("canvas.confetti");
+    await expect(burst).toHaveAttribute("aria-hidden", "true");
     await expect(burst).toHaveCSS("pointer-events", "none");
-    const spread = await burst.evaluate((layer) => {
-      const button = layer.getBoundingClientRect();
-      const animations = layer.getAnimations({ subtree: true });
-      for (const animation of animations) {
-        animation.pause();
-        animation.currentTime = 400;
-      }
-      const pieces = Array.from(layer.children, (piece) =>
-        piece.getBoundingClientRect(),
-      );
-      return {
-        peak: pieces.some((r) => r.top < button.top - 110),
-        above: pieces.every(
-          (r) => r.bottom < button.top && r.left >= 0 && r.right <= innerWidth,
-        ),
-        left: pieces.some((r) => r.right < button.left),
-        middle: pieces.some(
-          (r) => Math.abs(r.x - (button.left + button.width / 2)) < 12,
-        ),
-        right: pieces.some((r) => r.left > button.right),
-      };
-    });
-    expect(spread).toEqual({
-      peak: true,
-      above: true,
-      left: true,
-      middle: true,
-      right: true,
-    });
+    await expect(burst).toHaveCSS("width", "320px");
+    await expect(burst).toHaveCSS("height", "280px");
+    await expect(draw).toBeFocused();
+    await expect(draw).toHaveAccessibleName("Готово");
+    await expect(h.popup.locator("#status")).toContainText("Save");
+    // Sample the actual popup raster in CSS coordinates, independent of frame rate.
+    const sample = () =>
+      burst.evaluate((canvas: HTMLCanvasElement) => {
+        const ctx = canvas.getContext("2d");
+        const button = canvas.closest("button")?.getBoundingClientRect();
+        if (!ctx || !button) throw new Error("Missing Draw or confetti");
+        const box = canvas.getBoundingClientRect();
+        const pixels = (x: number, width: number, height: number) => {
+          const { data } = ctx.getImageData(x * 2, 0, width * 2, height * 2);
+          let count = 0;
+          for (let i = 3; i < data.length; i += 4)
+            if ((data[i] ?? 0) > 64) count++;
+          return count;
+        };
+        return {
+          size: [canvas.width, canvas.height],
+          above: box.bottom <= button.top + 1,
+          offset: box.left + box.width / 2 - (button.left + button.width / 2),
+          left: pixels(0, 65, 160),
+          peak: pixels(136, 48, 80),
+          right: pixels(255, 65, 160),
+        };
+      });
+    await h.popup.clock.runFor(400);
+    const spread = await sample();
+    expect(spread.size).toEqual([640, 560]);
+    expect(spread.above).toBe(true);
+    expect(spread.offset).toBeCloseTo(0, 0);
+    expect(spread.left).toBeGreaterThan(40);
+    expect(spread.peak).toBeGreaterThan(40);
+    expect(spread.right).toBeGreaterThan(40);
     await h.popup
       .locator("#app")
       .screenshot({ path: test.info().outputPath("confetti.png") });
+    await h.popup.clock.runFor(900);
+    expect((await sample()).peak).toBeLessThan(spread.peak);
+    await h.popup.clock.runFor(700);
     await expect(burst).toHaveCount(0);
+    await expect(draw).toBeEnabled();
     await h.popup.emulateMedia({ reducedMotion: "reduce" });
+    await draw.evaluate((button) => delete button.dataset.played);
     await h.target.bringToFront();
     await draw.click();
     await expect(h.popup.locator("#app")).toHaveAttribute(
@@ -244,7 +270,11 @@ test("confetti fans above the center and both sides without covering Draw", asyn
       "applied",
     );
     await expect(burst).toHaveCount(0);
+    await expect(draw).not.toHaveAttribute("data-played");
     await expect(draw).toBeFocused();
+    await expect(draw).toHaveAccessibleName("Готово");
+    expect(h.posts).toEqual([]);
+    expect(h.network).toEqual([`GET ${TARGET_URL}`]);
     expect((await snapshot(h.target)).counters).toEqual({
       push: 2,
       save: 0,
@@ -1040,7 +1070,9 @@ test("known precision limitation: low-alpha Draw rolls back an existing unorm8 c
       "ready",
     );
     await h.target.bringToFront();
-    await h.popup.locator("#draw").click();
+    const draw = h.popup.locator("#draw");
+    await draw.evaluate(recordFeedback);
+    await draw.click();
     // This characterizes the unresolved full-RGBA limitation. Safe rollback is
     // required, but this is explicitly not a successful low-alpha Draw test.
     await expect(h.popup.locator("#app")).toHaveAttribute(
@@ -1050,7 +1082,9 @@ test("known precision limitation: low-alpha Draw rolls back an existing unorm8 c
     await expect(h.popup.locator("#error")).toContainText(
       "previous canvas and edit history were restored",
     );
-    await expect(h.popup.locator("#draw")).toContainText("Draw failed");
+    await expect(draw).toContainText("Draw failed");
+    await expect(draw).toHaveAttribute("data-played", "failure");
+    await expect(draw.locator(".confetti")).toHaveCount(0);
     expect(await snapshot(h.target)).toEqual({
       ...before,
       counters: { push: 1, save: 0, writes: 2 },

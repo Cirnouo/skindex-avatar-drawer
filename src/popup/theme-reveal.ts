@@ -19,9 +19,16 @@ export function themeReveal(root: HTMLElement, signal: AbortSignal) {
       const copy = root.cloneNode(true) as HTMLElement;
       copy.querySelector("input")?.remove();
       copy.querySelector(".confetti")?.remove();
-      const avatar = root.querySelector("canvas");
+      copy.querySelector(".draw-previous")?.remove();
+      copy.querySelector("[data-feedback]")?.removeAttribute("data-feedback");
+      const avatar = root.querySelector<HTMLCanvasElement>(
+        "canvas#avatar-preview",
+      );
       if (avatar)
-        copy.querySelector("canvas")?.getContext("2d")?.drawImage(avatar, 0, 0);
+        copy
+          .querySelector<HTMLCanvasElement>("canvas#avatar-preview")
+          ?.getContext("2d")
+          ?.drawImage(avatar, 0, 0);
       const sheet = new CSSStyleSheet();
       const rules = Array.from(document.styleSheets, (style) =>
         Array.from(style.cssRules, (rule) => rule.cssText).join("\n"),

@@ -526,51 +526,66 @@ footer {
   color: var(--failure-text);
   font-size: 13px;
 }
-#app[data-state="applied"] #draw .icon {
+#app[data-state="applied"] #draw-symbol .icon {
   stroke-width: 3;
 }
 #app[data-state="drawing"] #draw {
   opacity: 0.85;
 }
+.draw-current,
+.draw-previous {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.draw-previous {
+  position: absolute;
+  inset: 0 8px;
+  pointer-events: none;
+  opacity: 0;
+}
+.draw-previous::after {
+  content: attr(data-caption);
+}
+#app:has(.confetti) {
+  overflow-x: clip;
+}
+/* Let the highest pieces pass the header without covering an open menu. */
+#app:has(#language[aria-expanded="false"]) #draw:has(.confetti) {
+  z-index: 3;
+}
 .confetti {
   position: absolute;
-  inset: 0;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 280px;
   pointer-events: none;
   display: none;
 }
-.confetti > span {
-  position: absolute;
-  bottom: calc(100% + 3px);
-  width: 5px;
-  height: 8px;
-  box-shadow: 0 1px 1px #0002;
-  animation: toss 920ms ease-out both;
-}
-.confetti > span:nth-child(3n) {
-  height: 5px;
-}
-@keyframes toss {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  42% {
-    transform: translate(var(--spread), var(--rise)) rotate(var(--spin));
-    animation-timing-function: ease-in;
-  }
-  65% {
-    opacity: 1;
-  }
-  to {
-    transform: translate(calc(var(--spread) * 1.2), 0)
-      rotate(calc(var(--spin) * 2));
-    opacity: 0;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
+  #draw[data-feedback] {
+    --duration: 320ms;
+    animation: draw-pop var(--duration) linear;
+  }
+  #draw[data-feedback="pending"] {
+    --duration: 190ms;
+    animation-name: draw-press;
+  }
+  #draw[data-feedback="failure"] {
+    animation-name: draw-shake;
+  }
+  [data-feedback] .draw-previous {
+    animation: draw-out var(--duration) cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+  [data-feedback] .draw-current {
+    animation: draw-in var(--duration) ease-out both;
+  }
+  [data-feedback="pending"] .draw-current {
+    animation-name: draw-pending;
+  }
   #theme-symbol.changing {
     transition: color 290ms ease;
   }
@@ -596,7 +611,7 @@ footer {
     transform: scale(1);
   }
   #loading .icon,
-  #app[data-state="drawing"] #draw .icon {
+  #app[data-state="drawing"] #draw-symbol .icon {
     animation: turn 1s infinite linear;
   }
   .primary,
@@ -606,6 +621,72 @@ footer {
       background-color 0.15s,
       filter 0.15s,
       transform 0.15s;
+  }
+}
+@keyframes draw-press {
+  50% {
+    transform: scale(0.955);
+  }
+}
+@keyframes draw-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.042);
+  }
+  50% {
+    transform: scale(1);
+  }
+  70% {
+    transform: scale(0.984);
+  }
+}
+@keyframes draw-shake {
+  12% {
+    transform: translateX(3.5px);
+  }
+  37% {
+    transform: translateX(-2.5px);
+  }
+  62% {
+    transform: translateX(1.5px);
+  }
+  87% {
+    transform: translateX(-0.5px);
+  }
+}
+@keyframes draw-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-13px);
+    opacity: 0;
+  }
+}
+@keyframes draw-pending {
+  from {
+    transform: translateY(13px);
+    opacity: 0;
+  }
+}
+@keyframes draw-in {
+  from {
+    transform: translateY(11px) scale(0.88);
+    opacity: 0;
+  }
+  33% {
+    transform: translateY(-3px) scale(1.032);
+    opacity: 0.84;
+  }
+  68% {
+    transform: translateY(0.4px) scale(0.996);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0) scale(1);
   }
 }
 @keyframes turn {

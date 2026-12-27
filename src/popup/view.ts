@@ -9,6 +9,7 @@ import type { AvatarMatrix, ResolvedLocale } from "../shared/types.ts";
 
 import { artwork, flag, icon } from "./artwork.ts";
 import { celebrate } from "./confetti.ts";
+import { drawFeedback } from "./draw-feedback.ts";
 import { firefoxPreview } from "./firefox-preview.ts";
 import wordmark from "./skindex_logo.svg?inline";
 
@@ -28,6 +29,7 @@ const label = (key: MessageKey) => `data-label="${key}"`;
 export function createView(root: HTMLElement, automatic: ResolvedLocale) {
   const attributes = `id="avatar-preview" width="${AVATAR_SIZE}" height="${AVATAR_SIZE}" role="img" ${label("a11y.preview")}`;
   let generation = 0;
+  let stopBurst: (() => void) | undefined;
   root.innerHTML = `
     <header>
       <h1 id="heading">
@@ -90,7 +92,7 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
         ${icon("folder")}<span id="choose-text"></span>
       </button>
       <button id="draw" type="button" class="primary" hidden>
-        <span id="draw-symbol" aria-hidden="true"></span><span id="draw-label"></span>
+        <span class="draw-current"><span id="draw-symbol" aria-hidden="true"></span><span id="draw-label"></span></span>
       </button>
       <p id="requirements"></p>
       <footer>${icon("shield")}<span id="privacy"></span></footer>
@@ -103,20 +105,25 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
     if (!element) throw new Error(`Missing popup element: ${id}`);
     return element;
   }
+  const feedback = drawFeedback(
+    get("draw"),
+    get("draw-symbol"),
+    get("draw-label"),
+  );
   return {
     get,
     appearance(language: ResolvedLocale) {
       get("language-symbol").innerHTML = flag(language);
     },
-    drawLabel(symbol: "pen" | "spinner" | "tick" | "close", value: string) {
-      get("draw-symbol").innerHTML = icon(symbol);
-      get("draw-label").textContent = value;
-    },
+    drawLabel: feedback.show,
     celebrate() {
-      celebrate(get("draw"));
+      stopBurst?.();
+      stopBurst = celebrate(get("draw"));
     },
-    stopCelebration() {
-      get("draw").querySelector(".confetti")?.remove();
+    stopFeedback() {
+      feedback.stop();
+      stopBurst?.();
+      stopBurst = undefined;
     },
     clear() {
       // Reset the raster as well as hiding it, so an unavailable page retains
