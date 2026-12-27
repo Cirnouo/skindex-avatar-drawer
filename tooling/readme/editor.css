@@ -85,9 +85,11 @@ aside svg:nth-last-child(-n + 2) {
   padding: 3px;
 }
 #avatarCanvas,
-#gridCanvas {
+#gridCanvas,
+avatar-canvas:after {
   position: absolute;
-  left: 109px;
+  /* The 200px canvas ends at x=282. The widest Save reminder starts at x=294. */
+  left: 82px;
   top: 128px;
   image-rendering: pixelated;
 }
@@ -96,9 +98,6 @@ aside svg:nth-last-child(-n + 2) {
 }
 body:has(#success:not([src])) avatar-canvas:after {
   content: "";
-  position: absolute;
-  left: 109px;
-  top: 128px;
   width: 200px;
   height: 200px;
   background:
