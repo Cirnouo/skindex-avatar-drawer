@@ -26,6 +26,10 @@ If an update needs a companion change or fails CI, leave it unmerged. Record the
 
 ## Local verification
 
+`mise run lint` applies the [Biome policy](../docs/policies/quality-and-hooks.md#biome-checks). It accepts no arguments. [The CLI](lint-cli.ts) runs `pnpm exec biome check . --max-diagnostics=none --reporter=json` once through mise. [The validator](lint.ts) prints the rule, location and message when available, followed by file and diagnostic counts. A failed process, empty scan, skipped or changed files, hidden diagnostics or an incomplete report fails the check.
+
+Biome's JSON reporter is experimental. On upgrades, run `mise run test:focus --unit tooling/lint-cli.test.ts` to check the installed CLI against temporary repositories. Run `mise run test:focus --unit tooling/lint.test.ts` for malformed reports and process failures. If the report format changes, compare the new fields with the validator before accepting the upgrade.
+
 Use `mise run build` to build independent Chrome, Edge and Firefox pairs. Recheck all three with `mise run verify:package`. The [build contract](../docs/specs/build-and-release.md) lists target-specific tasks. A failed target stops the batch. Keep each browser's ZIP, directory and digest together.
 
 `mise run check` runs source audit, lint and typecheck, then selects unit and browser suites from Git changes. Pass `--base <ref>` to choose a comparison. The default is the merge base with `origin/main`. An unavailable baseline, empty diff, shared input or unknown path selects both complete suites. A change inside a known product domain selects its units, downstream popup tests and the extension browser contract. Conversion changes include editor requests and browser decoding. Preferences also cover locale resolution. Check the printed reasons before relying on the result.

@@ -32,6 +32,7 @@ Skip the browser download for setup, unit tests, listing cases, building, packag
 | `mise run build`                                                           | Build and verify the directory and ZIP for Chrome, Edge and Firefox.                 |
 | `mise run build:chrome`, `mise run build:edge` or `mise run build:firefox` | Build and verify only the selected browser. Leave the other outputs intact.          |
 | `mise run check --base HEAD~2`                                             | Run static and affected checks. Omit the option for automatic selection.             |
+| `mise run lint`                                                            | Run the [Biome checks](../docs/policies/quality-and-hooks.md#biome-checks).          |
 | `mise run test`                                                            | Run the Vitest unit suite.                                                           |
 | `mise run tools:readme`                                                    | Render [README images](../tooling/readme/README.md) offline. Preview with `--stage`. |
 | `mise run test:list`                                                       | Discover unit cases and browser specs.                                               |

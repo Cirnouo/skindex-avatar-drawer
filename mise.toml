@@ -76,7 +76,7 @@ run = "pnpm exec biome format --write ."
 run = "pnpm exec biome format ."
 
 [tasks.lint]
-run = "pnpm exec biome check ."
+run = "node tooling/lint-cli.ts"
 
 [tasks.typecheck]
 run = ["pnpm exec wxt prepare", "pnpm exec tsc --noEmit"]
