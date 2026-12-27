@@ -71,7 +71,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
       );
     }
     expect(badges).toEqual([
-      "codecov-92.57%25-brightgreen?logo=codecov&amp;logoColor=F01F7A",
+      "codecov-94.29%25-brightgreen?logo=codecov&amp;logoColor=F01F7A",
       "License-MIT-655783",
       "WebExtension-MV3-FF832B",
       `Node.js-${pkg.engines.node}-5FA04E?logo=nodedotjs&amp;logoColor=87E475`,
@@ -88,7 +88,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
       '<a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="',
     );
     expect(header).toMatch(
-      /<img src="[^"]+logo=codecov[^"]*" alt="[^"]*92\.57%" title="Vitest V8[^"]*92\.57%"/,
+      /<img src="[^"]+logo=codecov[^"]*" alt="[^"]*94\.29%" title="Vitest V8[^"]*94\.29%"/,
     );
   });
 
