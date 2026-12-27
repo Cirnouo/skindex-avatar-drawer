@@ -65,6 +65,12 @@ it("reveals past the opposite corner and clears the inert old theme on completio
 }) => {
   const s = scene();
   onTestFinished(s.restore);
+  const style = document.createElement("style");
+  style.textContent =
+    ':root { color: black } :root[data-theme="dark"] { color: white }';
+  document.head.append(style);
+  onTestFinished(() => style.remove());
+  const attach = vi.spyOn(Element.prototype, "attachShadow");
   s.reveal();
   const copy = s.root.nextElementSibling as HTMLElement;
   expect(copy.className).toBe("theme-snapshot");
@@ -73,6 +79,17 @@ it("reveals past the opposite corner and clears the inert old theme on completio
   expect(copy.dataset.theme).toBe("dark");
   expect([copy.style.width, copy.style.height]).toEqual(["300px", "400px"]);
   expect(copy.shadowRoot).toBeNull();
+  expect(attach).toHaveBeenCalledExactlyOnceWith({ mode: "closed" });
+  const shadow = attach.mock.results[0]?.value as ShadowRoot;
+  expect(shadow.host).toBe(copy);
+  expect(shadow.querySelector("input, .confetti")).toBeNull();
+  expect(shadow.querySelector("canvas")).not.toBeNull();
+  expect(shadow.querySelector("button")?.textContent).toBe("Toggle");
+  const selectors = Array.from(
+    shadow.adoptedStyleSheets[0]?.cssRules ?? [],
+    (rule) => (rule as CSSStyleRule).selectorText,
+  );
+  expect(selectors).toEqual([":host", ':host([data-theme="dark"])']);
   expect(s.drawImage).toHaveBeenCalledWith(
     s.root.querySelector("canvas"),
     0,

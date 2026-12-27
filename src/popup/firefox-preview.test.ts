@@ -1,7 +1,6 @@
-import { inflateSync } from "node:zlib";
+import { crc32, inflateSync } from "node:zlib";
 import { afterEach, expect, it, vi } from "vitest";
 import { PNG_SIGNATURE } from "../shared/constants.ts";
-import { pngCrc } from "../skin-conversion/png.ts";
 import { readStraightPixels } from "../skin-conversion/straight-pixels.ts";
 import { firefoxPreview } from "./firefox-preview.ts";
 
@@ -41,7 +40,7 @@ it("encodes only the 8×8 straight-alpha preview and returns the exact PNG check
   for (const name of ["IHDR", "IDAT", "IEND"]) {
     const end = offset + 8 + png.readUInt32BE(offset);
     expect(png.toString("ascii", offset + 4, offset + 8)).toBe(name);
-    expect(png.readUInt32BE(end)).toBe(pngCrc(png.subarray(offset + 4, end)));
+    expect(png.readUInt32BE(end)).toBe(crc32(png.subarray(offset + 4, end)));
     const data = png.subarray(offset + 8, end);
     if (name === "IHDR")
       expect([...data]).toEqual([0, 0, 0, 8, 0, 0, 0, 8, 8, 6, 0, 0, 0]);
