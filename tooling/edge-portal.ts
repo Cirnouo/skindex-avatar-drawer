@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import type { Locator, Page } from "@playwright/test";
 import { LOCALES } from "../src/shared/constants.ts";
 import type { Options } from "./edge-page.ts";
+import { journal } from "./edge-progress.ts";
 import { validateEntry } from "./edge-session.ts";
 import { storeSteps } from "./readme/assets.ts";
 
@@ -250,7 +251,7 @@ export class Partner {
           .count()) === 0,
     );
     const images = await this.pictures();
-    ensure(images.length === 4 && images.every((x, i) => x.name === names[i]));
+    ensure(images.length === 4 || images.length === 5);
     return { locale, images, fields: await this.fields() };
   }
   async matches(row: Listing) {
@@ -385,16 +386,22 @@ export async function reviewPortal(page: Page, opts: Options) {
   }
   await ui.dashboard();
   await opts.recheck();
-  const token = sha({
+  const binding = sha({
     source: opts.listing?.source,
     product: opts.productId,
     version: opts.version,
     owner: opts.publisher,
-    listings,
     files: opts.files.map((f) => [f.path, f.sha256]),
   });
+  const progress = journal(opts.progressFile, binding);
+  const plans = listings.map((row) => ({
+    row,
+    ...progress.resume(row, names),
+  }));
+  const token = sha({ binding, listings });
   opts.listing?.preview("EXISTING", token);
-  for (const row of listings) opts.onProgress(row.locale, "REVIEW_REQUIRED");
+  for (const { row, done } of plans)
+    opts.onProgress(row.locale, done ? "VERIFIED" : "REVIEW_REQUIRED");
   if (!opts.apply) return;
   ensure(
     opts.reviewed &&
@@ -413,15 +420,24 @@ export async function reviewPortal(page: Page, opts: Options) {
       );
     }
   await ui.open();
-  for (const row of listings) {
+  for (const { row, state, done, index, extra } of plans) {
+    if (done) continue;
     await opts.recheck();
     await ui.openLanguage(row.locale);
     await ui.matches(row);
-    for (let i = 0; i < 4; i++) {
-      row.images = await ui.append(row, i);
+    progress.record(row.locale, state);
+    for (let i = index; i < 4; i++) {
+      if (i !== index || !extra) {
+        row.images = await ui.append(row, i);
+        const last = row.images.at(-1);
+        ensure(last && !state.before.some((x) => x.id === last.id));
+        state.added.push(last);
+        progress.record(row.locale, state);
+      }
       row.images = await ui.removeFirst(row);
     }
     await ui.saveDraft(row);
+    progress.record(row.locale, { ...state, verified: true });
     opts.onProgress(row.locale, "SAVED");
   }
   await ui.dashboard();

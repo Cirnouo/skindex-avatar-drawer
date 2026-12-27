@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { LOCALES } from "../src/shared/constants.ts";
 import { updateGallery } from "../tooling/edge-page.ts";
@@ -31,7 +32,7 @@ const files = LOCALES.flatMap((locale) =>
     };
   }),
 );
-async function portal(page: Page, mode = "") {
+async function portal(page: Page, mode = "", progressFile?: string) {
   const traffic: string[] = [];
   await page.route("**/*", (r) => {
     const url = r.request().url();
@@ -54,6 +55,7 @@ async function portal(page: Page, mode = "") {
   const progress: string[] = [];
   let digest = "";
   const options = {
+    progressFile,
     productId,
     version: "2.3.4",
     publisher: "Test studio",
@@ -61,8 +63,9 @@ async function portal(page: Page, mode = "") {
     apply: false,
     reviewed: false,
     recheck: async () => {},
-    onProgress: (locale: string, state: string) =>
-      progress.push(locale + " " + state),
+    onProgress: (locale: string, state: string) => {
+      progress.push(locale + " " + state);
+    },
     listing: {
       initialize: false,
       source: {
@@ -118,6 +121,55 @@ test("refuses a stale draft before touching any gallery", async ({ page }) => {
     }),
   ).rejects.toThrow("CHECK_REQUIRED");
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+test("resumes after an interrupted save and never replaces a verified language twice", async ({
+  page,
+}, info) => {
+  test.setTimeout(120000);
+  const progressFile = info.outputPath("progress.json");
+  const s = await portal(page, "", progressFile);
+  const apply = async () => {
+    await s.inspect();
+    await updateGallery(page, {
+      ...s.options,
+      apply: true,
+      reviewed: true,
+      listing: { ...s.options.listing, reviewedDraft: s.token() },
+    });
+  };
+  let stopped = false;
+  const progress = s.options.onProgress;
+  s.options.onProgress = (locale, state) => {
+    progress(locale, state);
+    if (state === "SAVED" && !stopped) {
+      stopped = true;
+      throw Error("interrupted");
+    }
+  };
+  await expect(apply()).rejects.toThrow("CHECK_REQUIRED");
+  expect(await page.evaluate(() => localStorage.saved)).toBe("1");
+  await page.goto(address);
+  await apply();
+  await apply();
+  expect(s.progress.slice(-6).every((item) => item.endsWith("VERIFIED"))).toBe(
+    true,
+  );
+  expect(
+    await page.evaluate(() => [
+      localStorage.saved,
+      localStorage.add,
+      localStorage.remove,
+    ]),
+  ).toEqual(["6", "24", "24"]);
+  const log = readFileSync(progressFile, "utf8");
+  expect(log).not.toMatch(/https:|Test studio|Preserve|token=test/);
+  await page.evaluate((l) => {
+    const rows = JSON.parse(localStorage[l]);
+    rows[0].id = "conflict";
+    localStorage[l] = JSON.stringify(rows);
+  }, LOCALES[0]);
+  await expect(s.inspect()).rejects.toThrow("CHECK_REQUIRED");
+  expect(s.traffic).toEqual([]);
 });
 test("reviews six localized detail pages without touching the draft", async ({
   page,

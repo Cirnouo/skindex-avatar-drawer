@@ -28,6 +28,7 @@ export type Options = {
   version: string;
   files: readonly Screenshot[];
   recheck: () => Promise<void>;
+  progressFile?: string;
   apply: boolean;
   listing?: ListingReview;
   reviewed: boolean;
