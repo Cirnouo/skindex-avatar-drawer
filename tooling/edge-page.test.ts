@@ -310,6 +310,30 @@ it("keeps preflight read-only, changes one slot and verifies persisted bytes bef
   expect(h.writes).toHaveLength(1);
 });
 
+it("never ignores an explicit stale draft digest on a numbered gallery", async () => {
+  const h = dashboard();
+  await expect(
+    h.run({
+      apply: true,
+      reviewed: true,
+      listing: {
+        initialize: false,
+        reviewedDraft: "a".repeat(64),
+        preview: vi.fn(),
+        source: {
+          edge: 1,
+          artwork: 2,
+          tagSha: "f".repeat(40),
+          operationId: "fixture",
+          report: "b".repeat(64),
+        },
+      },
+    }),
+  ).rejects.toThrow("CHECK_REQUIRED");
+  expect(h.writes).toEqual([]);
+  expect(h.saveLog).toEqual([]);
+});
+
 it("requires the exact reviewed draft and saves the missing translation before existing edits", async () => {
   const h = dashboard("missing");
   const preview = vi.fn();

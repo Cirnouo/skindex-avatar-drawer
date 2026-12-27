@@ -1,7 +1,9 @@
 import { execFileSync } from "node:child_process";
+import { LOCALES } from "../src/shared/constants.ts";
 import { prepareScreenshots, type RunPair } from "./edge-artifacts.ts";
 import { description } from "./edge-listing.ts";
 import { updateGallery } from "./edge-page.ts";
+import { galleryReport } from "./edge-report.ts";
 import {
   checkHost,
   localProfile,
@@ -22,7 +24,9 @@ import {
 export function parseOptions(input: string[]) {
   const args = [...input];
   if (args[0] === "--") args.shift();
-  let session = false,
+  const update = input.length === 0;
+  let preview = false,
+    session = false,
     apply = false,
     initialize = false,
     reviewedDraft: string | undefined,
@@ -31,6 +35,10 @@ export function parseOptions(input: string[]) {
     artwork: number | undefined;
   while (args.length) {
     const flag = args.shift();
+    if (flag === "--preview" && !preview) {
+      preview = true;
+      continue;
+    }
     if (flag === "--session" && !session) {
       session = true;
       continue;
@@ -68,16 +76,19 @@ export function parseOptions(input: string[]) {
       artwork = positive(Number(value));
     else throw Error("Unexpected option");
   }
+  if (!update && preview === apply)
+    throw Error("Choose preview or reviewed changes");
   if (
-    initialize
-      ? !(apply && reviewedDraft && reviewed && edge && artwork)
-      : !!reviewedDraft
+    (initialize && !(reviewedDraft && edge && artwork)) ||
+    (reviewedDraft && !(apply && reviewed))
   )
     throw Error("Incomplete listing review");
-  if (session && apply) throw Error("Start a session in preview mode");
+  if (session && apply && !initialize)
+    throw Error("Start a session in preview mode");
   if (Boolean(edge) !== Boolean(artwork) || (!apply && reviewed))
     throw Error("Missing companion option");
   return {
+    update,
     session,
     apply,
     initialize,
@@ -162,11 +173,15 @@ function github(path: string) {
 export async function screenshots(args: string[]) {
   checkHost(process.platform, process.env);
   const opts = parseOptions(args);
+  const interactive = opts.session || opts.update;
+  if (interactive && (!process.stdin.isTTY || !process.stdout.isTTY))
+    throw Error("Interactive terminal required");
   const dir = localProfile(process.env.LOCALAPPDATA ?? "");
   await withProfileLock(dir, async () => {
-    if (opts.session && (!process.stdin.isTTY || !process.stdout.isTTY))
-      throw Error("Interactive login only");
-    if (!opts.session) readSettings(dir);
+    if (!interactive) readSettings(dir);
+    const owner = interactive
+      ? process.env.EDGE_STORE_PUBLISHER?.trim() || readSettings(dir).publisher
+      : "";
     const get: ReadApi = async (path) => JSON.parse(github(path).toString());
     const ids = opts.runs ?? (await selectRuns(get));
     const plan = await prepareScreenshots(
@@ -177,6 +192,10 @@ export async function screenshots(args: string[]) {
     );
     if (opts.reviewed && opts.reviewed !== plan.manifestDigest)
       throw Error("Report changed");
+    const report = plan.files
+      ? galleryReport(process.cwd(), plan, ids)
+      : undefined;
+    if (opts.reviewedDraft) report?.draft(opts.reviewedDraft);
     console.log(
       JSON.stringify({
         version: plan.version,
@@ -187,19 +206,37 @@ export async function screenshots(args: string[]) {
         tagSha: plan.tagSha,
         report: plan.manifestDigest,
         tile: plan.tile,
+        review: report && `.reports/edge-store/v${plan.version}/review.html`,
       }),
     );
-    const start = opts.session
-      ? (folder: string, task: Parameters<typeof useSession>[1]) =>
-          signIn(folder, process.env.EDGE_STORE_PUBLISHER ?? "", task)
-      : useSession;
-    await start(dir, async (page, publisher) => {
-      const onProgress = (locale: string, state: string) =>
+    const states = new Map<string, string>();
+    const complete = () =>
+      LOCALES.every((locale) => states.get(locale) === "VERIFIED");
+    const run: Parameters<typeof useSession>[1] = async (page, publisher) => {
+      let approvedDraft = opts.reviewedDraft;
+      let observed: { state: string; digest: string } | undefined;
+      const onProgress = (locale: string, state: string) => {
+        if (
+          !LOCALES.some((l) => locale === l) ||
+          ![
+            "VERIFIED",
+            "SAVED",
+            "REVIEW_REQUIRED",
+            "CHANGE_REQUIRED",
+            "MISSING",
+            "EMPTY",
+            "PARTIAL",
+          ].includes(state)
+        )
+          throw Error("Unexpected gallery state");
+        states.set(locale, state);
         console.log(locale, state);
-      const options = {
+      };
+      const options = () => ({
         ...plan,
         publisher,
         onProgress,
+        progressFile: report?.progressFile,
         listing: {
           source: {
             edge: ids.edge,
@@ -208,28 +245,90 @@ export async function screenshots(args: string[]) {
             operationId: plan.operationId,
             report: plan.manifestDigest,
           },
-          initialize: opts.initialize,
-          reviewedDraft: opts.reviewedDraft,
-          preview: (state: string, digest: string) =>
+          initialize: false,
+          reviewedDraft: undefined,
+          preview: (state: string, digest: string) => {
+            if (
+              observed ||
+              !["EXISTING", "MISSING", "EMPTY", "PARTIAL"].includes(state) ||
+              !/^[a-f0-9]{64}$/.test(digest)
+            )
+              throw Error("Unexpected preview");
+            observed = { state, digest };
+            report?.draft(digest);
             console.log(
-              JSON.stringify({ language: "zh-TW", state, description, digest }),
-            ),
-        },
-        apply: opts.apply,
-        reviewed: opts.reviewed === plan.manifestDigest,
-      };
-      await updateGallery(page, options);
-      if (opts.apply) {
-        await updateGallery(page, {
-          ...options,
-          apply: false,
-          onProgress: (locale, state) => {
-            if (state !== "VERIFIED") throw Error("Recheck failed");
-            onProgress(locale, state);
+              JSON.stringify(
+                state === "EXISTING"
+                  ? { state, digest }
+                  : { language: "zh-TW", state, description, digest },
+              ),
+            );
           },
-        });
+        },
+        apply: false,
+        reviewed: false,
+      });
+      if (!opts.apply) {
+        await updateGallery(page, options());
+        if (!opts.update) return;
+        if (
+          observed?.state !== "EXISTING" ||
+          !LOCALES.every((locale) =>
+            ["VERIFIED", "REVIEW_REQUIRED"].includes(states.get(locale) ?? ""),
+          )
+        )
+          throw Error("REVIEW_REQUIRED");
+        if (complete()) return;
+        approvedDraft = observed.digest;
+        await plan.recheck();
       }
+      // Only the explicit update command can carry its own fresh preview
+      // into a write. Adding a language still needs separate approval.
+      const edit = options();
+      states.clear();
+      await updateGallery(page, {
+        ...edit,
+        apply: true,
+        reviewed: opts.update || opts.reviewed === plan.manifestDigest,
+        listing: {
+          ...edit.listing,
+          initialize: opts.initialize,
+          reviewedDraft: approvedDraft,
+          preview: (_state, digest) => {
+            if (approvedDraft && digest !== approvedDraft)
+              throw Error("Draft changed");
+          },
+        },
+      });
+      states.clear();
+      const verify = options();
+      await updateGallery(page, {
+        ...verify,
+        listing: { ...verify.listing, preview: () => {} },
+        onProgress: (locale, state) => {
+          if (state !== "VERIFIED" || states.has(locale))
+            throw Error("Recheck failed");
+          onProgress(locale, state);
+        },
+      });
+      if ((report || opts.update) && !complete()) throw Error("Recheck failed");
+    };
+    try {
+      if (interactive) await signIn(dir, owner, run);
+      else await useSession(dir, run);
       await plan.recheck();
-    });
+      report?.finish(complete() ? "VERIFIED" : "PREVIEW", states);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "";
+      report?.finish(
+        reason === "AUTH_REQUIRED" ||
+          reason === "ACCESS_DENIED" ||
+          reason === "REVIEW_REQUIRED"
+          ? reason
+          : "CHECK_REQUIRED",
+        states,
+      );
+      throw error;
+    }
   });
 }

@@ -93,7 +93,7 @@ it("limits release authority to the upstream dispatch job", () => {
     ref: "refs/heads/main",
     "persist-credentials": false,
   });
-  expect(file).toContain("mise run store:edge:dispatch");
+  expect(w.jobs.dispatch.steps[2].run).toBe("mise run store:edge dispatch");
   expect(file).not.toContain("secrets.");
   expect(file).not.toContain("environment:");
 });

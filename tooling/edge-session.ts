@@ -133,6 +133,37 @@ export function backgroundOptions() {
   };
 }
 
+// Microsoft may return a fresh login to the Edge product list. Never follow
+// a lookalike or an arbitrary destination supplied by the page.
+function products(url: URL) {
+  return (
+    url.origin === partner &&
+    !url.username &&
+    !url.password &&
+    !url.search &&
+    !url.hash &&
+    /^\/(?:[a-z]{2}-[a-z]{2}\/)?dashboard\/microsoftedge(?:\/(?:overview|extensions|products))?\/?$/i.test(
+      url.pathname,
+    )
+  );
+}
+async function selectProduct(page: Page) {
+  const list = new URL(page.url());
+  if (!products(list)) return;
+  const item = page.getByRole("link", {
+    name: "Skindex Avatar Drawer",
+    exact: true,
+  });
+  await item.waitFor({ state: "visible", timeout: 30000 });
+  if ((await item.count()) !== 1) throw auth();
+  const href = await item.getAttribute("href");
+  if (!href || page.url() !== list.href) throw auth();
+  const url = validateEntry(new URL(href, list).href, product);
+  const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+  if (response?.status() === 403) throw Error("ACCESS_DENIED");
+  if (response && response.status() >= 400) throw auth();
+}
+
 // The maintainer alone operates login. Do not inspect identity-provider forms
 // or switch to another account. Only retain the chosen product dashboard URL.
 type SessionTask = (page: Page, publisher: string) => Promise<void>;
@@ -143,27 +174,38 @@ export async function signIn(
   inspect?: SessionTask,
 ) {
   const name = publisherName(publisher);
-  const browser = await chromium.launchPersistentContext(
-    join(dir, "Chrome"),
-    loginOptions(),
-  );
+  const target = join(dir, "listing.json");
+  const prior = refuseLink(target) ? readSettings(dir) : undefined;
+  if (prior && prior.publisher !== name) throw auth();
+  const browser = await chromium.launchPersistentContext(join(dir, "Chrome"), {
+    ...loginOptions(),
+    args: inspect ? ["--start-minimized", "--disable-notifications"] : [],
+  });
   try {
     const page = browser.pages()[0] ?? (await browser.newPage());
-    await page.goto(partner + root + "public/login?ref=dd", {
+    const dashboard =
+      prior?.url ?? partner + root + product + "/packages/dashboard";
+    const response = await page.goto(dashboard, {
       waitUntil: "domcontentloaded",
     });
+    if (response?.status() === 403) throw Error("ACCESS_DENIED");
+    if (response && response.status() >= 400) throw auth();
+    if (page.url() !== dashboard)
+      console.log(
+        "Open the dedicated Chrome window to finish Microsoft sign-in.",
+      );
     await page.waitForURL(
       (url) => {
         try {
-          return Boolean(validateEntry(url.href, product));
+          return products(url) || Boolean(validateEntry(url.href, product));
         } catch {
           return false;
         }
       },
       { timeout: 10 * 60 * 1000, waitUntil: "domcontentloaded" },
     );
+    await selectProduct(page);
     const entry = validateEntry(page.url(), product);
-    const target = join(dir, "listing.json");
     refuseLink(target);
     writeFileSync(target, JSON.stringify({ url: entry, publisher: name }), {
       mode: 0o600,
@@ -201,9 +243,18 @@ async function guarded(
   let challenged = false;
   try {
     page.setDefaultTimeout(12000);
+    const stop = () => {
+      challenged = true;
+      void page.close().catch(() => {});
+    };
     page.on("dialog", async (dialog) => {
       challenged = true;
       await dialog.dismiss().catch(() => {});
+      stop();
+    });
+    page.on("popup", (popup) => {
+      stop();
+      void popup.close().catch(() => {});
     });
     await browser.route("**/*", (route) => {
       const request = route.request(),
@@ -216,7 +267,7 @@ async function guarded(
           ) ||
           /\/(login|signin|auth)(\/|$)/i.test(target.pathname))
       ) {
-        challenged = true;
+        stop();
         return route.abort();
       }
       return route.continue();

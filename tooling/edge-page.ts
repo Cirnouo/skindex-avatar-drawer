@@ -438,7 +438,10 @@ async function run(
   }
   await options.recheck();
   const initial = plan.find((item) => item.state !== "EXISTING");
-  if (initial) {
+  if (
+    initial ||
+    (options.listing?.reviewedDraft && !options.listing.initialize)
+  ) {
     const approval = options.listing;
     requireCheck(approval);
     const token = draftDigest(
@@ -448,15 +451,14 @@ async function run(
       options.version,
       plan,
     );
-    approval.preview(initial.state, token);
+    approval.preview(initial?.state ?? "EXISTING", token);
     if (options.apply) {
-      requireCheck(
-        approval.initialize &&
-          options.reviewed &&
-          approval.reviewedDraft === token,
-      );
-      // Provision the new listing before replacing any existing screenshot.
-      plan.sort((a, b) => Number(b === initial) - Number(a === initial));
+      requireCheck(options.reviewed && approval.reviewedDraft === token);
+      if (initial) {
+        requireCheck(approval.initialize);
+        // Provision the new listing before replacing any existing screenshot.
+        plan.sort((a, b) => Number(b === initial) - Number(a === initial));
+      }
     }
   }
   if (options.apply && options.listing?.initialize && !initial) {
