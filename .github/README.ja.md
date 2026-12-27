@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=2EA44F" alt="最新の安定版" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5" alt="GitHub リリースの添付ファイルの総ダウンロード数" /></a>
-    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-89.2%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="行カバレッジ 89.2%" title="Vitest V8 · 行カバレッジ 89.2%" /></a>
+    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-92.57%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="行カバレッジ 92.57%" title="Vitest V8 · 行カバレッジ 92.57%" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="main ブランチの CI ステータス" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push" alt="main ブランチの CodeQL ステータス" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="MIT ライセンス" /></a>
@@ -24,9 +24,9 @@
     </picture>
   </a>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip"><img src="../docs/assets/ja/install-chrome.svg" alt="Chrome · ダウンロード chrome.zip" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip"><img src="../docs/assets/ja/install-chrome.svg" alt="Chrome · ダウンロード chromium.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ja/install-edge.svg" alt="Microsoft Edge · ストアから入手" width="248" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip"><img src="../docs/assets/ja/install-firefox.svg" alt="Firefox · ダウンロード firefox.zip" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-firefox.zip"><img src="../docs/assets/ja/install-firefox.svg" alt="Firefox · ダウンロード firefox.zip" width="248" /></a>
   </p>
   <p><a href="#使い方">使い方</a> · <a href="../docs/user-guide/README.md">ユーザーガイド（英語）</a> · <a href="#ソースからビルド">ソースからビルド</a></p>
 </div>
@@ -51,17 +51,17 @@
     <tr>
       <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
       <td>未公開</td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip" title="skindex-avatar-drawer-v0.1.1-chrome.zip">chrome.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip" title="skindex-avatar-drawer-v0.1.2-chromium.zip">chromium.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
       <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a></td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-edge.zip" title="skindex-avatar-drawer-v0.1.1-edge.zip">edge.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip" title="skindex-avatar-drawer-v0.1.2-chromium.zip">chromium.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
       <td>未公開</td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip" title="skindex-avatar-drawer-v0.1.1-firefox.zip">firefox.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-firefox.zip" title="skindex-avatar-drawer-v0.1.2-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>

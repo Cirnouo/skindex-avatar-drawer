@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=2EA44F" alt="最新正式版" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5" alt="GitHub 發行檔案總下載次數" /></a>
-    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-89.2%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="程式碼行涵蓋率 89.2%" title="Vitest V8 · 程式碼行涵蓋率 89.2%" /></a>
+    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-92.57%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="程式碼行涵蓋率 92.57%" title="Vitest V8 · 程式碼行涵蓋率 92.57%" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="main 分支 CI 狀態" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push" alt="main 分支 CodeQL 狀態" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="MIT 授權條款" /></a>
@@ -24,9 +24,9 @@
     </picture>
   </a>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip"><img src="../docs/assets/zh-TW/install-chrome.svg" alt="Chrome · 下載 chrome.zip" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip"><img src="../docs/assets/zh-TW/install-chrome.svg" alt="Chrome · 下載 chromium.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/zh-TW/install-edge.svg" alt="Microsoft Edge · 從商店安裝" width="248" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip"><img src="../docs/assets/zh-TW/install-firefox.svg" alt="Firefox · 下載 firefox.zip" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-firefox.zip"><img src="../docs/assets/zh-TW/install-firefox.svg" alt="Firefox · 下載 firefox.zip" width="248" /></a>
   </p>
   <p><a href="#使用說明">使用說明</a> · <a href="../docs/user-guide/README.zh-CN.md">使用指南（簡體中文）</a> · <a href="#從原始碼建置">從原始碼建置</a></p>
 </div>
@@ -36,8 +36,6 @@
 - **預覽頭像**　選擇或拖入 Minecraft 造型，就能預覽合成後的 8×8 頭像。按一下頭像即可更換造型
 - **一鍵繪製**　將頭像畫到 Skindex 畫布上，省去逐格選色與上色的步驟。繪製後可以繼續編輯
 - **語言**　繁體中文、简体中文、English、日本語、한국어 和 Русский
-
-> 繁體中文介面預計於 v0.1.2 推出。目前的下載連結仍指向 v0.1.1。
 
 <a name="在-chrome-中安裝"></a>
 
@@ -53,17 +51,17 @@
     <tr>
       <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
       <td>尚未上架</td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-chrome.zip" title="skindex-avatar-drawer-v0.1.1-chrome.zip">chrome.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip" title="skindex-avatar-drawer-v0.1.2-chromium.zip">chromium.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
       <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a></td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-edge.zip" title="skindex-avatar-drawer-v0.1.1-edge.zip">edge.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip" title="skindex-avatar-drawer-v0.1.2-chromium.zip">chromium.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
       <td>尚未上架</td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.1/skindex-avatar-drawer-v0.1.1-firefox.zip" title="skindex-avatar-drawer-v0.1.1-firefox.zip">firefox.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-firefox.zip" title="skindex-avatar-drawer-v0.1.2-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>

@@ -71,7 +71,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
       );
     }
     expect(badges).toEqual([
-      "codecov-89.2%25-brightgreen?logo=codecov&amp;logoColor=F01F7A",
+      "codecov-92.57%25-brightgreen?logo=codecov&amp;logoColor=F01F7A",
       "License-MIT-655783",
       "WebExtension-MV3-FF832B",
       `Node.js-${pkg.engines.node}-5FA04E?logo=nodedotjs&amp;logoColor=87E475`,
@@ -88,7 +88,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
       '<a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="',
     );
     expect(header).toMatch(
-      /<img src="[^"]+logo=codecov[^"]*" alt="[^"]*89\.2%" title="Vitest V8[^"]*89\.2%"/,
+      /<img src="[^"]+logo=codecov[^"]*" alt="[^"]*92\.57%" title="Vitest V8[^"]*92\.57%"/,
     );
   });
 
@@ -113,6 +113,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
       /\/releases\/download\/(v\d+\.\d+\.\d+)\//,
     )?.[1];
     expect(published).toBeTruthy();
+    expect(html).not.toContain("繁體中文介面預計於 v0.1.2 推出");
     const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? "";
     const rows = table.split("<tbody>")[1]?.match(/<tr>[\s\S]*?<\/tr>/g) ?? [];
     expect(table.match(/<th\b/g)).toHaveLength(3);
