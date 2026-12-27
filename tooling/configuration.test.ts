@@ -183,6 +183,9 @@ describe("parsed build and quality configuration", () => {
       { task: "tools:readme", args: ["--stage"] },
       "node tooling/readme/store.ts",
     ]);
+    expect(commands("tools:store:report")).toEqual([
+      "node tooling/readme/store-report-cli.ts",
+    ]);
     expect(commands("setup")).toEqual([
       "pnpm install --frozen-lockfile",
       "pnpm exec wxt prepare",

@@ -38,6 +38,10 @@ run = "node tooling/readme/downloads-cli.ts"
 description = "Capture fresh offline screenshots and render five store galleries"
 run = [{ task = "tools:readme", args = ["--stage"] }, "node tooling/readme/store.ts"]
 
+[tasks."tools:store:report"]
+description = "Bind the rendered store manifest to its Actions upload"
+run = "node tooling/readme/store-report-cli.ts"
+
 [tasks.check]
 description = "Run static and affected checks, optionally from --base REF"
 run = "node tooling/feedback-cli.ts check"
