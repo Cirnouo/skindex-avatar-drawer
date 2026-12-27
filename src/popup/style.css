@@ -35,6 +35,25 @@
 #app [hidden] {
   display: none;
 }
+@property --theme-radius {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+.theme-snapshot {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: hidden;
+  z-index: 10;
+  pointer-events: none;
+  background: var(--page);
+  color: var(--body);
+  mask-image: radial-gradient(
+    circle at 100% 0%,
+    transparent var(--theme-radius),
+    black calc(var(--theme-radius) + 1px)
+  );
+}
 body {
   margin: 0;
   width: 396px;
@@ -158,6 +177,24 @@ h1 span {
 .control[aria-expanded="true"] {
   background: var(--panel);
   color: var(--heading);
+}
+#theme-symbol {
+  color: #b87900;
+}
+:root[data-theme="dark"] #theme-symbol {
+  color: #b6a8ce;
+}
+#theme-symbol .rays {
+  transform-origin: center;
+}
+:root[data-theme="dark"] .rays {
+  opacity: 0;
+  transform: rotate(35deg) scale(0.65);
+}
+:root[data-theme="dark"] .disc {
+  d: path(
+    "M10.6 2.6C5.96 3.29 2.5 7.31 2.5 12C2.5 17.247 6.753 21.5 12 21.5C16.8 21.5 20.78 17.93 21.4 13.2C18.45 14.49 15.06 13.85 12.76 11.59C10.4 9.27 9.56 5.85 10.6 2.6Z"
+  );
 }
 footer .icon {
   width: 15px;
@@ -529,6 +566,17 @@ footer {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  #theme-symbol.changing {
+    transition: color 290ms ease;
+  }
+  .changing .disc {
+    transition: d 290ms cubic-bezier(0.35, 0, 0.18, 1);
+  }
+  .changing .rays {
+    transition:
+      opacity 160ms,
+      transform 230ms ease;
+  }
   .confetti {
     display: block;
   }

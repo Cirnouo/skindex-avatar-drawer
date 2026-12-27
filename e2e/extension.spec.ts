@@ -700,13 +700,73 @@ test("losing target eligibility before Draw clears the workflow until the popup 
   }
 });
 
+test("both theme directions reveal from the upper right and clean up on interruption", async () => {
+  const h = await launch({ language: "en", theme: "light" });
+  try {
+    const popup = h.popup;
+    const layer = popup.locator(".theme-snapshot");
+    const toggle = popup.locator("#theme");
+    await expect(toggle).toBeEnabled();
+    await expect(layer).toHaveCount(0);
+    for (const previous of ["light", "dark"]) {
+      const sample = await toggle.evaluate((button: HTMLButtonElement) => {
+        button.focus();
+        button.click();
+        const host = document.querySelector<HTMLElement>(".theme-snapshot");
+        const animation = host?.getAnimations()[0];
+        if (!host || !animation) throw Error("Missing transition");
+        animation.pause();
+        animation.currentTime = 150;
+        const style = getComputedStyle(host);
+        const result = {
+          previous: host.dataset.theme,
+          inert: host.inert,
+          mask: style.maskImage,
+          background: style.backgroundColor,
+          radius: Number.parseFloat(style.getPropertyValue("--theme-radius")),
+          focused: document.activeElement === button,
+        };
+        animation.finish();
+        return result;
+      });
+      expect(sample).toMatchObject({ previous, inert: true, focused: true });
+      expect(sample.background).toBe(
+        previous === "dark" ? "rgb(22, 24, 28)" : "rgb(235, 235, 235)",
+      );
+      expect(sample.mask).toContain("100% 0%");
+      expect(sample.radius).toBeGreaterThan(0);
+      expect(sample.radius).toBeLessThan(582);
+      await expect(layer).toHaveCount(0);
+    }
+    await toggle.evaluate((button: HTMLButtonElement) => {
+      button.click();
+      button.click();
+      button.click();
+    });
+    await expect(popup.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(layer).toHaveCount(0);
+    await popup.emulateMedia({ reducedMotion: "reduce" });
+    await toggle.click();
+    await expect(layer).toHaveCount(0);
+    await expect(toggle.locator(".disc")).toHaveCSS(
+      "transition-duration",
+      "0s",
+    );
+  } finally {
+    await h.context.close();
+  }
+});
+
 test("one-click theme remembers the first system value and shows the current state", async () => {
   const h = await launch({ language: "zh-CN", theme: "dark" });
   try {
     const button = h.popup.locator("button#theme");
     const html = h.popup.locator("html");
     await expect(h.popup.locator("select#theme")).toHaveCount(0);
-    await expect(button.locator("svg path")).toHaveCount(1);
+    await expect(button.locator(".disc")).toHaveCSS(
+      "color",
+      "rgb(182, 168, 206)",
+    );
     await expect(button).toHaveAccessibleName("切换到浅色");
     await expect(button).toHaveAttribute("title", "切换到浅色");
     await h.popup.emulateMedia({ colorScheme: "light" });
@@ -716,7 +776,11 @@ test("one-click theme remembers the first system value and shows the current sta
     await expect(html).toHaveAttribute("data-theme", "dark");
     await button.click();
     await expect(html).toHaveAttribute("data-theme", "light");
-    await expect(button.locator("svg circle")).toHaveCount(1);
+    await expect(button.locator(".disc")).toHaveCSS(
+      "color",
+      "rgb(184, 121, 0)",
+    );
+    await expect(button.locator(".rays")).toHaveCSS("opacity", "1");
     await expect(button).toHaveAccessibleName("切换到深色");
     await expect(button).toHaveAttribute("title", "切换到深色");
     await h.popup.emulateMedia({ colorScheme: "dark" });
@@ -725,7 +789,7 @@ test("one-click theme remembers the first system value and shows the current sta
     await expect(html).toHaveAttribute("data-theme", "light");
     await button.press("Space");
     await expect(html).toHaveAttribute("data-theme", "dark");
-    await expect(button.locator("svg circle")).toHaveCount(0);
+    await expect(button.locator(".rays")).toHaveCSS("opacity", "0");
   } finally {
     await h.context.close();
   }
