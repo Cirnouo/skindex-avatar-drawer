@@ -271,12 +271,12 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     listener: EventListener,
   ) => element.addEventListener(type, listener, { signal: events.signal });
   // A stationary pointer after the picker closes must leave the new face clear.
-  listen(preview, "pointermove", (event) => {
+  listen(get("replace"), "pointermove", (event) => {
     if ((event as PointerEvent).pointerType === "mouse" && matrix && !busy())
       preview.classList.add("show-cue");
   });
-  listen(preview, "pointerleave", hideCue);
-  listen(preview, "pointercancel", hideCue);
+  listen(get("replace"), "pointerleave", hideCue);
+  listen(get("replace"), "pointercancel", hideCue);
   for (const id of ["choose", "replace"])
     listen(get(id), "click", () => {
       hideCue();

@@ -231,6 +231,33 @@ describe("popup composition", () => {
     expect(h.get("#theme-symbol .disc")).toBe(disc);
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
+  it("links swap and face hover but keeps a stationary replacement clear", async () => {
+    const h = setup();
+    await h.app.ready;
+    await h.choose();
+    const move = (target: string, pointerType: string) =>
+      h
+        .get(target)
+        .dispatchEvent(
+          new PointerEvent("pointermove", { bubbles: true, pointerType }),
+        );
+    const shown = () => h.get("#preview").classList.contains("show-cue");
+    move(".swap", "touch");
+    expect(shown()).toBe(false);
+    move(".swap", "mouse");
+    expect(shown()).toBe(true);
+    h.get("#preview").dispatchEvent(new PointerEvent("pointerleave"));
+    expect(shown()).toBe(true);
+    h.get("#replace").dispatchEvent(new PointerEvent("pointercancel"));
+    expect(shown()).toBe(false);
+    move("#preview", "mouse");
+    expect(shown()).toBe(true);
+    const picker = vi.spyOn(h.get<HTMLInputElement>("#skin-file"), "click");
+    h.get(".swap").click();
+    expect(picker).toHaveBeenCalledOnce();
+    await h.choose();
+    expect(shown()).toBe(false);
+  });
   it("pairs the Skindex wordmark with a localized, accessible full name", async () => {
     const h = setup({ browserLanguage: "zh-CN" });
     await h.app.ready;
