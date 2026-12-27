@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { TARGET_URL } from "../shared/constants.ts";
 import { isTargetPage } from "../skindex-editor/target.ts";
-import { foxPixels, pagePattern } from "./chromium.ts";
+import { foxPixels, pageUrl } from "./chromium.ts";
 import { firefoxToolbar } from "./firefox.ts";
 
 describe("toolbar page status", () => {
@@ -24,8 +24,9 @@ describe("toolbar page status", () => {
     "https://www.minecraftskins.com:443/avatar-maker/?x",
     "https://www.minecraftskins.com:444/avatar-maker/",
     "https://evil.www.minecraftskins.com/avatar-maker/",
+    "https://wwwXminecraftskins.com/avatar-maker/",
+    "https://www.minecraftskinsXcom/avatar-maker/",
     "https://www.minecraftskins.com/skin-editor/",
-    "https://user:pass@www.minecraftskins.com/avatar-maker/",
     "http://www.minecraftskins.com/avatar-maker",
     "chrome://extensions/",
     "about:blank",
@@ -34,7 +35,33 @@ describe("toolbar page status", () => {
     const url = new URL(value);
     url.search = "";
     url.hash = "";
-    expect(new RegExp(pagePattern).test(url.href)).toBe(isTargetPage(value));
+    const matches =
+      url.hostname === pageUrl.hostEquals &&
+      new RegExp(pageUrl.originAndPathMatches).test(url.href);
+    expect(matches).toBe(isTargetPage(value));
+  });
+  it("keeps rejecting credentials even though Chromium strips them for icon matching", () => {
+    const url = new URL(
+      "https://user:pass@www.minecraftskins.com/avatar-maker/",
+    );
+    expect(isTargetPage(url.href)).toBe(false);
+    expect(url.hostname).toBe(pageUrl.hostEquals);
+    expect(
+      new RegExp(pageUrl.originAndPathMatches).test(url.origin + url.pathname),
+    ).toBe(true);
+  });
+  it("clears an in-flight override after a navigation with no readable URL", async () => {
+    const icon = vi.fn(
+      async (_id: number | undefined, _original: boolean) => {},
+    );
+    const tabs = vi.fn(async () => [{ id: 3, url: TARGET_URL }]);
+    const update = firefoxToolbar({ allowed: async () => true, tabs, icon });
+    await Promise.all([update(3), update(3, true)]);
+    expect(icon.mock.calls).toEqual([
+      [3, true],
+      [3, false],
+    ]);
+    expect(tabs).toHaveBeenCalledTimes(1);
   });
   it("restores the original fox on revocation and never reads a URL without permission", async () => {
     const allowed = vi.fn(async () => false);

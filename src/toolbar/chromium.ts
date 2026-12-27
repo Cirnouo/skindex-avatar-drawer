@@ -5,8 +5,12 @@ import {
 } from "../shared/constants.ts";
 import fox from "./fox.json";
 
-// originAndPathMatches ignores the query, fragment and default port.
-export const pagePattern = `^${TARGET_PROTOCOL}//${TARGET_HOSTNAME.replaceAll(".", "[.]")}${TARGET_PATHNAME}/*$`;
+// Match the host literally. The path expression rejects non-default ports.
+// Chromium strips credentials here, so the popup still checks the full URL.
+export const pageUrl = {
+  hostEquals: TARGET_HOSTNAME,
+  originAndPathMatches: `^${TARGET_PROTOCOL}//[^/:]+${TARGET_PATHNAME}/*$`,
+};
 
 // SetIcon needs decoded pixels in a service worker. Use the same pixel map as
 // the packaged icons without loading external resources or a DOM canvas.

@@ -12,7 +12,9 @@ type Toolbar = {
 // these overrides on full navigation, but not on a history state change.
 export function firefoxToolbar(api: Toolbar) {
   let queue = Promise.resolve();
-  async function refresh(id?: number) {
+  async function refresh(id?: number, unreadable = false) {
+    // Clear a late write from the previous document without reading this URL.
+    if (id !== undefined && unreadable) return api.icon(id, false);
     const allowed = await api.allowed();
     if (id === undefined || !allowed) await api.icon(undefined, !allowed);
     if (!allowed) return;
@@ -26,10 +28,10 @@ export function firefoxToolbar(api: Toolbar) {
       }),
     );
   }
-  return (id?: number) => {
+  return (id?: number, unreadable = false) => {
     // A revoke must win over any earlier reads still in progress.
     queue = queue
-      .then(() => refresh(id))
+      .then(() => refresh(id, unreadable))
       .catch(() => {
         // Tabs may disappear and a missing permission must not block the popup.
       });

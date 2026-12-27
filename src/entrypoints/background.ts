@@ -5,7 +5,7 @@ import {
   INACTIVE_ICONS,
   TOOLBAR_HOST,
 } from "../shared/constants.ts";
-import { foxPixels, pagePattern } from "../toolbar/chromium.ts";
+import { foxPixels, pageUrl } from "../toolbar/chromium.ts";
 import { firefoxToolbar } from "../toolbar/firefox.ts";
 
 export default defineBackground(() => {
@@ -29,8 +29,8 @@ export default defineBackground(() => {
     browser.permissions.onAdded.addListener(() => void refresh());
     browser.permissions.onRemoved.addListener(() => void refresh());
     browser.tabs.onUpdated.addListener((id, change, tab) => {
-      if (tab.url && (change.url || change.status === "complete"))
-        void refresh(id);
+      if (change.url || change.status === "complete")
+        void refresh(id, !tab.url);
     });
     void refresh();
     return;
@@ -40,9 +40,7 @@ export default defineBackground(() => {
     const { onPageChanged, PageStateMatcher, SetIcon } =
       browser.declarativeContent;
     const id = "avatar-maker";
-    const condition = new PageStateMatcher({
-      pageUrl: { originAndPathMatches: pagePattern },
-    });
+    const condition = new PageStateMatcher({ pageUrl });
     const icon = new SetIcon({
       imageData: {
         16: new ImageData(foxPixels(16), 16, 16),
