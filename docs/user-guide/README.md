@@ -12,6 +12,8 @@ Choose the Edge store or [download a ZIP](../../README.md#installation) for Chro
 
 Keep the folder and reload the extension after replacing its files.
 
+A gray fox with a red and white minus sign means you are outside Avatar Maker. Click it to open the popup and follow the link to the editor. The fox turns orange on the editor page.
+
 ## Preview the face
 
 1. Open [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/) yourself. Wait for the editor, then open **Avatar Drawer** from the toolbar. On other pages, click the editor link to switch to a new tab. Your original tab stays open. Click the fox again on the new tab.
@@ -28,7 +30,7 @@ At this point the page is unchanged. Hover over the avatar or its swap icon to s
 
 On success, confetti appears above the button unless you prefer reduced motion. If there’s room, a reminder appears beside **Save** or near the canvas. It disappears after about six seconds, even if you close the popup.
 
-After drawing, the page can read the avatar pixels from its canvas. The original skin file stays local. Click the website’s **Save** only if you decide to save through the site. Account requirements, uploads and server errors belong to the website. The extension has no background worker or persistent access to the site.
+After drawing, the page can read the avatar pixels from its canvas. The original skin file stays local. Click the website’s **Save** only if you decide to save through the site. Account requirements, uploads and server errors belong to the website. Chrome and Edge match the editor address using a browser rule. Firefox requests access to `https://www.minecraftskins.com/*` at installation to choose the toolbar icon. If you revoke access, the fox stays orange on all pages. The popup still checks the page when you open it.
 
 ## Adjust language and theme
 

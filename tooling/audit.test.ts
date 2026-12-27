@@ -123,8 +123,13 @@ const productionManifest = {
   name: "__MSG_extensionName__",
   description: "__MSG_extensionDescription__",
   default_locale: "en",
-  permissions: ["activeTab", "scripting", "storage"],
-  action: { default_title: "__MSG_actionTitle__", default_popup: "popup.html" },
+  permissions: ["activeTab", "scripting", "storage", "declarativeContent"],
+  background: { service_worker: "background.js" },
+  action: {
+    default_title: "__MSG_actionTitle__",
+    default_popup: "popup.html",
+    default_icon: { 16: "icons/inactive-16.png", 32: "icons/inactive-32.png" },
+  },
   icons: {
     16: "icons/icon-16.png",
     32: "icons/icon-32.png",
@@ -140,8 +145,30 @@ describe("production manifest policy", () => {
       strict_min_version: "140.0",
       data_collection_permissions: { required: ["none"] },
     };
-    const manifest = { ...base, browser_specific_settings: { gecko } };
+    const manifest = {
+      ...base,
+      permissions: ["activeTab", "scripting", "storage"],
+      host_permissions: ["https://www.minecraftskins.com/*"],
+      background: { scripts: ["background.js"] },
+      action: {
+        default_title: "__MSG_actionTitle__",
+        default_popup: "popup.html",
+      },
+      browser_specific_settings: { gecko },
+    };
     expect(auditManifest(manifest, "firefox")).toEqual([]);
+    for (const change of [
+      { host_permissions: [] },
+      { host_permissions: ["https://*.minecraftskins.com/*"] },
+      { host_permissions: ["https://www.minecraftskins.com/*", "<all_urls>"] },
+      { optional_host_permissions: ["https://www.minecraftskins.com/*"] },
+      { permissions: productionManifest.permissions },
+      { background: { scripts: ["background.js", "extra.js"] } },
+      { action: productionManifest.action },
+    ])
+      expect(auditManifest({ ...manifest, ...change }, "firefox")).not.toEqual(
+        [],
+      );
     expect(
       auditManifest({ ...manifest, minimum_chrome_version }, "firefox"),
     ).not.toEqual([]);
@@ -167,6 +194,12 @@ describe("production manifest policy", () => {
   it("accepts the minimal localized MV3 popup manifest", () =>
     expect(auditManifest(productionManifest, "chrome")).toEqual([]));
   it.each([
+    { permissions: ["activeTab", "scripting", "storage"] },
+    { permissions: [...productionManifest.permissions, "tabs"] },
+    { background: { service_worker: "other.js" } },
+    { background: { service_worker: "background.js", scripts: ["other.js"] } },
+    { action: { ...productionManifest.action, default_state: "disabled" } },
+    { action: { ...productionManifest.action, default_icon: {} } },
     { permissions: ["activeTab", "scripting", "storage", "tabs"] },
     { permissions: ["activeTab", "storage"] },
     { permissions: ["activeTab,scripting,storage"] },

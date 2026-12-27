@@ -24,6 +24,7 @@ let root: string;
 const manifest = {
   ...extensionManifest,
   manifest_version: 3,
+  background: { service_worker: "background.js" },
   action: { ...extensionManifest.action, default_popup: "popup.html" },
 };
 
@@ -32,6 +33,8 @@ function sample() {
   for (const name of [
     "LICENSE",
     "icons/icon.svg",
+    "icons/inactive-16.png",
+    "icons/inactive-32.png",
     ...Object.values(manifest.icons),
     "_locales/en/messages.json",
     "_locales/ja/messages.json",
@@ -42,6 +45,7 @@ function sample() {
   ])
     files.set(name, readFileSync(join("public", name)));
   files.set("manifest.json", Buffer.from(JSON.stringify(manifest)));
+  files.set("background.js", Buffer.from("/* toolbar */"));
   files.set(
     "popup.html",
     Buffer.from(
@@ -89,7 +93,11 @@ describe("production identity", () => {
           JSON.stringify({
             ...source,
             manifest_version: 3,
-            action: manifest.action,
+            background:
+              browser === "firefox"
+                ? { scripts: ["background.js"] }
+                : manifest.background,
+            action: { ...source.action, default_popup: "popup.html" },
           }),
         ),
       );
@@ -179,6 +187,9 @@ describe("production identity", () => {
   it.each([
     "LICENSE",
     "icons/icon-16.png",
+    "icons/inactive-16.png",
+    "icons/inactive-32.png",
+    "background.js",
     "_locales/ja/messages.json",
     "_locales/ko/messages.json",
     "_locales/ru/messages.json",
@@ -195,6 +206,7 @@ describe("production identity", () => {
   it.each([
     "LICENSE",
     "icons/icon-32.png",
+    "icons/inactive-32.png",
     "_locales/en/messages.json",
     "extra.js",
     "README.md",

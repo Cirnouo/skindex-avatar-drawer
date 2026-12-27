@@ -9,6 +9,32 @@ import { guideSkin, skins, verifyPreview } from "./fixtures/sample.ts";
 
 const skin = { name: "local-skin.png", mimeType: "image/png", buffer: png() };
 
+test("toolbar installs a single icon rule and keeps the popup clickable", async () => {
+  const h = await launch({ target: false });
+  try {
+    const rules = () =>
+      h.popup.evaluate(async () => {
+        const api = (
+          globalThis as typeof globalThis & {
+            chrome: typeof import("wxt/browser").browser;
+          }
+        ).chrome;
+        const installed = await new Promise<string[]>((resolve) =>
+          api.declarativeContent.onPageChanged.getRules((entries) =>
+            resolve(entries.map((rule) => rule.id ?? "")),
+          ),
+        );
+        return { installed, enabled: await api.action.isEnabled() };
+      });
+    await expect
+      .poll(rules)
+      .toEqual({ installed: ["avatar-maker"], enabled: true });
+    await expect(h.popup.getByRole("link")).toBeVisible();
+  } finally {
+    await h.context.close();
+  }
+});
+
 test("keyboard language picker stays above the unavailable overlay", async () => {
   const h = await launch({ target: false, language: "en" });
   try {

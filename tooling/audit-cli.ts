@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
-import { APP_VERSION } from "../src/shared/constants.ts";
+import { APP_VERSION, INACTIVE_ICONS } from "../src/shared/constants.ts";
 import { commonManifest } from "../wxt.config.ts";
 import {
   auditChangelog,
@@ -57,7 +57,12 @@ try {
     const directory = resolve(".output", `${browser}-mv3`);
     const manifest = json(resolve(directory, "manifest.json"));
     errors.push(...auditManifest(manifest, browser));
-    for (const path of ["popup.html", ...Object.values(manifest.icons ?? {})]) {
+    for (const path of [
+      "popup.html",
+      "background.js",
+      ...Object.values(INACTIVE_ICONS),
+      ...Object.values(manifest.icons ?? {}),
+    ]) {
       if (typeof path !== "string" || !existsSync(resolve(directory, path)))
         errors.push(`Missing packaged file: ${path}`);
     }

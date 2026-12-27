@@ -1,6 +1,6 @@
 # Popup interaction
 
-The [document shell](../../src/entrypoints/popup/index.html) and [production wiring](../../src/entrypoints/popup/main.ts) form the only WXT entrypoint. They supply the browser, conversion and storage adapters. The popup coordinates them through domain APIs.
+The [document shell](../../src/entrypoints/popup/index.html) and [production wiring](../../src/entrypoints/popup/main.ts) form the popup entrypoint. The [toolbar indicator](../decisions/0004-toolbar-status.md) runs separately. They supply the browser, conversion and storage adapters. The popup coordinates them through domain APIs.
 
 The current implementation is in [`app.ts`](../../src/popup/app.ts), [`view.ts`](../../src/popup/view.ts), [`style.css`](../../src/popup/style.css). The unit cases are in [`app.test.ts`](../../src/popup/app.test.ts).
 

@@ -1,0 +1,28 @@
+{
+  "colors": {
+    "k": "#311f2d",
+    "o": "#f8792e",
+    "y": "#ffac49",
+    "w": "#fff6d9",
+    "c": "#ffc987",
+    "r": "#b74624"
+  },
+  "rows": [
+    "................",
+    ".kk..........kk.",
+    ".koo........ook.",
+    ".koyo......oyok.",
+    ".krooorrrrooork.",
+    ".kroooyyyyooork.",
+    ".roooooooooooor.",
+    ".oooooyyyyooooo.",
+    ".ookkoyyyyokkoo.",
+    ".wwkkoyyyyokkww.",
+    ".wwwwooyyoowwww.",
+    "..wwwwkkkkwwww..",
+    "...cwwwkkwwwc...",
+    "....ccwwwwcc....",
+    "......cccc......",
+    "................"
+  ]
+}

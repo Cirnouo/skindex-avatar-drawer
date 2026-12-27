@@ -77,6 +77,8 @@ function checkFiles(files: Map<string, Buffer>, browser: BrowserTarget) {
   const assets = [
     "LICENSE",
     "icons/icon.svg",
+    "icons/inactive-16.png",
+    "icons/inactive-32.png",
     ...[16, 32, 48, 128].map((size) => `icons/icon-${size}.png`),
     ...metadataLocales.map((locale) => `_locales/${locale}/messages.json`),
   ];
@@ -91,7 +93,8 @@ function checkFiles(files: Map<string, Buffer>, browser: BrowserTarget) {
   if (!script || !style) throw new Error("Missing production popup resources");
   required(script);
   required(style);
-  if (files.size !== assets.length + 4)
+  required("background.js");
+  if (files.size !== assets.length + 5)
     throw new Error("Unexpected production files");
 }
 
