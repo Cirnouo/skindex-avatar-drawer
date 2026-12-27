@@ -213,6 +213,30 @@ test("adds a missing zh-TW listing only after separate review and reopens the sa
   expect(description).toHaveLength(285);
   expect(s.traffic).toEqual([]);
 });
+test("rejects hidden image dimensions without editing a partial draft", async ({
+  page,
+}) => {
+  const s = await portal(page, "hidden-dimension");
+  await s.inspect();
+  expect(s.progress).toContain("zh-TW PARTIAL");
+  await expect(
+    updateGallery(page, {
+      ...s.options,
+      apply: true,
+      reviewed: true,
+      listing: {
+        ...s.options.listing,
+        initialize: true,
+        reviewedDraft: s.token(),
+      },
+    }),
+  ).rejects.toThrow("CHECK_REQUIRED");
+  await expect(page.locator("app-language-details textarea")).toHaveValue(
+    description,
+  );
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  expect(s.traffic).toEqual([]);
+});
 test("reviews six localized detail pages without touching the draft", async ({
   page,
 }) => {
@@ -228,12 +252,17 @@ for (const reason of [
   "pending",
   "foreign-package",
   "wrong-language",
+  "hidden-language",
+  "hidden-status",
+  "hidden-caption",
   "caption",
   "extra",
 ]) {
   test(`refuses a changed Partner Center page: ${reason}`, async ({ page }) => {
     const s = await portal(page, reason);
     await expect(s.inspect()).rejects.toThrow("CHECK_REQUIRED");
+    expect(s.token()).toBe("");
     expect(await page.evaluate(() => localStorage.length)).toBe(0);
+    expect(s.traffic).toEqual([]);
   });
 }

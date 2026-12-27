@@ -80,10 +80,10 @@ class Query {
         node.querySelectorAll("h1,h2,p,button"),
         (n) => n.textContent,
       ).join("\n");
-    return node.innerText;
+    return node.textContent;
   }
   allInnerTexts() {
-    return this.all().map((n) => n.innerText);
+    return this.all().map((n) => n.textContent);
   }
   inputValue() {
     return Reflect.get(this.elementHandle(), "value");

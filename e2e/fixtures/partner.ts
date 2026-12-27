@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { LOCALES } from "../../src/shared/constants.ts";
+import { description } from "../../tooling/edge-listing.ts";
 import { storeSteps } from "../../tooling/readme/assets.ts";
 // Synthetic page only. No dashboard responses or account data are recorded.
 export function partnerFixture(mode: string) {
@@ -19,6 +20,11 @@ export function partnerFixture(mode: string) {
  const label={"zh-CN":"中文(中国)","zh-TW":"中文(台湾)",en:"英语",ko:"朝鲜语",ru:"俄语",ja:"日语"};
  function path(s){history.replaceState(null,"",base+s)}
  function count(key){localStorage[key]=Number(localStorage[key]||0)+1}
+ function hideText(node){
+   const span=document.createElement("span");span.hidden=true;
+   span.textContent=node.textContent;node.replaceChildren(span);
+ }
+ function partial(l){return mode==="hidden-dimension"&&l==="zh-TW"&&!localStorage[l]}
  function button(parent,text,fn,aria){
    const b=document.createElement("button"); b.textContent=text;if(aria)b.setAttribute("aria-label",aria);
    b.onclick=fn;parent.append(b);return b;
@@ -42,7 +48,9 @@ export function partnerFixture(mode: string) {
   for(const [i,l] of locales.entries()){
    if(mode==="missing"&&l==="zh-TW"&&!localStorage[l])continue;
    const r=document.querySelector("table").insertRow();
-   r.insertCell().textContent=label[l];r.insertCell().textContent="已完成";
+   r.insertCell().textContent=label[l];r.insertCell().textContent=partial(l)?"未完成":"已完成";
+   if(mode==="hidden-language")hideText(r.cells[0]);
+   if(mode==="hidden-status")hideText(r.cells[1]);
    button(r.insertCell(),"编辑详细信息",()=>detail(i),"编辑 "+label[l]+" 语言详细信息页");
   }
  }
@@ -50,10 +58,13 @@ export function partnerFixture(mode: string) {
   const l=locales[i];
   main.innerHTML='<app-language-details><h2>'+label[l]+'的详细信息</h2><input disabled id="formly_input_title_0"><textarea id="formly_textarea_description_1">Preserve</textarea><screenshots><ul class="sortable"></ul><input type="file" accept=".png" hidden></screenshots></app-language-details>';
   const d=main.firstChild;d.querySelector("input").value=mode==="wrong-language"?"Different":names[i];
-  const fresh=mode==="missing"&&l==="zh-TW"&&!localStorage[l];
+  const fresh=partial(l)||(mode==="missing"&&l==="zh-TW"&&!localStorage[l]);
   const desc=d.querySelector("textarea");
   desc.minLength=250;desc.maxLength=10000;
-  if(fresh)desc.value="";else if(localStorage["desc"+l])desc.value=localStorage["desc"+l];
+  if(partial(l)){
+    desc.value=${JSON.stringify(description)};
+    desc.oninput=()=>count("edited");
+  }else if(fresh)desc.value="";else if(localStorage["desc"+l])desc.value=localStorage["desc"+l];
   const footer=document.createElement("footer");main.append(footer);
   function footerButton(text,fn){
     const btn=document.createElement("v6_he-button");const span=document.createElement("span");span.textContent=text;btn.append(span);btn.onclick=fn;footer.append(btn);return btn;
@@ -65,6 +76,7 @@ export function partnerFixture(mode: string) {
   footerButton("关闭",list);
   for(const [size,type] of [["300 x 300","icon-128.png"],["440 x 280","tile-440x280.png"]]){
     const div=document.createElement("div");d.append(div);div.textContent=size+" 添加图像";
+    if(partial(l))div.innerHTML="<span hidden>"+size+"</span> 添加图像";
     const asset=()=>{const img=document.createElement("img");img.alt=type;img.className="assetImage";img.src="https://image.example.test/"+type;div.append(img)};
     if(!fresh){asset();continue}
     const input=document.createElement('input');input.type='file';input.accept='.png';div.append(input);
@@ -83,7 +95,8 @@ export function partnerFixture(mode: string) {
       button(dialog,"确认",()=>{if(rows.length!==5||item!==rows[0])count("forbidden");rows.shift();dialog.remove();save.disabled=false;count("remove");render()});
       button(dialog,"取消",()=>dialog.remove());main.append(dialog)
     },"删除屏幕截图 "+item.name);
-    button(li,mode==="caption"?"My caption":"添加图像描述",()=>count("forbidden"));
+    const caption=button(li,mode==="caption"?"My caption":"添加图像描述",()=>count("forbidden"));
+    if(mode==="hidden-caption")hideText(caption);
   }}
   setTimeout(render,50);
   const input=d.querySelector('screenshots input[type=file]');
