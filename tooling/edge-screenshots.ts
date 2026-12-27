@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { prepareScreenshots, type RunPair } from "./edge-artifacts.ts";
+import { description } from "./edge-listing.ts";
 import { updateGallery } from "./edge-page.ts";
 import {
   checkHost,
@@ -162,6 +163,20 @@ export async function screenshots(args: string[]) {
         ...plan,
         publisher,
         onProgress,
+        listing: {
+          source: {
+            edge: ids.edge,
+            artwork: ids.artwork,
+            tagSha: plan.tagSha,
+            operationId: plan.operationId,
+            report: plan.manifestDigest,
+          },
+          initialize: false,
+          preview: (state: string, digest: string) =>
+            console.log(
+              JSON.stringify({ language: "zh-TW", state, description, digest }),
+            ),
+        },
         apply: opts.apply,
         reviewed: opts.reviewed === plan.manifestDigest,
       };

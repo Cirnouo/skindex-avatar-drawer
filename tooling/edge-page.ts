@@ -1,6 +1,13 @@
 import { createHash } from "node:crypto";
 import type { Locator, Page, Response } from "@playwright/test";
 import { LOCALES, PNG_SIGNATURE } from "../src/shared/constants.ts";
+import {
+  description,
+  draftDigest,
+  type ListingReview,
+  listingState,
+  type TextState,
+} from "./edge-listing.ts";
 import { validateEntry } from "./edge-session.ts";
 import { storeSteps } from "./readme/assets.ts";
 
@@ -21,6 +28,7 @@ type Options = {
   files: readonly Screenshot[];
   recheck: () => Promise<void>;
   apply: boolean;
+  listing?: ListingReview;
   reviewed: boolean;
   onProgress: (locale: string, state: string) => void;
 };
@@ -72,13 +80,17 @@ function checkLocation(page: Page, productId: string, original: string) {
 
 // Keep listing text inside the page. Only an ephemeral equality check leaves
 // the browser, so a simultaneous edit cannot be bundled into our Save.
-async function otherFields(main: Locator) {
-  return main.evaluate(async (element) => {
+async function otherFields(main: Locator, skipDescription = false) {
+  const approved = skipDescription
+    ? await detail(main).elementHandle({ timeout })
+    : null;
+  return main.evaluate(async (element, excluded) => {
     const values = Array.from(
       element.querySelectorAll(
         "input:not([type=file],[type=hidden],[type=button],[type=submit]),textarea,select,[contenteditable=true]",
       ),
       (node) => {
+        if (node === excluded) return null;
         if (node instanceof HTMLInputElement)
           return [node.name, node.value, node.checked];
         if (
@@ -88,12 +100,12 @@ async function otherFields(main: Locator) {
           return [node.name, node.value];
         return node.textContent;
       },
-    );
+    ).filter((value) => value !== null);
     const data = new TextEncoder().encode(JSON.stringify(values));
     return new Uint8Array(await crypto.subtle.digest("SHA-256", data)).join(
       ",",
     );
-  });
+  }, approved);
 }
 
 async function checkDraft(page: Page, options: Options, original: string) {
@@ -170,6 +182,66 @@ async function imageDigest(src: string, responses: Map<string, Response>) {
   return digest(bytes);
 }
 
+function addLanguage(main: Locator) {
+  return main.getByRole("button", {
+    name: /^Add (?:Chinese \(Traditional\)|Traditional Chinese|zh-TW)$/i,
+  });
+}
+async function checkTabs(main: Locator) {
+  const tabs = main.getByRole("tablist");
+  requireCheck((await tabs.count()) === 1);
+  const present = await gallery(main, "zh-TW").tab.count();
+  requireCheck(
+    present <= 1 &&
+      (await tabs.getByRole("tab").count()) === LOCALES.length - 1 + present,
+  );
+  for (const locale of LOCALES) {
+    requireCheck(
+      (await tabs.getByRole("tab", { name: languages[locale] }).count()) ===
+        (locale === "zh-TW" ? present : 1),
+    );
+  }
+  if (!present) {
+    const button = addLanguage(main);
+    requireCheck(
+      (await button.count()) === 1 &&
+        (await button.isVisible()) &&
+        (await button.isEnabled()) &&
+        (await button.evaluate(
+          (node) =>
+            node instanceof HTMLButtonElement &&
+            node.type === "button" &&
+            !node.hasAttribute("formaction"),
+        )),
+    );
+  }
+  return present === 0;
+}
+function detail(main: Locator) {
+  return main
+    .getByRole("tabpanel", { name: languages["zh-TW"] })
+    .locator('textarea[name="description"]')
+    .and(main.getByRole("textbox", { name: /^(?:Listing )?Description$/i }));
+}
+async function textState(main: Locator): Promise<TextState> {
+  const field = detail(main);
+  if (!(await field.count())) return "unavailable";
+  requireCheck(
+    (await field.count()) === 1 &&
+      (await field.isVisible()) &&
+      (await field.isEditable()),
+  );
+  return field.evaluate((el, expected) => {
+    if (
+      !(el instanceof HTMLTextAreaElement) ||
+      el.disabled ||
+      el.readOnly ||
+      (el.maxLength >= 0 && el.maxLength < expected.length)
+    )
+      return "conflict";
+    return !el.value ? "empty" : el.value === expected ? "matches" : "conflict";
+  }, description);
+}
 function gallery(main: Locator, locale: Locale) {
   const name = languages[locale];
   const tab = main.getByRole("tab", { name });
@@ -178,11 +250,15 @@ function gallery(main: Locator, locale: Locale) {
     .getByRole("group", { name: /^Screenshots$/i })
     .or(panel.getByRole("region", { name: /^Screenshots$/i }));
   const rows = group.getByRole("listitem");
-  const input = (slot: number) => {
+  const input = (slot: number, empty = false) => {
     const row = rows.nth(slot - 1);
     return row
       .locator('input[type="file"]:not([multiple])')
-      .and(row.getByLabel(new RegExp(`^Replace screenshot ${slot}$`, "i")));
+      .and(
+        row.getByLabel(
+          new RegExp(`^${empty ? "Add" : "Replace"} screenshot ${slot}$`, "i"),
+        ),
+      );
   };
   return { tab, group, rows, input };
 }
@@ -199,22 +275,24 @@ async function inspect(
   requireCheck(
     (await group.isVisible()) &&
       (await rows.count()) === storeSteps.length &&
-      (await group.locator('input[type="file"]').count()) ===
-        storeSteps.length &&
-      (await group.locator("img").count()) === storeSteps.length,
+      (await group.locator('input[type="file"]').count()) === storeSteps.length,
   );
-  return Promise.all(
+  const hashes = await Promise.all(
     storeSteps.map(async (_, index) => {
       const slot = index + 1;
       const image = rows.nth(index).getByRole("img", {
         name: new RegExp(`^Screenshot ${slot}$`, "i"),
       });
-      const control = input(slot);
+      const empty =
+        locale === "zh-TW" &&
+        (await rows.nth(index).locator("img").count()) === 0;
+      const control = input(slot, empty);
       requireCheck(
         (await control.count()) === 1 &&
           (await control.isEnabled()) &&
-          (await image.isVisible()),
+          (empty || (await image.isVisible())),
       );
+      if (empty) return "";
       const src = await image.evaluate(async (node) => {
         if (!(node instanceof HTMLImageElement)) return "";
         await node.decode();
@@ -225,6 +303,10 @@ async function inspect(
       return imageDigest(src, responses);
     }),
   );
+  requireCheck(
+    (await group.locator("img").count()) === hashes.filter(Boolean).length,
+  );
+  return hashes;
 }
 
 function same(actual: string[], expected: string[]) {
@@ -267,9 +349,12 @@ async function run(
     }
     await draft();
     requireCheck(await save.isDisabled());
+    const text =
+      locale === "zh-TW" ? await textState(main) : ("unavailable" as const);
     return {
+      text,
       hashes: await inspect(main, locale, responses),
-      fields: await otherFields(main),
+      fields: await otherFields(main, text !== "unavailable"),
     };
   };
 
@@ -281,24 +366,86 @@ async function run(
   requireCheck(await save.isDisabled());
   await options.recheck();
   await refresh();
+  const missing = await checkTabs((await draft()).main);
   const plan = [];
-  // Require a safe route through all locales before touching the first one.
+  // Require a safe route through every language before touching the first one.
   for (const locale of LOCALES) {
     const files = checkedFiles(options.files, locale);
-    const { hashes: before, fields } = await open(locale);
+    const absent = locale === "zh-TW" && missing;
+    const {
+      hashes: before,
+      fields,
+      text,
+    } = absent
+      ? {
+          hashes: storeSteps.map(() => ""),
+          fields: await otherFields((await draft()).main),
+          text: "unavailable" as const,
+        }
+      : await open(locale);
+    const state =
+      locale === "zh-TW"
+        ? listingState(
+            absent,
+            text,
+            before,
+            files.map((f) => f.sha256),
+          )
+        : "EXISTING";
+    requireCheck(state !== "CONFLICT");
     const changes = files.filter((file, i) => before[i] !== file.sha256);
-    for (const f of changes)
-      requireCheck(
-        f.status === "unverified" ||
-          (f.status === "changed" && f.adoptedSha256 === before[f.slot - 1]),
-      );
+    for (const f of changes) {
+      if (state !== "EXISTING") requireCheck(!before[f.slot - 1]);
+      else
+        requireCheck(
+          f.status === "unverified" ||
+            (f.status === "changed" && f.adoptedSha256 === before[f.slot - 1]),
+        );
+    }
     const review =
       changes.some((file) => file.status === "unverified") && !options.reviewed;
     if (options.apply) requireCheck(!review);
-    plan.push({ locale, before, fields, changes, review, files });
+    plan.push({
+      locale,
+      before,
+      fields,
+      changes,
+      review,
+      files,
+      text,
+      state,
+      missing: absent,
+    });
   }
   await options.recheck();
-  for (const { locale, before, fields, changes, review, files } of plan) {
+  const initial = plan.find((item) => item.state !== "EXISTING");
+  if (initial) {
+    const approval = options.listing;
+    requireCheck(approval);
+    const token = draftDigest(
+      approval.source,
+      options.productId,
+      options.publisher,
+      options.version,
+      plan,
+    );
+    approval.preview(initial.state, token);
+    requireCheck(!options.apply);
+  }
+  for (const {
+    locale,
+    before,
+    fields,
+    changes,
+    review,
+    files,
+    text,
+    state,
+  } of plan) {
+    if (state !== "EXISTING") {
+      options.onProgress(locale, state);
+      continue;
+    }
     if (!changes.length || !options.apply) {
       options.onProgress(
         locale,
@@ -313,13 +460,18 @@ async function run(
     await refresh();
     const currentGallery = await open(locale);
     same(currentGallery.hashes, before);
-    requireCheck(currentGallery.fields === fields);
+    requireCheck(
+      currentGallery.fields === fields && currentGallery.text === text,
+    );
     const expected = [...before];
     for (const file of changes) {
       await options.recheck();
       const { main } = await draft();
       same(await inspect(main, locale, responses), expected);
-      requireCheck((await otherFields(main)) === fields);
+      requireCheck(
+        (await otherFields(main, text !== "unavailable")) === fields &&
+          (locale !== "zh-TW" || (await textState(main)) === text),
+      );
       const { input, rows } = gallery(main, locale);
       const preview = rows.nth(file.slot - 1).locator("img");
       const prior = await preview.getAttribute("src");
@@ -349,7 +501,10 @@ async function run(
     await options.recheck();
     const current = await draft();
     same(await inspect(current.main, locale, responses), expected);
-    requireCheck((await otherFields(current.main)) === fields);
+    requireCheck(
+      (await otherFields(current.main, text !== "unavailable")) === fields &&
+        (locale !== "zh-TW" || (await textState(current.main)) === text),
+    );
     const confirmation = current.main
       .getByRole("status")
       .filter({ hasText: saved });
@@ -366,7 +521,7 @@ async function run(
       persisted.hashes,
       files.map((file) => file.sha256),
     );
-    requireCheck(persisted.fields === fields);
+    requireCheck(persisted.fields === fields && persisted.text === text);
     await options.recheck();
     options.onProgress(locale, "SAVED");
   }
