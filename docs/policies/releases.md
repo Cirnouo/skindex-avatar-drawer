@@ -60,11 +60,13 @@ Use [Edge store update](../../.github/workflows/edge-update.yml) only after the 
 
 ### Each update
 
-1. Inspect the latest immutable stable release, its two checksums and the current Partner Center draft. Resolve pending edits and any submission already under review. Obtain approval for this package upload. Run **Edge store update** on `main` with the exact tag and the Chromium ZIP's 64-digit lowercase SHA-256.
+1. Before publishing, resolve pending edits and outstanding reviews in Partner Center and obtain approval for this version's Edge upload. Follow the [automatic dispatch and off-switch procedure](repository-governance.md#starting-an-edge-upload-after-publication). Inspect the latest immutable stable release and its checksums. For authorized manual recovery only, run **Edge store update** on `main` with the exact tag and the Chromium ZIP's 64-digit lowercase SHA-256.
 2. Check the upload job and its `edge-receipt-<run ID>-<attempt>` artifact. The [receipt](../../tooling/edge-receipt.ts) in `receipt.json` records the product GUID, release ID, tag and commit, Chromium asset ID and digest, Edge run ID, attempt, workflow commit and successful Microsoft operation ID. The workflow requests 30 days of retention.
 3. While `edge-submit` awaits review, confirm the publisher, product, version, permissions, screenshots in all five languages and every other pending change in [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/public/login). Obtain permission for any draft changes. Keep other editors out until submission finishes. GitHub approval allows the job to run. Microsoft [submits the current saved draft](https://learn.microsoft.com/en-us/microsoft-edge/extensions/update/api/addons-api-reference#publish-the-product-draft-submission), which can change even after the last check.
 
 Both jobs check the latest stable release and resolve its tag independently of the `main` commit used to dispatch the workflow. Later documentation changes can advance `main`. The tag commit must have complete successful CI and CodeQL main pushes and unexpired build evidence for all three browsers. Both original Chrome and Edge ZIP digests must match Chromium. The Firefox digest must match its own release asset. The jobs verify the downloaded Chromium bytes and checksum file without rebuilding.
+
+The [local gallery tool](../../tooling/edge-screenshots.md) can update the five screenshot sets while deployment is pending. A missing or expired session leaves the task paused. Review the shared tile and any other outstanding changes separately.
 
 ### Authorize one Edge submission
 
