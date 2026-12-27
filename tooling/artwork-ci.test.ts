@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { parse } from "yaml";
+import { expression } from "./fixtures/workflow.ts";
 
 const workflow = parse(readFileSync(".github/workflows/artwork.yml", "utf8"));
 it("rebuilds media after stable publication with a manual recovery on main", () => {
@@ -21,7 +22,7 @@ it("rebuilds media after stable publication with a manual recovery on main", () 
   expect(steps[0].run).toContain("releases/tags/");
   expect(steps[0].run).toContain(".immutable == true");
   expect(steps[0].run).toContain("commits/");
-  const releaseSha = `\${{ steps.release.outputs.sha }}`;
+  const releaseSha = expression("steps.release.outputs.sha");
   expect(steps[1].with).toEqual({
     ref: releaseSha,
     "persist-credentials": false,
@@ -49,15 +50,15 @@ it("rebuilds media after stable publication with a manual recovery on main", () 
   expect(uploads[2].with["include-hidden-files"]).toBe(true);
   expect(uploads[1].id).toBe("store");
   expect(steps.at(-2).env).toMatchObject({
-    STORE_ARTIFACT_ID: "${{ steps.store.outputs.artifact-id }}",
-    STORE_ARTIFACT_SHA256: "${{ steps.store.outputs.artifact-digest }}",
-    RELEASE_ID: "${{ steps.release.outputs.id }}",
+    STORE_ARTIFACT_ID: expression("steps.store.outputs.artifact-id"),
+    STORE_ARTIFACT_SHA256: expression("steps.store.outputs.artifact-digest"),
+    RELEASE_ID: expression("steps.release.outputs.id"),
     RELEASE_SHA: releaseSha,
-    RELEASE_TAG: "${{ steps.release.outputs.tag }}",
+    RELEASE_TAG: expression("steps.release.outputs.tag"),
   });
   expect(steps[0].run).toContain("RELEASE_ID");
   expect(uploads[3].with.name).toBe(
-    "store-report-${{ steps.release.outputs.tag }}-${{ steps.release.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}",
+    `store-report-${expression("steps.release.outputs.tag")}-${releaseSha}-${expression("github.run_id")}-${expression("github.run_attempt")}`,
   );
   for (const step of uploads) {
     expect(step.with["retention-days"]).toBe(30);
