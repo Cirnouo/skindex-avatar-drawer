@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 import { parse } from "yaml";
-import { dispatchEdge } from "./edge-dispatch.ts";
+import { dispatchEdge, dispatchPublication } from "./edge-dispatch.ts";
 import { repository } from "./release-source.ts";
 
 const tag = "v1.2.3",
@@ -68,7 +68,7 @@ function fixture() {
     throw Error("Unexpected read " + path);
   });
   const run = () => dispatchEdge(env, event, get, write, async () => {});
-  return { run, write, config, release, env, event };
+  return { get, run, write, config, release, env, event };
 }
 
 it("dispatches the verified immutable release once on main", async () => {
@@ -96,4 +96,95 @@ it("limits release authority to the upstream dispatch job", () => {
   expect(file).toContain("mise run store:edge:dispatch");
   expect(file).not.toContain("secrets.");
   expect(file).not.toContain("environment:");
+});
+it.each([
+  "off",
+  "rerun",
+  "fork",
+  "draft",
+  "preview",
+  "tag",
+  "legacy",
+  "digest",
+  "duplicateAsset",
+  "old",
+  "wrongSha",
+  "wrongId",
+  "replayed",
+] as const)("does not dispatch on %s", async (reason) => {
+  const f = fixture();
+  switch (reason) {
+    case "off":
+      f.env.EDGE_AUTO_UPLOAD = "false";
+      break;
+    case "rerun":
+      f.env.GITHUB_RUN_ATTEMPT = "2";
+      break;
+    case "fork":
+      f.event.repository.full_name = "another/repo";
+      break;
+    case "draft":
+      f.release.draft = true;
+      break;
+    case "preview":
+      f.release.prerelease = true;
+      break;
+    case "tag":
+      f.release.tag_name = "v1.2.3-rc";
+      break;
+    case "legacy":
+      f.release.assets = [];
+      break;
+    case "digest":
+      for (const asset of f.release.assets) asset.digest = "missing";
+      break;
+    case "duplicateAsset":
+      f.release.assets.push(...f.release.assets);
+      break;
+    case "old":
+      f.config.delay = 50;
+      break;
+    case "wrongSha":
+      f.config.wrongSha = true;
+      break;
+    case "wrongId":
+      f.config.wrongId = true;
+      break;
+    case "replayed":
+      f.config.duplicates = true;
+      break;
+  }
+  await expect(f.run()).rejects.toThrow();
+  expect(f.write).not.toHaveBeenCalled();
+});
+it("tolerates read lag but never repeats an uncertain dispatch", async () => {
+  const f = fixture();
+  f.config.delay = 2;
+  f.config.timeout = true;
+  await expect(f.run()).rejects.toThrow();
+  expect(f.write).toHaveBeenCalledTimes(1);
+});
+it("only posts to the main Edge workflow and rejects ambiguous HTTP outcomes", async () => {
+  const f = fixture(),
+    base = "https://api.github.com/repos/" + repository + "/";
+  let writes = 0;
+  const request: typeof fetch = async (url, init) => {
+    expect(String(url).startsWith(base)).toBe(true);
+    expect(init?.redirect).toBe("error");
+    const path = String(url).slice(base.length);
+    if (init?.method === "POST") {
+      writes++;
+      expect(path).toBe("actions/workflows/edge-update.yml/dispatches");
+      expect(JSON.parse(String(init.body))).toEqual({
+        ref: "main",
+        inputs: { tag, sha256: hash },
+      });
+      return new Response(null, { status: 204 });
+    }
+    return Response.json(await f.get(path));
+  };
+  await expect(
+    dispatchPublication({ ...f.env, GH_TOKEN: "test" }, f.event, request),
+  ).rejects.toThrow("GitHub request failed");
+  expect(writes).toBe(1);
 });
