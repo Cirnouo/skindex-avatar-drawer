@@ -95,7 +95,7 @@ Firefox removes temporary add-ons when you restart the browser.
   </thead>
   <tbody>
     <tr>
-      <td valign="top">Click the download icon beside <b>Draw on canvas</b>. Choose a preset or enter a side length in steps of 8, then click <b>Download PNG</b>. This leaves the canvas untouched.</td>
+      <td valign="top">Click the download icon above the swap icon on the right of the preview. Choose a preset or click <b>Custom</b> and enter a side length in steps of 8, then click <b>Download PNG</b>. This leaves the canvas untouched.</td>
       <td valign="top">Click <b>Draw on canvas</b>. The avatar in the preview appears on the editor canvas.</td>
       <td valign="top">If there’s room, a reminder briefly appears on the page. Make any final edits, then click <b>Save</b> on the website.</td>
     </tr>

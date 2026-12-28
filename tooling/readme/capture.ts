@@ -155,8 +155,11 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
       "aria-pressed",
       "true",
     );
+    await page.locator("#download-size").click();
+    await expect(page.locator("#download-up")).toBeVisible();
     await expect(page.locator("#download-up")).toBeEnabled();
     await expect(page.locator("#download-down")).toBeEnabled();
+    await page.locator("#download-size").blur();
     await page.mouse.move(0, 0);
     const download = await shot(page);
     await page.keyboard.press("Escape");
