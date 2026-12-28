@@ -42,7 +42,7 @@ const env = {
   EDGE_API_KEY: "test-secret",
   GH_TOKEN: "test-github",
 };
-function fixture() {
+function fixture(runId = 42) {
   const root = mkdtempSync(join(tmpdir(), "edge-fixture-"));
   onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   const files = {
@@ -167,7 +167,7 @@ function fixture() {
           : new Response(config.body);
       if (url.endsWith("/releases/assets/3"))
         return new Response(config.checksum);
-      if (url.endsWith("/actions/runs/42")) return Response.json(current);
+      if (url.endsWith(`/actions/runs/${runId}`)) return Response.json(current);
       if (url.endsWith("/environments/edge-submit"))
         return Response.json(environment);
       if (url.endsWith("/actions/runs/42/approvals"))
@@ -240,7 +240,7 @@ function fixture() {
     overrides: NodeJS.ProcessEnv = {},
   ) => {
     const body = JSON.stringify(receipt);
-    if (phase === "submit" && !config.missing) {
+    if (phase === "submit" && !config.missing && !existsSync(receiptPath)) {
       mkdirSync(join(root, "edge-receipt"), { recursive: true });
       writeFileSync(receiptPath, body);
     }
@@ -1121,6 +1121,128 @@ it("rechecks the source before submission after the draft review", async () => {
   await expect(s.run("submit", s.input)).rejects.toThrow();
   expect(s.posts).toEqual([]);
 });
+it("recovers an interrupted upload and retries only the submission status read", async () => {
+  const first = fixture(41);
+  const workflowSha = "f".repeat(40);
+  Object.assign(first.current, { id: 41, head_sha: workflowSha });
+  first.config.readStatus = 202;
+  first.config.pollId = "wrong-id";
+  await expect(
+    first.run("upload", { GITHUB_RUN_ID: "41", GITHUB_SHA: workflowSha }),
+  ).rejects.toThrow(/Mismatched operation/);
+  expect(first.posts).toEqual([expect.stringMatching(/\/draft\/package$/)]);
+  expect(existsSync(first.receiptPath)).toBe(false);
+
+  const s = await recovery(
+    JSON.parse(readFileSync(first.acceptedPath, "utf8")),
+  );
+  s.config.readStatus = 202;
+  await s.source();
+  await s.confirm();
+  expect(s.posts).toEqual([]);
+  const receipt = readFileSync(s.receiptPath, "utf8");
+  expect(JSON.parse(receipt)).toEqual(s.receipt);
+  const original = s.request.getMockImplementation();
+  if (!original) throw Error("Missing fixture");
+  const submission = "cd34-7890";
+  s.config.location = submission;
+  let reads = 0;
+  s.request.mockImplementation(async (url, init) => {
+    const statusUrl = operationUrl.replace(
+      "/draft/package/operations/ab12-3456",
+      `/operations/${submission}`,
+    );
+    if (url === statusUrl) {
+      expect(init.method ?? "GET").toBe("GET");
+      expect(init.redirect).toBe("error");
+      const headers = new Headers(init.headers);
+      expect(headers.get("authorization")).toBe("ApiKey test-secret");
+      expect(headers.get("X-ClientID")).toBe("test-client");
+      if (++reads === 1)
+        throw new TypeError("private connection details", {
+          cause: { code: "ECONNRESET" },
+        });
+      return Response.json(
+        { id: submission, status: "Succeeded" },
+        { status: 202 },
+      );
+    }
+    return original(url, init);
+  });
+  await s.run("submit", { ...s.input, EDGE_RECEIPT_SHA256: sha(receipt) });
+  expect(reads).toBe(2);
+  expect(s.delays).toEqual([6000, 6000, 1000]);
+  expect(s.posts).toEqual([expect.stringMatching(/\/submissions$/)]);
+  expect(readFileSync(s.files.GITHUB_STEP_SUMMARY, "utf8")).not.toMatch(
+    /private|test-secret|test-github/,
+  );
+});
+
+it.each([
+  ["recovery archive", /Recovery evidence changed/],
+  ["archive digest", /Recovery evidence changed/],
+  ["release", /Release changed/],
+  ["Chromium asset", /Release changed/],
+  ["actor", /actor changed/],
+  ["approval", /approval/i],
+] as const)(
+  "stops before POST if the %s changes during the upload recheck",
+  async (change, error) => {
+    const s = await recovery();
+    await s.confirm();
+    const original = s.request.getMockImplementation();
+    if (!original) throw Error("Missing fixture");
+    s.request.mockImplementation(async (url, init) => {
+      const result = await original(url, init);
+      if (url === operationUrl) {
+        switch (change) {
+          case "recovery archive":
+            s.artifact.id++;
+            break;
+          case "archive digest":
+            s.artifact.digest = `sha256:${sha("changed")}`;
+            break;
+          case "release":
+            s.release.id++;
+            break;
+          case "Chromium asset":
+            Object.assign(s.release.assets[0] ?? {}, { id: 77 });
+            break;
+          case "actor":
+            s.current.actor.id++;
+            break;
+          case "approval":
+            s.history.pop();
+            break;
+        }
+      }
+      return result;
+    });
+    await expect(s.run("submit", s.input)).rejects.toThrow(error);
+    expect(s.posts).toEqual([]);
+    expect(existsSync(join(s.files.RUNNER_TEMP, "edge-submit-started"))).toBe(
+      false,
+    );
+  },
+);
+
+it("rejects a modified recovered receipt before reading the upload or submitting", async () => {
+  const s = await recovery();
+  await s.confirm();
+  const receipt = readFileSync(s.receiptPath, "utf8");
+  writeFileSync(s.receiptPath, receipt.replace("ab12-3456", "cd34-7890"));
+  s.request.mockClear();
+  await expect(
+    s.run("submit", { ...s.input, EDGE_RECEIPT_SHA256: sha(receipt) }),
+  ).rejects.toThrow(/receipt digest mismatch/);
+  expect(
+    s.request.mock.calls.every(
+      ([url]) => new URL(url).origin === "https://api.github.com",
+    ),
+  ).toBe(true);
+  expect(s.posts).toEqual([]);
+});
+
 const workflow = readFileSync(".github/workflows/edge-update.yml", "utf8");
 function checkWorkflow(text: string) {
   const wf = parse(text);
