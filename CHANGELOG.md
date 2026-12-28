@@ -4,6 +4,13 @@ All notable changes are recorded here using Keep a Changelog categories and Sema
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-28
+
+### Added
+
+- Download the preview as a square PNG without changing the Skindex canvas. The file name ends in `_avatar.png` and the image keeps sharp pixel edges and transparency.
+- Choose one of five sizes or click Custom to enter a multiple of 8 from 8 to 2048 pixels. The default is 512 × 512.
+
 ## [0.1.3] - 2026-12-28
 
 ### Added
