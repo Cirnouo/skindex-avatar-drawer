@@ -36,7 +36,7 @@ Both themes use apricot actions and a subtle field of dots that fades out before
 
 ## Download a PNG
 
-A ready preview offers a download icon beside the centered Draw button. Opening it shrinks the preview above a modal sheet. Respect reduced motion. Preset and input changes update only the sheet. Keep the header controls and their animations untouched. Block replacement, editor actions and duplicate saves during the dialog. Escape and Cancel return focus to the trigger.
+A ready preview offers a download icon above the swap control next to the face. Opening it shows a centered modal dialog with a thumbnail of the verified face. Respect reduced motion. Preset and input changes update only the dialog. Focusing Custom moves its label to the upper left and reveals the step buttons. Selecting a preset centers it again. Keep the header controls and their animations untouched. Block replacement, editor actions and duplicate saves during the dialog. Escape and Cancel return focus to the trigger.
 
 Start at 512 px for each new skin. Offer 8, 128, 256, 512 and 1024 px and a custom side length from 8 through 2048 in steps of 8. Allow incomplete edits but require a valid length before saving. The buttons and arrow keys choose the nearest strictly smaller or larger valid value, including from outside the range. Disable an unavailable direction and disable both for empty input.
 

@@ -23,6 +23,7 @@ const controls: MessageKey[] = [
   "download.failed",
   "download.hint",
   "download.save",
+  "download.label",
   "download.size",
   "download.title",
   "download.up",

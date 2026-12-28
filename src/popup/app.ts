@@ -139,7 +139,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
       button.removeAttribute("aria-describedby");
       button.removeAttribute("title");
     }
-    get("actions").hidden = !matrix;
     const trigger = get<HTMLButtonElement>("download");
     trigger.hidden = !matrix;
     trigger.disabled = state !== "ready";

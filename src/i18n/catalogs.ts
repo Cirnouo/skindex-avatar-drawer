@@ -25,6 +25,7 @@ export type MessageKey =
   | "download.failed"
   | "download.hint"
   | "download.save"
+  | "download.label"
   | "download.size"
   | "download.title"
   | "download.up"
@@ -73,7 +74,8 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "download.failed": "Couldn’t save. Try again.",
     "download.hint": "8–2048 px in steps of 8",
     "download.save": "Download PNG",
-    "download.size": "Custom size",
+    "download.label": "Image size",
+    "download.size": "Custom",
     "download.title": "Download avatar",
     "download.up": "Increase size",
     "file.again": "Choose again",
@@ -155,7 +157,8 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "download.failed": "保存失败，请重试",
     "download.hint": "8–2048 px，8 的倍数",
     "download.save": "下载 PNG",
-    "download.size": "自定义边长",
+    "download.label": "图片尺寸",
+    "download.size": "自定义",
     "download.title": "下载头像",
     "download.up": "增大边长",
     "file.again": "重新选择",
@@ -229,7 +232,8 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "download.failed": "儲存失敗，請重試",
     "download.hint": "8–2048 px，8 的倍數",
     "download.save": "下載 PNG",
-    "download.size": "自訂邊長",
+    "download.label": "圖片尺寸",
+    "download.size": "自訂",
     "download.title": "下載頭像",
     "download.up": "增加邊長",
     "file.again": "重新選擇",
@@ -302,7 +306,8 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "download.failed": "保存できません。再試行してください",
     "download.hint": "8～2048 px、8 刻み",
     "download.save": "PNG を保存",
-    "download.size": "辺の長さ",
+    "download.label": "画像サイズ",
+    "download.size": "カスタム",
     "download.title": "アバターを保存",
     "download.up": "辺を長くする",
     "file.again": "選び直す",
@@ -380,6 +385,7 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "download.failed": "저장하지 못했습니다. 다시 시도하세요.",
     "download.hint": "8~2048 px, 8 단위",
     "download.save": "PNG 다운로드",
+    "download.label": "이미지 크기",
     "download.size": "직접 입력",
     "download.title": "아바타 다운로드",
     "download.up": "크기 늘리기",
@@ -456,7 +462,8 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "download.failed": "Не удалось сохранить. Повторите попытку.",
     "download.hint": "8–2048 px, шаг 8",
     "download.save": "Скачать PNG",
-    "download.size": "Длина стороны",
+    "download.label": "Размер",
+    "download.size": "Свой",
     "download.title": "Скачать аватар",
     "download.up": "Увеличить размер",
     "file.again": "Выбрать заново",

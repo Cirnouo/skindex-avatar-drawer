@@ -247,12 +247,16 @@ describe("popup composition", () => {
     await h.app.ready;
     const trigger = h.get<HTMLButtonElement>("#download");
     const dialog = h.get<HTMLDialogElement>("#download-dialog");
+    expect(trigger.closest(".stage")).toBe(h.get(".stage"));
+    expect(trigger.closest("#replace")).toBeNull();
     expect(trigger.hidden).toBe(true);
     await h.choose();
     expect(trigger.hidden).toBe(false);
     const picker = vi.spyOn(h.get<HTMLInputElement>("#skin-file"), "click");
     trigger.click();
     expect(dialog.open).toBe(true);
+    expect(h.get("#download-thumbnail").children).toHaveLength(64);
+    expect(h.get('[data-size="512"]').textContent).toBe("512 × 512");
     expect(picker).not.toHaveBeenCalled();
     const size = h.get<HTMLInputElement>("#download-size");
     expect(size.value).toBe("512");

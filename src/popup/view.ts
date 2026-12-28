@@ -89,38 +89,38 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
           </span>
           <span class="swap">${icon("swap")}</span>
         </button>
+        <button id="download" type="button" aria-haspopup="dialog" aria-controls="download-dialog" ${label("download.title")} hidden>${icon("drop")}</button>
       </div>
       <button id="choose" type="button" class="primary" aria-describedby="requirements drop-hint">
         ${icon("folder")}<span id="choose-text"></span>
       </button>
-      <div id="actions" hidden>
       <button id="draw" type="button" class="primary" hidden>
         <span class="draw-current"><span id="draw-symbol" aria-hidden="true"></span><span id="draw-label"></span></span>
       </button>
-      <button id="download" type="button" aria-haspopup="dialog" aria-controls="download-dialog" ${label("download.title")} hidden>${icon("drop")}</button>
-      </div>
       <p id="requirements"></p>
       <footer>${icon("shield")}<span id="privacy"></span></footer>
     </div>
     <dialog id="download-dialog" aria-labelledby="download-title">
       <div class="download-heading">
+        <span id="download-thumbnail" aria-hidden="true"></span>
         <h2 id="download-title">${text("download.title")}</h2>
         <span id="download-name" dir="auto"></span>
+      </div>
+      <div class="download-summary">
+        ${text("download.label")}
         <span id="download-dimensions" aria-live="polite"></span>
       </div>
       <fieldset id="download-options">
         <div class="download-presets">
-          ${AVATAR_EXPORT.presets.map((n) => `<button type="button" data-size="${n}" aria-label="${n} × ${n} px">${n}</button>`).join("")}
-        </div>
-        <div class="download-custom">
-          <label for="download-size">${text("download.size")}<span id="download-hint">${text("download.hint")}</span></label>
-          <div class="stepper">
+          ${AVATAR_EXPORT.presets.map((n) => `<button type="button" data-size="${n}" aria-label="${n} × ${n} px">${n} × ${n}</button>`).join("")}
+          <div class="stepper" id="download-stepper">
+            <label for="download-size" id="download-custom">${text("download.size")}</label>
             <button id="download-down" type="button" ${label("download.down")}>${icon("minus")}</button>
             <input type="number" id="download-size" inputmode="numeric" required min="${AVATAR_SIZE}" step="${AVATAR_SIZE}" max="${AVATAR_EXPORT.maxSize}" aria-describedby="download-hint">
-            <span aria-hidden="true">px</span>
             <button id="download-up" type="button" ${label("download.up")}>${icon("plus")}</button>
           </div>
         </div>
+        <span id="download-hint">${text("download.hint")}</span>
         <div class="download-actions">
           <button id="download-cancel" type="button">${text("download.cancel")}</button>
           <button id="download-confirm" class="primary" type="button">${icon("drop")}${text("download.save")}</button>

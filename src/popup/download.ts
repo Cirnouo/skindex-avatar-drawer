@@ -81,12 +81,15 @@ export function downloadDialog(
   const options = get<HTMLFieldSetElement>("download-options");
   const error = get("download-error");
   const name = get("download-name");
+  const thumbnail = get("download-thumbnail");
+  const stepper = get("download-stepper");
   let avatar: AvatarMatrix | undefined;
   let filename = "";
 
   // Only this subtree changes when editing the size. Leave the theme, flag,
   // focus and preview untouched, even for an incomplete numeric input.
-  function update() {
+  function update(editing = true) {
+    stepper.classList.toggle("editing", editing);
     const n = input.valueAsNumber;
     const valid = validSize(n);
     error.hidden = true;
@@ -97,13 +100,13 @@ export function downloadDialog(
     for (const button of presets)
       button.setAttribute(
         "aria-pressed",
-        String(n === Number(button.dataset.size)),
+        String(!editing && n === Number(button.dataset.size)),
       );
     get("download-dimensions").textContent = valid ? `${n} × ${n} px` : "—";
   }
-  function choose(n: number) {
+  function choose(n: number, editing = false) {
     input.value = String(n);
-    update();
+    update(editing);
   }
   function step(increase: boolean) {
     if (options.disabled || (increase ? up : down).disabled) return;
@@ -114,6 +117,7 @@ export function downloadDialog(
         AVATAR_EXPORT.maxSize,
         Math.max(AVATAR_SIZE, next * AVATAR_SIZE),
       ),
+      true,
     );
   }
   function close() {
@@ -151,7 +155,15 @@ export function downloadDialog(
     );
   down.addEventListener("click", () => step(false), { signal });
   up.addEventListener("click", () => step(true), { signal });
-  input.addEventListener("input", update, { signal });
+  input.addEventListener(
+    "focus",
+    () => {
+      update();
+      input.select();
+    },
+    { signal },
+  );
+  input.addEventListener("input", () => update(), { signal });
   input.addEventListener(
     "keydown",
     (event) => {
@@ -177,10 +189,13 @@ export function downloadDialog(
   dialog.addEventListener(
     "click",
     (event) => {
+      if (event.target !== dialog || options.disabled) return;
+      const box = dialog.getBoundingClientRect();
       if (
-        event.target === dialog &&
-        event.clientY < dialog.getBoundingClientRect().top &&
-        !options.disabled
+        event.clientY < box.top ||
+        event.clientY > box.bottom ||
+        event.clientX < box.left ||
+        event.clientX > box.right
       )
         close();
     },
@@ -200,6 +215,13 @@ export function downloadDialog(
       if (!validSize(input.valueAsNumber)) choose(AVATAR_EXPORT.defaultSize);
       error.hidden = true;
       name.textContent = filename;
+      thumbnail.replaceChildren(
+        ...avatar.flat().map((color) => {
+          const pixel = dialog.ownerDocument.createElement("span");
+          pixel.style.backgroundColor = color;
+          return pixel;
+        }),
+      );
       dialog.showModal();
       (
         dialog.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ??
@@ -211,6 +233,7 @@ export function downloadDialog(
       avatar = undefined;
       filename = "";
       name.textContent = "";
+      thumbnail.replaceChildren();
     },
   };
 }
