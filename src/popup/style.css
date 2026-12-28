@@ -464,6 +464,17 @@ footer {
   position: absolute;
   inset: 0 50% 0 -4px;
 }
+#download {
+  right: calc(50% - 131px);
+  bottom: 58px;
+}
+#download-confirm {
+  border-radius: 11px;
+}
+#download:disabled,
+#download-confirm:disabled {
+  opacity: 0.45;
+}
 #download:enabled:is(:hover, :focus-visible),
 #replace:enabled:is(:hover, :focus-visible) .swap {
   background: var(--accent);
@@ -514,14 +525,6 @@ footer {
   display: grid;
   justify-items: center;
   gap: 12px;
-}
-#download {
-  right: calc(50% - 131px);
-  bottom: 58px;
-}
-#download:disabled,
-#download-confirm:disabled {
-  opacity: 0.45;
 }
 #download-dialog {
   position: fixed;
@@ -607,6 +610,14 @@ footer {
   border-radius: 9px;
   font-weight: 600;
 }
+.stepper button {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  width: 28px;
+  border-radius: 8px;
+  flex: none;
+}
 .download-presets > button:hover {
   border-color: var(--body);
 }
@@ -649,17 +660,6 @@ footer {
   color: var(--accent-text);
   background: linear-gradient(var(--panel) 50%, var(--elevated) 50%);
 }
-.stepper button {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  width: 28px;
-  border-radius: 8px;
-  flex: none;
-}
-.stepper button:hover:enabled {
-  color: var(--accent-text);
-}
 .stepper button:disabled {
   opacity: 0.3;
 }
@@ -668,10 +668,6 @@ footer {
 }
 .stepper:not(.editing) button {
   display: none;
-}
-.stepper:not(.editing) #download-size {
-  color: transparent;
-  cursor: text;
 }
 #download-size {
   width: 100%;
@@ -689,6 +685,13 @@ footer {
 }
 #download-size:focus-visible {
   outline: none;
+}
+.stepper button:hover:enabled {
+  color: var(--accent-text);
+}
+.stepper:not(.editing) #download-size {
+  color: transparent;
+  cursor: text;
 }
 #download-size::-webkit-inner-spin-button,
 #download-size::-webkit-outer-spin-button {
@@ -715,9 +718,6 @@ footer {
   justify-content: flex-end;
   gap: 12px;
   margin-top: 20px;
-}
-#download-confirm {
-  border-radius: 11px;
 }
 #download-cancel {
   padding: 0 14px;
