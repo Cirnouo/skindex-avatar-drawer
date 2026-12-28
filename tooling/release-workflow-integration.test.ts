@@ -212,7 +212,7 @@ async function rehearsal() {
     ]);
     env.RELEASE_EVIDENCE = lines[2]?.slice("evidence=".length);
   }
-  return { ...s, env, checkout, summary, pin, send };
+  return { ...s, env, checkout, output, summary, pin, send, stable };
 }
 
 describe("release selection and verification", () => {
@@ -254,6 +254,15 @@ describe("release selection and verification", () => {
     },
   );
 
+  it("withholds the selected IDs when the stable release has advanced", async () => {
+    const s = await rehearsal();
+    s.stable.tag_name = tag;
+    await expect(s.pin()).rejects.toThrow(
+      /exceed the published stable baseline/,
+    );
+    expect(existsSync(s.output)).toBe(false);
+  });
+
   it("requires the step output path before reporting a selection", async () => {
     const s = await rehearsal();
     delete s.env.GITHUB_OUTPUT;
@@ -284,5 +293,158 @@ describe("release selection and verification", () => {
     );
     expect(exec.mock.calls.some(([cmd]) => cmd === "mise")).toBe(false);
     expect(existsSync(s.summary)).toBe(false);
+  });
+});
+
+async function draftStage() {
+  const s = await rehearsal();
+  await s.pin();
+  await workflow("verify", s.env);
+  const summary = join(s.temp, "draft-summary");
+  const link = `https://github.com/${repository}/releases/tag/untagged-test`;
+  const api = `https://api.github.com/repos/${repository}/`;
+  const upload = `https://uploads.github.com/repos/${repository}/releases/9/assets?name=`;
+  const read = s.send.getMockImplementation();
+  if (!read) throw Error("Missing GitHub fixture");
+  const draft: Record<string, unknown> = { id: 9, html_url: link };
+  const uploads = new Map<string, Buffer>();
+  const writes: string[] = [];
+  const metadata = (name: string, bytes: Buffer) => ({
+    name,
+    state: "uploaded",
+    size: bytes.length,
+    digest: `sha256:${digest(bytes)}`,
+  });
+  s.send.mockImplementation(async (url, init) => {
+    const headers = new Headers(init.headers);
+    expect(headers.get("authorization")).toBe("Bearer synthetic-token");
+    expect(init.redirect).toBe("error");
+    if (init.method === "POST") {
+      if (url === `${api}releases`) {
+        expect(headers.get("content-type")).toBe("application/json");
+        writes.push("create");
+        Object.assign(draft, JSON.parse(String(init.body)));
+        return Response.json(draft);
+      }
+      expect(url.startsWith(upload)).toBe(true);
+      const name = decodeURIComponent(url.slice(upload.length));
+      expect(headers.get("content-type")).toBe(
+        name.endsWith(".zip") ? "application/zip" : "text/plain",
+      );
+      writes.push(name);
+      if (!(init.body instanceof Uint8Array))
+        throw Error("Expected asset bytes");
+      const bytes = Buffer.from(init.body);
+      uploads.set(name, bytes);
+      return Response.json(metadata(name, bytes));
+    }
+    expect(init.method ?? "GET").toBe("GET");
+    if (url.startsWith(`${api}tags?`)) return Response.json([]);
+    if (url.startsWith(`${api}releases?`) && draft.tag_name) {
+      const releases: unknown = await (await read(url, init)).json();
+      if (!Array.isArray(releases)) throw Error("Missing release list");
+      return Response.json([...releases, draft]);
+    }
+    if (url === `${api}releases/9`) return Response.json(draft);
+    if (url.startsWith(`${api}releases/9/assets?`))
+      return Response.json(
+        [...uploads].map(([name, data]) => metadata(name, data)),
+      );
+    return read(url, init);
+  });
+  exec.mockClear();
+  const run = () =>
+    workflow("draft", {
+      ...s.env,
+      GITHUB_JOB: "draft",
+      GITHUB_STEP_SUMMARY: summary,
+    });
+  return { ...s, draft, link, uploads, writes, run, draftSummary: summary };
+}
+
+describe("unpublished release drafts", () => {
+  it("uploads the verified bytes once and reuses the same complete draft on a fresh invocation", async () => {
+    const s = await draftStage();
+    await s.run();
+    expect(s.draft).toMatchObject({
+      tag_name: tag,
+      name: tag,
+      draft: true,
+      prerelease: false,
+      target_commitish: sha,
+    });
+    const receipt = digest(Buffer.from(JSON.stringify(s.evidence)));
+    expect(s.draft.body).toContain(`<!-- verified-source: ${receipt} -->`);
+    expect(s.writes).toEqual([
+      "create",
+      chromiumName,
+      firefoxName,
+      "SHA256SUMS.txt",
+    ]);
+    expect(s.uploads.get(chromiumName)).toEqual(s.chromium);
+    expect(s.uploads.get(firefoxName)).toEqual(s.firefox);
+    expect(s.uploads.get("SHA256SUMS.txt")).toEqual(s.checksums);
+    const summary = readFileSync(s.draftSummary, "utf8");
+    expect(summary).toBe(
+      `[Inspect the unpublished draft](${s.link})\n\n${readFileSync(s.summary, "utf8")}`,
+    );
+    s.writes.length = 0;
+    rmSync(s.draftSummary);
+    await s.run();
+    expect(s.writes).toEqual([]);
+    expect(readFileSync(s.draftSummary, "utf8")).toBe(summary);
+    expect(exec.mock.calls.some(([cmd]) => cmd !== "git")).toBe(false);
+  });
+
+  it.each([
+    ["changed notes", /Conflicting draft field: body/],
+    ["partial upload", /incomplete asset list/],
+    ["replaced ZIP", /Unexpected release asset/],
+  ] as const)(
+    "will not overwrite a conflicting draft (%s)",
+    async (change, error) => {
+      const s = await draftStage();
+      await s.run();
+      s.writes.length = 0;
+      rmSync(s.draftSummary);
+      if (change === "changed notes") s.draft.body = "manually edited draft";
+      if (change === "partial upload") s.uploads.delete("SHA256SUMS.txt");
+      if (change === "replaced ZIP") {
+        const replacement = Buffer.from(s.chromium);
+        replacement.writeUInt8(replacement.readUInt8(0) ^ 1, 0);
+        s.uploads.set(chromiumName, replacement);
+      }
+      await expect(s.run()).rejects.toThrow(error);
+      expect(s.writes).toEqual([]);
+      expect(existsSync(s.draftSummary)).toBe(false);
+    },
+  );
+
+  it("checks the stable baseline again after verification, before any draft write", async () => {
+    const s = await draftStage();
+    s.stable.tag_name = tag;
+    await expect(s.run()).rejects.toThrow(
+      /exceed the published stable baseline/,
+    );
+    expect(s.writes).toEqual([]);
+    expect(existsSync(s.draftSummary)).toBe(false);
+  });
+
+  it("refreshes the CI evidence after listing drafts, before creating anything", async () => {
+    const s = await draftStage();
+    const original = s.send.getMockImplementation();
+    if (!original) throw Error("Missing draft fixture");
+    s.send.mockImplementation(async (url, init) => {
+      const response = await original(url, init);
+      if (url.includes("/tags?")) {
+        const [artifact] = s.build.artifacts;
+        if (!artifact) throw Error("Missing fixture");
+        artifact.digest = `sha256:${"e".repeat(64)}`;
+      }
+      return response;
+    });
+    await expect(s.run()).rejects.toThrow(/Source evidence differs/);
+    expect(s.writes).toEqual([]);
+    expect(existsSync(s.draftSummary)).toBe(false);
   });
 });
