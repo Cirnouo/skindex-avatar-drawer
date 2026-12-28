@@ -7,11 +7,13 @@ import type { AvatarMatrix } from "../shared/types.ts";
 import { avatarPixels, avatarPng, validSize } from "./avatar-png.ts";
 import type { createView } from "./view.ts";
 
+type OutputFile = { createWritable(): Promise<WritableStream<Uint8Array>> };
+
 type SaveWindow = Window & {
   showSaveFilePicker?: (options: {
     suggestedName: string;
     types: { description: string; accept: Record<string, string[]> }[];
-  }) => Promise<{ createWritable(): Promise<WritableStream<Uint8Array>> }>;
+  }) => Promise<OutputFile>;
 };
 
 function outputName(name: string) {
@@ -33,16 +35,23 @@ async function savePng(
 ) {
   // Ask during the click's transient activation, before async PNG compression.
   const win = document.defaultView as SaveWindow | null;
-  const handle = await win?.showSaveFilePicker?.({
-    suggestedName: name,
-    types: [{ description: "PNG", accept: { [PNG_MIME_TYPE]: [".png"] } }],
-  });
-  if (signal.aborted) return;
+  let handle: OutputFile | undefined;
+  try {
+    handle = await win?.showSaveFilePicker?.({
+      suggestedName: name,
+      types: [{ description: "PNG", accept: { [PNG_MIME_TYPE]: [".png"] } }],
+    });
+  } catch (cause) {
+    if (cause instanceof DOMException && cause.name === "AbortError")
+      return false;
+    throw cause;
+  }
+  if (signal.aborted) return false;
   const png = await avatarPng(avatarPixels(matrix), size);
-  if (signal.aborted) return;
+  if (signal.aborted) return false;
   if (handle) {
     await png.stream().pipeTo(await handle.createWritable(), { signal });
-    return;
+    return true;
   }
   // Browsers without a save picker use their own download preferences.
   const link = document.createElement("a");
@@ -51,6 +60,7 @@ async function savePng(
   try {
     link.href = url;
     link.click();
+    return true;
   } finally {
     // Let the browser consume the object URL before releasing it.
     setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -117,14 +127,16 @@ export function downloadDialog(
     options.disabled = true;
     error.hidden = true;
     try {
-      await savePng(dialog.ownerDocument, filename, avatar, n, signal);
-      if (!signal.aborted) close();
-    } catch (cause) {
-      if (
-        !signal.aborted &&
-        !(cause instanceof DOMException && cause.name === "AbortError")
-      )
-        error.hidden = false;
+      const saved = await savePng(
+        dialog.ownerDocument,
+        filename,
+        avatar,
+        n,
+        signal,
+      );
+      if (saved && !signal.aborted) close();
+    } catch {
+      if (!signal.aborted) error.hidden = false;
     } finally {
       options.disabled = false;
       if (dialog.open) confirm.focus();

@@ -10,7 +10,7 @@ test.beforeAll(async ({ browserName }) => {
 });
 test.beforeEach(async ({ page }) => offlinePage(page, preview));
 
-test("download fallback preserves low alpha and fully transparent RGB", async ({
+test("download fallback preserves low-alpha and transparent bytes from a supplied matrix", async ({
   page,
   browserName,
 }) => {

@@ -17,13 +17,11 @@ test("downloads only a confirmed PNG without moving the header or touching the e
   try {
     const before = await snapshot(h.target);
     await page.setViewportSize({ width: 396, height: 424 });
-    await page
-      .locator("#skin-file")
-      .setInputFiles({
-        ...skin,
-        name: "Luna.blue.PNG",
-        buffer: png({ portrait: true }),
-      });
+    await page.locator("#skin-file").setInputFiles({
+      ...skin,
+      name: "Luna.blue.PNG",
+      buffer: png({ portrait: true }),
+    });
     const dialog = page.locator("#download-dialog");
     const input = page.locator("#download-size");
     const confirm = page.locator("#download-confirm");
@@ -104,7 +102,8 @@ test("download picker cancellation and write failure leave a retryable dialog", 
             createWritable: async () =>
               new WritableStream({
                 write() {
-                  if (attempts === 2) throw new Error("private write error");
+                  if (attempts === 2)
+                    throw new DOMException("private write error", "AbortError");
                 },
                 close() {
                   document.body.dataset.saved = "yes";
@@ -119,6 +118,7 @@ test("download picker cancellation and write failure leave a retryable dialog", 
     await expect(dialog).toBeVisible();
     await expect(page.locator("#download-error")).toBeHidden();
     await confirm.click();
+    await expect(page.locator("#download-error")).toBeVisible();
     await expect(page.locator("#download-error")).toHaveText(
       translate("en", "download.failed"),
     );
