@@ -1,7 +1,7 @@
 {
   "extensionName": { "message": "Skindex 头像绘制助手" },
   "extensionDescription": {
-    "message": "预览 Minecraft 皮肤头像，一键绘制到 Skindex 画布，或下载 512×512 的 PNG 头像。图片仅在本地处理。"
+    "message": "预览 Minecraft 皮肤头像，一键绘制到 Skindex 画布，也可自选尺寸下载清晰的 PNG 头像。图片仅在本地处理。"
   },
   "actionTitle": { "message": "打开头像绘制助手" }
 }

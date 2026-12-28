@@ -2,7 +2,7 @@ import { inflateSync } from "node:zlib";
 import { expect, it } from "vitest";
 import { avatarPng } from "./avatar-png.ts";
 
-it.each([0, 7, 9, 128, 513, 2048, Number.NaN, Infinity])(
+it.each([0, 7, 9, 513, 2056, Number.NaN, Infinity])(
   "rejects unsafe size %i before allocating",
   async (size) => {
     await expect(avatarPng(new Uint8ClampedArray(256), size)).rejects.toThrow(
@@ -11,7 +11,7 @@ it.each([0, 7, 9, 128, 513, 2048, Number.NaN, Infinity])(
   },
 );
 
-it.each([8, 512])(
+it.each([8, 512, 768, 2048])(
   "replicates every straight RGBA pixel at %i px",
   async (size) => {
     const face = Uint8ClampedArray.from({ length: 256 }, (_, i) => i);

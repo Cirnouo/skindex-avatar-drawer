@@ -6,7 +6,7 @@ import { DRAW_FEEDBACK_MS } from "../shared/constants.ts";
 import type { AvatarMatrix, PopupState } from "../shared/types.ts";
 import type { convertSkinFile } from "../skin-conversion/decode.ts";
 import type { createEditorAdapter } from "../skindex-editor/adapter.ts";
-import { savePng } from "./download.ts";
+import { downloadDialog } from "./download.ts";
 import { languagePicker } from "./language-picker.ts";
 import { themeReveal } from "./theme-reveal.ts";
 import { createView } from "./view.ts";
@@ -27,10 +27,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   const automatic = resolveLocale("auto", getBrowserLanguage);
   const view = createView(root, automatic);
   const { get } = view;
-  const trigger = get<HTMLButtonElement>("download");
-  let fileName = "";
-  let saving = false;
-  let downloadFailed = false;
+  const download = downloadDialog(get, events.signal);
   const picker = languagePicker(
     get<HTMLButtonElement>("language"),
     get("language-list"),
@@ -55,10 +52,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   const subscriptions: (() => void)[] = [];
 
   const busy = () =>
-    saving ||
-    state === "checking-page" ||
-    state === "decoding" ||
-    state === "drawing";
+    state === "checking-page" || state === "decoding" || state === "drawing";
   const t = (key: MessageKey) => translate(locale, key);
   const nextTheme = () =>
     preferences.getSnapshot().theme === "light" ? "dark" : "light";
@@ -145,18 +139,13 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
       button.removeAttribute("aria-describedby");
       button.removeAttribute("title");
     }
-    get("requirements").hidden = downloadFailed;
-    get("download-error").hidden = !downloadFailed;
-    trigger.setAttribute("aria-disabled", String(saving || state !== "ready"));
+    const trigger = get<HTMLButtonElement>("download");
     trigger.hidden = !matrix;
     trigger.disabled = state !== "ready";
     trigger.title = t("download.title");
     button.hidden = !matrix;
-    button.disabled = drawing || saving;
-    button.setAttribute(
-      "aria-disabled",
-      String(saving || drawing || done || failed),
-    );
+    button.disabled = drawing;
+    button.setAttribute("aria-disabled", String(drawing || done || failed));
     if (drawing) view.drawLabel("spinner", t("action.drawing"));
     else if (done) view.drawLabel("tick", t("applied.title"));
     else if (failed) {
@@ -198,8 +187,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     matrix = undefined;
     error = undefined;
     get<HTMLInputElement>("skin-file").value = "";
-    fileName = "";
-    downloadFailed = false;
+    download.clear();
     view.clear();
   }
   async function checkPage() {
@@ -222,7 +210,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     if (disposed) return;
     if (result.ok && painted) {
       matrix = result.value;
-      fileName = file.name;
+      download.prepare(file.name, matrix);
       transition("ready");
       get("replace").focus();
     } else {
@@ -232,7 +220,13 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     }
   }
   function select(files: File[]) {
-    if (busy() || disposed || state === "unavailable" || files.length === 0)
+    if (
+      download.open() ||
+      busy() ||
+      disposed ||
+      state === "unavailable" ||
+      files.length === 0
+    )
       return;
     clearWorkflow();
     if (files.length !== 1) {
@@ -244,11 +238,10 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     if (file) void decode(file);
   }
   async function draw() {
-    if (saving || disposed || !matrix || state !== "ready") return;
+    if (download.open() || disposed || !matrix || state !== "ready") return;
     error = undefined;
     hideDrop();
     hideCue();
-    downloadFailed = false;
     transition("drawing");
     const result = await editor.draw(matrix, {
       language: locale,
@@ -301,7 +294,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   for (const id of ["choose", "replace"])
     listen(get(id), "click", () => {
       hideCue();
-      if (!busy() && state !== "unavailable")
+      if (!download.open() && !busy() && state !== "unavailable")
         get<HTMLInputElement>("skin-file").click();
     });
   listen(get("skin-file"), "change", () => {
@@ -313,7 +306,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   function showDrop(event: Event) {
     event.preventDefault();
     const data = (event as DragEvent).dataTransfer;
-    if (busy() || state === "unavailable" || !data) return;
+    if (download.open() || busy() || state === "unavailable" || !data) return;
     // Drag data is protected until drop. Inspect types, never the file itself.
     if (
       !data.types.includes("Files") &&
@@ -343,25 +336,11 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     hideDrop();
     select(Array.from((event as DragEvent).dataTransfer?.files ?? []));
   });
-  listen(trigger, "animationend", () =>
-    trigger.classList.remove("downloading"),
-  );
-  listen(trigger, "click", async () => {
-    if (disposed || saving || !matrix || state !== "ready") return;
+  listen(get("download"), "click", () => {
+    if (disposed || !matrix || state !== "ready") return;
     hideDrop();
     hideCue();
-    saving = true;
-    downloadFailed = false;
-    trigger.classList.add("downloading");
-    render();
-    try {
-      await savePng(document, fileName, matrix, events.signal);
-    } catch {
-      downloadFailed = true;
-    } finally {
-      saving = false;
-      render();
-    }
+    download.show();
   });
   listen(get("draw"), "click", () => {
     void draw();
