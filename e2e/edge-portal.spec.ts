@@ -247,7 +247,23 @@ test("reviews six localized detail pages without touching the draft", async ({
   expect(s.traffic).toEqual([]);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
+for (const mode of ["padded", "validated", "delayed", "busy-close"]) {
+  test(`reads localized Partner Center controls: ${mode}`, async ({ page }) => {
+    page.setDefaultTimeout(4000);
+    const s = await portal(page, mode);
+    await s.inspect();
+    expect(s.progress).toHaveLength(6);
+    expect(s.token()).toMatch(/^[a-f0-9]{64}$/);
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
+    expect(s.traffic).toEqual([]);
+  });
+}
 for (const reason of [
+  "warning",
+  "late-warning",
+  "misleading-owner",
+  "misplaced-alert",
+  "duplicate-edit",
   "other-account",
   "pending",
   "foreign-package",

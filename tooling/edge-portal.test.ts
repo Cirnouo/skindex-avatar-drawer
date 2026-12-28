@@ -261,8 +261,25 @@ it.each(["", "missing"])(
   },
 );
 
+it("times out without editing when the expected dashboard identity never appears", async () => {
+  const s = portal("missing-owner");
+  vi.useFakeTimers();
+  try {
+    const check = expect(s.inspect()).rejects.toThrow("CHECK_REQUIRED");
+    await vi.advanceTimersByTimeAsync(10000);
+    await check;
+    expect(s.state).toEqual({});
+    expect(s.preview).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
 it.each([
   "other-account",
+  "misleading-owner",
+  "warning",
+  "misplaced-alert",
+  "duplicate-edit",
   "pending",
   "foreign-package",
   "wrong-language",

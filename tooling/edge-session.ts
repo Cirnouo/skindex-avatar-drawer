@@ -150,10 +150,15 @@ function products(url: URL) {
 async function selectProduct(page: Page) {
   const list = new URL(page.url());
   if (!products(list)) return;
-  const item = page.getByRole("link", {
+  const named = page.getByRole("link", {
     name: "Skindex Avatar Drawer",
     exact: true,
   });
+  // The accessible name can include a localized status beside the title.
+  const title = page.locator("a[href]").filter({
+    hasText: /^\s*Skindex Avatar Drawer\s*$/,
+  });
+  const item = named.or(title).filter({ visible: true });
   await item.waitFor({ state: "visible", timeout: 30000 });
   if ((await item.count()) !== 1) throw auth();
   const href = await item.getAttribute("href");

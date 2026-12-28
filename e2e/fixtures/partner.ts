@@ -26,17 +26,34 @@ export function partnerFixture(mode: string) {
  }
  function partial(l){return mode==="hidden-dimension"&&l==="zh-TW"&&!localStorage[l]}
  function button(parent,text,fn,aria){
-   const b=document.createElement("button"); b.textContent=text;if(aria)b.setAttribute("aria-label",aria);
+   const b=document.createElement("button"); b.textContent=mode==="padded"?"  "+text+"\\n":text;if(aria)b.setAttribute("aria-label",aria);
    b.onclick=fn;parent.append(b);return b;
  }
  function home(){
    path("packages/dashboard");
    main.innerHTML="<h1>Skindex Avatar Drawer</h1><p>"+(mode==="other-account"?"Stranger":"Test studio")+"</p><p>扩展 ID djdcmbceckehpalfiikjhmpmgmaoindb</p><p>更新 - Skindex Avatar Drawer 版本 2.3.4</p><p>"+(mode==="pending"?"正在审阅":"正在草拟")+"</p>";
    button(main,"编辑",pack);button(main,"发布",()=>count("forbidden"));
+   const header=document.createElement("header");
+   header.innerHTML='<button><img width="32" height="32" class="pc-shell-me-photo" alt="account"></button>';
+   const account=header.querySelector("img");
+   account.setAttribute("aria-label",["other-account","misleading-owner"].includes(mode)?"Stranger":"Test studio");
+   if(mode==="missing-owner")account.removeAttribute("aria-label");
+   main.prepend(header);
+   if(mode==="misleading-owner")main.querySelector("h1").title="Test studio";
+   if(mode==="delayed"){
+     const owner=main.querySelector("p"), version=main.querySelectorAll("p")[2];
+     const label=version.textContent;owner.remove();version.textContent="";
+     account.removeAttribute("aria-label");
+     setTimeout(()=>{version.textContent=label;account.setAttribute("aria-label","Test studio")},450);
+   }
+   if(mode==="duplicate-edit")button(main," 编辑 ",()=>count("forbidden"));
+   if(mode==="misplaced-alert")main.insertAdjacentHTML("beforeend","<div role=alert>已验证当前程序包</div>");
  }
  function pack(){
    path("packages");main.innerHTML="<h2>已验证当前程序包</h2><table><tr><td>程序包中的语言: 英语, 日语, 朝鲜语, 俄语, 中文(中国), 中文(台湾)</td><td>"+(mode==="foreign-package"?"2.3.3":"2.3.4")+"</td><td>已完成</td></tr></table>";
    button(main,"Store 一览",list);button(main,"扩展概述",home);
+   if(mode==="validated"||mode==="warning")main.querySelector("h2").setAttribute("role","alert");
+   if(mode==="warning")main.insertAdjacentHTML("beforeend","<div role=alert>已验证当前程序包，但需要人工检查</div>");
  }
  function list(){
   path("listings");main.innerHTML="<h1>Microsoft Store 清单</h1><table><tr><th>语言</th></tr></table>";
@@ -73,7 +90,14 @@ export function partnerFixture(mode: string) {
     count("saved");localStorage[l]=JSON.stringify(rows);localStorage["desc"+l]=desc.value;save.disabled=true;
     const ok=document.createElement('div');ok.role='alert';ok.textContent="草稿已成功保存";main.append(ok);
   });save.disabled=true;
-  footerButton("关闭",list);
+  const close=footerButton(mode==="padded"?"  关闭  ":"关闭",list);
+  if(mode==="busy-close"||mode==="late-warning"){
+    close.setAttribute("aria-disabled","true");
+    setTimeout(()=>{
+      if(mode==="late-warning")main.insertAdjacentHTML("beforeend","<div role=alert>Unexpected change</div>");
+      close.removeAttribute("aria-disabled");
+    },350);
+  }
   for(const [size,type] of [["300 x 300","icon-128.png"],["440 x 280","tile-440x280.png"]]){
     const div=document.createElement("div");d.append(div);div.textContent=size+" 添加图像";
     if(partial(l))div.innerHTML="<span hidden>"+size+"</span> 添加图像";
