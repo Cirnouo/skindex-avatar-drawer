@@ -3,7 +3,7 @@
     "message": "Skindex 아바타 그리기 도우미"
   },
   "extensionDescription": {
-    "message": "Minecraft 스킨의 얼굴을 미리 보고 Skindex 캔버스에 그립니다. 저장은 웹페이지에서 직접 하세요."
+    "message": "Minecraft 스킨의 얼굴을 미리 보고 Skindex 캔버스에 그리거나 원하는 크기의 PNG 아바타로 저장하세요. 모든 이미지는 기기에서 처리됩니다."
   },
   "actionTitle": {
     "message": "아바타 그리기 도우미 열기"

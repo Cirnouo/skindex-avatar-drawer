@@ -34,6 +34,14 @@ Only an explicit theme toggle morphs the outlined gold sun and gray-purple moon 
 
 Both themes use apricot actions and a subtle field of dots that fades out before the header. The toolbar uses the [pixel fox icon](../../public/icons/icon-128.png). The popup header pairs the supplied [Skindex wordmark](../../src/popup/skindex_logo.svg), bundled inline, with the localized title. The accessible heading and document title include the full name. The installed version sits below the title. The popup bundles its SVG controls and three decorative animal cards locally. No external fonts or assets are fetched.
 
+## Download a PNG
+
+A ready preview offers a download icon above the swap control next to the face. Opening it shows a centered modal dialog with a thumbnail of the verified face. Respect reduced motion. Preset and input changes update only the dialog. Use a two-row, three-column grid of equal tiles. Focusing the sixth tile lifts Custom to the upper left before revealing the selected value. Keep the label there after blur. Choosing a preset hides the value and returns the label to the center. Keep the header controls and their animations untouched. Block replacement, editor actions and duplicate saves during the dialog. Escape and Cancel return focus to the trigger.
+
+Start at 512 px for each new skin. Offer 8, 128, 256, 512 and 1024 px and a custom side length from 8 through 2048 in steps of 8. Allow incomplete edits but require a valid length before saving. Use a numeric keyboard with no step controls. Validate the full string of one to four decimal digits, including pasted values. Do not accept a valid prefix of an invalid entry.
+
+Only confirmation runs the [local encoder](../../src/popup/avatar-png.ts) on the verified RGBA matrix. Suggest the input stem followed by `_avatar.png`. Request a save location when the browser offers a file picker. Otherwise follow its download settings. Keep the dialog available on picker cancellation or write failure. Do not draw on the site, invoke Save, retain handles or change permissions.
+
 ## When changing this domain
 
 Keep extraction and page mutations in their respective domains. Test file selection, drop, keyboard focus, live status, duplicate actions and same-file reselection through DOM interactions. Exercise all six languages and both themes, including settings on unsupported pages. See the [browser cases](../../e2e/extension.spec.ts) for real canvas checks and the [editor outcomes](skindex-editor.md) for recovery.

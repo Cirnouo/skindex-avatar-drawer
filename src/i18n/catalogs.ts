@@ -20,6 +20,13 @@ export type MessageKey =
   | "app.title"
   | "applied.manualSave"
   | "applied.title"
+  | "download.cancel"
+  | "download.failed"
+  | "download.hint"
+  | "download.save"
+  | "download.label"
+  | "download.size"
+  | "download.title"
   | "file.again"
   | "file.choose"
   | "file.dimensions"
@@ -60,6 +67,13 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "applied.manualSave":
       "Your avatar is on the webpage canvas. Click Save on the webpage when you are ready to save it.",
     "applied.title": "Drawn",
+    "download.cancel": "Cancel",
+    "download.failed": "Couldn’t save. Try again.",
+    "download.hint": "8–2048 px, multiples of 8",
+    "download.save": "Download PNG",
+    "download.label": "Image size",
+    "download.size": "Custom",
+    "download.title": "Download avatar",
     "file.again": "Choose again",
     "file.choose": "Choose skin",
     "file.dimensions": "Wrong dimensions",
@@ -134,6 +148,13 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "applied.manualSave":
       "头像已绘制到网页画布。准备好保存时，请自行点击网页上的 Save 按钮",
     "applied.title": "绘制成功",
+    "download.cancel": "取消",
+    "download.failed": "保存失败，请重试",
+    "download.hint": "8–2048 px，8 的倍数",
+    "download.save": "下载 PNG",
+    "download.label": "图片尺寸",
+    "download.size": "自定义",
+    "download.title": "下载头像",
     "file.again": "重新选择",
     "file.choose": "选择皮肤",
     "file.dimensions": "皮肤尺寸不符",
@@ -200,6 +221,13 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "applied.manualSave":
       "頭像已繪製到網頁畫布。準備好時，請按一下網頁上的 Save 儲存頭像",
     "applied.title": "繪製成功",
+    "download.cancel": "取消",
+    "download.failed": "儲存失敗，請重試",
+    "download.hint": "8–2048 px，8 的倍數",
+    "download.save": "下載 PNG",
+    "download.label": "圖片尺寸",
+    "download.size": "自訂",
+    "download.title": "下載頭像",
     "file.again": "重新選擇",
     "file.choose": "選擇造型",
     "file.dimensions": "造型尺寸不符",
@@ -265,6 +293,13 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "applied.manualSave":
       "保存するには、ウェブページで「Save」をクリックしてください。",
     "applied.title": "描画しました",
+    "download.cancel": "キャンセル",
+    "download.failed": "保存できません。再試行してください",
+    "download.hint": "8～2048 px、8 刻み",
+    "download.save": "PNG を保存",
+    "download.label": "画像サイズ",
+    "download.size": "カスタム",
+    "download.title": "アバターを保存",
     "file.again": "選び直す",
     "file.choose": "スキンを選択",
     "file.dimensions": "サイズが違います",
@@ -335,6 +370,13 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "app.title": "아바타 그리기 도우미",
     "applied.manualSave": "저장하려면 웹페이지에서 Save를 클릭하세요.",
     "applied.title": "그리기 완료",
+    "download.cancel": "취소",
+    "download.failed": "저장하지 못했습니다. 다시 시도하세요.",
+    "download.hint": "8~2048 px, 8 단위",
+    "download.save": "PNG 다운로드",
+    "download.label": "이미지 크기",
+    "download.size": "직접 입력",
+    "download.title": "아바타 다운로드",
     "file.again": "다시 선택",
     "file.choose": "스킨 선택",
     "file.dimensions": "크기가 맞지 않아요",
@@ -403,6 +445,13 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "app.title": "Редактор аватаров",
     "applied.manualSave": "Чтобы сохранить аватар, нажмите Save на сайте.",
     "applied.title": "Готово",
+    "download.cancel": "Отмена",
+    "download.failed": "Не удалось сохранить. Повторите попытку.",
+    "download.hint": "8–2048 px, шаг 8",
+    "download.save": "Скачать PNG",
+    "download.label": "Размер",
+    "download.size": "Свой",
+    "download.title": "Скачать аватар",
     "file.again": "Выбрать заново",
     "file.choose": "Выбрать скин",
     "file.dimensions": "Неверный размер",

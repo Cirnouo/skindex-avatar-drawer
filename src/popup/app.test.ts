@@ -242,6 +242,88 @@ describe("popup composition", () => {
     expect(h.get("#theme-symbol .disc")).toBe(disc);
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
+  it("opens avatar download only for a verified preview and cancels without drawing", async () => {
+    const h = setup();
+    await h.app.ready;
+    const trigger = h.get<HTMLButtonElement>("#download");
+    const dialog = h.get<HTMLDialogElement>("#download-dialog");
+    expect(trigger.closest(".stage")).toBe(h.get(".stage"));
+    expect(trigger.closest("#replace")).toBeNull();
+    expect(trigger.hidden).toBe(true);
+    await h.choose();
+    expect(trigger.hidden).toBe(false);
+    const picker = vi.spyOn(h.get<HTMLInputElement>("#skin-file"), "click");
+    trigger.click();
+    expect(dialog.open).toBe(true);
+    expect(h.get("#download-thumbnail").children).toHaveLength(64);
+    expect(h.get('[data-size="512"]').textContent).toBe("512 × 512");
+    expect(picker).not.toHaveBeenCalled();
+    const size = h.get<HTMLInputElement>("#download-size");
+    expect(size.value).toBe("512");
+    h.get('[data-size="128"]').click();
+    expect(size.value).toBe("128");
+    const confirm = h.get<HTMLButtonElement>("#download-confirm");
+    for (const invalid of ["", "7", "8.5", "513", "2056"]) {
+      size.value = invalid;
+      size.dispatchEvent(new Event("input"));
+      expect(confirm.disabled).toBe(true);
+    }
+    size.value = "768";
+    size.dispatchEvent(new Event("input"));
+    expect(confirm.disabled).toBe(false);
+    expect(dialog.querySelector('[aria-pressed="true"]')).toBeNull();
+    h.get("#download-cancel").click();
+    expect(dialog.open).toBe(false);
+    expect(h.root.dataset.state).toBe("ready");
+    expect(h.editor.draw).not.toHaveBeenCalled();
+    h.convert.mockResolvedValue({ ok: false, error: "invalid-dimensions" });
+    await h.choose();
+    expect(trigger.hidden).toBe(true);
+  });
+  it("edits the sixth size tile in place without re-rendering settings", async () => {
+    const h = setup();
+    await h.app.ready;
+    await h.choose();
+    const flag = h.get("#language-symbol svg");
+    const theme = h.get("#theme-symbol svg");
+    h.get("#download").click();
+    const field = h.get("#download-field");
+    const size = h.get<HTMLInputElement>("#download-size");
+    const confirm = h.get<HTMLButtonElement>("#download-confirm");
+    expect(size.type).toBe("text");
+    expect(size.inputMode).toBe("numeric");
+    expect(field.querySelector("button")).toBeNull();
+    for (const n of [8, 128, 256, 512, 1024]) {
+      h.get(`[data-size="${n}"]`).click();
+      expect(size.value).toBe(String(n));
+      expect(field.classList.contains("editing")).toBe(false);
+      size.focus();
+      expect(field.classList.contains("editing")).toBe(true);
+      size.blur();
+      expect(field.classList.contains("editing")).toBe(true);
+      expect(h.get("#language-symbol svg")).toBe(flag);
+      expect(h.get("#theme-symbol svg")).toBe(theme);
+    }
+    for (const value of [
+      "8e0",
+      "8.0",
+      "0x10",
+      "-8",
+      "20480",
+      "512px",
+      " ",
+      "00008",
+      "513",
+      "8",
+      "768",
+      "2048",
+    ]) {
+      size.value = value;
+      size.dispatchEvent(new Event("input"));
+      expect(confirm.disabled).toBe(!["8", "768", "2048"].includes(value));
+    }
+    expect(h.editor.draw).not.toHaveBeenCalled();
+  });
   it("links swap and face hover but keeps a stationary replacement clear", async () => {
     const h = setup();
     await h.app.ready;
