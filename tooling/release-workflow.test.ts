@@ -20,7 +20,29 @@ describe("manual release", () => {
           p === "immutable-releases" ? invalid : read(p),
         ),
       ).rejects.toThrow();
-    for (const security_severity_level of ["high", "critical"])
+    for (const bad of [
+      { type: "tag", sha },
+      { type: "commit" },
+      { type: "commit", sha: "short" },
+    ])
+      await expect(adminCheck(async () => ({ object: bad }))).rejects.toThrow(
+        /identify upstream main/,
+      );
+    expect(
+      await adminCheck(async (p) =>
+        p.startsWith("code-scanning")
+          ? [null, "low", "medium"].map((security_severity_level) => ({
+              rule: { security_severity_level },
+            }))
+          : read(p),
+      ),
+    ).toBe(sha);
+    for (const security_severity_level of [
+      "high",
+      "critical",
+      "unknown",
+      undefined,
+    ])
       await expect(
         adminCheck(async (p) =>
           p.startsWith("code-scanning")
