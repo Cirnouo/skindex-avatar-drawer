@@ -24,6 +24,14 @@ A gray fox with a red and white minus sign means you are outside Avatar Maker. C
 
 At this point the page is unchanged. Hover over the avatar or its swap icon to see a folder fade in over the preview. Click the avatar or its swap icon, press Enter or Space on the focused preview, or drop a new file. Dragging a file over the popup shows **Drop a skin here**. Move it out to keep the current preview or release it to choose the new file. Cancelling the picker also keeps the preview. You can choose the same file again. If an image fails validation, its error replaces the preview. Choose a valid file to resume.
 
+## Download a PNG
+
+1. Click the download icon to the right of **Draw on canvas**. The panel shows the avatar and suggested file name. For example, `Snow.png` becomes `Snow_avatar.png`.
+2. Pick 8, 128, 256, 512 or 1024 pixels. The default is 512. For a custom square, enter a side length from 8 to 2048 in multiples of 8. The **−** and **+** buttons and the down and up arrow keys move to the next valid value in that direction. From 513 they offer 512 and 520. The output keeps the preview’s transparency and sharp edges.
+3. Click **Download PNG**. Choose a location if prompted. Browsers without a file picker follow your download settings. **Cancel** or Escape returns to the preview. The download leaves the Skindex canvas and its history unchanged.
+
+![PNG size panel with five presets and a custom size stepper](../assets/download-en-light.png)
+
 ## Draw, inspect and decide whether to save
 
 **Draw on canvas** writes the preview into the page’s avatar canvas and updates its edit history. The same button shows success for two seconds or a failure for three seconds before it becomes available again. Inspect the result on the page. Closing the popup leaves the edit on the page and never saves it.

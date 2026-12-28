@@ -35,6 +35,7 @@
 
 - **Preview**  Choose or drop in a Minecraft skin to see its 8×8 avatar. Click the preview to try another skin.
 - **One-click drawing**  Fill all 64 squares at once without picking colors by hand. You can still edit the result in Skindex.
+- **Download a PNG**  Save the preview as a square PNG for a profile picture. Pixel edges stay sharp and transparent areas stay clear.
 - **Languages**  English, 简体中文, 繁體中文, 日本語, 한국어 and Русский.
 
 <a name="install-in-chrome"></a>
@@ -90,14 +91,16 @@ Firefox removes temporary add-ons when you restart the browser.
 
 <table>
   <thead>
-    <tr><th width="50%">Draw on the canvas</th><th width="50%">Save on Skindex</th></tr>
+    <tr><th width="33%">Download a PNG (optional)</th><th width="33%">Draw on the canvas</th><th width="33%">Save on Skindex</th></tr>
   </thead>
   <tbody>
     <tr>
+      <td valign="top">Click the download icon beside <b>Draw on canvas</b>. Choose a preset or enter a side length in steps of 8, then click <b>Download PNG</b>. This leaves the canvas untouched.</td>
       <td valign="top">Click <b>Draw on canvas</b>. The avatar in the preview appears on the editor canvas.</td>
       <td valign="top">If there’s room, a reminder briefly appears on the page. Make any final edits, then click <b>Save</b> on the website.</td>
     </tr>
     <tr>
+      <td align="center"><a href="docs/assets/en/download-light.webp#gh-light-mode-only"><img src="docs/assets/en/download-light.webp#gh-light-mode-only" alt="PNG download with size presets and a custom size stepper" width="100%" /></a><a href="docs/assets/en/download-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/download-dark.webp#gh-dark-mode-only" alt="PNG download with size presets and a custom size stepper" width="100%" /></a></td>
       <td align="center"><a href="docs/assets/en/draw-light.webp#gh-light-mode-only"><img src="docs/assets/en/draw-light.webp#gh-light-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a><a href="docs/assets/en/draw-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/draw-dark.webp#gh-dark-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a></td>
       <td align="center"><a href="docs/assets/en/save-light.webp#gh-light-mode-only"><img src="docs/assets/en/save-light.webp#gh-light-mode-only" alt="The drawn avatar and the reminder to click Save above the button" width="100%" /></a><a href="docs/assets/en/save-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/save-dark.webp#gh-dark-mode-only" alt="The drawn avatar and the reminder to click Save above the button" width="100%" /></a></td>
     </tr>
