@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/v/release/Cirnouo/skindex-avatar-drawer?label=Release&amp;color=2EA44F" alt="Последняя стабильная версия" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases"><img src="https://img.shields.io/github/downloads/Cirnouo/skindex-avatar-drawer/total?label=Downloads&amp;color=168AF5" alt="Всего скачиваний файлов релизов на GitHub" /></a>
-    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-92.57%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="Покрытие строк 92.57%" title="Vitest V8 · Покрытие строк 92.57%" /></a>
+    <a href="../tooling/readme/README.md#readme-badges"><img src="https://img.shields.io/badge/codecov-94.29%25-brightgreen?logo=codecov&amp;logoColor=F01F7A" alt="Покрытие строк 94.29%" title="Vitest V8 · Покрытие строк 94.29%" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush"><img src="https://img.shields.io/github/actions/workflow/status/Cirnouo/skindex-avatar-drawer/ci.yml?branch=main&amp;event=push&amp;label=CI&amp;logo=github&amp;logoColor=959da5" alt="Статус CI в ветке main" /></a>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/Cirnouo/skindex-avatar-drawer/actions/workflows/codeql.yml/badge.svg?branch=main&amp;event=push" alt="Статус CodeQL в ветке main" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-655783" alt="Лицензия MIT" /></a>
@@ -24,9 +24,9 @@
     </picture>
   </a>
   <p>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip"><img src="../docs/assets/ru/install-chrome.svg" alt="Chrome · Скачать chromium.zip" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.3/skindex-avatar-drawer-v0.1.3-chromium.zip"><img src="../docs/assets/ru/install-chrome.svg" alt="Chrome · Скачать chromium.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ru/install-edge.svg" alt="Microsoft Edge · Установить из магазина" width="248" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-firefox.zip"><img src="../docs/assets/ru/install-firefox.svg" alt="Firefox · Скачать firefox.zip" width="248" /></a>
+    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.3/skindex-avatar-drawer-v0.1.3-firefox.zip"><img src="../docs/assets/ru/install-firefox.svg" alt="Firefox · Скачать firefox.zip" width="248" /></a>
   </p>
   <p><a href="#как-пользоваться">Как пользоваться</a> · <a href="../docs/user-guide/README.md">Руководство (англ.)</a> · <a href="#сборка-из-исходного-кода">Сборка из исходного кода</a></p>
 </div>
@@ -51,17 +51,17 @@
     <tr>
       <td><a name="install-chrome"></a><b>Chrome</b> 148+</td>
       <td>Недоступно</td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip" title="skindex-avatar-drawer-v0.1.2-chromium.zip">chromium.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.3/skindex-avatar-drawer-v0.1.3-chromium.zip" title="skindex-avatar-drawer-v0.1.3-chromium.zip">chromium.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-edge"></a><b>Microsoft Edge</b> 148+</td>
       <td><a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb">Microsoft Edge Add-ons</a></td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-chromium.zip" title="skindex-avatar-drawer-v0.1.2-chromium.zip">chromium.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.3/skindex-avatar-drawer-v0.1.3-chromium.zip" title="skindex-avatar-drawer-v0.1.3-chromium.zip">chromium.zip</a></td>
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
       <td>Недоступно</td>
-      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.2/skindex-avatar-drawer-v0.1.2-firefox.zip" title="skindex-avatar-drawer-v0.1.2-firefox.zip">firefox.zip</a></td>
+      <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.3/skindex-avatar-drawer-v0.1.3-firefox.zip" title="skindex-avatar-drawer-v0.1.3-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>
