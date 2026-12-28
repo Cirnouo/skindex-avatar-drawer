@@ -58,8 +58,8 @@ export function journal(path: string | undefined, binding: string) {
     };
     check(
       row.fields === state.fields &&
-        state.before.length === 4 &&
-        state.added.length <= 4,
+        (state.before.length === 4 || state.before.length === names.length) &&
+        state.added.length <= names.length,
     );
     for (const group of [state.before, state.added]) {
       check(
@@ -72,21 +72,29 @@ export function journal(path: string | undefined, binding: string) {
     check(new Set(ids).size === ids.length);
     if (state.verified && state.added.length === 0) {
       check(
-        row.locale === "zh-TW" && isDeepStrictEqual(row.images, state.before),
+        row.locale === "zh-TW" &&
+          state.before.length === names.length &&
+          isDeepStrictEqual(row.images, state.before),
       );
-      return { index: 4, extra: false, done: true, state };
+      return { index: names.length, extra: false, done: true, state };
     }
-    // An interrupted edit may have persisted the new fifth image, the rotated
-    // quartet, or only the last saved quartet. Never infer identity from names.
+    // The last append on a four-image listing is permanent. Only an
+    // append paired with an original image can leave a pending deletion.
     for (let k = state.added.length; k >= 0; k--) {
-      const extra = row.images.length === 5;
+      const extra =
+        k < state.before.length &&
+        row.images.length === state.before.length + 1;
       if (extra && k >= state.added.length) continue;
       const added = state.added.slice(0, k + Number(extra));
       if (!isDeepStrictEqual([...state.before.slice(k), ...added], row.images))
         continue;
-      const done = k === 4;
+      const done = k === names.length && !extra;
       check(!state.verified || done);
-      return { index: k, extra, done, state: { ...state, added } };
+      const resumed = { ...state, added, verified: done };
+      // A save can persist before the final checkpoint reaches disk. Once
+      // the reopened gallery matches every recorded identity, reject rollback.
+      if (done && !state.verified) record(row.locale, resumed);
+      return { index: k, extra, done, state: resumed };
     }
     throw Error("CHECK_REQUIRED");
   }
