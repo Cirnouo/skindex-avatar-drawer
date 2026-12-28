@@ -98,33 +98,21 @@ describe("README output ownership", () => {
   });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-  it("publishes six independent download posters without touching the verified gallery", () => {
-    const extra = new Map(
-      ["en", "zh-CN", "zh-TW", "ja", "ko", "ru"].map((locale) => [
-        `${locale}/5-download-dark.png`,
-        Buffer.from(locale),
-      ]),
-    );
-    expect(publish(root, ".reports/store-extra", extra)).toBe(6);
-    expect(publish(root, ".reports/store-extra", extra)).toBe(0);
-    extra.delete("ja/5-download-dark.png");
-    expect(() => publish(root, ".reports/store-extra", extra)).toThrow("count");
-    extra.set("../wrong.png", Buffer.from("stray"));
-    expect(() => publish(root, ".reports/store-extra", extra)).toThrow(
-      "ja/5-download-dark.png",
-    );
-  });
-  it("stages the store tile and four screenshots per language separately", () => {
+  it("stages the store tile and five screenshots per language separately", () => {
     const names = [
       "tile-440x280.png",
       ...["en", "zh-CN", "zh-TW", "ja", "ko", "ru"].flatMap((locale) =>
-        ["1-draw-light", "2-choose-dark", "3-preview-light", "4-save-dark"].map(
-          (step) => `${locale}/${step}.png`,
-        ),
+        [
+          "1-draw-light",
+          "2-choose-dark",
+          "3-preview-light",
+          "4-save-dark",
+          "5-download-dark",
+        ].map((step) => `${locale}/${step}.png`),
       ),
     ];
     const data = new Map(names.map((name) => [name, Buffer.from(name)]));
-    expect(publish(root, ".reports/store", data)).toBe(25);
+    expect(publish(root, ".reports/store", data)).toBe(31);
     expect(publish(root, ".reports/store", data)).toBe(0);
     for (const name of names)
       expect(readFileSync(join(root, ".reports/store", name), "utf8")).toBe(
@@ -133,6 +121,10 @@ describe("README output ownership", () => {
     expect(
       readFileSync(join(root, "docs/assets/en/hero-light.webp"), "utf8"),
     ).toBe("old");
+    const old = new Map(
+      [...data].filter(([name]) => !name.endsWith("5-download-dark.png")),
+    );
+    expect(() => publish(root, ".reports/store", old)).toThrow("count");
     data.delete("en/1-draw-light.png");
     data.set("../stray.png", Buffer.from("stray"));
     expect(() => publish(root, ".reports/store", data)).toThrow(/1-draw-light/);

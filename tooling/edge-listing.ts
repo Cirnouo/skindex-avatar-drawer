@@ -33,7 +33,12 @@ export function listingState(
 ) {
   if (missing) return "MISSING";
   if (text === "conflict" || text === "unavailable") return "CONFLICT";
-  if (before.every(Boolean) && text !== "empty") return "EXISTING";
+  const upgrading =
+    before.length === 5 &&
+    before[4] === "" &&
+    before.slice(0, 4).every(Boolean);
+  if ((before.every(Boolean) || upgrading) && text !== "empty")
+    return "EXISTING";
   if (before.some((sha, i) => sha && sha !== wanted[i])) return "CONFLICT";
   return before.every((sha) => !sha) && text === "empty" ? "EMPTY" : "PARTIAL";
 }

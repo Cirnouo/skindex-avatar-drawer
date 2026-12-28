@@ -274,7 +274,9 @@ export async function screenshots(args: string[]) {
         if (
           observed?.state !== "EXISTING" ||
           !LOCALES.every((locale) =>
-            ["VERIFIED", "REVIEW_REQUIRED"].includes(states.get(locale) ?? ""),
+            ["VERIFIED", "REVIEW_REQUIRED", "CHANGE_REQUIRED"].includes(
+              states.get(locale) ?? "",
+            ),
           )
         )
           throw Error("REVIEW_REQUIRED");

@@ -42,6 +42,7 @@ export const storeSteps = [
   "choose-dark",
   "preview-light",
   "save-dark",
+  "download-dark",
 ] as const;
 export const storeSlots = [
   ...LOCALES.flatMap((locale) =>
@@ -61,11 +62,6 @@ export const storeSlots = [
     height: 280,
   },
 ];
-// The Edge replacement workflow reserves a temporary fifth slot. Keep the
-// optional PNG poster separate from the four approved gallery positions.
-const downloadPosters = LOCALES.map(
-  (locale) => `${locale}/5-download-dark.png`,
-);
 const storeNames = storeSlots.map((s) => s.path);
 
 export function outputRoot(args: string[]) {
@@ -104,20 +100,12 @@ function inspect(root: string, relative: string) {
 
 export function publish(
   root: string,
-  output:
-    | ReturnType<typeof outputRoot>
-    | ".reports/store"
-    | ".reports/store-extra",
+  output: ReturnType<typeof outputRoot> | ".reports/store",
   images: ReadonlyMap<string, Buffer>,
   move = renameSync,
   write = writeFileSync,
 ) {
-  const names =
-    output === ".reports/store"
-      ? storeNames
-      : output === ".reports/store-extra"
-        ? downloadPosters
-        : assetNames;
+  const names = output === ".reports/store" ? storeNames : assetNames;
   if (images.size !== names.length) throw new Error("Unexpected asset count");
   const changes = names.flatMap((name) => {
     const data = images.get(name);

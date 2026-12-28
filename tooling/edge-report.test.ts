@@ -59,7 +59,7 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-it("shows the exact 24 PNGs offline and never exports session or portal data", () => {
+it("shows the exact 30 PNGs offline and never exports session or portal data", () => {
   const report = galleryReport(root, plan, ids);
   expect(report.progressFile).toBe(join(folder, "progress.json"));
   const token = "f".repeat(64);
@@ -72,9 +72,9 @@ it("shows the exact 24 PNGs offline and never exports session or portal data", (
     report: plan.manifestDigest,
     draft: token,
   });
-  expect(JSON.parse(data).files).toHaveLength(24);
+  expect(JSON.parse(data).files).toHaveLength(30);
   const html = read("review.html");
-  expect(html.match(/data:image\/png;base64,/g)).toHaveLength(24);
+  expect(html.match(/data:image\/png;base64,/g)).toHaveLength(30);
   expect(html).toContain(bytes.toString("base64"));
   expect(html).toContain("default-src 'none'");
   expect(html).not.toContain("<script");

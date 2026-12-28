@@ -5,22 +5,22 @@ import { expect, it, onTestFinished } from "vitest";
 import { LOCALES } from "../src/shared/constants.ts";
 import { journal } from "./edge-progress.ts";
 
-const names = ["a", "b", "c", "d"];
+const names = ["a", "b", "c", "d", "e"];
 const before = names.map((name, i) => ({ name, id: String(i).repeat(64) }));
-const added = names.map((name, i) => ({ name, id: String(i + 4).repeat(64) }));
+const added = names.map((name, i) => ({ name, id: String(i + 5).repeat(64) }));
 const state = { fields: "marker", before, added, verified: false };
 const row = { locale: "en" as const, images: before, fields: "marker" };
-it("recognizes only the original, rotated, or pending fifth screenshot observed for this locale", () => {
+it("recognizes only the original, rotated, or pending sixth screenshot observed for this locale", () => {
   const p = journal(undefined, "key");
   p.record(row.locale, state);
-  for (let k = 0; k < 5; k++) {
+  for (let k = 0; k <= names.length; k++) {
     const images = [...before.slice(k), ...added.slice(0, k)];
     expect(p.resume({ ...row, images }, names)).toMatchObject({
       index: k,
       extra: false,
-      done: k === 4,
+      done: k === names.length,
     });
-    if (k < 4)
+    if (k < names.length)
       expect(
         p.resume(
           { ...row, images: [...images, ...added.slice(k, k + 1)] },
@@ -39,11 +39,60 @@ it("recognizes only the original, rotated, or pending fifth screenshot observed 
   ).toThrow();
 });
 
+it("migrates four slots without mistaking the final append for a pending rotation", () => {
+  const j = journal(undefined, "gallery");
+  const old = before.slice(0, 4);
+  const resume = (images: typeof old) => j.resume({ ...row, images }, names);
+  expect(resume(old).done).toBe(false);
+  expect(() => resume([...old, ...added.slice(0, 1)])).toThrow(
+    "CHECK_REQUIRED",
+  );
+  expect(() => resume([...before, ...added.slice(0, 1)])).toThrow(
+    "CHECK_REQUIRED",
+  );
+  j.record(row.locale, { ...state, before: old });
+  for (let k = 0; k <= old.length; k++) {
+    const current = [...old.slice(k), ...added.slice(0, k)];
+    expect(resume(current)).toMatchObject({
+      index: k,
+      extra: false,
+      done: false,
+    });
+    if (k < old.length)
+      expect(resume([...current, ...added.slice(k, k + 1)])).toMatchObject({
+        index: k,
+        extra: true,
+        done: false,
+      });
+  }
+  expect(resume(added)).toMatchObject({ index: 5, extra: false, done: true });
+  expect(() => resume([...added, ...before.slice(0, 1)])).toThrow(
+    "CHECK_REQUIRED",
+  );
+  j.record(row.locale, { ...state, before: old, verified: true });
+  expect(() => resume(added.slice(0, 4))).toThrow("CHECK_REQUIRED");
+});
+
 function checkpoint() {
   const dir = mkdtempSync(join(tmpdir(), "edge-checkpoints-"));
   onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
   return join(dir, "progress.json");
 }
+
+it.each([4, 5])(
+  "seals a completed %i-image rotation after an interrupted save",
+  (count) => {
+    const path = checkpoint();
+    const key = "confirmed-draft";
+    const original = before.slice(0, count);
+    journal(path, key).record(row.locale, { ...state, before: original });
+    const read = (images: typeof before) =>
+      journal(path, key).resume({ ...row, images }, names);
+    expect(read(added).done).toBe(true);
+    const previous = [...original.slice(4), ...added.slice(0, 4)];
+    expect(() => read(previous)).toThrow("CHECK_REQUIRED");
+  },
+);
 
 it("persists six separate galleries and resumes an interruption without repeating a saved upload", () => {
   const path = checkpoint();
@@ -62,7 +111,7 @@ it("persists six separate galleries and resumes an interruption without repeatin
     if (locale === "en") continue;
     expect(
       resumed.resume({ locale, fields: locale, images: added }, names),
-    ).toMatchObject({ index: 4, done: true, extra: false });
+    ).toMatchObject({ index: 5, done: true, extra: false });
   }
   const listing = { ...row, fields: "en" };
   const rotated = [...before.slice(1), ...added.slice(0, 1)];
@@ -90,7 +139,7 @@ it("only treats an unchanged initial zh-TW gallery as verified without replaceme
   const reloaded = journal(path, "key");
   const tw = { ...row, locale: "zh-TW" as const };
   expect(reloaded.resume(tw, names)).toMatchObject({
-    index: 4,
+    index: 5,
     extra: false,
     done: true,
   });
