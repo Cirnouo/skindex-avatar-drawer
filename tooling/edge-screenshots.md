@@ -52,11 +52,11 @@ mise run store:edge screenshots --preview --edge-run EDGE_ID --artwork-run ARTWO
 
 Add `--session` to this preview if you need the Chrome window. Explicit run IDs require either `--preview` or `--apply`. These flags are mutually exclusive. Keep the same run pair for each subsequent explicit action. Never mix attempts. Missing, expired or inconsistent evidence stops the task.
 
-The tool verifies the tag commit separately from the workflow commits. It checks the Edge upload receipt, run and pending environment, the release's Chromium asset ID and SHA-256, and the report and store artifact digests. All three downloaded ZIPs are bounded and checked in memory against closed file inventories. Use the [reviewed artwork record](readme/README.md#store-artwork) for that release. Review the 440×280 tile separately. Only the four 1280×800 screenshots in each of the six languages are eligible for replacement.
+The tool verifies the tag commit separately from the workflow commits. It checks the Edge upload receipt, run and pending environment, the release's Chromium asset ID and SHA-256, and the report and store artifact digests. All three downloaded ZIPs are bounded and checked in memory against closed file inventories. Use the [reviewed artwork record](readme/README.md#store-artwork) for that release. Review the 440×280 tile separately. Only the five 1280×800 screenshots in each of the six languages are eligible for replacement.
 
 ### Local evidence
 
-After validating the release inputs, the command stages local evidence under `.reports/edge-store/vX.Y.Z/`. Keep the directory private and outside version control. Open `review.html` locally to inspect the 24 proposed PNGs in gallery order. The page embeds the images and makes no network requests.
+After validating the release inputs, the command stages local evidence under `.reports/edge-store/vX.Y.Z/`. Keep the directory private and outside version control. Open `review.html` locally to inspect the 30 proposed PNGs in gallery order. The page embeds the images and makes no network requests.
 
 | File            | What to check                                                                                                                 |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -67,12 +67,20 @@ After validating the release inputs, the command stages local evidence under `.r
 
 The package dashboard serves resized previews. The tool checks their ordered asset identities against the upload checkpoints. A matching filename alone cannot verify a replacement. It checks the other fields before each change, appends a new image before removing the corresponding old one, saves one language at a time and reopens it. A final read-only pass verifies all six. A repeated update skips galleries already verified for this release and draft.
 
+### Upgrade an existing gallery
+
+Keep slots 1–4 in their original order. Slot 5 is the download poster. The existing `store-` archive must contain the 30 localized screenshots and one shared tile. Earlier adoption records remain valid for their recorded slots. Review the six new slots against the draft before applying the update.
+
+On the package dashboard the tool rotates the existing four or five images, then appends any missing fifth image. It never removes an original for that final addition. With five originals the sixth position is temporary. A sixth image on entry requires matching checkpoint evidence for a pending replacement. An unknown order, repeated identity or changed draft stops the operation. Resume with the same release and review evidence. Never copy checkpoints between versions.
+
+On the numbered layout an existing gallery with four images needs an explicit, enabled **Add screenshot 5** control. A missing control in any language stops the update before the first write.
+
 ## Initialize the Traditional Chinese listing
 
-First [preview the draft with both run IDs](#inspect-before-writing). Review the exact [Traditional Chinese description](edge-listing.ts), the [local 128 px icon](../public/icons/icon-128.png), the 440 × 280 tile from the artwork run, the four full-resolution PNGs, the two run IDs and the current draft. The tool saves the new listing before updating the other five galleries.
+First [preview the draft with both run IDs](#inspect-before-writing). Review the exact [Traditional Chinese description](edge-listing.ts), the [local 128 px icon](../public/icons/icon-128.png), the 440 × 280 tile from the artwork run, the five full-resolution PNGs, the two run IDs and the current draft. The tool saves the new listing before updating the other five galleries.
 
 - On the package dashboard, `MISSING` requires a unique Chinese (Taiwan) entry under Add language. An existing incomplete form must have no media and either an empty description (`EMPTY`) or the exact proposed text (`PARTIAL`). Reconcile conflicting text or partially populated media manually.
-- On the layout with individually numbered inputs, a missing language requires one explicit Add Chinese (Traditional) button. An incomplete listing requires a named Description field and four numbered inputs. Every occupied slot must match the corresponding image. The tool fills only the missing description and empty screenshot slots.
+- On the layout with individually numbered inputs, a missing language requires one explicit Add Chinese (Traditional) button. An incomplete listing requires a named Description field and five numbered inputs. Every occupied slot must match the corresponding image. The tool fills only the missing description and empty screenshot slots.
 - The report digest covers the images. The separate draft digest binds the reviewed description, release, upload, runs, publisher, fields and ordered slots. Neither replaces the owner's approval. The tool only prints the proposed text and digests, never the observed listing text.
 
 After explicit approval for these changes, substitute the reviewed values in this command. This initialization is the only operation that permits `--session` together with `--apply`.
