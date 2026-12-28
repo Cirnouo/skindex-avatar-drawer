@@ -394,7 +394,16 @@ describe("workflow enforcement", () => {
     const deliveries = uploads("browser").filter((s) => !s.if);
     expect(uploads("browser")).toHaveLength(4);
     expect(deliveries).toHaveLength(3);
-    expect(uploads("quality")).toHaveLength(1);
+    expect(uploads("quality")).toHaveLength(2);
+    const log = uploads("quality").find((s) => s.if === "failure()");
+    const coverage = uploads("quality").find((s) => s !== log);
+    expect(coverage?.if).toBe(
+      "github.event_name == 'push' && github.ref == 'refs/heads/main'",
+    );
+    expect(coverage?.with).toMatchObject({
+      path: "coverage/lcov.info",
+      "if-no-files-found": "error",
+    });
     const steps: Step[] = ci.jobs.browser.steps;
     const firstUpload = steps.findIndex((s) =>
       s.uses?.startsWith("actions/upload-artifact@"),
@@ -422,13 +431,85 @@ describe("workflow enforcement", () => {
     for (const step of [...uploads("quality"), ...uploads("browser")]) {
       for (const key of ["sha", "run_id", "run_attempt"])
         expect(step.with?.name).toContain(expression(`github.${key}`));
-      if (!deliveries.includes(step)) expect(step.if).toBe("failure()");
+      if (!deliveries.includes(step) && step !== coverage)
+        expect(step.if).toBe("failure()");
     }
     expect(uploads("browser").find((s) => s.if)?.with?.path).toContain(
       "playwright-report/",
     );
-    expect(uploads("quality")[0]?.with?.path).toContain("coverage/");
-    expect(uploads("quality")[0]?.with?.path).toContain("unit-results.json");
+    expect(log?.with?.path).toContain("coverage/");
+    expect(log?.with?.path).toContain("unit-results.json");
+  });
+  it("sends only a successful upstream main push to Codecov with OIDC", () => {
+    const workflow = parse(
+      readFileSync(".github/workflows/coverage.yml", "utf8"),
+    );
+    expect(workflow.on).toEqual({
+      workflow_run: {
+        workflows: [ci.name],
+        branches: ["main"],
+        types: ["completed"],
+      },
+    });
+    expect(workflow.permissions).toEqual({});
+    const job = workflow.jobs.coverage;
+    expect(job.permissions).toEqual({
+      contents: "read",
+      actions: "read",
+      "id-token": "write",
+    });
+    const run = "github.event.workflow_run";
+    expect(job.if).toBe(
+      [
+        "github.repository == 'Cirnouo/skindex-avatar-drawer'",
+        `${run}.head_repository.full_name == github.repository`,
+        `${run}.path == '.github/workflows/ci.yml'`,
+        `${run}.event == 'push'`,
+        `${run}.head_branch == 'main'`,
+        `${run}.conclusion == 'success'`,
+      ].join(" && "),
+    );
+    const sha = expression(`${run}.head_sha`);
+    const [checkout, download, latest, upload] = job.steps;
+    expect(job.steps).toHaveLength(4);
+    expect(latest.id).toBe("latest");
+    expect(latest.run).toContain(
+      "runs?branch=main&event=push&status=success&per_page=1",
+    );
+    expect(latest.run).toContain("[.id, .run_attempt, .head_sha]");
+    expect(latest.env).toEqual({
+      GH_TOKEN: expression("github.token"),
+      SOURCE: `${expression(`${run}.id`)}:${expression(`${run}.run_attempt`)}:${sha}`,
+    });
+    expect(upload.if).toBe("steps.latest.outputs.current == 'true'");
+    expect(checkout.with).toMatchObject({
+      ref: sha,
+      "persist-credentials": false,
+    });
+    const artifact = ci.jobs.quality.steps.find(
+      (s: Step) => s.with?.path === "coverage/lcov.info",
+    );
+    expect(download.uses).toMatch(/^actions\/download-artifact@[0-9a-f]{40}$/);
+    expect(download.with).toMatchObject({
+      name: artifact.with.name
+        .replace("github.sha", `${run}.head_sha`)
+        .replace("github.run_id", `${run}.id`)
+        .replace("github.run_attempt", `${run}.run_attempt`),
+      "run-id": expression(`${run}.id`),
+      "github-token": expression("github.token"),
+      "digest-mismatch": "error",
+      path: "coverage",
+    });
+    expect(upload.uses).toMatch(/^codecov\/codecov-action@[0-9a-f]{40}$/);
+    expect(upload.with).toMatchObject({
+      use_oidc: true,
+      override_branch: "main",
+      override_commit: sha,
+      files: "coverage/lcov.info",
+      disable_search: true,
+      fail_ci_if_error: true,
+    });
+    expect(JSON.stringify(workflow)).not.toContain("secrets.");
   });
   it("reviews every main PR, including development and unknown dependencies", () => {
     const review = parse(
