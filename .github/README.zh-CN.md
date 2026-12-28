@@ -100,7 +100,7 @@ Firefox 的临时扩展在浏览器重启后需要重新加载。
       <td valign="top">空间足够时，网页会短暂提示你保存。可以继续编辑，完成后手动点击网页上的 <b>Save</b></td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/zh-CN/download-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/download-light.webp#gh-light-mode-only" alt="头像下载面板，含预设尺寸和自定义边长加减按钮" width="100%" /></a><a href="../docs/assets/zh-CN/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/download-dark.webp#gh-dark-mode-only" alt="头像下载面板，含预设尺寸和自定义边长加减按钮" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/zh-CN/download-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/download-light.webp#gh-light-mode-only" alt="五个预设尺寸和已输入 768 的自定义边长框" width="100%" /></a><a href="../docs/assets/zh-CN/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/download-dark.webp#gh-dark-mode-only" alt="五个预设尺寸和已输入 768 的自定义边长框" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a><a href="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-CN/save-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/save-light.webp#gh-light-mode-only" alt="绘制后的头像和 Save 按钮上方的「点击 Save 保存头像」提示" width="100%" /></a><a href="../docs/assets/zh-CN/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/save-dark.webp#gh-dark-mode-only" alt="绘制后的头像和 Save 按钮上方的「点击 Save 保存头像」提示" width="100%" /></a></td>
     </tr>

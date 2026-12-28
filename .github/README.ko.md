@@ -100,7 +100,7 @@ Firefox를 다시 시작하면 임시 부가 기능이 제거됩니다.
       <td valign="top">공간이 충분하면 저장 안내가 잠시 표시됩니다. 필요한 부분을 수정한 뒤 웹페이지에서 <b>Save</b>를 직접 클릭하세요.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/ko/download-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/download-light.webp#gh-light-mode-only" alt="기본 크기와 사용자 지정 크기 조절 버튼이 있는 다운로드 창" width="100%" /></a><a href="../docs/assets/ko/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/download-dark.webp#gh-dark-mode-only" alt="기본 크기와 사용자 지정 크기 조절 버튼이 있는 다운로드 창" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ko/download-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/download-light.webp#gh-light-mode-only" alt="기본 크기 5개와 768픽셀이 입력된 사용자 지정 칸" width="100%" /></a><a href="../docs/assets/ko/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/download-dark.webp#gh-dark-mode-only" alt="기본 크기 5개와 768픽셀이 입력된 사용자 지정 칸" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ko/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/draw-light.webp#gh-light-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a><a href="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ko/save-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/save-light.webp#gh-light-mode-only" alt="그린 아바타와 Save 버튼 위에 표시된 저장 안내" width="100%" /></a><a href="../docs/assets/ko/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/save-dark.webp#gh-dark-mode-only" alt="그린 아바타와 Save 버튼 위에 표시된 저장 안내" width="100%" /></a></td>
     </tr>

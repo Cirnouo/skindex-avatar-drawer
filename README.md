@@ -95,12 +95,12 @@ Firefox removes temporary add-ons when you restart the browser.
   </thead>
   <tbody>
     <tr>
-      <td valign="top">Click the download icon above the swap icon on the right of the preview. Choose a preset or click <b>Custom</b> and enter a side length in steps of 8, then click <b>Download PNG</b>. This leaves the canvas untouched.</td>
+      <td valign="top">Click the download icon above the swap icon on the right of the preview. Choose a preset or click <b>Custom</b> and enter a multiple of 8 from 8 to 2048, then click <b>Download PNG</b>. This leaves the canvas untouched.</td>
       <td valign="top">Click <b>Draw on canvas</b>. The avatar in the preview appears on the editor canvas.</td>
       <td valign="top">If there’s room, a reminder briefly appears on the page. Make any final edits, then click <b>Save</b> on the website.</td>
     </tr>
     <tr>
-      <td align="center"><a href="docs/assets/en/download-light.webp#gh-light-mode-only"><img src="docs/assets/en/download-light.webp#gh-light-mode-only" alt="PNG download with size presets and a custom size stepper" width="100%" /></a><a href="docs/assets/en/download-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/download-dark.webp#gh-dark-mode-only" alt="PNG download with size presets and a custom size stepper" width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/en/download-light.webp#gh-light-mode-only"><img src="docs/assets/en/download-light.webp#gh-light-mode-only" alt="Five size presets and a custom field set to 768 pixels" width="100%" /></a><a href="docs/assets/en/download-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/download-dark.webp#gh-dark-mode-only" alt="Five size presets and a custom field set to 768 pixels" width="100%" /></a></td>
       <td align="center"><a href="docs/assets/en/draw-light.webp#gh-light-mode-only"><img src="docs/assets/en/draw-light.webp#gh-light-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a><a href="docs/assets/en/draw-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/draw-dark.webp#gh-dark-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a></td>
       <td align="center"><a href="docs/assets/en/save-light.webp#gh-light-mode-only"><img src="docs/assets/en/save-light.webp#gh-light-mode-only" alt="The drawn avatar and the reminder to click Save above the button" width="100%" /></a><a href="docs/assets/en/save-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/save-dark.webp#gh-dark-mode-only" alt="The drawn avatar and the reminder to click Save above the button" width="100%" /></a></td>
     </tr>

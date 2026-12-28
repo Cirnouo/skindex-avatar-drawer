@@ -100,7 +100,7 @@
       <td valign="top">空間足夠時，網頁會短暫提示你儲存。可以繼續編輯，完成後手動按一下網頁上的 <b>Save</b></td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/zh-TW/download-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-TW/download-light.webp#gh-light-mode-only" alt="頭像下載面板，含預設尺寸與自訂邊長的加減按鈕" width="100%" /></a><a href="../docs/assets/zh-TW/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-TW/download-dark.webp#gh-dark-mode-only" alt="頭像下載面板，含預設尺寸與自訂邊長的加減按鈕" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/zh-TW/download-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-TW/download-light.webp#gh-light-mode-only" alt="五個預設尺寸與已輸入 768 的自訂邊長欄位" width="100%" /></a><a href="../docs/assets/zh-TW/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-TW/download-dark.webp#gh-dark-mode-only" alt="五個預設尺寸與已輸入 768 的自訂邊長欄位" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-TW/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-TW/draw-light.webp#gh-light-mode-only" alt="擴充功能提示繪製成功，模擬編輯器的畫布與預覽顯示同一頭像" width="100%" /></a><a href="../docs/assets/zh-TW/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-TW/draw-dark.webp#gh-dark-mode-only" alt="擴充功能提示繪製成功，模擬編輯器的畫布與預覽顯示同一頭像" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-TW/save-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-TW/save-light.webp#gh-light-mode-only" alt="繪製後的頭像和 Save 按鈕上方的「按一下 Save 儲存頭像」提示" width="100%" /></a><a href="../docs/assets/zh-TW/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-TW/save-dark.webp#gh-dark-mode-only" alt="繪製後的頭像和 Save 按鈕上方的「按一下 Save 儲存頭像」提示" width="100%" /></a></td>
     </tr>

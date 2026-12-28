@@ -100,7 +100,7 @@ Firefox では、ブラウザーを再起動すると一時的なアドオンが
       <td valign="top">表示スペースがあれば、保存を促すメッセージが一時的に表示されます。必要に応じて手直しし、サイトの <b>Save</b> をクリックします。</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/ja/download-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/download-light.webp#gh-light-mode-only" alt="プリセットと一辺の長さを調整するボタンがある保存画面" width="100%" /></a><a href="../docs/assets/ja/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/download-dark.webp#gh-dark-mode-only" alt="プリセットと一辺の長さを調整するボタンがある保存画面" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/ja/download-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/download-light.webp#gh-light-mode-only" alt="5 つのプリセットと 768 ピクセルを入力したカスタム欄" width="100%" /></a><a href="../docs/assets/ja/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/download-dark.webp#gh-dark-mode-only" alt="5 つのプリセットと 768 ピクセルを入力したカスタム欄" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ja/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/draw-light.webp#gh-light-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a><a href="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ja/save-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/save-light.webp#gh-light-mode-only" alt="描画した顔と Save ボタンの上に表示される保存の案内" width="100%" /></a><a href="../docs/assets/ja/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/save-dark.webp#gh-dark-mode-only" alt="描画した顔と Save ボタンの上に表示される保存の案内" width="100%" /></a></td>
     </tr>
