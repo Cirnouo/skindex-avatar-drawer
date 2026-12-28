@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { launch, snapshot } from "../../e2e/fixtures/extension.ts";
-import { guideSkin, skins, verifyPreview } from "../../e2e/fixtures/sample.ts";
+import { guideSkin, verifyPreview } from "../../e2e/fixtures/sample.ts";
 import { translate } from "../../src/i18n/catalogs.ts";
 import { APP_VERSION, TARGET_URL } from "../../src/shared/constants.ts";
 import type { ResolvedLocale } from "../../src/shared/types.ts";
@@ -130,7 +130,12 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
     );
     const choose = await shot(page);
     const buffer = guideSkin(theme);
-    const drop = await dropSkin(page, locale, skins[theme], buffer);
+    const drop = await dropSkin(
+      page,
+      locale,
+      theme === "dark" ? "Luna.png" : "Snow.png",
+      buffer,
+    );
     const texture = `data:image/png;base64,${buffer.toString("base64")}`;
     const app = page.locator("#app");
     const draw = page.locator("#draw");
@@ -142,6 +147,21 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
     expect(await snapshot(h.target)).toEqual(before);
     // Exercise the actual Draw action on the isolated editor. Never invoke Save.
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.locator("#download").click();
+    const dialog = page.locator("#download-dialog");
+    await expect(dialog).toBeVisible();
+    await expect(page.locator("#download-size")).toHaveAttribute("step", "8");
+    await expect(page.locator('[data-size="512"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.locator("#download-up")).toBeEnabled();
+    await expect(page.locator("#download-down")).toBeEnabled();
+    await page.mouse.move(0, 0);
+    const download = await shot(page);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    expect(await snapshot(h.target)).toEqual(before);
     await h.target.bringToFront();
     await draw.click();
     await expect(app).toHaveAttribute("data-state", "applied");
@@ -171,6 +191,7 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
       drop,
       texture,
       ready,
+      download,
       drawn,
       save,
     };

@@ -4,6 +4,8 @@ import { APP_VERSION, LOCALES } from "../../src/shared/constants.ts";
 import { publish, storeSteps } from "./assets.ts";
 import { readBaseline, renderReport } from "./store-manifest.ts";
 
+import { verifyStorePng } from "./store-png.ts";
+
 const captions = {
   en: [
     [
@@ -100,6 +102,33 @@ const captions = {
   ],
 } as const;
 
+const downloadCaptions = {
+  en: [
+    "Download your avatar",
+    "Save a crisp PNG for your profile. Pick a preset or set a custom size up to 2048 × 2048 pixels.",
+  ],
+  "zh-CN": [
+    "下载你的头像",
+    "挑选预设或自定义边长，最大可达 2048 × 2048 像素。保存为 PNG，换上你的社交头像。",
+  ],
+  "zh-TW": [
+    "下載你的頭像",
+    "選擇預設尺寸或自訂邊長，最大可達 2048 × 2048 像素。儲存為 PNG，換上你的社群頭像。",
+  ],
+  ja: [
+    "アバターを保存",
+    "プリセットから選ぶか、最大 2048 × 2048 ピクセルまでサイズを指定。PNG で保存してプロフィール画像に使えます。",
+  ],
+  ko: [
+    "아바타 다운로드",
+    "기본 크기를 고르거나 최대 2048 × 2048 픽셀까지 직접 지정하세요. PNG로 저장해 프로필 사진으로 쓸 수 있어요.",
+  ],
+  ru: [
+    "Скачайте аватар",
+    "Выберите готовый размер или задайте свой до 2048 × 2048 пикселей. Сохраните PNG для профиля.",
+  ],
+} as const;
+
 const styles = readFileSync(new URL("./store.css", import.meta.url), "utf8");
 function image(path: string, format: "svg+xml" | "webp") {
   return `data:image/${format};base64,${readFileSync(path).toString("base64")}`;
@@ -118,9 +147,13 @@ async function layout(page: Page, markup: string) {
 
 async function render(page: Page) {
   const images = new Map<string, Buffer>();
+  const extra = new Map<string, Buffer>();
   for (const locale of LOCALES) {
-    for (const [index, step] of storeSteps.entries()) {
-      const [heading, description] = captions[locale][index] ?? [];
+    for (const [index, step] of [...storeSteps, "download-dark"].entries()) {
+      const [heading, description] =
+        step === "download-dark"
+          ? downloadCaptions[locale]
+          : (captions[locale][index] ?? []);
       if (!heading || !description)
         throw new Error(`Missing caption for ${locale}/${step}`);
       const src = image(`.reports/readme/${locale}/${step}.webp`, "webp");
@@ -132,7 +165,7 @@ async function render(page: Page) {
         <header><img src="${fox}" alt="">Skindex Avatar Drawer</header>
         <section><h1></h1><p></p></section>
         <main><img src="${src}" alt=""></main>
-        <footer>${storeSteps.map((_, i) => `<i class="${i === index ? "on" : ""}"></i>`).join("")}</footer>
+        <footer>${step === "download-dark" ? "" : storeSteps.map((_, i) => `<i class="${i === index ? "on" : ""}"></i>`).join("")}</footer>
       </body>`,
       );
       await page.evaluate(
@@ -160,7 +193,12 @@ async function render(page: Page) {
         },
         [heading, description] as const,
       );
-      images.set(`${locale}/${index + 1}-${step}.png`, await page.screenshot());
+      const path = `${locale}/${index + 1}-${step}.png`;
+      const bytes = await page.screenshot();
+      if (step === "download-dark") {
+        verifyStorePng(bytes, { path, width: 1280, height: 800 });
+        extra.set(path, bytes);
+      } else images.set(path, bytes);
     }
     console.log(`Rendered ${locale} store screenshots`);
   }
@@ -176,7 +214,7 @@ async function render(page: Page) {
     `<div class="tile"><div><img src="${fox}" alt=""></div>${stars.map(([x, y, w]) => `<span style="left:${x}px;top:${y}px;width:${w}px;height:${w}px"></span>`).join("")}</div>`,
   );
   images.set("tile-440x280.png", await page.screenshot());
-  return images;
+  return { images, extra };
 }
 
 const browser = await chromium.launch({ channel: "chromium" });
@@ -185,7 +223,11 @@ try {
     viewport: { width: 1280, height: 800 },
     offline: true,
   });
-  const images = await render(page);
+  const { images, extra } = await render(page);
+  const added = publish(process.cwd(), ".reports/store-extra", extra);
+  console.log(
+    `Checked ${extra.size} optional download posters in .reports/store-extra, changed ${added}.`,
+  );
   const updated = publish(process.cwd(), ".reports/store", images);
   console.log(renderReport(process.cwd(), images, readBaseline()));
   console.log(

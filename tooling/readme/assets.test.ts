@@ -45,7 +45,7 @@ describe("README media", () => {
   );
 
   it("plans both themes and actions for every locale plus shared artwork", () => {
-    expect(new Set(assetNames).size).toBe(116);
+    expect(new Set(assetNames).size).toBe(128);
     expect(assetNames).not.toContain("layers.png");
     expect(assetNames).not.toContain("release.svg");
     for (const locale of ["en", "zh-CN", "zh-TW", "ja", "ru", "ko"]) {
@@ -57,6 +57,7 @@ describe("README media", () => {
           "choose",
           "drop",
           "preview",
+          "download",
           "draw",
           "save",
         ])
@@ -97,6 +98,22 @@ describe("README output ownership", () => {
   });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
+  it("publishes six independent download posters without touching the verified gallery", () => {
+    const extra = new Map(
+      ["en", "zh-CN", "zh-TW", "ja", "ko", "ru"].map((locale) => [
+        locale + "/5-download-dark.png",
+        Buffer.from(locale),
+      ]),
+    );
+    expect(publish(root, ".reports/store-extra", extra)).toBe(6);
+    expect(publish(root, ".reports/store-extra", extra)).toBe(0);
+    extra.delete("ja/5-download-dark.png");
+    expect(() => publish(root, ".reports/store-extra", extra)).toThrow("count");
+    extra.set("../wrong.png", Buffer.from("stray"));
+    expect(() => publish(root, ".reports/store-extra", extra)).toThrow(
+      "ja/5-download-dark.png",
+    );
+  });
   it("stages the store tile and four screenshots per language separately", () => {
     const names = [
       "tile-440x280.png",
