@@ -101,7 +101,7 @@ describe("README output ownership", () => {
   it("publishes six independent download posters without touching the verified gallery", () => {
     const extra = new Map(
       ["en", "zh-CN", "zh-TW", "ja", "ko", "ru"].map((locale) => [
-        locale + "/5-download-dark.png",
+        `${locale}/5-download-dark.png`,
         Buffer.from(locale),
       ]),
     );
