@@ -36,6 +36,7 @@ function profile() {
     on: vi.fn(),
     goto: vi.fn(),
     getByRole: vi.fn(),
+    locator: vi.fn(),
     close: vi.fn(async () => {}),
     waitForURL: vi.fn(),
     url: vi.fn(() => entry),
@@ -103,14 +104,20 @@ it.each(["correct", "foreign", "duplicate"])(
     page.goto.mockImplementation(async (url) => {
       if (url === detail) page.url.mockReturnValue(detail);
     });
-    page.getByRole.mockReturnValue({
+    const matches = {
       waitFor: vi.fn(),
       count: async () => (mode === "duplicate" ? 2 : 1),
       getAttribute: async () =>
         mode === "foreign"
           ? detail.replace("partner.microsoft.com", "example.test")
           : detail,
-    });
+    };
+    const named = {
+      or: vi.fn().mockReturnValue({ filter: vi.fn().mockReturnValue(matches) }),
+    };
+    const visibleText = { filter: vi.fn().mockReturnValue(matches) };
+    page.getByRole.mockReturnValue(named);
+    page.locator.mockReturnValue(visibleText);
     const inspect = vi.fn();
     const task = signIn(dir, "Test studio", inspect);
     if (mode === "correct") {
@@ -120,6 +127,11 @@ it.each(["correct", "foreign", "duplicate"])(
         name: "Skindex Avatar Drawer",
         exact: true,
       });
+      expect(page.locator).toHaveBeenCalledWith("a[href]");
+      expect(named.or).toHaveBeenCalledWith(matches);
+      const pattern = visibleText.filter.mock.calls[0]?.[0].hasText;
+      expect("  Skindex Avatar Drawer\n").toMatch(pattern);
+      expect("Skindex Avatar Drawer Preview").not.toMatch(pattern);
       expect(inspect).toHaveBeenCalledOnce();
     } else {
       await expect(task).rejects.toThrow("AUTH_REQUIRED");
