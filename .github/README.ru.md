@@ -35,6 +35,7 @@
 
 - **Предпросмотр**  Выберите или перетащите скин Minecraft, чтобы увидеть аватар 8×8 пикселей. Нажмите на лицо, чтобы сменить скин.
 - **Рисование в один клик**  Перенесите аватар целиком, не подбирая цвет для каждой из 64 клеток. Рисунок можно доработать в редакторе.
+- **Загрузка PNG**  Сохраните аватар для профиля в виде квадратного PNG. При увеличении сохраняются чёткие края пикселей и прозрачность.
 - **Языки**  Русский, English, 简体中文, 繁體中文, 日本語 и 한국어.
 
 <a name="установка-в-chrome"></a>
@@ -90,14 +91,16 @@ Firefox удаляет временные дополнения при перез
 
 <table>
   <thead>
-    <tr><th width="50%">Перенос на холст</th><th width="50%">Сохранение</th></tr>
+    <tr><th width="33%">Скачать PNG по желанию</th><th width="33%">Перенос на холст</th><th width="33%">Сохранение</th></tr>
   </thead>
   <tbody>
     <tr>
+      <td valign="top">Нажмите значок загрузки над кнопкой смены скина справа от аватара. Выберите размер или нажмите <b>Свой</b> и введите длину стороны, кратную 8. Нажмите <b>Скачать PNG</b>. Холст не изменится.</td>
       <td valign="top">Нажмите <b>На холст</b>. На холсте появится тот же аватар, что и в окне расширения.</td>
       <td valign="top">Если на странице достаточно места, ненадолго появится подсказка. Внесите правки, если нужно, и нажмите <b>Save</b> на сайте.</td>
     </tr>
     <tr>
+      <td align="center"><a href="../docs/assets/ru/download-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/download-light.webp#gh-light-mode-only" alt="Пять готовых размеров и поле с введённым значением 768" width="100%" /></a><a href="../docs/assets/ru/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/download-dark.webp#gh-dark-mode-only" alt="Пять готовых размеров и поле с введённым значением 768" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ru/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/draw-light.webp#gh-light-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a><a href="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ru/save-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/save-light.webp#gh-light-mode-only" alt="Нарисованный аватар и напоминание о сохранении над кнопкой Save" width="100%" /></a><a href="../docs/assets/ru/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/save-dark.webp#gh-dark-mode-only" alt="Нарисованный аватар и напоминание о сохранении над кнопкой Save" width="100%" /></a></td>
     </tr>

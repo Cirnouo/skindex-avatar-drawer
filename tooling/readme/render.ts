@@ -95,6 +95,10 @@ try {
         `${locale}/preview-${suffix}`,
         framedPopup(shot.ready, shot.theme),
       );
+      await add(
+        `${locale}/download-${suffix}`,
+        framedPopup(shot.download, shot.theme),
+      );
       await add(`${locale}/draw-${suffix}`, detail(shot.drawn));
       await add(`${locale}/save-${suffix}`, detail(shot.save));
       if (locale === "en") await add(`open-${suffix}`, detail(shot.open));

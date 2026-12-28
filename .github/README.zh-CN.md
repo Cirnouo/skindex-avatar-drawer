@@ -35,6 +35,7 @@
 
 - **预览头像**　选择或拖入 Minecraft 皮肤，即可预览对应的 8×8 头像，点击头像可以更换皮肤
 - **一键绘制**　将预览中的头像画到 Skindex 画布上，省去逐格取色和填色的步骤，绘制后仍可继续编辑
+- **下载 PNG**　将预览中的头像保存为方形 PNG，用作社交头像。放大后仍保留清晰的像素边缘和透明区域
 - **语言**　支持简体中文、繁體中文、English、日本語、한국어 和 Русский
 
 <a name="在-chrome-中安装"></a>
@@ -90,14 +91,16 @@ Firefox 的临时扩展在浏览器重启后需要重新加载。
 
 <table>
   <thead>
-    <tr><th width="50%">绘制到画布</th><th width="50%">在网页上保存</th></tr>
+    <tr><th width="33%">下载头像（可选）</th><th width="33%">绘制到画布</th><th width="33%">在网页上保存</th></tr>
   </thead>
   <tbody>
     <tr>
+      <td valign="top">点击头像右侧、换肤按钮上方的下载图标。选择预设或点击<b>自定义</b>，输入 8 的倍数作为边长，再点击<b>下载 PNG</b>。下载不会改变网页画布</td>
       <td valign="top">点击 <b>绘制到画布</b>，网页画布上就会出现预览中的头像</td>
       <td valign="top">空间足够时，网页会短暂提示你保存。可以继续编辑，完成后手动点击网页上的 <b>Save</b></td>
     </tr>
     <tr>
+      <td align="center"><a href="../docs/assets/zh-CN/download-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/download-light.webp#gh-light-mode-only" alt="五个预设尺寸和已输入 768 的自定义边长框" width="100%" /></a><a href="../docs/assets/zh-CN/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/download-dark.webp#gh-dark-mode-only" alt="五个预设尺寸和已输入 768 的自定义边长框" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a><a href="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-CN/save-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/save-light.webp#gh-light-mode-only" alt="绘制后的头像和 Save 按钮上方的「点击 Save 保存头像」提示" width="100%" /></a><a href="../docs/assets/zh-CN/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/save-dark.webp#gh-dark-mode-only" alt="绘制后的头像和 Save 按钮上方的「点击 Save 保存头像」提示" width="100%" /></a></td>
     </tr>

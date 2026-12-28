@@ -35,6 +35,7 @@
 
 - **미리 보기**  Minecraft 스킨을 선택하거나 끌어다 놓으면 8×8 아바타가 표시됩니다. 얼굴을 클릭하면 다른 스킨으로 바꿀 수 있습니다.
 - **한 번에 그리기**  직접 색상을 골라 64칸을 하나씩 칠할 필요가 없습니다. 그린 뒤에도 편집기에서 수정할 수 있습니다.
+- **PNG 다운로드**  미리 본 아바타를 정사각형 PNG로 저장해 프로필 사진으로 사용할 수 있습니다. 확대해도 픽셀 경계와 투명한 부분이 유지됩니다.
 - **지원 언어**  한국어, 简体中文, 繁體中文, English, 日本語, Русский를 지원합니다.
 
 <a name="chrome에-설치하기"></a>
@@ -90,14 +91,16 @@ Firefox를 다시 시작하면 임시 부가 기능이 제거됩니다.
 
 <table>
   <thead>
-    <tr><th width="50%">캔버스에 그리기</th><th width="50%">웹페이지에서 저장</th></tr>
+    <tr><th width="33%">PNG 다운로드(선택)</th><th width="33%">캔버스에 그리기</th><th width="33%">웹페이지에서 저장</th></tr>
   </thead>
   <tbody>
     <tr>
+      <td valign="top">아바타 오른쪽의 스킨 변경 버튼 위에 있는 다운로드 아이콘을 누르세요. 기본 크기를 선택하거나 <b>직접 입력</b>을 눌러 한 변의 길이를 8의 배수로 입력한 뒤 <b>PNG 다운로드</b>를 누르세요. 캔버스는 그대로 유지됩니다.</td>
       <td valign="top"><b>캔버스에 그리기</b>를 클릭하면 미리 본 아바타가 캔버스에 그려집니다.</td>
       <td valign="top">공간이 충분하면 저장 안내가 잠시 표시됩니다. 필요한 부분을 수정한 뒤 웹페이지에서 <b>Save</b>를 직접 클릭하세요.</td>
     </tr>
     <tr>
+      <td align="center"><a href="../docs/assets/ko/download-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/download-light.webp#gh-light-mode-only" alt="기본 크기 5개와 768픽셀이 입력된 사용자 지정 칸" width="100%" /></a><a href="../docs/assets/ko/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/download-dark.webp#gh-dark-mode-only" alt="기본 크기 5개와 768픽셀이 입력된 사용자 지정 칸" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ko/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/draw-light.webp#gh-light-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a><a href="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/draw-dark.webp#gh-dark-mode-only" alt="그리기 완료 팝업과 같은 얼굴이 그려진 모의 편집기 캔버스" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ko/save-light.webp#gh-light-mode-only"><img src="../docs/assets/ko/save-light.webp#gh-light-mode-only" alt="그린 아바타와 Save 버튼 위에 표시된 저장 안내" width="100%" /></a><a href="../docs/assets/ko/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ko/save-dark.webp#gh-dark-mode-only" alt="그린 아바타와 Save 버튼 위에 표시된 저장 안내" width="100%" /></a></td>
     </tr>
