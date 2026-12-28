@@ -18,11 +18,7 @@ export const ACTIVE_ICONS = {
 } as const;
 export const SKIN_SIZE = 64;
 export const AVATAR_SIZE = 8;
-export const AVATAR_EXPORT = {
-  presets: [AVATAR_SIZE, 128, 256, 512, 1024],
-  defaultSize: 512,
-  maxSize: 2048,
-} as const;
+export const AVATAR_EXPORT_SIZE = 512;
 export const BASE_HEAD = { x: 8, y: 8 } as const;
 export const OVERLAY_HEAD = { x: 40, y: 8 } as const;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;

@@ -1,7 +1,7 @@
 {
   "extensionName": { "message": "Skindex 頭像繪製助手" },
   "extensionDescription": {
-    "message": "預覽 Minecraft 外觀的頭像，一鍵繪製到 Skindex 畫布，也能自選尺寸下載清晰的 PNG 頭像。圖片僅在本機處理。"
+    "message": "預覽 Minecraft 外觀的頭像，一鍵繪製到 Skindex 畫布，或下載 512×512 的 PNG 頭像。圖片僅在本機處理。"
   },
   "actionTitle": { "message": "開啟頭像繪製助手" }
 }

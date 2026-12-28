@@ -27,25 +27,30 @@ test("download fallback preserves low-alpha and transparent bytes from a supplie
     };
     Object.defineProperty(window, "showSaveFilePicker", { value: undefined });
     const { get } = env.popupView.createView(document.body, "en");
-    const sheet = env.popupDownload.downloadDialog(
-      get,
-      new AbortController().signal,
-    );
+    get("workbench").hidden = false;
+    const trigger = get("download");
+    trigger.hidden = false;
     const matrix = Array.from({ length: 8 }, () =>
       Array(8).fill("#01FF8001"),
     ) as string[][];
     matrix[0]?.splice(0, 1, "#FE020300");
-    sheet.prepare("head.png", matrix as unknown as AvatarMatrix);
-    sheet.show();
+    trigger.addEventListener("click", () => {
+      void env.popupDownload.savePng(
+        document,
+        "head.png",
+        matrix as unknown as AvatarMatrix,
+        new AbortController().signal,
+      );
+    });
   });
-  await page.locator('[data-size="8"]').click();
   const download = page.waitForEvent("download");
-  await page.locator("#download-confirm").click();
+  await page.locator("#download").click();
   const file = await download;
   expect(file.suggestedFilename()).toBe("head_avatar.png");
   const bytes = readFileSync(await file.path());
   const rows = inflateSync(bytes.subarray(41, 41 + bytes.readUInt32BE(33)));
-  expect([...rows.subarray(0, 9)]).toEqual([0, 254, 2, 3, 0, 1, 255, 128, 1]);
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([512, 512]);
+  expect([...rows.subarray(253, 261)]).toEqual([254, 2, 3, 0, 1, 255, 128, 1]);
 });
 test("withholds an unverified preview when the precision API fails", async ({
   page,

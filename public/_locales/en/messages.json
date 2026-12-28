@@ -1,7 +1,7 @@
 {
   "extensionName": { "message": "Skindex Avatar Drawer" },
   "extensionDescription": {
-    "message": "Preview your Minecraft skin’s face, draw it on Skindex, or download a pixel-perfect PNG avatar. Images stay on your device."
+    "message": "Preview your Minecraft skin’s face, draw it on Skindex or save a 512×512 PNG avatar. Images stay on your device."
   },
   "actionTitle": { "message": "Open Avatar Drawer" }
 }

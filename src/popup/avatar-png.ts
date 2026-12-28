@@ -1,5 +1,5 @@
 import {
-  AVATAR_EXPORT,
+  AVATAR_EXPORT_SIZE,
   AVATAR_SIZE,
   PNG_MIME_TYPE,
   PNG_SIGNATURE,
@@ -20,14 +20,6 @@ export function avatarPixels(matrix: AvatarMatrix) {
   return rgba;
 }
 
-export function validSize(size: number) {
-  return (
-    size >= AVATAR_SIZE &&
-    size <= AVATAR_EXPORT.maxSize &&
-    size % AVATAR_SIZE === 0
-  );
-}
-
 function chunk(type: string, data: Uint8Array) {
   const bytes = new Uint8Array(12 + data.length);
   const view = new DataView(bytes.buffer);
@@ -39,7 +31,10 @@ function chunk(type: string, data: Uint8Array) {
 }
 
 export async function avatarPng(rgba: Uint8ClampedArray, size: number) {
-  if (!validSize(size) || rgba.length !== AVATAR_SIZE * AVATAR_SIZE * 4)
+  if (
+    (size !== AVATAR_SIZE && size !== AVATAR_EXPORT_SIZE) ||
+    rgba.length !== AVATAR_SIZE * AVATAR_SIZE * 4
+  )
     throw new RangeError("Invalid avatar dimensions");
   const header = new Uint8Array(13);
   const view = new DataView(header.buffer);
