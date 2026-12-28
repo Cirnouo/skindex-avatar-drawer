@@ -1,7 +1,13 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import {
   backgroundOptions,
   checkHost,
@@ -83,6 +89,28 @@ it("rejects missing settings, linked profiles, concurrent use and releases on er
     mkdirSync(other);
     symlinkSync(other, dir, "junction");
     expect(() => localProfile(base)).toThrow();
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+it("will not start a profile in the checkout or reuse files in place of profile directories", () => {
+  expect(() => localProfile("relative")).toThrow("AUTH_REQUIRED");
+  const base = mkdtempSync(join(tmpdir(), "edge-profile-"));
+  try {
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(base);
+    try {
+      expect(() => localProfile(base)).toThrow("AUTH_REQUIRED");
+    } finally {
+      cwd.mockRestore();
+    }
+    const dir = join(base, "SkindexAvatarDrawer-Edge");
+    writeFileSync(dir, "not a directory");
+    expect(() => localProfile(base)).toThrow("AUTH_REQUIRED");
+    rmSync(dir);
+    const created = localProfile(base);
+    writeFileSync(join(created, "Chrome"), "not a directory");
+    expect(() => localProfile(base)).toThrow("AUTH_REQUIRED");
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

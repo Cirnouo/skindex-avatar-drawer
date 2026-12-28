@@ -93,24 +93,41 @@ it("never changes the saved publisher implicitly or enters a denied product", as
   expect(task).not.toHaveBeenCalled();
   expect(readSettings(dir).publisher).toBe("Original");
 });
-it.each(["correct", "foreign", "duplicate"])(
+it.each([
+  "correct",
+  "foreign",
+  "duplicate",
+  "missing",
+  "redirected",
+  "denied",
+  "unavailable",
+])(
   "resolves only the unique reviewed product on return from Microsoft (%s)",
   async (mode) => {
-    const { page } = profile();
+    const { page, browser } = profile();
     const list =
       "https://partner.microsoft.com/zh-cn/dashboard/microsoftedge/overview";
     const detail = list.replace("/overview", `/${product}/packages/dashboard`);
     page.url.mockReturnValue(list);
     page.goto.mockImplementation(async (url) => {
-      if (url === detail) page.url.mockReturnValue(detail);
+      if (url === detail) {
+        page.url.mockReturnValue(detail);
+        if (mode === "denied") return { status: () => 403 };
+        if (mode === "unavailable") return { status: () => 503 };
+      }
+      return null;
     });
     const matches = {
       waitFor: vi.fn(),
       count: async () => (mode === "duplicate" ? 2 : 1),
-      getAttribute: async () =>
-        mode === "foreign"
+      getAttribute: async () => {
+        if (mode === "redirected")
+          page.url.mockReturnValue("https://login.live.com/");
+        if (mode === "missing") return null;
+        return mode === "foreign"
           ? detail.replace("partner.microsoft.com", "example.test")
-          : detail,
+          : detail;
+      },
     };
     const named = {
       or: vi.fn().mockReturnValue({ filter: vi.fn().mockReturnValue(matches) }),
@@ -134,8 +151,14 @@ it.each(["correct", "foreign", "duplicate"])(
       expect("Skindex Avatar Drawer Preview").not.toMatch(pattern);
       expect(inspect).toHaveBeenCalledOnce();
     } else {
-      await expect(task).rejects.toThrow("AUTH_REQUIRED");
-      expect(page.goto).toHaveBeenCalledOnce();
+      await expect(task).rejects.toThrow(
+        mode === "denied" ? "ACCESS_DENIED" : "AUTH_REQUIRED",
+      );
+      expect(page.goto).toHaveBeenCalledTimes(
+        mode === "denied" || mode === "unavailable" ? 2 : 1,
+      );
+      expect(existsSync(join(dir, "listing.json"))).toBe(false);
+      expect(browser.close).toHaveBeenCalledOnce();
       expect(inspect).not.toHaveBeenCalled();
     }
     const match = page.waitForURL.mock.calls[0]?.[0];
@@ -249,5 +272,63 @@ it("dismisses an unexpected dialog and withholds success even after the task com
   ).rejects.toThrow("AUTH_REQUIRED");
   expect(dismiss).toHaveBeenCalledOnce();
   expect(page.on).toHaveBeenCalledWith("dialog", expect.any(Function));
+  expect(browser.close).toHaveBeenCalledOnce();
+});
+
+it.each([401, 503])(
+  "closes a failed dashboard (%i) without starting work or switching modes",
+  async (status) => {
+    saved();
+    for (const run of [
+      useSession,
+      (root: string, task: () => Promise<void>) =>
+        signIn(root, "Test studio", task),
+    ]) {
+      const { browser, page } = profile();
+      const task = vi.fn(async () => {});
+      page.goto.mockResolvedValue({ status: () => status });
+      await expect(run(dir, task)).rejects.toThrow("AUTH_REQUIRED");
+      expect(task).not.toHaveBeenCalled();
+      expect(browser.close).toHaveBeenCalledOnce();
+      expect(readSettings(dir)).toEqual({
+        url: entry,
+        publisher: "Test studio",
+      });
+    }
+    expect(launch).toHaveBeenCalledTimes(2);
+  },
+);
+
+it("opens one background page in an empty context and stops on an unexpected popup", async () => {
+  const { browser, page } = profile();
+  saved();
+  browser.pages.mockReturnValue([]);
+  const popup = { close: vi.fn(async () => {}) };
+  const inspect = vi.fn();
+  page.goto.mockImplementation(() => {
+    const listener = page.on.mock.calls.find(
+      ([event]) => event === "popup",
+    )?.[1];
+    listener(popup);
+  });
+  await expect(useSession(dir, inspect)).rejects.toThrow("AUTH_REQUIRED");
+  expect(browser.newPage).toHaveBeenCalledOnce();
+  expect(popup.close).toHaveBeenCalledOnce();
+  expect(page.close).toHaveBeenCalledOnce();
+  expect(browser.close).toHaveBeenCalledOnce();
+  expect(inspect).not.toHaveBeenCalled();
+  expect(launch).toHaveBeenCalledOnce();
+});
+
+it("stops work if an authentication redirect interrupts the current action", async () => {
+  const { browser, page, navigate } = profile();
+  saved();
+  const action = vi.fn(async () => {
+    navigate("https://login.live.com/");
+    throw Error("Navigation interrupted at private URL");
+  });
+  await expect(useSession(dir, action)).rejects.toThrow("AUTH_REQUIRED");
+  expect(action).toHaveBeenCalledOnce();
+  expect(page.close).toHaveBeenCalledOnce();
   expect(browser.close).toHaveBeenCalledOnce();
 });
