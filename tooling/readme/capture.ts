@@ -150,16 +150,17 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
     await page.locator("#download").click();
     const dialog = page.locator("#download-dialog");
     await expect(dialog).toBeVisible();
-    await expect(page.locator("#download-size")).toHaveAttribute("step", "8");
+    const input = page.locator("#download-size");
+    await expect(input).toHaveAttribute("inputmode", "numeric");
+    await expect(page.locator("#download-field button")).toHaveCount(0);
     await expect(page.locator('[data-size="512"]')).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    await page.locator("#download-size").click();
-    await expect(page.locator("#download-up")).toBeVisible();
-    await expect(page.locator("#download-up")).toBeEnabled();
-    await expect(page.locator("#download-down")).toBeEnabled();
-    await page.locator("#download-size").blur();
+    await input.click();
+    await input.fill("768");
+    await input.blur();
+    await expect(input).toHaveCSS("opacity", "1");
     await page.mouse.move(0, 0);
     const download = await shot(page);
     await page.keyboard.press("Escape");
