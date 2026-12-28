@@ -81,6 +81,16 @@ describe.each(LOCALES)("README in %s", (locale) => {
     );
   });
 
+  it("links the official mise badge once alongside the build tools", () => {
+    const badge =
+      '<a href="https://mise.jdx.dev"><img src="https://mise-versions.jdx.dev/badge.svg" alt="mise" /></a>';
+    const build = html.split('alt="WXT"')[1]?.split("</p>")[0];
+    expect(build).toContain(badge);
+    expect(html.split("https://mise-versions.jdx.dev/badge.svg")).toHaveLength(
+      2,
+    );
+  });
+
   it("links the live CI badge to main pushes and identifies the coverage source", () => {
     const [header = ""] = html.split("</div>");
     expect(header).toContain(
