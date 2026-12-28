@@ -4,8 +4,6 @@ import { APP_VERSION, LOCALES } from "../../src/shared/constants.ts";
 import { publish, storeSteps } from "./assets.ts";
 import { readBaseline, renderReport } from "./store-manifest.ts";
 
-import { verifyStorePng } from "./store-png.ts";
-
 const captions = {
   en: [
     [
@@ -147,9 +145,9 @@ async function layout(page: Page, markup: string) {
 
 async function render(page: Page) {
   const images = new Map<string, Buffer>();
-  const extra = new Map<string, Buffer>();
+  const tutorial = storeSteps.filter((step) => step !== "download-dark");
   for (const locale of LOCALES) {
-    for (const [index, step] of [...storeSteps, "download-dark"].entries()) {
+    for (const [index, step] of storeSteps.entries()) {
       const [heading, description] =
         step === "download-dark"
           ? downloadCaptions[locale]
@@ -165,7 +163,7 @@ async function render(page: Page) {
         <header><img src="${fox}" alt="">Skindex Avatar Drawer</header>
         <section><h1></h1><p></p></section>
         <main><img src="${src}" alt=""></main>
-        <footer>${step === "download-dark" ? "" : storeSteps.map((_, i) => `<i class="${i === index ? "on" : ""}"></i>`).join("")}</footer>
+        <footer>${step === "download-dark" ? "" : tutorial.map((_, i) => `<i class="${i === index ? "on" : ""}"></i>`).join("")}</footer>
       </body>`,
       );
       await page.evaluate(
@@ -194,11 +192,7 @@ async function render(page: Page) {
         [heading, description] as const,
       );
       const path = `${locale}/${index + 1}-${step}.png`;
-      const bytes = await page.screenshot();
-      if (step === "download-dark") {
-        verifyStorePng(bytes, { path, width: 1280, height: 800 });
-        extra.set(path, bytes);
-      } else images.set(path, bytes);
+      images.set(path, await page.screenshot());
     }
     console.log(`Rendered ${locale} store screenshots`);
   }
@@ -214,7 +208,7 @@ async function render(page: Page) {
     `<div class="tile"><div><img src="${fox}" alt=""></div>${stars.map(([x, y, w]) => `<span style="left:${x}px;top:${y}px;width:${w}px;height:${w}px"></span>`).join("")}</div>`,
   );
   images.set("tile-440x280.png", await page.screenshot());
-  return { images, extra };
+  return images;
 }
 
 const browser = await chromium.launch({ channel: "chromium" });
@@ -223,11 +217,7 @@ try {
     viewport: { width: 1280, height: 800 },
     offline: true,
   });
-  const { images, extra } = await render(page);
-  const added = publish(process.cwd(), ".reports/store-extra", extra);
-  console.log(
-    `Checked ${extra.size} optional download posters in .reports/store-extra, changed ${added}.`,
-  );
+  const images = await render(page);
   const updated = publish(process.cwd(), ".reports/store", images);
   console.log(renderReport(process.cwd(), images, readBaseline()));
   console.log(

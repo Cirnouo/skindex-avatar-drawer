@@ -96,28 +96,41 @@ async function portal(page: Page, mode = "", progressFile?: string) {
     token: () => digest,
   };
 }
-test("replaces one at a time despite identical names, never using Publish", async ({
-  page,
-}) => {
-  test.setTimeout(90000);
-  const s = await portal(page);
-  await s.inspect();
-  await updateGallery(page, {
-    ...s.options,
-    apply: true,
-    reviewed: true,
-    listing: { ...s.options.listing, reviewedDraft: s.token() },
+for (const mode of ["legacy", "current"])
+  test(`saves all five images from a ${mode} gallery without touching Publish`, async ({
+    page,
+  }) => {
+    test.setTimeout(90000);
+    const s = await portal(page, mode);
+    await s.inspect();
+    await updateGallery(page, {
+      ...s.options,
+      apply: true,
+      reviewed: true,
+      listing: { ...s.options.listing, reviewedDraft: s.token() },
+    });
+    expect(
+      await page.evaluate(() => [
+        localStorage.saved,
+        localStorage.add,
+        localStorage.remove,
+        localStorage.forbidden,
+      ]),
+    ).toEqual(["6", "30", mode === "legacy" ? "24" : "30", undefined]);
+    const rows = await page.evaluate(
+      (languages) =>
+        languages.map((l) =>
+          JSON.parse(localStorage[l]).map(
+            (item: { name: string }) => item.name,
+          ),
+        ),
+      LOCALES,
+    );
+    expect(rows).toEqual(
+      LOCALES.map(() => storeSteps.map((step, i) => `${i + 1}-${step}.png`)),
+    );
+    expect(s.traffic).toEqual([]);
   });
-  expect(
-    await page.evaluate(() => [
-      localStorage.saved,
-      localStorage.add,
-      localStorage.remove,
-      localStorage.forbidden,
-    ]),
-  ).toEqual(["6", "24", "24", undefined]);
-  expect(s.traffic).toEqual([]);
-});
 test("refuses a stale draft before touching any gallery", async ({ page }) => {
   const s = await portal(page);
   await expect(
@@ -168,7 +181,7 @@ test("resumes after an interrupted save and never replaces a verified language t
       localStorage.add,
       localStorage.remove,
     ]),
-  ).toEqual(["6", "24", "24"]);
+  ).toEqual(["6", "30", "30"]);
   const log = readFileSync(progressFile, "utf8");
   expect(log).not.toMatch(/https:|Test studio|Preserve|token=test/);
   await page.evaluate((l) => {
@@ -209,7 +222,7 @@ test("adds a missing zh-TW listing only after separate review and reopens the sa
       localStorage["desczh-TW"],
       localStorage.forbidden,
     ]),
-  ).toEqual(["1", "2", "6", "24", "20", description, undefined]);
+  ).toEqual(["1", "2", "6", "30", "25", description, undefined]);
   expect(description).toHaveLength(285);
   expect(s.traffic).toEqual([]);
 });

@@ -59,7 +59,7 @@ it("binds unchanged staged images to the exact store artifact and release", () =
   });
   expect(readdirSync(report).sort()).toEqual(["manifest.json", "summary.md"]);
   expect(readFileSync(join(report, "summary.md"), "utf8")).toBe(summary);
-  expect(summary).toContain("25 unverified");
+  expect(summary).toContain("31 unverified");
   for (const { path } of storeSlots) expect(summary).toContain(path);
   expect(summary).toContain(env.STORE_ARTIFACT_SHA256);
   expect(() => finishReport(root, baseline, env)).toThrow();

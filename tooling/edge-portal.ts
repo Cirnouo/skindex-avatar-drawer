@@ -328,7 +328,7 @@ export class Partner {
           .count()) === 0,
     );
     const images = await this.pictures();
-    ensure(images.length === 4 || images.length === 5);
+    ensure(images.length >= 4 && images.length <= names.length + 1);
     return { locale, images, fields: await this.fields() };
   }
   async matches(row: Listing) {
@@ -376,11 +376,11 @@ export class Partner {
     await this.matches({ ...row, images });
     return images;
   }
-  async removeFirst(row: Listing) {
+  async removeFirst(row: Listing, originalCount: number) {
     const first = row.images[0],
       last = row.images.at(-1);
     ensure(
-      row.images.length === 5 &&
+      row.images.length === originalCount + 1 &&
         first &&
         last &&
         first.name === last.name &&
@@ -406,7 +406,7 @@ export class Partner {
     await this.matches(row);
     await click(exact(dialog, /^(确认|Confirm)$/i));
     await dialog.waitFor({ state: "hidden" });
-    await this.slots.nth(4).waitFor({ state: "detached" });
+    await this.slots.nth(originalCount).waitFor({ state: "detached" });
     const images = row.images.slice(1);
     await this.matches({ ...row, images });
     return images;
@@ -560,7 +560,8 @@ export class Partner {
       await image.evaluate((n) => (n as HTMLImageElement).decode());
     }
     const row: Listing = { locale, fields: await this.fields(), images: [] };
-    for (let i = 0; i < 4; i++) row.images = await this.append(row, i);
+    for (let i = 0; i < names.length; i++)
+      row.images = await this.append(row, i);
     return row;
   }
   async dashboard() {
@@ -629,7 +630,7 @@ export async function reviewPortal(page: Page, opts: Options) {
     opts.reviewed &&
       Boolean(setup) === Boolean(opts.listing?.initialize) &&
       opts.listing?.reviewedDraft === token &&
-      opts.files.length === 24,
+      opts.files.length === LOCALES.length * names.length,
   );
   for (const locale of LOCALES)
     for (const [i, name] of names.entries()) {
@@ -663,15 +664,20 @@ export async function reviewPortal(page: Page, opts: Options) {
     await ui.clean();
     await ui.matches(row);
     progress.record(row.locale, state);
-    for (let i = index; i < 4; i++) {
+    for (let i = index; i < names.length; i++) {
       if (i !== index || !extra) {
         row.images = await ui.append(row, i);
         const last = row.images.at(-1);
-        ensure(last && !state.before.some((x) => x.id === last.id));
+        ensure(
+          last &&
+            !state.before.some((x) => x.id === last.id) &&
+            !state.added.some((x) => x.id === last.id),
+        );
         state.added.push(last);
         progress.record(row.locale, state);
       }
-      row.images = await ui.removeFirst(row);
+      if (i < state.before.length)
+        row.images = await ui.removeFirst(row, state.before.length);
     }
     await ui.saveDraft(row);
     progress.record(row.locale, { ...state, verified: true });

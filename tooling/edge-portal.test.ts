@@ -245,8 +245,8 @@ it.each(["", "missing"])(
     await s.apply();
     expect(s.state).toMatchObject({
       saved: 6,
-      add: 24,
-      remove: mode ? 20 : 24,
+      add: 30,
+      remove: mode ? 25 : 30,
     });
     expect(s.state.forbidden).toBeUndefined();
     for (const locale of LOCALES)
@@ -305,8 +305,9 @@ it("preserves an original when another field changes after appending", async () 
   await ui.open();
   await ui.openLanguage("en");
   const row = await ui.read("en");
+  const count = row.images.length;
   row.images = await ui.append(row, 0);
   await ui.description.fill("Unreviewed change");
-  await expect(ui.removeFirst(row)).rejects.toThrow("CHECK_REQUIRED");
+  await expect(ui.removeFirst(row, count)).rejects.toThrow("CHECK_REQUIRED");
   expect(s.state).toEqual({ add: 1 });
 });

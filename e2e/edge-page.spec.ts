@@ -46,7 +46,7 @@ function picture(color: number) {
 const previous = picture(220);
 const gallery = LOCALES.flatMap((locale, language) =>
   storeSteps.map((step, index) => {
-    const bytes = picture(language * 4 + index + 1);
+    const bytes = picture(language * storeSteps.length + index + 1);
     return {
       locale,
       slot: index + 1,
@@ -111,7 +111,8 @@ async function setup(page: Page, mode = "") {
         language = i;
         tabs.forEach((tab, n) => tab.setAttribute('aria-selected', String(i === n)));
         document.querySelector('[role=tabpanel]').setAttribute('aria-label', tabs[i].textContent);
-        images = JSON.parse(localStorage.getItem(i)) || initial.slice(i*4,i*4+4);
+        images = JSON.parse(localStorage.getItem(i)) || initial.slice(i*${storeSteps.length},(i+1)*${storeSteps.length});
+        if(mode.startsWith("legacy")&&!localStorage.getItem(i)) images[4]="";
         const detail=document.querySelector("#detail");
         detail.replaceChildren();
         if(i===tw&&mode!=="no-description"){
@@ -141,7 +142,7 @@ async function setup(page: Page, mode = "") {
             image.remove();
             input.setAttribute("aria-label","Add screenshot "+number);
           }
-          if (mode === 'missing' && i === 4) input.remove();
+          if (mode === 'missing' && i === 4 || mode === 'legacy-absent' && number===5 && i===5) input.remove();
           input.onchange = () => {
             const file = input.files[0];
             localStorage.log = (localStorage.log || '') + ' ' + i + '/' + file.name;
@@ -364,7 +365,7 @@ test("rechecks pending approval before saving and reports only confirmed locales
   );
 });
 
-test("requires initial review before assigning all twenty-four slots in order", async ({
+test("requires initial review before assigning all thirty slots in order", async ({
   page,
 }) => {
   const h = await setup(page, "fresh");
@@ -393,6 +394,50 @@ const source = {
   report: "d".repeat(64),
   operationId: "upload-1",
 };
+for (const mode of ["legacy", "legacy-absent"])
+  test(`checks the empty fifth numbered slot before upgrading all languages: ${mode}`, async ({
+    page,
+  }) => {
+    const h = await setup(page, mode);
+    const files = gallery.map((f) =>
+      f.slot === 5
+        ? { ...f, status: "unverified", adoptedSha256: undefined }
+        : f,
+    );
+    let token = "";
+    const listing = {
+      source,
+      initialize: false,
+      preview: (state: string, digest: string) => {
+        expect(state).toBe("EXISTING");
+        token = digest;
+      },
+    };
+    const preview = () =>
+      updateGallery(page, { ...h.options, files, listing, apply: false });
+    if (mode === "legacy-absent") {
+      await expect(preview()).rejects.toThrow("CHECK_REQUIRED");
+      expect(await h.observed()).toEqual({ saves: 0, writes: "", event: "" });
+      return;
+    }
+    await preview();
+    expect(token).toMatch(/^[a-f0-9]{64}$/);
+    expect(h.progress).toEqual(LOCALES.map((l) => `${l}/REVIEW_REQUIRED`));
+    const edit = {
+      ...h.options,
+      files,
+      listing: { ...listing, reviewedDraft: token },
+      reviewed: true,
+    };
+    await updateGallery(page, edit);
+    const first = await h.observed();
+    expect(first.saves).toBe(6);
+    expect(first.writes.match(/5-download-dark.png/g)).toHaveLength(6);
+    await preview();
+    expect(h.progress.slice(-6)).toEqual(LOCALES.map((l) => `${l}/VERIFIED`));
+    expect(await h.observed()).toEqual(first);
+  });
+
 for (const [mode, state] of [
   ["tw-absent", "MISSING"],
   ["tw-empty", "EMPTY"],

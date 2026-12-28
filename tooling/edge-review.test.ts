@@ -117,7 +117,11 @@ function terminal(isTTY = true) {
 
 const preview: typeof updateGallery = async (_, opts) => {
   opts.listing?.preview("EXISTING", draft);
-  for (const locale of LOCALES) opts.onProgress(locale, "REVIEW_REQUIRED");
+  for (const locale of LOCALES)
+    opts.onProgress(
+      locale,
+      locale === "en" ? "CHANGE_REQUIRED" : "REVIEW_REQUIRED",
+    );
 };
 
 it("updates in one user-opened session, binding the preview before verifying every locale", async () => {

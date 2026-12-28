@@ -305,7 +305,7 @@ async function inspect(
         name: new RegExp(`^Screenshot ${slot}$`, "i"),
       });
       const empty =
-        locale === "zh-TW" &&
+        (locale === "zh-TW" || slot === storeSteps.length) &&
         (await rows.nth(index).locator("img").count()) === 0;
       const control = input(slot, empty);
       requireCheck(
@@ -417,6 +417,8 @@ async function run(
     const changes = files.filter((file, i) => before[i] !== file.sha256);
     for (const f of changes) {
       if (state !== "EXISTING") requireCheck(!before[f.slot - 1]);
+      else if (!before[f.slot - 1])
+        requireCheck(f.slot === storeSteps.length && f.status === "unverified");
       else
         requireCheck(
           f.status === "unverified" ||
@@ -442,6 +444,7 @@ async function run(
   const initial = plan.find((item) => item.state !== "EXISTING");
   if (
     initial ||
+    (options.listing && !options.apply) ||
     (options.listing?.reviewedDraft && !options.listing.initialize)
   ) {
     const approval = options.listing;
