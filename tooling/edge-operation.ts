@@ -91,7 +91,7 @@ export async function confirmOperation(
         signal: AbortSignal.timeout(Math.min(15000, remaining)),
       });
       progress.http = poll.status;
-      if (poll.status === 200) {
+      if (poll.status === 200 || poll.status === 202) {
         progress.code = "invalid-json";
         const state = object(await poll.json());
         progress.code = "id-mismatch";
@@ -100,7 +100,7 @@ export async function confirmOperation(
         if (state.status === "Succeeded") return;
         if (state.status === "InProgress" && !recheck) {
           failures = 0;
-          delay = 6000;
+          delay = Math.max(6000, retryAfter(poll.headers.get("retry-after")));
           continue;
         }
         progress.code =

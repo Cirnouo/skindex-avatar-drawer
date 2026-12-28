@@ -130,6 +130,8 @@ function fixture() {
     body: zip,
     checksum: sums,
     post: 202,
+    readStatus: 200,
+    retryAfter: "6",
     redirect: "",
     pollId: "ab12-3456",
   };
@@ -205,22 +207,31 @@ function fixture() {
     ) {
       if (config.cancelledDuringReview) current.status = "completed";
       expect(url).toMatch(/\/draft\/package\/operations\/ab12-3456$/);
-      return Response.json({
-        id: receipt.operationId,
-        status: config.uploadStatus,
-      });
+      return Response.json(
+        { id: receipt.operationId, status: config.uploadStatus },
+        { status: config.readStatus },
+      );
     }
     expect(url).toBe(`${posts[0]}/operations/ab12-3456`);
     expect(init.method ?? "GET").toBe("GET");
     if (config.pending > 0) {
       config.pending--;
-      return Response.json({ id: config.pollId, status: "InProgress" });
+      return Response.json(
+        { id: config.pollId, status: "InProgress" },
+        {
+          status: config.readStatus,
+          headers: { "retry-after": config.retryAfter },
+        },
+      );
     }
-    return Response.json({
-      id: config.pollId,
-      status: config.status,
-      message: "private vendor message",
-    });
+    return Response.json(
+      {
+        id: config.pollId,
+        status: config.status,
+        message: "private vendor message",
+      },
+      { status: config.readStatus },
+    );
   });
   const acceptedPath = join(root, "edge-accepted", "accepted.json");
   const delays: number[] = [];
@@ -708,7 +719,46 @@ it.each([408, 429, 500, 502, 503, 504, "timeout"] as const)(
     );
   },
 );
-it.each([401, 403, 404, 400, 200])(
+it("confirms a matching 202 success on the first status read", async () => {
+  const s = fixture();
+  s.config.readStatus = 202;
+  await s.run();
+  expect(s.delays).toEqual([6000]);
+  expect(s.posts).toHaveLength(1);
+  expect(JSON.parse(readFileSync(s.receiptPath, "utf8"))).toEqual(s.receipt);
+});
+it("honors Retry-After only while the operation is in progress", async () => {
+  const s = fixture();
+  Object.assign(s.config, { readStatus: 202, pending: 5, retryAfter: "8" });
+  await s.run();
+  expect(s.delays).toEqual([6000, 8000, 8000, 8000, 8000, 8000]);
+  expect(s.posts).toHaveLength(1);
+});
+it.each([
+  [{ status: "Failed" }, "failed"],
+  [{ status: "Unknown" }, "unexpected-status"],
+  [{ pollId: "wrong-id" }, "id-mismatch"],
+  [{ pending: 1, retryAfter: "600" }, "timeout"],
+] as const)("stops on an unsafe 202 response %o", async (change, code) => {
+  const s = fixture();
+  Object.assign(s.config, { readStatus: 202 }, change);
+  await expect(s.run()).rejects.toThrow();
+  expect(s.posts).toHaveLength(1);
+  expect(s.delays).toEqual([6000]);
+  expect(existsSync(s.receiptPath)).toBe(false);
+  const diagnostic = readFileSync(s.files.GITHUB_STEP_SUMMARY, "utf8");
+  expect(diagnostic).toContain(`code=${code} http=202 attempts=1`);
+  expect(diagnostic).not.toContain("private vendor message");
+});
+it("does not submit when a 202 recheck regresses to InProgress", async () => {
+  const s = fixture();
+  s.config.readStatus = 202;
+  s.config.uploadStatus = "InProgress";
+  await expect(s.run("submit")).rejects.toThrow();
+  expect(s.posts).toEqual([]);
+  expect(s.delays).toEqual([]);
+});
+it.each([401, 403, 404, 400, 200, 202])(
   "rejects a permanent or malformed status response %i",
   async (status) => {
     const s = fixture();
@@ -929,6 +979,7 @@ async function recovery(change: Record<string, unknown> = {}) {
 }
 it("recovers a verified operation read-only and still requires a fresh approval", async () => {
   const s = await recovery();
+  s.config.readStatus = 202;
   await s.source();
   expect(readFileSync(join(s.files.RUNNER_TEMP, "source-output"), "utf8")).toBe(
     `source_artifact=56\nsource_digest=${s.input.EDGE_SOURCE_DIGEST}\n`,
