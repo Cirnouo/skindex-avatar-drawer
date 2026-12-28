@@ -18,13 +18,15 @@ The `screenshots` command never approves a deployment, requests certification or
 
 Use a private Windows account with Google Chrome and GitHub CLI. The local GitHub identity needs read access to releases, Actions runs, pending environments and artifacts. Authenticate GitHub CLI in advance. GitHub Actions never connects to the PC. Keep Microsoft API keys and browser credentials out of the terminal, reports and chat.
 
-For first use, set `EDGE_STORE_PUBLISHER` in the terminal to the public publisher display name. The update and inspection commands can reuse the saved name on subsequent runs. To prepare or renew the profile separately, run the following command with the publisher set.
+For first use, confirm the product and public publisher, then set `EDGE_STORE_PUBLISHER` to the exact name shown for the intended account on the Partner Center dashboard. The account menu can display a different name from the public store listing. The update and inspection commands can reuse the saved name on subsequent runs. To prepare or renew the profile separately, run the following command with the publisher set.
 
 ```powershell
 mise run store:edge login
 ```
 
-If necessary, install and unlock the official [1Password extension](https://support.1password.com/save-use-passkeys/) in the dedicated profile. Check the Microsoft sign-in origin, choose the intended passkey and approve it yourself. If Microsoft returns you to the Edge product list, the command follows only a unique Skindex Avatar Drawer link to the configured product on Partner Center. It stops on ambiguous listings. The profile records the public publisher name and a checked dashboard address without query parameters or fragments. Microsoft controls session lifetime and additional verification.
+If necessary, install and unlock the official [1Password extension](https://support.1password.com/save-use-passkeys/) in the dedicated profile. Check the Microsoft sign-in origin, choose the intended passkey and approve it yourself. If Microsoft returns you to the Edge product list, the command follows only a unique Skindex Avatar Drawer link to the configured product on Partner Center. It stops on ambiguous listings. The profile records the expected dashboard name and a checked dashboard address without query parameters or fragments. Microsoft controls session lifetime and additional verification.
+
+The tool waits for the dashboard identity and draft version to load. It tolerates padding around control labels and recognizes the current package validation message only on the package page. Duplicate controls, unrecognized alerts and unresolved account or draft details stop the update.
 
 The directory `%LOCALAPPDATA%\SkindexAvatarDrawer-Edge` holds the dedicated profile, including sensitive session data. Keep it out of worktrees, sync folders, CI, artifacts and other users' sessions. Never copy your everyday Chrome profile or export cookies. A separate directory cannot isolate processes running as the same user. Run only reviewed code under a trusted account. The tool rejects linked profile roots and concurrent access. After an interrupted process, check that no task or dedicated browser still has the profile open before removing a stale `busy` file. To retire the profile, revoke the Microsoft session, close the dedicated browser and remove only the verified dedicated directory.
 

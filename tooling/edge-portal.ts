@@ -25,10 +25,17 @@ export function ensure(value: unknown): asserts value {
 }
 export const names = storeSteps.map((step, i) => `${i + 1}-${step}.png`);
 const extensionId = "djdcmbceckehpalfiikjhmpmgmaoindb";
+const validated =
+  /^(已验证当前程序包|Current package validated|Current package verified)$/i;
 export type Picture = { id: string; name: string };
 export type Listing = { locale: Language; fields: string; images: Picture[] };
-const exact = (root: Page | Locator, name: RegExp) =>
-  root.getByText(name).filter({ visible: true });
+// Partner Center pads some button labels with whitespace inside shadow roots.
+const exact = (root: Page | Locator, name: RegExp) => {
+  const pattern = name.source.replace(/^\^/, "^\\s*").replace(/\$$/, "\\s*$");
+  return root
+    .getByText(new RegExp(pattern, name.flags))
+    .filter({ visible: true });
+};
 export async function click(control: Locator) {
   await control.waitFor({ state: "visible" });
   ensure(
@@ -83,52 +90,67 @@ export class Partner {
       alerts.every(
         (t) =>
           !t.trim() ||
+          (suffix === "packages" && validated.test(t.trim())) ||
           /^(草稿已成功保存|已成功保存草稿|Draft saved successfully)[。.!]?$/i.test(
             t.trim(),
           ),
       ),
     );
   }
+  async dashboardLines() {
+    const p = this.page;
+    const v = this.opts.version;
+    const title = (x: string) =>
+      x === `更新 - Skindex Avatar Drawer 版本 ${v}` ||
+      x === `Update - Skindex Avatar Drawer Version ${v}`;
+    // The shell and draft can finish loading after Edit becomes visible.
+    const until = Date.now() + 10000;
+    do {
+      await this.route("packages/dashboard");
+      const lines = (await p.locator("body").innerText())
+        .split(/\r?\n/)
+        .map((s) => s.trim());
+      const accounts = await p
+        .locator("header button img.pc-shell-me-photo:visible")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("aria-label")),
+        );
+      const publisher = accounts[0]?.trim();
+      ensure(
+        accounts.length <= 1 &&
+          (!publisher || publisher === this.opts.publisher),
+      );
+      const titles = lines.filter(title);
+      const drafts = lines.filter((x) =>
+        /^(正在草拟|In draft|Draft)$/i.test(x),
+      );
+      ensure(
+        titles.length <= 1 &&
+          drafts.length <= 1 &&
+          !lines.some((x) =>
+            /^(正在审阅|In review|In certification)$/i.test(x),
+          ),
+      );
+      const body = lines.join(" ");
+      if (
+        publisher &&
+        titles.length &&
+        drafts.length &&
+        body.includes(extensionId)
+      )
+        return body;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    } while (Date.now() < until);
+    throw Error("CHECK_REQUIRED");
+  }
   async open() {
     const p = this.page;
     const edit = exact(p, /^(编辑|Edit)$/i);
     await edit.waitFor();
-    await this.route("packages/dashboard");
-    const lines = (await p.locator("body").innerText())
-      .split(/\r?\n/)
-      .map((s) => s.trim());
+    const body = await this.dashboardLines();
     const v = this.opts.version;
-    const publisher =
-      lines.includes(this.opts.publisher) ||
-      (await p
-        .locator("[aria-label]:visible,[title]:visible")
-        .evaluateAll(
-          (els, name) =>
-            els.some((n) =>
-              [n.getAttribute("aria-label"), n.getAttribute("title")].includes(
-                name,
-              ),
-            ),
-          this.opts.publisher,
-        ));
-    const body = lines.join(" ");
-    ensure(
-      body.includes(extensionId) &&
-        publisher &&
-        lines.filter(
-          (x) =>
-            x === `更新 - Skindex Avatar Drawer 版本 ${v}` ||
-            x === `Update - Skindex Avatar Drawer Version ${v}`,
-        ).length === 1 &&
-        lines.filter((x) => /^(正在草拟|In draft|Draft)$/i.test(x)).length ===
-          1 &&
-        !lines.some((x) => /^(正在审阅|In review|In certification)$/i.test(x)),
-    );
     await click(edit);
-    await exact(
-      p,
-      /^(已验证当前程序包|Current package validated|Current package verified)$/i,
-    ).waitFor();
+    await exact(p, validated).waitFor();
     await this.route("packages");
     const row = p
       .locator("tr")
@@ -427,7 +449,18 @@ export class Partner {
   }
   async close() {
     await this.clean();
-    await click(exact(this.page, /^(关闭|Close)$/i));
+    const close = exact(this.page, /^(关闭|Close)$/i);
+    await this.page.waitForFunction(
+      (node) => {
+        const button = node.closest("button,v6_he-button");
+        return !!button && !button.matches("[disabled],[aria-disabled=true]");
+      },
+      await close.elementHandle(),
+      { timeout: 15000 },
+    );
+    await this.clean();
+    await this.route("listings");
+    await click(close);
     await this.detail.waitFor({ state: "hidden" });
     await this.table();
   }
