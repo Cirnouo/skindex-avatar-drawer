@@ -710,7 +710,7 @@ test("non-target file drags guide users without moving controls or reading a ski
   }
 });
 
-test("compact entry keeps the file hint clear of a failed tab request in every locale", async () => {
+test("compact entry aligns the file hint icon and keeps the hint clear of tab errors in every locale", async () => {
   const h = await launch({ target: false, language: "ja" });
   try {
     const page = h.popup;
@@ -744,9 +744,23 @@ test("compact entry keeps the file hint clear of a failed tab request in every l
       await app.dispatchEvent("dragenter", { dataTransfer });
       await expect(notice).toHaveText(translate(locale, "page.dropHint"));
       await expect(notice).toBeVisible();
-      const bottom = await notice.evaluate(
-        (el) => el.getBoundingClientRect().bottom,
-      );
+      const { bottom, gap, offset } = await notice.evaluate((el) => {
+        const icon = el.querySelector("svg")?.getBoundingClientRect();
+        const label = el.querySelector("span");
+        if (!icon || !label) throw new Error("Missing file hint");
+        // A wrapped label's box can be much wider than its first line.
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const first = range.getClientRects()[0];
+        if (!first) throw new Error("Missing file hint text");
+        return {
+          bottom: el.getBoundingClientRect().bottom,
+          gap: first.left - icon.right,
+          offset: icon.top + icon.height / 2 - (first.top + first.height / 2),
+        };
+      });
+      expect.soft(gap, locale).toBeCloseTo(4, 0);
+      expect.soft(Math.abs(offset), locale).toBeLessThanOrEqual(3);
       expect(bottom, locale).toBeLessThanOrEqual(before?.y ?? 0);
       expect(await note.boundingBox()).toEqual(before);
       expect(

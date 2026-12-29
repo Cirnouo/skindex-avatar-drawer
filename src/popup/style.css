@@ -397,10 +397,6 @@ h2 {
 #web-notice {
   position: absolute;
   inset: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
   color: var(--accent-text);
   text-wrap: balance;
 }
@@ -509,8 +505,11 @@ footer {
   stroke-width: 2.1;
 }
 #web-notice .icon {
+  display: inline-block;
   width: 14px;
   height: 14px;
+  vertical-align: -2px;
+  margin-inline-end: 6px;
 }
 #issue .icon {
   width: 30px;
@@ -823,8 +822,8 @@ footer {
     padding-inline: 10px;
     gap: 6px;
   }
-  #web-notice {
-    gap: 4px;
+  #web-notice .icon {
+    margin-inline-end: 4px;
   }
   .hint-slot,
   footer {
