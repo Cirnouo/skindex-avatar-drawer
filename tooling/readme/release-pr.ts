@@ -56,6 +56,13 @@ function origin(env: NodeJS.ProcessEnv) {
   };
 }
 
+function blob(bytes: Buffer) {
+  return createHash("sha1")
+    .update(`blob ${bytes.length}\0`)
+    .update(bytes)
+    .digest("hex");
+}
+
 async function plan(
   api: ReleaseApi,
   tag: string,
@@ -87,10 +94,21 @@ async function plan(
       throw Error(`Unexpected README edits in ${path}`);
     if (!old.equals(next)) changes.set(path, next);
   }
+  const tree = object(await api.get(`git/trees/${sha}?recursive=1`));
+  if (tree.truncated !== false || !Array.isArray(tree.tree))
+    throw Error("Incomplete release tree");
+  const originals = new Map(
+    tree.tree
+      .map(object)
+      .filter((r) => r.type === "blob")
+      .map((r) => [r.path, r.sha]),
+  );
   for (const [name, bytes] of images) {
     const path = `docs/assets/${name}`;
     const old = api.read(path);
     if (bytes.equals(old)) continue;
+    if (originals.get(path) !== blob(old))
+      throw Error(`Artwork changed on main since release: ${path}`);
     // SVG badges are already tracked and validated by the overview suite.
     if (
       !name.endsWith(".webp") ||
@@ -127,18 +145,48 @@ function verifyCommit(
   for (const file of c.files.map(object)) {
     const name = String(file.filename);
     const bytes = expected.get(name);
-    if (
-      !bytes ||
-      file.status !== "modified" ||
-      file.sha !==
-        createHash("sha1")
-          .update(`blob ${bytes.length}\0`)
-          .update(bytes)
-          .digest("hex")
-    )
+    if (!bytes || file.status !== "modified" || file.sha !== blob(bytes))
       throw Error("Unexpected commit contents");
     expected.delete(name);
   }
+}
+
+// Only a deliberate manual publication may supersede identical files in a
+// maintainer's PR. Never edit that PR, its branch or an external contributor's PR.
+async function checkOpenPrs(
+  get: ReadApi,
+  changes: Map<string, Buffer>,
+  preview: boolean,
+  manual: boolean,
+  self?: number,
+) {
+  const overlaps: number[] = [];
+  if (!changes.size) return overlaps;
+  for (const pr of await paged(get, "pulls?state=open&base=main")) {
+    const number = positive(pr.number);
+    const repo = object(pr.head).repo;
+    if (number === self || !repo || object(repo).full_name !== repository)
+      continue;
+    const files = await paged(get, `pulls/${number}/files`);
+    let overlap = false;
+    for (const file of files) {
+      const next = changes.get(String(file.filename));
+      const moved = changes.has(String(file.previous_filename));
+      if (!next && !moved) continue;
+      overlap = true;
+      if (
+        !preview &&
+        (!manual ||
+          moved ||
+          !next ||
+          file.status !== "modified" ||
+          file.sha !== blob(next))
+      )
+        throw Error(`Review overlapping README changes in PR #${number}`);
+    }
+    if (overlap) overlaps.push(number);
+  }
+  return overlaps;
 }
 
 const checks = [
@@ -253,12 +301,14 @@ export async function releasePr(env: NodeJS.ProcessEnv, api: ReleaseApi) {
   }
   await recheck();
   const changes = await plan(api, tag, sha, id, attempt);
+  const overlaps = await checkOpenPrs(api.get, changes, preview, manual);
   const title = `docs(i18n): refresh six README downloads and artwork for ${tag}`;
   if (preview)
     return {
       tag,
       title,
       count: changes.size,
+      overlaps,
       files: [...changes.keys()].sort(),
     };
   if (!changes.size) return;
@@ -333,6 +383,7 @@ export async function releasePr(env: NodeJS.ProcessEnv, api: ReleaseApi) {
     if (i) await api.wait();
     const tested = await inspect();
     if (!(await passed(api.get, head, branch, tested)) || !tested) continue;
+    await checkOpenPrs(api.get, changes, false, manual, number);
     await recheck();
     if ((await inspect()) !== tested)
       throw Error("Pull request is no longer ready");

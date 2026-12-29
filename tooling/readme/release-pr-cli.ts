@@ -55,6 +55,8 @@ const report =
         "",
         `${merged.count} changed files. No branch, commit or pull request created.`,
         "",
+        ...merged.overlaps.map((n) => `Overlapping changes in PR #${n}.`),
+        "",
         ...merged.files.map((name) => `- ${name}`),
       ].join("\n")
     : merged

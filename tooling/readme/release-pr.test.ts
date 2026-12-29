@@ -91,6 +91,17 @@ function fixture(markdown = links) {
     digest: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
   }));
   const calls: string[] = [];
+  const tree = {
+    truncated: false,
+    tree: [...files].map(([name, data]) => ({
+      type: "blob",
+      path: `docs/assets/${name}`,
+      sha: createHash("sha1")
+        .update(`blob ${data.length}\0`)
+        .update(data)
+        .digest("hex"),
+    })),
+  };
   const signed = {
     sha: head,
     author: { login },
@@ -126,10 +137,12 @@ function fixture(markdown = links) {
       const route = path.split("?")[0];
       if (route === "releases/latest") return latest;
       if (route === `commits/refs/tags/${tag}`) return { sha: base };
+      if (path === `git/trees/${base}?recursive=1`) return tree;
       if (route === "commits/refs/heads/main") return { sha: current };
       if (route === "actions/runs/20") return run;
       if (route === "actions/runs/20/artifacts") return { artifacts };
       if (route === `commits/${head}`) return signed;
+      if (route === "pulls") return [];
       if (route === "pulls/12") return pr;
       if (route === "actions/runs") return { workflow_runs: workflows };
       if (route === "actions/runs/50/artifacts")
@@ -207,6 +220,7 @@ function fixture(markdown = links) {
   };
   return {
     api,
+    tree,
     run,
     artifacts,
     signed,
@@ -316,6 +330,9 @@ it.each([
 });
 it("includes an updated WebP and waits for a pending PR workflow before merging", async () => {
   const f = fixture();
+  const old = f.tree.tree.find((r) => r.path === "docs/assets/open-dark.webp");
+  if (!old) throw Error("Missing fixture");
+  old.sha = createHash("sha1").update("blob 8\0previous").digest("hex");
   const read = f.api.read;
   f.api.read = (path) =>
     path === "docs/assets/open-dark.webp"
@@ -335,6 +352,17 @@ it("includes an updated WebP and waits for a pending PR workflow before merging"
   expect(f.signed.files.map((x) => x.filename)).toContain(
     "docs/assets/open-dark.webp",
   );
+});
+
+it("keeps a maintainer's newer artwork on main", async () => {
+  const f = fixture(),
+    read = f.api.read;
+  f.api.read = (path) =>
+    path === "docs/assets/open-dark.webp"
+      ? Buffer.from("new artwork")
+      : read(path);
+  await expect(releasePr(env, f.api)).rejects.toThrow("open-dark.webp");
+  expect(f.calls).toEqual([]);
 });
 
 it.each([
@@ -380,6 +408,68 @@ const manual = {
   REQUESTED_TAG: tag,
   README_OPERATION: "preview",
 };
+
+function existingPr(
+  f: ReturnType<typeof fixture>,
+  path: string,
+  bytes: Buffer,
+) {
+  const read = f.api.get;
+  f.api.get = async (route) => {
+    if (route.startsWith("pulls?state=open&base=main&"))
+      return [{ number: 94, head: { ref: "docs/readme-v789", repo } }];
+    if (route.startsWith("pulls/94/files?"))
+      return [
+        {
+          filename: path,
+          status: "modified",
+          sha: createHash("sha1")
+            .update(`blob ${bytes.length}\0`)
+            .update(bytes)
+            .digest("hex"),
+        },
+      ];
+    return read(route);
+  };
+}
+
+function readmeBytes() {
+  const bytes = new Map(docs).get("README.md");
+  if (!bytes) throw Error("Missing README fixture");
+  return bytes;
+}
+
+it("reports an overlapping PR in preview and stops automatic duplicate updates", async () => {
+  const f = fixture();
+  existingPr(f, "README.md", readmeBytes());
+  expect(await releasePr(manual, f.api)).toMatchObject({ overlaps: [94] });
+  await expect(releasePr(env, f.api)).rejects.toThrow("#94");
+  expect(f.calls).toEqual([]);
+});
+
+it("allows an explicit replacement only if the overlapping file matches", async () => {
+  const f = fixture(),
+    publish = { ...manual, README_OPERATION: "publish" };
+  existingPr(f, "README.md", Buffer.from("other edits"));
+  await expect(releasePr(publish, f.api)).rejects.toThrow("#94");
+  expect(f.calls).toEqual([]);
+  existingPr(f, "README.md", readmeBytes());
+  expect(await releasePr(publish, f.api)).toBe(merge);
+});
+
+it("allows unrelated changes and rechecks overlapping PRs before merging", async () => {
+  const f = fixture(),
+    write = f.api.write;
+  existingPr(f, "mise.toml", Buffer.from("independent"));
+  f.api.write = async (method, path, body) => {
+    const result = await write(method, path, body);
+    if (path === "pulls") existingPr(f, "README.md", Buffer.from("new edits"));
+    return result;
+  };
+  await expect(releasePr(env, f.api)).rejects.toThrow("#94");
+  expect(f.calls).toContain("POST pulls");
+  expect(f.calls).not.toContain("PUT pulls/12/merge");
+});
 
 it("previews a specific published run without an App, secret or writes", async () => {
   const f = fixture();
@@ -434,7 +524,16 @@ it("limits the App credential to a protected, opt-in default-branch workflow", (
     actions: "read",
     "pull-requests": "read",
   });
+  const preview = wf.jobs.preview;
+  expect(preview.environment).toBeUndefined();
+  expect(preview.if).toContain("inputs.operation == 'preview'");
+  expect(JSON.stringify(preview)).not.toMatch(
+    /secrets\.|APP_TOKEN|create-github-app-token/,
+  );
+  expect(preview.steps.at(-1).env.README_OPERATION).toBe("preview");
+  expect(preview.steps.at(-1).run).toBe("mise run tools:readme:pr");
   expect(wf.jobs.update.environment).toBe("readme-update");
+  expect(wf.jobs.update.if).not.toContain("inputs.operation == 'preview'");
   expect(wf.jobs.update.if).toContain("vars.README_AUTO_PR == 'true'");
   expect(wf.jobs.update.if).toContain(
     "github.event.workflow_run.event == 'release'",

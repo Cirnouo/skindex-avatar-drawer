@@ -88,6 +88,8 @@ Read the job summary for the affected pages and image paths. Follow the signed P
 
 [Publish release README](../../.github/workflows/readme-release-pr.yml) has writes disabled by default. When enabled, a successful publication run of Release artwork in this repository starts an update. A maintainer can also [select the original run](#recheck-an-existing-release) from main. The workflow reads the latest stable GitHub release and the two matching ZIPs from that exact run and attempt. It checks their digests and file inventories. It reconstructs the six download link updates on the trusted main checkout and requires byte-for-byte agreement with the staged pages. It never applies an artifact patch or runs downloaded code. It accepts changed WebP images from the managed inventory. Unexpected changes to installation badges or other page content require manual review.
 
+The job compares each proposed image replacement with the original Git blob at the release tag. If a maintainer has since changed the file on main, it keeps the maintainer's version and stops for review. Files that match the new artwork already need no update.
+
 The dedicated GitHub App creates a new `docs/readme-vX-Y-Z` branch at the checked main commit. It uses [createCommitOnBranch](https://docs.github.com/en/graphql/reference/commits#createcommitonbranch) and checks the GitHub signature, bot identity, unique parent and every changed Git blob before opening a PR. The commit and PR title follow `docs(i18n): refresh six README downloads and artwork for vX.Y.Z`. The squash subject includes the assigned PR number. A manual change still requires a local SSH signature. Identical files need no PR. A name collision stops the update without overwriting the branch.
 
 The job waits up to 90 polls, 20 seconds apart, for the three PR workflows and their six required checks. It verifies the browser artifacts against the tested merge commit, checks the release, main and PR again and requests one squash merge with the verified head SHA. The existing main ruleset stays in force. After the merge, check main CI and the separate [README comparison](#check-the-published-readme).
@@ -96,7 +98,9 @@ If the job stops or the merge response is uncertain, inspect the run, branch, PR
 
 ### Recheck an existing release
 
-From Actions, run **Publish release README** on `main` with the latest stable tag, its original Release artwork run ID and the successful attempt number. Start with **preview**. It lists the planned files and commit subject in the job summary without requesting an App token. The repository switch can stay off. Inspect that list alongside the release artifacts and check for an existing update PR.
+From Actions, run **Publish release README** on `main` with the latest stable tag, its original Release artwork run ID and the successful attempt number. Start with **preview**. This separate, read-only job lists the planned files, commit subject and overlapping PR numbers in the job summary. It uses no deployment environment or App credentials. The repository switch can stay off. Inspect the list alongside the release artifacts.
+
+An automatic run stops if another open PR from this repository to main touches any planned file. A maintainer can explicitly authorize **publish** to replace an earlier update when every overlapping file is a modification with identical content. The job checks for conflicts again before merging. It leaves the earlier PR and branch intact. Confirm the new main checks before closing any superseded PR.
 
 After authorization and [App setup](../../docs/policies/repository-governance.md#release-readme-automation), select **publish** with the same inputs to create and merge the PR. This operation requires `README_AUTO_PR=true`. It checks the inputs again against the latest release and current main. Both modes require a release-triggered source run. They do not republish a release or start an Edge upload.
 
