@@ -30,14 +30,6 @@ run = "pnpm exec wxt -b firefox"
 description = "Render README images offline, optionally with --stage"
 run = [{ task = "build:e2e" }, "node tooling/readme/render.ts"]
 
-[tasks."tools:readme:downloads"]
-description = "Stage six README downloads and a patch from GitHub release metadata"
-run = "node tooling/readme/downloads-cli.ts"
-
-[tasks."tools:readme:pr"]
-description = "Preview a verified release README update or open a signed PR for review"
-run = "node tooling/readme/release-pr-cli.ts"
-
 [tasks."tools:store"]
 description = "Capture fresh offline screenshots and render six store galleries"
 run = [{ task = "tools:readme", args = ["--stage"] }, "node tooling/readme/store.ts"]
@@ -155,6 +147,10 @@ run = "node tooling/package-cli.ts edge"
 
 [tasks."verify:package:firefox"]
 run = "node tooling/package-cli.ts firefox"
+
+[tasks."release:prepare"]
+description = "Stage a release preview or open a signed release PR in GitHub Actions"
+run = "node tooling/release-prepare-cli.ts"
 
 [tasks."release:check"]
 description = "Check an existing release candidate offline"

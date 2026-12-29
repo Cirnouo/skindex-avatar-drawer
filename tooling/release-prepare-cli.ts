@@ -1,16 +1,15 @@
-import { appendFileSync, lstatSync, readFileSync } from "node:fs";
-import { github } from "../actions-artifacts.ts";
-import { repository } from "../release-source.ts";
-import { formatPrReport, releasePr } from "./release-pr.ts";
+import {
+  appendFileSync,
+  lstatSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { github } from "./actions-artifacts.ts";
+import { formatPrReport, releasePr } from "./release-prepare.ts";
+import { repository } from "./release-source.ts";
 
 const token = process.env.GH_TOKEN;
-if (
-  !token ||
-  process.env.GITHUB_ACTIONS !== "true" ||
-  process.env.GITHUB_WORKFLOW_REF !==
-    `${repository}/.github/workflows/readme-release-pr.yml@refs/heads/main`
-)
-  throw Error("Expected the release README workflow");
+if (!token) throw Error("Missing Actions token");
 
 const result = await releasePr(process.env, {
   get: async (path) => JSON.parse(github(path).toString("utf8")),
@@ -21,7 +20,10 @@ const result = await releasePr(process.env, {
     return readFileSync(path);
   },
   post: async (path, body) => {
-    if (process.env.README_OPERATION === "preview")
+    if (
+      process.env.GITHUB_JOB !== "publish" ||
+      process.env.RELEASE_OPERATION !== "open-pr"
+    )
       throw Error("Writes disabled");
     const endpoint = path === "graphql" ? path : `repos/${repository}/${path}`;
     const response = await fetch(`https://api.github.com/${endpoint}`, {
@@ -43,6 +45,15 @@ const result = await releasePr(process.env, {
     return response.json();
   },
 });
+if (result.staged) {
+  const output = process.env.GITHUB_OUTPUT;
+  if (!output) throw Error("Missing Actions output file");
+  for (const [path, bytes] of result.staged) writeFileSync(path, bytes);
+  appendFileSync(
+    output,
+    `artifact=${result.artifact}\nready=${result.staged.has("CHANGELOG.md")}\n`,
+  );
+}
 const report = formatPrReport(result);
 console.log(report);
 if (process.env.GITHUB_STEP_SUMMARY)

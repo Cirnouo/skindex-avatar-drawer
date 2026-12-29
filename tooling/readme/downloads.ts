@@ -1,16 +1,3 @@
-import { execFileSync, spawnSync } from "node:child_process";
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { LOCALES } from "../../src/shared/constants.ts";
 import { object, positive, repository } from "../release-source.ts";
 
 const base = `https://github.com/${repository}/releases/download/`;
@@ -78,59 +65,4 @@ export function updatePage(source: string, previous: string, tag: string) {
   if (index !== targets.length)
     throw new Error("Missing README download links");
   return updated;
-}
-
-export function stageDownloads(
-  root: string,
-  output: string,
-  tag: string,
-  raw: unknown,
-) {
-  validateRelease(tag, raw);
-  const previous = readFileSync(join(root, "README.md"), "utf8").match(
-    /\/releases\/download\/(v\d+\.\d+\.\d+)\//,
-  )?.[1];
-  if (!previous) throw new Error("Missing download version");
-  if (existsSync(output)) throw new Error("Use a new output directory");
-  const temp = mkdtempSync(join(tmpdir(), "skindex-links-"));
-  try {
-    const original = join(temp, "a"),
-      next = join(temp, "b");
-    for (const locale of LOCALES) {
-      const file =
-        locale === "en" ? "README.md" : `.github/README.${locale}.md`;
-      const source = readFileSync(join(root, file), "utf8");
-      const updated = updatePage(source, previous, tag);
-      for (const dir of [original, next])
-        mkdirSync(dirname(join(dir, file)), { recursive: true });
-      writeFileSync(join(original, file), source);
-      writeFileSync(join(next, file), updated);
-    }
-    // Diff two isolated trees so neither the checkout nor its Git index changes.
-    const diff = spawnSync(
-      "git",
-      [
-        "-c",
-        "core.autocrlf=false",
-        "diff",
-        "--no-index",
-        "--no-prefix",
-        "--no-ext-diff",
-        "--no-textconv",
-        "a",
-        "b",
-      ],
-      { cwd: temp },
-    );
-    if (diff.status !== 1 || !diff.stdout.length)
-      throw new Error("Expected a nonempty download patch");
-    execFileSync("git", ["apply", "--check", "-"], {
-      cwd: original,
-      input: diff.stdout,
-    });
-    writeFileSync(join(next, "README.patch"), diff.stdout);
-    cpSync(next, output, { recursive: true, force: false, errorOnExist: true });
-  } finally {
-    rmSync(temp, { recursive: true, force: true });
-  }
 }

@@ -34,7 +34,7 @@ The 592×392 editor leaves room for the widest reminder between the canvas and t
 
 ## Installation links
 
-The Edge button links to the [published listing](https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb). Chrome and Firefox download the matching ZIP directly. Keep the three row anchors, browser minimums, source build links and store availability aligned across the six overviews. Use the stable release’s exact versioned download URLs in the badges and the third column. Keep the filename labels short. Refresh these links with the artwork after each publication. Starting with v0.1.2, label both Chromium downloads `chromium.zip` and point them to the same asset. Keep historical links working until the replacement assets are public. The [localized button generator](install.ts) uses the browser application icons from the Windows distributions of Chrome, Microsoft Edge and Mozilla Firefox. These marks identify their respective browsers and stay out of the extension packages.
+The Edge button links to the [published listing](https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb). Chrome and Firefox download the matching ZIP directly. Keep the three row anchors, browser minimums, source build links and store availability aligned across the six overviews. Use the package version’s exact download URLs in the badges and the third column. Keep the filename labels short. Refresh these links with the artwork in the [release PR](../../docs/policies/releases.md#prepare-a-release-pr). Starting with v0.1.2, label both Chromium downloads `chromium.zip` and point them to the same asset. The [localized button generator](install.ts) uses the browser application icons from the Windows distributions of Chrome, Microsoft Edge and Mozilla Firefox. These marks identify their respective browsers and stay out of the extension packages.
 
 Use a matching GitHub theme fragment on each outer link, picture source and image. The two theme-specific links for the Choose step each open the matching drop image.
 
@@ -66,35 +66,13 @@ The renderer prints how many local PNGs it replaced. Repeating a render on the s
 
 ## Release artwork workflow
 
+[Prepare release](../../.github/workflows/prepare-release.yml) stages the next version before running `mise run tools:readme --stage`. Download the `release-readme-` artifact from that dispatch within seven days. It contains the managed image set relative to `docs/assets/`. Compare both themes, widths and all six languages. In **open-pr** mode the writer checks the artifact ID, SHA-256, run, commit and exact file inventory, then includes only changed WebP images alongside the version, changelog and overview edits. The version label is visible on every preview, so both preview themes must change in each language. Changes to the installation SVGs require a separate reviewed update.
+
 Publishing a stable, immutable GitHub Release triggers [Release artwork](../../.github/workflows/artwork.yml). Publish the reviewed draft as a maintainer. GitHub suppresses most follow-up events caused by the repository's own `GITHUB_TOKEN`. For recovery, dispatch the workflow from `main` with the exact published tag. Both paths render the tag's checkout. A later fixture fix on `main` therefore applies only to releases that include it. Releases through v0.1.1 predate `tools:store` and require the original local rendering process.
 
-The job verifies the release ID, tag, commit and package version before capturing the isolated extension. Download the matching `readme-`, `store-`, `downloads-` and `store-report-` artifacts from the same successful attempt within 30 days. Each name includes the tag, commit, run ID and attempt. Check both themes and all six languages. Review README replacements in a separate signed documentation PR. Review any authorized store changes before submitting the version. The workflow has read-only repository access and cannot change a release, a branch or a store listing.
+The job verifies the release ID, tag, commit and package version before capturing the isolated extension. Download the matching `store-` and `store-report-` artifacts from the same successful attempt within 30 days. Each name includes the tag, commit, run ID and attempt. Check both themes and all six languages. Review any authorized store changes before submitting the version. The workflow has read-only repository access and cannot change a release, a branch or a store listing.
 
 After the store upload, `mise run tools:store:report` checks the staged PNGs again, writes the job summary and records the release and upload identifiers in `manifest.json`. This Actions step runs without another capture. The report archive contains only that manifest and `summary.md`. Check the exact `store-` artifact ID and archive SHA-256 against `artifactId` and `artifactSha256`, then check each extracted PNG against its own `sha256`. A local render lacks the upload receipt. If the evidence is incomplete, recover the workflow and review its new attempt as a unit.
-
-The `downloads-` artifact contains the six overviews at their repository paths and `README.patch`. The generator reads the published release metadata, checks the versioned Chromium and Firefox assets and preserves store links. It updates the two download badges and the three direct download cells in each language. For an offline rehearsal, pass the saved release JSON to `mise run tools:readme:downloads RELEASE.json` in a clean checkout at the published tag with no existing `.reports/downloads/`.
-
-For a manual update, review the patch against the newest stable release. From a clean documentation branch, run `git apply --check PATH/README.patch`, then `git apply PATH/README.patch`. If the check fails or a newer release exists, reconcile the current overviews before applying any changes. Review all six languages alongside the new artwork, check the ZIP links and submit the changes in the same locally signed documentation PR. Release artwork itself never commits the files. The [publishing workflow](#publish-a-signed-readme-pr) opens the PR automatically after a stable release.
-
-## Publish a signed README PR
-
-[Publish release README](../../.github/workflows/readme-release-pr.yml) starts after Release artwork succeeds for a stable publication in this repository. The workflow checks the latest immutable release and the digests and file inventories of the `downloads-` and `readme-` archives from that exact run and attempt. It reconstructs the six download link updates on the trusted `main` checkout and requires byte-for-byte agreement with the staged pages. It never applies an artifact patch or runs downloaded code. Only managed WebP images can change alongside the pages. Unexpected badge or text changes require manual review.
-
-The job compares each proposed image replacement with the original Git blob at the release tag. If a maintainer has since changed the file on main, it keeps the maintainer's version and stops for review. Files that match the new artwork already need no update.
-
-`github-actions[bot]` creates `docs/readme-vX-Y-Z` at the checked `main` commit. It uses [createCommitOnBranch](https://docs.github.com/en/graphql/reference/commits#createcommitonbranch) and verifies the GitHub signature, bot identity, sole parent and every changed Git blob. Before opening a PR, it rechecks the release, artwork attempt, base and branch tip. The commit and PR title follow `docs(i18n): refresh six README downloads and artwork for vX.Y.Z`. Identical files need no PR. The job verifies the open PR and links it in the Actions summary. It finishes while CI awaits approval.
-
-1. Open the linked PR and check the author, verified commit and release evidence. With write access, select **Approve workflows to run** on the PR to start CI.
-2. Review the six localized overviews, versioned Chromium and Firefox downloads and changed artwork. Check that the current head still matches the signed commit. Wait for all [six required checks](../../docs/policies/repository-governance.md#main-branch-protection) to pass.
-3. Use **Squash and merge** with the PR title and number. Confirm main CI after merging.
-
-If the job stops or a response is lost, inspect the run, branch, open PRs and `main` before retrying. Both automatic and manual publication stop on a branch name collision or an open same-repository PR to `main` that touches a planned path. They never overwrite an existing branch. Leave an unexpected or unsigned commit for inspection. Resolve conflicting changes in a locally SSH-signed PR using the [release artwork procedure](#release-artwork-workflow).
-
-### Recheck an existing release
-
-From Actions, run **Publish release README** on `main` with the latest stable tag, its original Release artwork run ID and the successful attempt number. Start with **preview**. The read-only job lists planned files, the commit subject and overlapping PR numbers. Check these against the release artifacts and resolve conflicts before proceeding.
-
-After authorization, select **publish** with the same inputs to open a PR for manual review. Check the [repository permissions](../../docs/policies/repository-governance.md#release-readme-automation) first. Both modes require a release-triggered source run. A manually dispatched artwork rebuild can supply files for a locally signed PR. It cannot trigger the bot. Neither mode republishes a release or starts an Edge upload.
 
 ## Record adopted artwork
 
