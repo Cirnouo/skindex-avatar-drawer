@@ -2,6 +2,10 @@
 
 Use the [installation and usage guide](../README.md) for the extension itself. Use the [documentation map](../docs/README.md) to find the owner of a change. Read the [contributor instructions](../AGENTS.md) and the affected [domain specifications](../docs/README.md#context-map) before changing behavior. Follow the [code of conduct](CODE_OF_CONDUCT.md).
 
+## Record changes as you work
+
+Update [Unreleased](../CHANGELOG.md#unreleased) in the same PR as each user-visible change. Describe what users can now do or what was fixed. Keep pending entries current when revising or reverting work. For changes with no user impact, explain why in the PR description using the [changelog rule](../docs/policies/repository-governance.md#changelog-in-each-pr).
+
 ## Prepare a checkout
 
 Use **mise** to provision the toolchain and run project tasks. Use **pnpm** to manage dependencies. List the available tasks with `mise tasks`.

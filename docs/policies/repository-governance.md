@@ -6,6 +6,16 @@ Start from the actual product base. For dependent changes, review the delta from
 
 Before merging, confirm the latest head, its tested merge revision when applicable, the base and required results. Resolve failures and recheck after further changes. After merging, check the resulting main revision separately. A successful PR run covers its own tested revision. Publication has a separate [release gate](releases.md).
 
+## Changelog in each PR
+
+Record user-visible changes in [CHANGELOG.md](../../CHANGELOG.md) under `## [Unreleased]` in the same PR that changes the behavior. Describe the outcome in English. Use one bullet per line under Added, Changed, Deprecated, Removed, Fixed or Security. Reuse existing headings. If a later PR revises or reverts an unreleased change, revise or remove its entry so the section describes what will actually ship. Leave published sections intact.
+
+When users see no change, explain why on a separate line in the PR description beginning with `No user impact - `. For example, `No user impact - This only changes the CI runner.` This applies to internal refactoring, test or documentation work when the outcome for users stays the same. The reviewer checks the impact and the reason, including for automated dependency updates.
+
+The existing **Commit messages** job compares the pending bullets at the merge base and PR head. Existing entries, whitespace, reordered bullets, contributor credits and edits to dated sections alone do not count. A missing explanation can be supplied by editing the PR description. Verified same-repository Dependabot updates on the [supported branches](commits-and-branches.md#branch-grammar) are exempt from the automated explanation requirement. Review any effects on users before merging them.
+
+A [release PR](releases.md#prepare-a-release-pr) moves the reviewed entries to the dated section and leaves `Unreleased` empty for the next cycle. This removal counts as a change. The release workflow still requires reviewed notes before it opens a PR.
+
 ## CI
 
 The [main workflow](../../.github/workflows/ci.yml) runs on every push, PRs targeting `main` and manual dispatch. Its three stable job names remain `Commit messages`, `Quality` and `Browser E2E`. Jobs read repository contents, disable checkout credential persistence, fetch full history, use frozen dependencies and have time limits. Superseded runs cancel. A new commit always receives full validation.

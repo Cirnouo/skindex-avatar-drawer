@@ -2,6 +2,8 @@
 
 Preserve unrelated edits, the lockfile and existing history. Check the branch, worktree and staged changes before editing. Use the exact Node and pnpm versions in [package.json](package.json). Use [mise tasks](mise.toml) for project commands and pnpm for dependency management. Write a failing test for changed behavior, implement it, run the focused cases and follow the [verification policy](docs/policies/verification.md). Review the diff again after hooks.
 
+For each PR, [record user-visible changes](docs/policies/repository-governance.md#changelog-in-each-pr) in `CHANGELOG.md` under `## [Unreleased]` alongside the implementation. Revise or remove pending entries when behavior changes again. Otherwise explain the absence of user impact in the PR description with a `No user impact - ` line.
+
 ## Before you start a task
 
 Read the relevant rows only. For each affected source path, consult its specification before editing.

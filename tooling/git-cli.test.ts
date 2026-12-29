@@ -43,7 +43,14 @@ function repository() {
       },
     });
   };
-  return { git, commit, run, event };
+  const stageChangelog = (body: string, published = "Earlier change.") => {
+    writeFileSync(
+      join(cwd, "CHANGELOG.md"),
+      `# Changelog\n\n## [Unreleased]\n\n${body}\n\n## [1.0.0] - 2026-12-01\n\n### Added\n\n- ${published}\n`,
+    );
+    git("add", "CHANGELOG.md");
+  };
+  return { git, commit, run, event, stageChangelog };
 }
 afterEach(() => {
   for (const cwd of repositories.splice(0))
@@ -91,7 +98,9 @@ describe("Git CLI against real temporary history", {
   });
   it("checks PR commits, title, and source branch", () => {
     const repo = repository();
+    repo.stageChangelog("");
     const base = repo.commit("chore(governance): initialize");
+    repo.stageChangelog("### Added\n\n- Preview a skin before drawing.");
     const head = repo.commit("feat(popup): add preview");
     const pr = {
       base: { sha: base },
@@ -114,6 +123,52 @@ describe("Git CLI against real temporary history", {
       }).status,
     ).toBe(1);
   });
+  it("requires an Unreleased entry or a reason and accepts an edited PR body", () => {
+    const repo = repository();
+    repo.stageChangelog("### Fixed\n\n- A previous fix.");
+    const base = repo.commit("chore(governance): initialize");
+    const head = repo.commit("ci(tooling): refresh the runner");
+    const check = (body: string | null) =>
+      repo.event("pull_request", {
+        action: "edited",
+        number: 15,
+        pull_request: {
+          title: "ci(tooling): refresh the runner",
+          body,
+          base: { sha: base },
+          head: { sha: head, ref: "ci/runner" },
+        },
+      });
+    const missing = check(null);
+    expect(missing.status).toBe(1);
+    expect(missing.stderr).toContain("Unreleased");
+    expect(check("No user impact - Only the CI runner changes.").status).toBe(
+      0,
+    );
+  });
+
+  it("compares with the merge base even if main acquired notes or the checkout contains a new entry", () => {
+    const repo = repository();
+    repo.stageChangelog("");
+    const fork = repo.commit("chore(governance): initialize");
+    repo.stageChangelog("### Changed\n\n- An unrelated change.");
+    const base = repo.commit("feat(popup): improve colors");
+    repo.git("checkout", "-b", "fix/draw", fork);
+    repo.stageChangelog("", "Reworded history.");
+    const head = repo.commit("fix(popup): correct drawing");
+    repo.stageChangelog("### Fixed\n\n- Unsaved in the PR.");
+    const result = repo.event("pull_request", {
+      number: 7,
+      pull_request: {
+        title: "fix(popup): correct drawing",
+        base: { sha: base },
+        head: { sha: head, ref: "fix/draw" },
+      },
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("Unreleased");
+  });
+
   it("uses the same-repository PR author even when a maintainer edits the title", () => {
     const repo = repository();
     const base = repo.commit("chore(governance): initialize");
