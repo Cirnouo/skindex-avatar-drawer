@@ -35,6 +35,39 @@ test("toolbar installs a single icon rule and keeps the popup clickable", async 
   }
 });
 
+test("inactive toolbar icons preserve the full fox in grayscale", async () => {
+  const h = await launch({ target: false });
+  try {
+    for (const size of [16, 32]) {
+      const matches = await h.popup.evaluate(async (size) => {
+        const canvas = new OffscreenCanvas(size, size);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas unavailable");
+        const pixels = async (name: string) => {
+          const image = new Image();
+          image.src = `icons/${name}-${size}.png`;
+          await image.decode();
+          if (image.width !== size || image.height !== size)
+            throw new Error("Unexpected toolbar icon size");
+          ctx.clearRect(0, 0, size, size);
+          ctx.drawImage(image, 0, 0);
+          return ctx.getImageData(0, 0, size, size).data;
+        };
+        const expected = await pixels("icon");
+        const inactive = await pixels("inactive");
+        for (let i = 0; i < expected.length; i += 4) {
+          const [r = 0, g = 0, b = 0] = expected.subarray(i, i + 3);
+          expected.fill(0.2126 * r + 0.7152 * g + 0.0722 * b, i, i + 3);
+        }
+        return inactive.every((value, i) => value === expected[i]);
+      }, size);
+      expect.soft(matches, `${size}px fox`).toBe(true);
+    }
+  } finally {
+    await h.context.close();
+  }
+});
+
 test("keyboard language picker works on the editor entry screen", async () => {
   const h = await launch({ target: false, language: "en" });
   try {
