@@ -81,7 +81,7 @@
       <td valign="top">查看臉部與外層合成後的 8×8 頭像。此時網頁畫布尚未變更</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="模擬的 Skindex 頭像編輯器和空白畫布" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="模擬的 Skindex 頭像編輯器和空白畫布" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="在模擬的 Chrome 視窗中，箭頭指向頭像編輯器上方工具列的狐狸圖示" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="在模擬的 Chrome 視窗中，箭頭指向頭像編輯器上方工具列的狐狸圖示" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-TW/drop-light.webp#gh-light-mode-only" title="按一下查看拖入時的提示"><img src="../docs/assets/zh-TW/choose-light.webp#gh-light-mode-only" alt="將展開的 Minecraft 造型檔拖向擴充功能主畫面，按一下查看拖入提示" width="100%" /></a><a href="../docs/assets/zh-TW/drop-dark.webp#gh-dark-mode-only" title="按一下查看拖入時的提示"><img src="../docs/assets/zh-TW/choose-dark.webp#gh-dark-mode-only" alt="將展開的 Minecraft 造型檔拖向擴充功能主畫面，按一下查看拖入提示" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-TW/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-TW/preview-light.webp#gh-light-mode-only" alt="擴充功能主畫面顯示所選造型的 8×8 頭像" width="100%" /></a><a href="../docs/assets/zh-TW/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-TW/preview-dark.webp#gh-dark-mode-only" alt="擴充功能主畫面顯示所選造型的 8×8 頭像" width="100%" /></a></td>
     </tr>
