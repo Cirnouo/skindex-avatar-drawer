@@ -35,7 +35,8 @@ function pending(markdown: string) {
 }
 
 function entries(section: string) {
-  return section
+  const [changes = ""] = section.split(/^### New Contributors$/m, 1);
+  return changes
     .split("\n")
     .filter((line) => line.startsWith("- "))
     .map((line) => line.replace(/\s+/g, " ").trim())

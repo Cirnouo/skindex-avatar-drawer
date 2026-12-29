@@ -40,6 +40,19 @@ it("requires evidence from this PR even with pending changes and dated edits", (
   }
 });
 
+it("does not count editing credits or reordering pending entries as a change in behavior", () => {
+  const credited = changelog(
+    `${entry}\n\n### New Contributors\n\n- @example fixed the preview.`,
+  );
+  expect(() => checkPrChangelog(noted, credited)).toThrow(/Unreleased/);
+  checkPrChangelog(noted, credited, reason);
+  const first = "### Fixed\n\n- Fixed A.\n- Fixed B.";
+  const second = "### Fixed\n\n- Fixed B.\n- Fixed A.";
+  expect(() => checkPrChangelog(changelog(first), changelog(second))).toThrow(
+    /Unreleased/,
+  );
+});
+
 it("accepts a reason in a visible standalone line without relying on the title", () => {
   checkPrChangelog(
     empty,
@@ -67,8 +80,8 @@ it.each([
 it.each([
   "### Incorrect\n\n- A note.",
   "### Changed",
-  entry + "\n- The preview now follows the selected skin.",
-  entry + "\n  more text",
+  `${entry}\n- The preview now follows the selected skin.`,
+  `${entry}\n  more text`,
 ])(
   "requires release-ready notes even when an exemption is present (%$)",
   (body) => {

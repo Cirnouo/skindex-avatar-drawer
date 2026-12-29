@@ -12,7 +12,7 @@ Record user-visible changes in [CHANGELOG.md](../../CHANGELOG.md) under `## [Unr
 
 When users see no change, explain why on a separate line in the PR description beginning with `No user impact - `. For example, `No user impact - This only changes the CI runner.` This applies to internal refactoring, test or documentation work when the outcome for users stays the same. The reviewer checks the impact and the reason, including for automated dependency updates.
 
-The existing **Commit messages** job compares the pending bullets at the merge base and PR head. An existing entry, a formatting-only edit or a change to a dated section alone does not count. A missing explanation can be supplied by editing the PR description. Verified same-repository Dependabot updates on the [supported branches](commits-and-branches.md#branch-grammar) are exempt from the automated explanation requirement. Review any effects on users before merging them.
+The existing **Commit messages** job compares the pending bullets at the merge base and PR head. Existing entries, whitespace, reordered bullets, contributor credits and edits to dated sections alone do not count. A missing explanation can be supplied by editing the PR description. Verified same-repository Dependabot updates on the [supported branches](commits-and-branches.md#branch-grammar) are exempt from the automated explanation requirement. Review any effects on users before merging them.
 
 A [release PR](releases.md#prepare-a-release-pr) moves the reviewed entries to the dated section and leaves `Unreleased` empty for the next cycle. This removal counts as a change. The release workflow still requires reviewed notes before it opens a PR.
 
