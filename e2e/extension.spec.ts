@@ -743,6 +743,75 @@ test("non-target file drags guide users without moving controls or reading a ski
   }
 });
 
+test("non-target drops cue the link and plain hint only on release and respect reduced motion", async () => {
+  const h = await launch({ target: false, language: "en" });
+  try {
+    const page = h.popup;
+    const app = page.locator("#app");
+    const release = () =>
+      app.evaluate((el) => {
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(new File(["unused"], "skin.png"));
+        const drag = (type: string) =>
+          el.dispatchEvent(
+            new DragEvent(type, { bubbles: true, dataTransfer }),
+          );
+        const style = (selector: string) => {
+          const node = el.querySelector(selector);
+          if (!node) throw new Error(`Missing ${selector}`);
+          return getComputedStyle(node);
+        };
+        drag("dragenter");
+        const over = style("#web-notice").animationName;
+        drag("drop");
+        // Sample the emphasis before the hint's automatic dismissal.
+        for (const animation of el.getAnimations({ subtree: true })) {
+          if (!(animation instanceof CSSAnimation)) continue;
+          animation.pause();
+          animation.currentTime = 300;
+        }
+        const notice = style("#web-notice");
+        return {
+          over,
+          link: style("#target-address").animationName,
+          icon: style("#web-notice svg").animationName,
+          text: style("#web-notice span").animationName,
+          background: notice.backgroundColor,
+          shadow: notice.boxShadow,
+        };
+      });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const expected = {
+      over: "reveal-guide",
+      link: "denied-drop",
+      icon: "cue-symbol",
+      text: "cue-guide",
+      background: "rgba(0, 0, 0, 0)",
+      shadow: "none",
+    };
+    expect(await release()).toEqual(expected);
+    expect(await release()).toEqual(expected);
+    const notice = page.locator("#web-notice");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await release()).toEqual({
+      ...expected,
+      over: "none",
+      link: "none",
+      icon: "none",
+      text: "none",
+    });
+    await expect(notice).toBeVisible();
+    await expect(page.getByRole("link")).toHaveAccessibleDescription(
+      translate("en", "page.dropHint"),
+    );
+    await page.keyboard.press("Escape");
+    await expect(notice).toBeHidden();
+    expect(h.network).toEqual(["GET https://example.test/"]);
+  } finally {
+    await h.context.close();
+  }
+});
+
 test("compact entry aligns the file hint icon and keeps the hint clear of tab errors in every locale", async () => {
   const h = await launch({ target: false, language: "ja" });
   try {
