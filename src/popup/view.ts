@@ -55,22 +55,12 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
     <div id="drop-overlay" role="status" hidden>
       ${icon("drop")}${text("file.dropHere")}
     </div>
-    <section id="unavailable" hidden aria-labelledby="page-heading">
-      <div class="prompt">
-        ${icon("globe")}
-        <h3 id="page-heading" tabindex="-1"></h3>
-        <p>${text("page.explanation")}</p>
-        <a id="target-address" href="${TARGET_URL}" rel="noopener noreferrer" target="_blank" ${label("page.addressLabel")} aria-describedby="page-hint"><span>${TARGET_URL.replace("https://", "")}</span>${icon("link")}</a>
-        <p id="page-hint">${text("page.hint")}</p>
-        <p id="page-note" role="status" hidden></p>
-      </div>
-    </section>
     <div id="workbench" hidden>
       <input id="skin-file" type="file" accept="image/png" hidden ${label("a11y.fileInput")}>
       <div class="stage">
         <div id="intro">
           ${artwork}
-          <h2>${text("app.subtitle")}</h2>
+          <h2 id="page-heading" tabindex="-1">${text("app.subtitle")}</h2>
           <p id="drop-hint">${text("file.dropHint")}</p>
         </div>
         <div id="loading" hidden>${icon("spinner")}${text("state.decoding")}</div>
@@ -88,13 +78,18 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
           <span class="swap">${icon("swap")}</span>
         </button>
       </div>
+      <a id="target-address" class="primary" href="${TARGET_URL}" rel="noopener noreferrer" target="_blank" draggable="false" aria-describedby="requirements" hidden>${text("page.addressLabel")}${icon("link")}</a>
       <button id="choose" type="button" class="primary" aria-describedby="requirements drop-hint">
         ${icon("folder")}<span id="choose-text"></span>
       </button>
       <button id="draw" type="button" class="primary" hidden>
         <span class="draw-current"><span id="draw-symbol" aria-hidden="true"></span><span id="draw-label"></span></span>
       </button>
-      <p id="requirements"></p>
+      <div class="hint-slot">
+        <p id="requirements"></p>
+        <p id="web-notice" hidden>${icon("blocked")}${text("page.dropHint")}</p>
+      </div>
+      <p id="page-note" hidden></p>
       <footer>${icon("shield")}<span id="privacy"></span></footer>
     </div>
     <p id="error" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1" hidden></p>

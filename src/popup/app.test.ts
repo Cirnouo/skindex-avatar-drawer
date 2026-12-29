@@ -177,6 +177,79 @@ describe("popup composition", () => {
     expect(h.root.querySelector("#download, dialog, [download]")).toBeNull();
   });
 
+  it("guides visitors to reopen the extension without a mask or file access", async () => {
+    const h = setup({ target: false, browserLanguage: "zh-CN" });
+    await h.app.ready;
+    expect(h.root.querySelector("#unavailable, .prompt")).toBeNull();
+    expect(h.get("#intro").hidden).toBe(false);
+    expect(h.get("#choose").hidden).toBe(true);
+    expect(h.get("#target-address").textContent).toBe(
+      "打开 Skindex Avatar Maker",
+    );
+    const hint = h.get("#requirements");
+    expect(hint.textContent).toBe("进入后，再次打开本扩展，选择皮肤并绘制");
+    expect(hint.childElementCount).toBe(0);
+    vi.useFakeTimers();
+    const data = new DataTransfer();
+    Object.defineProperty(data, "types", { value: ["Files"] });
+    const read = vi.fn(() => {
+      throw new Error("Unexpected file access");
+    });
+    Object.defineProperty(data, "files", { get: read });
+    const drag = (type: string) => h.root.dispatchEvent(dropEvent(data, type));
+    drag("dragenter");
+    expect(h.get("#drop-overlay").hidden).toBe(true);
+    expect(h.root.dataset.fileDrag).toBe("over");
+    expect(h.get("#web-notice").textContent).toContain(
+      "请先进入编辑器，再打开本扩展拖入皮肤",
+    );
+    expect(hint.getAttribute("aria-hidden")).toBe("true");
+    drag("dragleave");
+    expect(h.get("#web-notice").hidden).toBe(true);
+    drag("dragover");
+    drag("drop");
+    expect(h.root.dataset.fileDrag).toBe("released");
+    vi.advanceTimersByTime(2200);
+    expect(h.get("#web-notice").hidden).toBe(false);
+    vi.advanceTimersByTime(100);
+    expect(h.get("#web-notice").hidden).toBe(true);
+    expect(hint.hasAttribute("aria-hidden")).toBe(false);
+    expect(read).not.toHaveBeenCalled();
+    expect(h.openEditor).not.toHaveBeenCalled();
+    expect(h.convert).not.toHaveBeenCalled();
+    expect(h.editor.draw).not.toHaveBeenCalled();
+  });
+
+  it("cancels the entry hint on Escape, another drag or disposal", async () => {
+    const h = setup({ target: false });
+    await h.app.ready;
+    vi.useFakeTimers();
+    const data = new DataTransfer();
+    const notice = h.get("#web-notice");
+    const drag = (type: string) => h.root.dispatchEvent(dropEvent(data, type));
+    data.setData("text/plain", "ignore");
+    drag("dragover");
+    drag("drop");
+    expect(notice.hidden).toBe(true);
+    data.items.add(file());
+    drag("dragenter");
+    h.get("#target-address").dispatchEvent(dropEvent(data, "dragenter"));
+    drag("dragleave");
+    expect(notice.hidden).toBe(false);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(notice.hidden).toBe(true);
+    drag("drop");
+    document.dispatchEvent(new Event("dragend"));
+    expect(notice.hidden).toBe(false);
+    drag("dragenter");
+    vi.advanceTimersByTime(3000);
+    expect(notice.hidden).toBe(false);
+    await h.preferences.setLanguage("ja");
+    expect(h.get("#status").textContent).toBe(translate("ja", "page.dropHint"));
+    drag("drop");
+    h.app.dispose();
+    expect(vi.getTimerCount()).toBe(0);
+  });
   it("shows the installed version even when the editor is unavailable", async () => {
     for (const target of [true, false]) {
       const h = setup({ target });
@@ -380,11 +453,12 @@ describe("popup composition", () => {
     const h = setup({ target: false });
     expect(h.root.dataset.state).toBe("checking-page");
     expect(h.get("#workbench").inert).toBe(true);
+    expect(h.get("#target-address").hidden).toBe(true);
     await h.app.ready;
     expect(h.root.dataset.state).toBe("unavailable");
     expect(document.activeElement).toBe(h.get("#page-heading"));
     expect(h.get("#target-address").tabIndex).toBe(0);
-    expect(h.get("#workbench").inert).toBe(true);
+    expect(h.get("#workbench").inert).toBe(false);
     expect(h.get("#preview").hidden).toBe(true);
     expect(h.get("#draw").hidden).toBe(true);
     expect(h.get<HTMLButtonElement>("#language").disabled).toBe(false);
@@ -400,7 +474,7 @@ describe("popup composition", () => {
     expect(h.get("#drop-overlay").hidden).toBe(true);
     h.get("#workbench").dispatchEvent(dropEvent(data));
     expect(h.convert).not.toHaveBeenCalled();
-    expect(h.root.querySelector("#unavailable button")).toBeNull();
+    expect(h.get<HTMLInputElement>("#skin-file").disabled).toBe(true);
     expect(h.get("#page-note").hidden).toBe(true);
     expect(h.editor.checkTarget).toHaveBeenCalledOnce();
     expect(h.openEditor).not.toHaveBeenCalled();
@@ -756,7 +830,7 @@ describe("popup composition", () => {
             : "action.failed",
         ),
       );
-      expect(h.get("#unavailable").hidden).toBe(true);
+      expect(h.get("#target-address").hidden).toBe(true);
       expect(h.editor.draw).toHaveBeenCalledOnce();
       expect(h.get("#privacy").textContent).toBe(
         translate(
@@ -803,19 +877,19 @@ describe("popup composition", () => {
       h.get<HTMLButtonElement>("#draw").click();
       await vi.waitFor(() => expect(h.root.dataset.state).toBe("unavailable"));
       expect(h.root.getAttribute("aria-busy")).toBe("false");
-      expect(h.get("#workbench").inert).toBe(true);
+      expect(h.get("#workbench").inert).toBe(false);
       expect(h.get("#preview").hidden).toBe(true);
       expect(h.get("#draw").hidden).toBe(true);
       expect(h.get<HTMLInputElement>("#skin-file").value).toBe("");
       expect(h.get("#choose-text").textContent).toBe(
         translate("en", "file.choose"),
       );
-      expect(h.get("#unavailable").hidden).toBe(false);
-      expect(h.get("#unavailable").textContent).toContain(
-        translate("en", "page.explanation"),
+      expect(h.get("#target-address").hidden).toBe(false);
+      expect(h.get("#requirements").textContent).toContain(
+        translate("en", "page.reopen"),
       );
       expect(h.get<HTMLAnchorElement>("#target-address").href).toBe(TARGET_URL);
-      expect(h.root.querySelector("#unavailable button")).toBeNull();
+      expect(h.get<HTMLInputElement>("#skin-file").disabled).toBe(true);
       expect(document.activeElement).toBe(h.get("#target-address"));
       if (source === "fresh target check") {
         expect(query).toHaveBeenCalledTimes(2);
@@ -831,8 +905,8 @@ describe("popup composition", () => {
       theme.click();
       expect(document.documentElement.lang).toBe("zh-CN");
       expect(document.documentElement.dataset.theme).toBe("dark");
-      expect(h.get("#unavailable").textContent).toContain(
-        translate("zh-CN", "page.explanation"),
+      expect(h.get("#requirements").textContent).toContain(
+        translate("zh-CN", "page.reopen"),
       );
 
       // The hidden workflow cannot reuse the old matrix or file.
