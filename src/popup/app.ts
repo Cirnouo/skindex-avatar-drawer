@@ -6,7 +6,6 @@ import { DRAW_FEEDBACK_MS } from "../shared/constants.ts";
 import type { AvatarMatrix, PopupState } from "../shared/types.ts";
 import type { convertSkinFile } from "../skin-conversion/decode.ts";
 import type { createEditorAdapter } from "../skindex-editor/adapter.ts";
-import { downloadDialog } from "./download.ts";
 import { languagePicker } from "./language-picker.ts";
 import { themeReveal } from "./theme-reveal.ts";
 import { createView } from "./view.ts";
@@ -27,7 +26,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   const automatic = resolveLocale("auto", getBrowserLanguage);
   const view = createView(root, automatic);
   const { get } = view;
-  const download = downloadDialog(get, events.signal);
   const picker = languagePicker(
     get<HTMLButtonElement>("language"),
     get("language-list"),
@@ -139,10 +137,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
       button.removeAttribute("aria-describedby");
       button.removeAttribute("title");
     }
-    const trigger = get<HTMLButtonElement>("download");
-    trigger.hidden = !matrix;
-    trigger.disabled = state !== "ready";
-    trigger.title = t("download.title");
     button.hidden = !matrix;
     button.disabled = drawing;
     button.setAttribute("aria-disabled", String(drawing || done || failed));
@@ -187,7 +181,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     matrix = undefined;
     error = undefined;
     get<HTMLInputElement>("skin-file").value = "";
-    download.clear();
     view.clear();
   }
   async function checkPage() {
@@ -210,7 +203,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     if (disposed) return;
     if (result.ok && painted) {
       matrix = result.value;
-      download.prepare(file.name, matrix);
       transition("ready");
       get("replace").focus();
     } else {
@@ -220,13 +212,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     }
   }
   function select(files: File[]) {
-    if (
-      download.open() ||
-      busy() ||
-      disposed ||
-      state === "unavailable" ||
-      files.length === 0
-    )
+    if (busy() || disposed || state === "unavailable" || files.length === 0)
       return;
     clearWorkflow();
     if (files.length !== 1) {
@@ -238,7 +224,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     if (file) void decode(file);
   }
   async function draw() {
-    if (download.open() || disposed || !matrix || state !== "ready") return;
+    if (disposed || !matrix || state !== "ready") return;
     error = undefined;
     hideDrop();
     hideCue();
@@ -294,7 +280,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   for (const id of ["choose", "replace"])
     listen(get(id), "click", () => {
       hideCue();
-      if (!download.open() && !busy() && state !== "unavailable")
+      if (!busy() && state !== "unavailable")
         get<HTMLInputElement>("skin-file").click();
     });
   listen(get("skin-file"), "change", () => {
@@ -306,7 +292,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   function showDrop(event: Event) {
     event.preventDefault();
     const data = (event as DragEvent).dataTransfer;
-    if (download.open() || busy() || state === "unavailable" || !data) return;
+    if (busy() || state === "unavailable" || !data) return;
     // Drag data is protected until drop. Inspect types, never the file itself.
     if (
       !data.types.includes("Files") &&
@@ -335,12 +321,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     event.preventDefault();
     hideDrop();
     select(Array.from((event as DragEvent).dataTransfer?.files ?? []));
-  });
-  listen(get("download"), "click", () => {
-    if (disposed || !matrix || state !== "ready") return;
-    hideDrop();
-    hideCue();
-    download.show();
   });
   listen(get("draw"), "click", () => {
     void draw();

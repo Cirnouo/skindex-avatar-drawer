@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { inflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { translate } from "../src/i18n/catalogs.ts";
 import { APP_VERSION, TARGET_URL } from "../src/shared/constants.ts";
@@ -7,169 +5,9 @@ import { checkCaptureVersion } from "../tooling/readme/capture.ts";
 import { prepareEditor } from "../tooling/readme/editor.ts";
 import { launch, selectLanguage, snapshot } from "./fixtures/extension.ts";
 import { png } from "./fixtures/png.ts";
-import { guideSkin, verifyPreview } from "./fixtures/sample.ts";
+import { guideSkin, skins, verifyPreview } from "./fixtures/sample.ts";
 
 const skin = { name: "local-skin.png", mimeType: "image/png", buffer: png() };
-
-test("downloads only a confirmed PNG without moving the header or touching the editor", async () => {
-  const h = await launch({ language: "zh-CN", theme: "dark" });
-  const page = h.popup;
-  try {
-    const before = await snapshot(h.target);
-    await page.setViewportSize({ width: 396, height: 424 });
-    await page.locator("#skin-file").setInputFiles({
-      ...skin,
-      name: "Luna.blue.PNG",
-      buffer: png({ portrait: true }),
-    });
-    const dialog = page.locator("#download-dialog");
-    const input = page.locator("#download-size");
-    const confirm = page.locator("#download-confirm");
-    const bounds = async (selector: string) =>
-      page.locator(selector).evaluate((el) => {
-        const { x, y, width, height } = el.getBoundingClientRect();
-        return { cx: x + width / 2, cy: y + height / 2 };
-      });
-    await expect(page.locator("#download")).toBeVisible();
-    const downloadTool = await bounds("#download");
-    const swapTool = await bounds(".swap");
-    expect(downloadTool.cx).toBeCloseTo(swapTool.cx);
-    expect(swapTool.cy - downloadTool.cy).toBeGreaterThanOrEqual(40);
-    const downloads: string[] = [];
-    page.on("download", (file) => downloads.push(file.suggestedFilename()));
-    await page.locator("#download").click();
-    await expect(dialog).toBeVisible();
-    await expect
-      .poll(() => bounds("#download-dialog"))
-      .toEqual({ cx: 198, cy: 212 });
-    await expect(page.locator("#download-thumbnail")).toBeVisible();
-    await expect(page.locator("#download-name")).toHaveText(
-      "Luna.blue_avatar.png",
-    );
-    const header = () =>
-      page.locator("#theme, #language").evaluateAll((controls) =>
-        controls.map((control) => ({
-          box: control.getBoundingClientRect().toJSON(),
-          animations: control.getAnimations({ subtree: true }).length,
-        })),
-      );
-    const first = await header();
-    for (const n of [8, 128, 256, 512, 1024]) {
-      await page.locator(`[data-size="${n}"]`).click();
-      await expect(input).toHaveValue(String(n));
-      expect(await header()).toEqual(first);
-    }
-    const field = page.locator("#download-field");
-    const label = page.locator("#download-custom");
-    const middle = await bounds("#download-custom");
-    await input.click();
-    await expect(field).toHaveClass(/editing/);
-    await expect
-      .poll(async () => (await bounds("#download-custom")).cy)
-      .toBeLessThan(middle.cy - 12);
-    await expect
-      .poll(async () => (await bounds("#download-custom")).cx)
-      .toBeLessThan(middle.cx - 4);
-    await expect(label).toHaveText("自定义");
-    await expect(field.locator("button")).toHaveCount(0);
-    await expect(input).toHaveAttribute("inputmode", "numeric");
-    await expect(input).toHaveCSS("opacity", "1");
-    await page.keyboard.type("768");
-    await expect(input).toHaveValue("768");
-    await input.blur();
-    await expect(field).toHaveClass(/editing/);
-    await expect(input).toHaveCSS("opacity", "1");
-    await page.locator('[data-size="256"]').click();
-    await expect(field).not.toHaveClass(/editing/);
-    await expect.poll(() => bounds("#download-custom")).toEqual(middle);
-    await input.fill("513");
-    await expect(confirm).toBeDisabled();
-    await input.press("ArrowDown");
-    await expect(input).toHaveValue("513");
-    await input.fill("51200");
-    await expect(confirm).toBeDisabled();
-    await input.fill("2048");
-    await expect(confirm).toBeEnabled();
-    await expect(input).toHaveValue("2048");
-    expect(await header()).toEqual(first);
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
-    await expect(page.locator("#download")).toBeFocused();
-    expect(downloads).toEqual([]);
-    await page.evaluate(() => {
-      Object.defineProperty(window, "showSaveFilePicker", {
-        configurable: true,
-        value: undefined,
-      });
-    });
-    await page.locator("#download").click();
-    await input.fill("768");
-    const started = page.waitForEvent("download");
-    await confirm.click();
-    const file = await started;
-    expect(downloads).toEqual(["Luna.blue_avatar.png"]);
-    const data = readFileSync(await file.path());
-    expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([768, 768]);
-    const rows = inflateSync(data.subarray(41, 41 + data.readUInt32BE(33)));
-    const offset = (768 * 4 + 1) * 192 + 288 * 4 + 1;
-    expect([...rows.subarray(offset, offset + 4)]).toEqual([242, 137, 62, 255]);
-    expect([...rows.subarray(1, 5)]).toEqual([0, 0, 0, 0]);
-    await expect(dialog).toBeHidden();
-    expect(await snapshot(h.target)).toEqual(before);
-    expect(h.posts).toEqual([]);
-    expect(h.network).toEqual([`GET ${TARGET_URL}`]);
-  } finally {
-    await h.context.close();
-  }
-});
-test("download picker cancellation and write failure leave a retryable dialog", async () => {
-  const h = await launch();
-  const page = h.popup;
-  try {
-    await page.locator("#skin-file").setInputFiles(skin);
-    await page.locator("#download").click();
-    const dialog = page.locator("#download-dialog");
-    const confirm = page.locator("#download-confirm");
-    await page.evaluate(() => {
-      let attempts = 0;
-      Object.defineProperty(window, "showSaveFilePicker", {
-        configurable: true,
-        value: async ({ suggestedName }: { suggestedName: string }) => {
-          if (suggestedName !== "local-skin_avatar.png")
-            throw new Error("wrong filename");
-          if (++attempts === 1) throw new DOMException("cancel", "AbortError");
-          return {
-            createWritable: async () =>
-              new WritableStream({
-                write() {
-                  if (attempts === 2)
-                    throw new DOMException("private write error", "AbortError");
-                },
-                close() {
-                  document.body.dataset.saved = "yes";
-                },
-              }),
-          };
-        },
-      });
-    });
-    await confirm.click();
-    await expect(confirm).toBeEnabled();
-    await expect(dialog).toBeVisible();
-    await expect(page.locator("#download-error")).toBeHidden();
-    await confirm.click();
-    await expect(page.locator("#download-error")).toBeVisible();
-    await expect(page.locator("#download-error")).toHaveText(
-      translate("en", "download.failed"),
-    );
-    await confirm.click();
-    await expect(dialog).toBeHidden();
-    await expect(page.locator("body")).toHaveAttribute("data-saved", "yes");
-    expect(h.posts).toEqual([]);
-  } finally {
-    await h.context.close();
-  }
-});
 
 test("toolbar installs a single icon rule and keeps the popup clickable", async () => {
   const h = await launch({ target: false });
@@ -282,7 +120,7 @@ for (const [language, theme] of [
       const sample = guideSkin(theme);
       await h.popup.locator("#skin-file").setInputFiles({
         ...skin,
-        name: theme === "dark" ? "Luna.png" : "Snow.png",
+        name: skins[theme],
         buffer: sample,
       });
       await expect(h.popup.locator("#app")).toHaveAttribute(
@@ -293,21 +131,6 @@ for (const [language, theme] of [
       await expect(h.popup.locator("#draw")).toBeEnabled();
       await h.popup.locator("#app").screenshot({
         path: test.info().outputPath(`guide-${language}-${theme}.png`),
-      });
-      await h.popup.locator("#download").click();
-      await expect(h.popup.locator("#download-dialog")).toBeVisible();
-      await h.popup.mouse.move(0, 0);
-      await h.popup.locator("#app").screenshot({
-        animations: "disabled",
-        path: test.info().outputPath(`download-${language}-${theme}.png`),
-      });
-      await h.popup.locator("#download-size").click();
-      await h.popup.locator("#download-size").fill("768");
-      await h.popup.locator("#download-size").blur();
-      await h.popup.mouse.move(0, 0);
-      await h.popup.locator("#app").screenshot({
-        animations: "disabled",
-        path: test.info().outputPath(`custom-${language}-${theme}.png`),
       });
       expect(await snapshot(h.target)).toEqual(before);
       expect(h.posts).toEqual([]);

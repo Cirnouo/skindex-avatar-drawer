@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { inflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import type { AvatarMatrix } from "../src/shared/types.ts";
 import { browserBundle, offlinePage } from "./fixtures/offline.ts";
@@ -10,43 +8,6 @@ test.beforeAll(async ({ browserName }) => {
 });
 test.beforeEach(async ({ page }) => offlinePage(page, preview));
 
-test("download fallback preserves low-alpha and transparent bytes from a supplied matrix", async ({
-  page,
-  browserName,
-}) => {
-  const code = await browserBundle(
-    browserName,
-    "src/popup/download.ts",
-    "popupDownload",
-  );
-  await page.addScriptTag({ content: code });
-  await page.evaluate(() => {
-    const env = globalThis as unknown as {
-      popupView: typeof import("../src/popup/view.ts");
-      popupDownload: typeof import("../src/popup/download.ts");
-    };
-    Object.defineProperty(window, "showSaveFilePicker", { value: undefined });
-    const { get } = env.popupView.createView(document.body, "en");
-    const sheet = env.popupDownload.downloadDialog(
-      get,
-      new AbortController().signal,
-    );
-    const matrix = Array.from({ length: 8 }, () =>
-      Array(8).fill("#01FF8001"),
-    ) as string[][];
-    matrix[0]?.splice(0, 1, "#FE020300");
-    sheet.prepare("head.png", matrix as unknown as AvatarMatrix);
-    sheet.show();
-  });
-  await page.locator('[data-size="8"]').click();
-  const download = page.waitForEvent("download");
-  await page.locator("#download-confirm").click();
-  const file = await download;
-  expect(file.suggestedFilename()).toBe("head_avatar.png");
-  const bytes = readFileSync(await file.path());
-  const rows = inflateSync(bytes.subarray(41, 41 + bytes.readUInt32BE(33)));
-  expect([...rows.subarray(0, 9)]).toEqual([0, 254, 2, 3, 0, 1, 255, 128, 1]);
-});
 test("withholds an unverified preview when the precision API fails", async ({
   page,
 }) => {
