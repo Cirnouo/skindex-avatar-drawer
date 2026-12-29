@@ -47,7 +47,7 @@ Keep build details in the Actions summary. The online draft embeds a hidden dige
 
 Immediately before publication repeat `mise run release:admin`, reconcile the full SHA and rerun the same draft request to verify the original evidence and assets. Inspect the draft contents and confirm the proposed tag is still absent. Publish that exact draft only with authorization. Confirm the public release reports `immutable: true`, the tag resolves to the reviewed commit and the three asset digests match. [GitHub locks the tag and assets after publication](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases). The title and notes can still be edited. Ship any binary correction as a new version.
 
-After the first stable public release, update the [six overview badges](../../tooling/readme/README.md#readme-badges) and their assertions together. Store submissions and Mozilla signing are separate from the draft workflow.
+After each stable publication, review [Check release README](../../tooling/readme/README.md#check-the-published-readme). Use the matching `downloads-` and `readme-` artifacts from the same Release artwork attempt to update the six overviews in a separate SSH-signed documentation PR. Verify the follow-up report on `main` after merging. Store submissions and Mozilla signing are separate from the draft workflow.
 
 ## Microsoft Edge updates
 
