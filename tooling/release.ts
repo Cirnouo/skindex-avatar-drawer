@@ -1,4 +1,5 @@
 import { auditChangelog } from "./audit.ts";
+import { validateEntries } from "./changelog.ts";
 
 function stable(version: string) {
   if (!/^(?:0|[1-9]\d{0,4})(?:\.(?:0|[1-9]\d{0,4})){2}$/.test(version))
@@ -38,31 +39,7 @@ export function releaseNotes(
   if (!current?.startsWith(`[${version}] - `))
     throw new Error("Missing release section");
   const body = current.slice(current.indexOf("\n") + 1).trim();
-  const seen = new Set<string>();
-  let contributors = false;
-  let category = false,
-    empty = true;
-  for (const line of body.split("\n")) {
-    if (!line.trim()) continue;
-    if (seen.has(line.trim())) throw new Error("Duplicate release entry");
-    seen.add(line.trim());
-    if (contributors) {
-      if (!/^- @[\w-]+(?: |$)/.test(line))
-        throw new Error("Expected a reviewed contributor bullet");
-      empty = false;
-    } else if (line === "### New Contributors" && !empty) {
-      contributors = true;
-      empty = true;
-    } else if (
-      /^### (Added|Changed|Deprecated|Removed|Fixed|Security)$/.test(line)
-    ) {
-      if (category && empty) throw new Error("Empty release category");
-      category = true;
-      empty = true;
-    } else if (category && /^- \S/.test(line)) empty = false;
-    else throw new Error("Expected a reviewed changelog category and bullet");
-  }
-  if (empty) throw new Error("Empty release notes");
+  validateEntries(body);
   const tag = `v${version}`;
   return {
     tag,

@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { checkPrChangelog } from "./changelog.ts";
 import { validateBranch, validateCommit } from "./governance.ts";
 
 const git = (...args: string[]): string =>
@@ -55,6 +56,7 @@ interface GitHubEvent {
   pull_request?: {
     user?: Actor;
     title: string;
+    body?: string | null;
     base: { sha: string; repo?: Repository };
     head: { sha: string; ref: string; repo?: Repository };
   };
@@ -80,14 +82,21 @@ function checkCI() {
     checkMessage(pr.title, "PR title");
     checkMessage(`${pr.title} (#${event.number})`, "Expected squash subject");
     // On edited events the sender may be the maintainer who fixed the title.
-    checkBranch(
-      pr.head.ref,
+    const botPr =
       sameRepo &&
-        pr.base.repo?.full_name === repository &&
-        pr.head.repo?.full_name === repository &&
-        isDependabot(pr.user),
-    );
+      pr.base.repo?.full_name === repository &&
+      pr.head.repo?.full_name === repository &&
+      isDependabot(pr.user);
+    checkBranch(pr.head.ref, botPr);
     checkRange(`${pr.base.sha}..${pr.head.sha}`);
+    if (!botPr || !pr.head.ref.startsWith("dependabot/")) {
+      const base = git("merge-base", pr.base.sha, pr.head.sha);
+      checkPrChangelog(
+        git("show", `${base}:CHANGELOG.md`),
+        git("show", `${pr.head.sha}:CHANGELOG.md`),
+        pr.body,
+      );
+    }
   } else if (process.env.GITHUB_EVENT_NAME === "push") {
     if (event.deleted) return;
     if (!event.after || !event.before || !event.ref)
