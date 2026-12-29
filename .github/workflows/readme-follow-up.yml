@@ -1,0 +1,49 @@
+name: Check release README
+
+on:
+  workflow_run:
+    workflows: [Release artwork, Edge store update]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - .github/README.*.md
+      - docs/assets/**
+      - .github/workflows/readme-follow-up.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: readme-follow-up
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: >-
+      github.repository == 'Cirnouo/skindex-avatar-drawer' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.head_repository.full_name == github.repository &&
+         ((github.event.workflow_run.path == '.github/workflows/artwork.yml' &&
+           (github.event.workflow_run.event == 'release' ||
+            (github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main'))) ||
+          (github.event.workflow_run.path == '.github/workflows/edge-update.yml' &&
+           github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main'))))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          version: "2026.12.17"
+      - name: Check published links and artwork
+        run: mise run tools:readme:check --report
+        env:
+          GH_TOKEN: ${{ github.token }}

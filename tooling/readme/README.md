@@ -76,6 +76,14 @@ The `downloads-` artifact contains the six overviews at their repository paths a
 
 Review the patch against the newest stable release. From a clean documentation branch, run `git apply --check PATH/README.patch`, then `git apply PATH/README.patch`. If the check fails or a newer release exists, reconcile the current overviews before applying any changes. Review all six languages alongside the new artwork, check the ZIP links and submit the changes in the same locally signed documentation PR. A workflow run never commits the files.
 
+## Check the published README
+
+[Check release README](../../.github/workflows/readme-follow-up.yml) runs separately after Release artwork and Edge store update finish, and when a README or its images change on `main`. You can also dispatch it from `main`. It reads the latest stable release, verifies all five download links per language and compares every managed image with the matching Release artwork ZIP. A successful Edge submission for the same tag is reported separately. Store approval and the images adopted by the store require their own evidence.
+
+Run `mise run tools:readme:check` from the checkout to review using an authenticated GitHub CLI with read access to contents and Actions. Exit 0 means the links and artwork match. Exit 1 identifies pending changes. Exit 2 means verification is incomplete. The Actions report annotates pending work with a warning while the signed documentation PR is being prepared. It fails on incomplete evidence. It cannot modify the repository, release or store.
+
+Read the job summary for the affected pages and image paths. Follow the signed PR procedure above using the same attempt for both artifacts. If the artwork is unavailable or expired, run Release artwork again from `main` with the latest stable tag and review that attempt. Merging the documentation changes triggers another comparison. Check the summary for matching links and images before closing out the release.
+
 ## Record adopted artwork
 
 1. Confirm which images the store actually adopted. Keep the original source PNGs and matching release report for recovery. A generated image, draft save or submission alone does not establish adoption. The store can re-encode an image, so a hash of served bytes may differ from the source.

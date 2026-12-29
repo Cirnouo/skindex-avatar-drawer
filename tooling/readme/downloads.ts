@@ -17,7 +17,7 @@ const base = `https://github.com/${repository}/releases/download/`;
 const archive = (tag: string, target: string) =>
   `skindex-avatar-drawer-${tag}-${target}.zip`;
 
-function validateRelease(tag: string, raw: unknown) {
+export function validateRelease(tag: string, raw: unknown) {
   const r = object(raw);
   if (
     !/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(tag) ||
@@ -78,6 +78,11 @@ function updatePage(source: string, previous: string, tag: string) {
   if (index !== targets.length)
     throw new Error("Missing README download links");
   return updated;
+}
+
+export function checkDownloads(source: string, tag: string) {
+  // With an identical source and target tag, every link must already match.
+  updatePage(source, tag, tag);
 }
 
 export function stageDownloads(
