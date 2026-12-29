@@ -71,7 +71,11 @@ class Query {
   isEditable() {
     return this.isEnabled() && !this.one().hasAttribute("readonly");
   }
-  waitFor() {
+  waitFor({ state = "visible" } = {}) {
+    if (state === "detached") {
+      if (this.count()) throw Error("expected removal");
+      return;
+    }
     this.one();
   }
   getAttribute(name: string) {
@@ -120,7 +124,14 @@ const files = LOCALES.flatMap((locale, i) =>
 afterEach(() => document.body.replaceChildren());
 
 function dashboard(
-  mode: "existing" | "missing" | "lost" | "edited" | "conflict" = "existing",
+  mode:
+    | "existing"
+    | "missing"
+    | "lost"
+    | "edited"
+    | "conflict"
+    | "legacy"
+    | "legacy-edited" = "existing",
 ) {
   const images = new Map<string, string[]>(
     LOCALES.map((locale) => [
@@ -131,6 +142,8 @@ function dashboard(
   const english = images.get("en");
   if (!english) throw Error("missing fixture");
   english[1] = url(old);
+  if (mode.startsWith("legacy"))
+    english.push(url(Buffer.from([...PNG_SIGNATURE, 5])));
   if (mode === "missing") images.delete("zh-TW");
   let text =
     mode === "missing" ? "" : mode === "conflict" ? "Other copy" : description;
@@ -214,6 +227,21 @@ function dashboard(
           row.append(img);
         };
         show(src);
+        if (slot === 5) {
+          const remove = document.createElement("button");
+          remove.setAttribute("role", "button");
+          remove.type = "button";
+          remove.textContent = "Delete screenshot 5";
+          remove.onclick = () => {
+            writes.push(`${locale}/delete 5`);
+            row.remove();
+            current.pop();
+            save.disabled = false;
+            if (mode === "legacy-edited")
+              main.querySelector("select")?.remove();
+          };
+          row.append(remove);
+        }
         Object.assign(input, {
           setInputFiles({
             buffer,
@@ -333,6 +361,49 @@ it("never ignores an explicit stale draft digest on a numbered gallery", async (
   expect(h.writes).toEqual([]);
   expect(h.saveLog).toEqual([]);
 });
+
+it.each(["legacy", "legacy-edited"] as const)(
+  "requires a reviewed draft to remove a numbered fifth image and rechecks other fields (%s)",
+  async (mode) => {
+    const h = dashboard(mode);
+    const preview = vi.fn();
+    const listing = {
+      initialize: false,
+      preview,
+      source: {
+        edge: 1,
+        artwork: 2,
+        tagSha: "f".repeat(40),
+        operationId: "fixture",
+        report: "b".repeat(64),
+      },
+    };
+    await h.run({ listing });
+    expect(h.progress).toContain("en/REVIEW_REQUIRED");
+    const edit = { apply: true, reviewed: true };
+    await expect(h.run(edit)).rejects.toThrow("CHECK_REQUIRED");
+    await expect(
+      h.run({
+        ...edit,
+        listing: { ...listing, reviewedDraft: "a".repeat(64) },
+      }),
+    ).rejects.toThrow("CHECK_REQUIRED");
+    expect(h.writes).toEqual([]);
+    const operation = h.run({
+      ...edit,
+      listing: { ...listing, reviewedDraft: preview.mock.calls[0]?.[1] },
+    });
+    if (mode === "legacy-edited") {
+      await expect(operation).rejects.toThrow("CHECK_REQUIRED");
+      expect(h.saveLog).toEqual([]);
+    } else {
+      await operation;
+      await h.run(edit);
+      expect(h.saveLog).toEqual(["en"]);
+    }
+    expect(h.writes).toEqual(["en/2-choose-dark.png image/png", "en/delete 5"]);
+  },
+);
 
 it("requires the exact reviewed draft and saves the missing translation before existing edits", async () => {
   const h = dashboard("missing");

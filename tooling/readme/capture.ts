@@ -27,60 +27,26 @@ export async function checkCaptureVersion(page: Page) {
   if (!visible) throw new Error("Popup version outside the visible capture");
 }
 
-// Capture only the popup or its unavailable-page prompt.
-async function shot(page: Page, region = "#app") {
+async function shot(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(Array.from(document.images, (img) => img.decode()));
   });
   const app = await page.locator("#app").boundingBox();
-  if (app?.width !== 396 || app.y < 0 || app.y + app.height > 600)
+  if (app?.width !== 396 || app.x !== 0 || app.y !== 0 || app.height > 600)
     throw new Error("Unexpected popup layout");
-  if (region === "#app") await checkCaptureVersion(page);
-  const content =
-    region === "#app" ? app : await page.locator(region).boundingBox();
-  if (!content) throw new Error("Missing capture region");
-  const x = Math.floor(content.x);
-  const y = Math.floor(content.y);
-  const width = Math.ceil(content.x + content.width) - x;
-  const height = Math.ceil(content.y + content.height) - y;
-  if (
-    x < app.x ||
-    x + width > app.x + app.width ||
-    y < app.y ||
-    y + height > Math.ceil(app.y + app.height)
-  )
-    throw new Error("Capture outside popup");
+  await checkCaptureVersion(page);
+  const { width } = app;
+  const height = Math.ceil(app.height);
   const png = await page.screenshot({
     animations: "disabled",
-    clip: { x, y, width, height },
+    clip: { ...app, height },
   });
   return {
     src: `data:image/png;base64,${png.toString("base64")}`,
     width,
     height,
   };
-}
-
-async function editorLink(language: ResolvedLocale, theme: Theme) {
-  const h = await launch({
-    target: false,
-    language,
-    theme,
-    deviceScaleFactor: 2,
-  });
-  try {
-    await expect(h.popup.locator("html")).toHaveAttribute("lang", language);
-    const link = h.popup.locator("#target-address");
-    await expect(link).toHaveAttribute("href", TARGET_URL);
-    await expect(link).toHaveAccessibleName(
-      translate(language, "page.addressLabel"),
-    );
-    await expect(link).not.toBeFocused();
-    return await shot(h.popup, ".prompt");
-  } finally {
-    await h.context.close();
-  }
 }
 
 async function dropSkin(
@@ -117,7 +83,6 @@ async function dropSkin(
 }
 
 export async function capture(locale: ResolvedLocale, theme: Theme) {
-  const link = await editorLink(locale, theme);
   const h = await launch({ language: locale, theme, deviceScaleFactor: 2 });
   const page = h.popup;
   try {
@@ -128,6 +93,8 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
     await expect(page.locator("#choose")).toHaveText(
       translate(locale, "file.choose"),
     );
+    // The language menu can leave the pointer over the next preview.
+    await page.mouse.move(0, 0);
     const choose = await shot(page);
     const buffer = guideSkin(theme);
     const drop = await dropSkin(
@@ -142,30 +109,12 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
     await expect(app).toHaveAttribute("data-state", "ready");
     await expect(draw).toBeEnabled();
     await expect(draw).toHaveText(translate(locale, "action.draw"));
+    await page.locator("#replace").blur();
     const ready = await shot(page);
     const pixels = await verifyPreview(page, buffer);
     expect(await snapshot(h.target)).toEqual(before);
     // Exercise the actual Draw action on the isolated editor. Never invoke Save.
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.locator("#download").click();
-    const dialog = page.locator("#download-dialog");
-    await expect(dialog).toBeVisible();
-    const input = page.locator("#download-size");
-    await expect(input).toHaveAttribute("inputmode", "numeric");
-    await expect(page.locator("#download-field button")).toHaveCount(0);
-    await expect(page.locator('[data-size="512"]')).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await input.click();
-    await input.fill("768");
-    await input.blur();
-    await expect(input).toHaveCSS("opacity", "1");
-    await page.mouse.move(0, 0);
-    const download = await shot(page);
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
-    expect(await snapshot(h.target)).toEqual(before);
     await h.target.bringToFront();
     await draw.click();
     await expect(app).toHaveAttribute("data-state", "applied");
@@ -190,12 +139,10 @@ export async function capture(locale: ResolvedLocale, theme: Theme) {
       locale,
       theme,
       open,
-      link,
       choose,
       drop,
       texture,
       ready,
-      download,
       drawn,
       save,
     };

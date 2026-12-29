@@ -1,175 +1,13 @@
-import { readFileSync } from "node:fs";
-import { inflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { translate } from "../src/i18n/catalogs.ts";
-import { APP_VERSION, TARGET_URL } from "../src/shared/constants.ts";
+import { APP_VERSION, LOCALES, TARGET_URL } from "../src/shared/constants.ts";
 import { checkCaptureVersion } from "../tooling/readme/capture.ts";
 import { prepareEditor } from "../tooling/readme/editor.ts";
 import { launch, selectLanguage, snapshot } from "./fixtures/extension.ts";
 import { png } from "./fixtures/png.ts";
-import { guideSkin, verifyPreview } from "./fixtures/sample.ts";
+import { guideSkin, skins, verifyPreview } from "./fixtures/sample.ts";
 
 const skin = { name: "local-skin.png", mimeType: "image/png", buffer: png() };
-
-test("downloads only a confirmed PNG without moving the header or touching the editor", async () => {
-  const h = await launch({ language: "zh-CN", theme: "dark" });
-  const page = h.popup;
-  try {
-    const before = await snapshot(h.target);
-    await page.setViewportSize({ width: 396, height: 424 });
-    await page.locator("#skin-file").setInputFiles({
-      ...skin,
-      name: "Luna.blue.PNG",
-      buffer: png({ portrait: true }),
-    });
-    const dialog = page.locator("#download-dialog");
-    const input = page.locator("#download-size");
-    const confirm = page.locator("#download-confirm");
-    const bounds = async (selector: string) =>
-      page.locator(selector).evaluate((el) => {
-        const { x, y, width, height } = el.getBoundingClientRect();
-        return { cx: x + width / 2, cy: y + height / 2 };
-      });
-    await expect(page.locator("#download")).toBeVisible();
-    const downloadTool = await bounds("#download");
-    const swapTool = await bounds(".swap");
-    expect(downloadTool.cx).toBeCloseTo(swapTool.cx);
-    expect(swapTool.cy - downloadTool.cy).toBeGreaterThanOrEqual(40);
-    const downloads: string[] = [];
-    page.on("download", (file) => downloads.push(file.suggestedFilename()));
-    await page.locator("#download").click();
-    await expect(dialog).toBeVisible();
-    await expect
-      .poll(() => bounds("#download-dialog"))
-      .toEqual({ cx: 198, cy: 212 });
-    await expect(page.locator("#download-thumbnail")).toBeVisible();
-    await expect(page.locator("#download-name")).toHaveText(
-      "Luna.blue_avatar.png",
-    );
-    const header = () =>
-      page.locator("#theme, #language").evaluateAll((controls) =>
-        controls.map((control) => ({
-          box: control.getBoundingClientRect().toJSON(),
-          animations: control.getAnimations({ subtree: true }).length,
-        })),
-      );
-    const first = await header();
-    for (const n of [8, 128, 256, 512, 1024]) {
-      await page.locator(`[data-size="${n}"]`).click();
-      await expect(input).toHaveValue(String(n));
-      expect(await header()).toEqual(first);
-    }
-    const field = page.locator("#download-field");
-    const label = page.locator("#download-custom");
-    const middle = await bounds("#download-custom");
-    await input.click();
-    await expect(field).toHaveClass(/editing/);
-    await expect
-      .poll(async () => (await bounds("#download-custom")).cy)
-      .toBeLessThan(middle.cy - 12);
-    await expect
-      .poll(async () => (await bounds("#download-custom")).cx)
-      .toBeLessThan(middle.cx - 4);
-    await expect(label).toHaveText("自定义");
-    await expect(field.locator("button")).toHaveCount(0);
-    await expect(input).toHaveAttribute("inputmode", "numeric");
-    await expect(input).toHaveCSS("opacity", "1");
-    await page.keyboard.type("768");
-    await expect(input).toHaveValue("768");
-    await input.blur();
-    await expect(field).toHaveClass(/editing/);
-    await expect(input).toHaveCSS("opacity", "1");
-    await page.locator('[data-size="256"]').click();
-    await expect(field).not.toHaveClass(/editing/);
-    await expect.poll(() => bounds("#download-custom")).toEqual(middle);
-    await input.fill("513");
-    await expect(confirm).toBeDisabled();
-    await input.press("ArrowDown");
-    await expect(input).toHaveValue("513");
-    await input.fill("51200");
-    await expect(confirm).toBeDisabled();
-    await input.fill("2048");
-    await expect(confirm).toBeEnabled();
-    await expect(input).toHaveValue("2048");
-    expect(await header()).toEqual(first);
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
-    await expect(page.locator("#download")).toBeFocused();
-    expect(downloads).toEqual([]);
-    await page.evaluate(() => {
-      Object.defineProperty(window, "showSaveFilePicker", {
-        configurable: true,
-        value: undefined,
-      });
-    });
-    await page.locator("#download").click();
-    await input.fill("768");
-    const started = page.waitForEvent("download");
-    await confirm.click();
-    const file = await started;
-    expect(downloads).toEqual(["Luna.blue_avatar.png"]);
-    const data = readFileSync(await file.path());
-    expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([768, 768]);
-    const rows = inflateSync(data.subarray(41, 41 + data.readUInt32BE(33)));
-    const offset = (768 * 4 + 1) * 192 + 288 * 4 + 1;
-    expect([...rows.subarray(offset, offset + 4)]).toEqual([242, 137, 62, 255]);
-    expect([...rows.subarray(1, 5)]).toEqual([0, 0, 0, 0]);
-    await expect(dialog).toBeHidden();
-    expect(await snapshot(h.target)).toEqual(before);
-    expect(h.posts).toEqual([]);
-    expect(h.network).toEqual([`GET ${TARGET_URL}`]);
-  } finally {
-    await h.context.close();
-  }
-});
-test("download picker cancellation and write failure leave a retryable dialog", async () => {
-  const h = await launch();
-  const page = h.popup;
-  try {
-    await page.locator("#skin-file").setInputFiles(skin);
-    await page.locator("#download").click();
-    const dialog = page.locator("#download-dialog");
-    const confirm = page.locator("#download-confirm");
-    await page.evaluate(() => {
-      let attempts = 0;
-      Object.defineProperty(window, "showSaveFilePicker", {
-        configurable: true,
-        value: async ({ suggestedName }: { suggestedName: string }) => {
-          if (suggestedName !== "local-skin_avatar.png")
-            throw new Error("wrong filename");
-          if (++attempts === 1) throw new DOMException("cancel", "AbortError");
-          return {
-            createWritable: async () =>
-              new WritableStream({
-                write() {
-                  if (attempts === 2)
-                    throw new DOMException("private write error", "AbortError");
-                },
-                close() {
-                  document.body.dataset.saved = "yes";
-                },
-              }),
-          };
-        },
-      });
-    });
-    await confirm.click();
-    await expect(confirm).toBeEnabled();
-    await expect(dialog).toBeVisible();
-    await expect(page.locator("#download-error")).toBeHidden();
-    await confirm.click();
-    await expect(page.locator("#download-error")).toBeVisible();
-    await expect(page.locator("#download-error")).toHaveText(
-      translate("en", "download.failed"),
-    );
-    await confirm.click();
-    await expect(dialog).toBeHidden();
-    await expect(page.locator("body")).toHaveAttribute("data-saved", "yes");
-    expect(h.posts).toEqual([]);
-  } finally {
-    await h.context.close();
-  }
-});
 
 test("toolbar installs a single icon rule and keeps the popup clickable", async () => {
   const h = await launch({ target: false });
@@ -197,7 +35,7 @@ test("toolbar installs a single icon rule and keeps the popup clickable", async 
   }
 });
 
-test("keyboard language picker stays above the unavailable overlay", async () => {
+test("keyboard language picker works on the editor entry screen", async () => {
   const h = await launch({ target: false, language: "en" });
   try {
     const picker = h.popup.getByRole("combobox");
@@ -258,6 +96,9 @@ for (const [language, theme] of [
         "data-theme",
         theme,
       );
+      await expect(
+        h.popup.locator("#download, dialog, [download]"),
+      ).toHaveCount(0);
       const pixels = await h.popup
         .locator("canvas")
         .evaluate((canvas: HTMLCanvasElement) => {
@@ -282,7 +123,7 @@ for (const [language, theme] of [
       const sample = guideSkin(theme);
       await h.popup.locator("#skin-file").setInputFiles({
         ...skin,
-        name: theme === "dark" ? "Luna.png" : "Snow.png",
+        name: skins[theme],
         buffer: sample,
       });
       await expect(h.popup.locator("#app")).toHaveAttribute(
@@ -293,21 +134,6 @@ for (const [language, theme] of [
       await expect(h.popup.locator("#draw")).toBeEnabled();
       await h.popup.locator("#app").screenshot({
         path: test.info().outputPath(`guide-${language}-${theme}.png`),
-      });
-      await h.popup.locator("#download").click();
-      await expect(h.popup.locator("#download-dialog")).toBeVisible();
-      await h.popup.mouse.move(0, 0);
-      await h.popup.locator("#app").screenshot({
-        animations: "disabled",
-        path: test.info().outputPath(`download-${language}-${theme}.png`),
-      });
-      await h.popup.locator("#download-size").click();
-      await h.popup.locator("#download-size").fill("768");
-      await h.popup.locator("#download-size").blur();
-      await h.popup.mouse.move(0, 0);
-      await h.popup.locator("#app").screenshot({
-        animations: "disabled",
-        path: test.info().outputPath(`custom-${language}-${theme}.png`),
       });
       expect(await snapshot(h.target)).toEqual(before);
       expect(h.posts).toEqual([]);
@@ -831,29 +657,129 @@ for (const [name, length, step] of [
   });
 }
 
-test("non-target popup centers a blocking overlay and opens only the foreground editor tab", async () => {
+test("non-target file drags guide users without moving controls or reading a skin", async () => {
+  const h = await launch({ target: false, language: "zh-CN", theme: "dark" });
+  try {
+    const page = h.popup;
+    const app = page.locator("#app");
+    const link = page.locator("#target-address");
+    const notice = page.locator("#web-notice");
+    const hint = page.locator("#requirements");
+    const positions = () =>
+      page
+        .locator("header, .trio, h2, #drop-hint, #target-address, footer")
+        .evaluateAll((elements) =>
+          elements.map((element) => element.getBoundingClientRect().toJSON()),
+        );
+    const dataTransfer = await page.evaluateHandle(() => {
+      const data = new DataTransfer();
+      data.items.add(new File(["unused"], "skin.png", { type: "image/png" }));
+      return data;
+    });
+    await expect(link).toHaveText("打开 Skindex Avatar Maker");
+    await expect(hint).toHaveText("进入后，再次打开本扩展，选择皮肤并绘制");
+    await expect(hint.locator("*")).toHaveCount(0);
+    const before = await positions();
+    const pages = h.context.pages().length;
+    await app.dispatchEvent("dragenter", { dataTransfer });
+    await link.dispatchEvent("dragover", { dataTransfer });
+    await expect(notice).toHaveText("请先进入编辑器，再打开本扩展拖入皮肤");
+    await expect(notice).toBeVisible();
+    await expect(hint).toBeHidden();
+    await expect(link).not.toHaveCSS("box-shadow", "none");
+    await expect(page.locator("#drop-overlay")).toBeHidden();
+    expect(await positions()).toEqual(before);
+    await app.screenshot({
+      path: test.info().outputPath("web-drag-zh-dark.png"),
+    });
+    await app.dispatchEvent("dragleave", { dataTransfer });
+    await expect(hint).toBeVisible();
+    await app.dispatchEvent("dragenter", { dataTransfer });
+    await app.dispatchEvent("drop", { dataTransfer });
+    await dataTransfer.dispose();
+    await expect(notice).toBeVisible();
+    await expect(notice).toBeHidden();
+    await expect(hint).toBeVisible();
+    expect(await positions()).toEqual(before);
+    await expect(app).toHaveAttribute("data-state", "unavailable");
+    expect(h.context.pages()).toHaveLength(pages);
+    expect(h.network).toEqual(["GET https://example.test/"]);
+    expect(h.posts).toEqual([]);
+  } finally {
+    await h.context.close();
+  }
+});
+
+test("compact entry keeps the file hint clear of a failed tab request in every locale", async () => {
+  const h = await launch({ target: false, language: "ja" });
+  try {
+    const page = h.popup;
+    await page.setViewportSize({ width: 320, height: 560 });
+    const dataTransfer = await page.evaluateHandle(() => {
+      const { tabs } = (
+        globalThis as typeof globalThis & {
+          chrome: typeof import("wxt/browser").browser;
+        }
+      ).chrome;
+      tabs.create = async () => {
+        throw new Error("Blocked by fixture");
+      };
+      const data = new DataTransfer();
+      data.items.add(new File(["unused"], "skin.png"));
+      return data;
+    });
+    const link = page.locator("#target-address");
+    const note = page.locator("#page-note");
+    const notice = page.locator("#web-notice");
+    const app = page.locator("#app");
+    await link.press("Enter");
+    await expect(note).toBeVisible();
+    for (const locale of LOCALES) {
+      await selectLanguage(page, locale);
+      await expect(link).toHaveAccessibleName(
+        translate(locale, "page.addressLabel"),
+      );
+      await expect(note).toHaveText(translate(locale, "page.failed"));
+      const before = await note.boundingBox();
+      await app.dispatchEvent("dragenter", { dataTransfer });
+      await expect(notice).toHaveText(translate(locale, "page.dropHint"));
+      await expect(notice).toBeVisible();
+      const bottom = await notice.evaluate(
+        (el) => el.getBoundingClientRect().bottom,
+      );
+      expect(bottom, locale).toBeLessThanOrEqual(before?.y ?? 0);
+      expect(await note.boundingBox()).toEqual(before);
+      expect(
+        await app.evaluate((el) => el.scrollWidth),
+        locale,
+      ).toBeLessThanOrEqual(320);
+      await app.dispatchEvent("dragleave", { dataTransfer });
+      await expect(notice).toBeHidden();
+    }
+    await dataTransfer.dispose();
+    expect(h.network).toEqual(["GET https://example.test/"]);
+  } finally {
+    await h.context.close();
+  }
+});
+
+test("non-target popup shows the editor entry and opens only the foreground editor tab", async () => {
   const testInfo = test.info();
   const h = await launch({ target: false });
   try {
-    await expect(h.popup.locator("#workbench")).toHaveJSProperty("inert", true);
+    await expect(h.popup.locator("#workbench")).toHaveJSProperty(
+      "inert",
+      false,
+    );
+    await expect(h.popup.locator("#choose")).toBeHidden();
+    await expect(h.popup.locator("#intro")).toBeVisible();
+    await expect(h.popup.locator("#unavailable, .prompt")).toHaveCount(0);
     await expect(h.popup.locator("#draw")).toBeHidden();
     await expect(h.popup.locator("#target-address")).toHaveAttribute(
       "href",
       TARGET_URL,
     );
     const pages = h.context.pages().length;
-    const centered = () =>
-      h.popup.locator(".prompt").evaluate((panel) => {
-        const p = panel.getBoundingClientRect();
-        const root = document.querySelector("#app")?.getBoundingClientRect();
-        return (
-          !!root &&
-          Math.abs(p.x + p.width / 2 - root.x - root.width / 2) < 1 &&
-          Math.abs(p.y + p.height / 2 - root.y - root.height / 2) < 1
-        );
-      });
-    expect(await centered()).toBe(true);
-    await expect(h.popup.locator("#unavailable button")).toHaveCount(0);
     const heading = h.popup.locator("#page-heading");
     const link = h.popup.locator("#target-address");
     await expect(heading).toBeFocused();
@@ -876,11 +802,18 @@ test("non-target popup centers a blocking overlay and opens only the foreground 
     await h.popup.locator("#theme").click();
     await expect(h.popup.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(h.popup.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(h.popup.locator("#unavailable")).toContainText("头像编辑器");
+    await expect(h.popup.locator("#requirements")).toHaveText(
+      translate("zh-CN", "page.reopen"),
+    );
+    await h.popup.mouse.move(0, 0);
+    await expect(h.popup.locator(".theme-snapshot")).toHaveCount(0);
     await h.popup.locator("#app").screenshot({
       path: testInfo.outputPath("unavailable-zh-dark.png"),
     });
-    expect(await centered()).toBe(true);
+    await expect(link).toHaveAccessibleName(
+      translate("zh-CN", "page.addressLabel"),
+    );
+    const entryBox = await link.boundingBox();
     // Capture the production request at the browser API, but never let the
     // first document of a new tab be a live URL. Bind routing before loading
     // the synthetic editor. No test code is bundled with the extension.
@@ -926,6 +859,15 @@ test("non-target popup centers a blocking overlay and opens only the foreground 
       "data-state",
       "empty",
     );
+    const chooseBox = await h.popup.locator("#choose").boundingBox();
+    expect(chooseBox?.y).toBe(entryBox?.y);
+    expect(chooseBox?.height).toBe(entryBox?.height);
+    await expect(h.popup.locator("#requirements")).toHaveText(
+      translate("zh-CN", "file.requirements"),
+    );
+    await h.popup.locator("#app").screenshot({
+      path: testInfo.outputPath("editor-zh-dark.png"),
+    });
     expect(h.network).toEqual([
       "GET https://example.test/",
       `GET ${TARGET_URL}`,
@@ -987,19 +929,21 @@ test("losing target eligibility before Draw clears the workflow until the popup 
           ),
         ),
     ).toEqual(Array(256).fill(0));
-    await expect(h.popup.locator("#unavailable")).toBeVisible();
+    await expect(h.popup.locator("#intro")).toBeVisible();
     await expect(h.popup.locator("#target-address")).toHaveAttribute(
       "href",
       TARGET_URL,
     );
-    await expect(h.popup.locator("#unavailable button")).toHaveCount(0);
+    await expect(h.popup.locator("#choose")).toBeHidden();
     await expect(h.popup.locator("#target-address")).toBeFocused();
 
     await selectLanguage(h.popup, "zh-CN");
     await h.popup.locator("#theme").click();
     await expect(h.popup.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(h.popup.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(h.popup.locator("#unavailable")).toContainText("头像编辑器");
+    await expect(h.popup.locator("#requirements")).toHaveText(
+      translate("zh-CN", "page.reopen"),
+    );
     expect(await snapshot(h.target)).toEqual(before);
     expect(h.posts).toEqual([]);
     expect(ordinary.url()).toBe("https://example.test/");

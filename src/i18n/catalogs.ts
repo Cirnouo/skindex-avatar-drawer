@@ -20,13 +20,6 @@ export type MessageKey =
   | "app.title"
   | "applied.manualSave"
   | "applied.title"
-  | "download.cancel"
-  | "download.failed"
-  | "download.hint"
-  | "download.save"
-  | "download.label"
-  | "download.size"
-  | "download.title"
   | "file.again"
   | "file.choose"
   | "file.dimensions"
@@ -40,9 +33,9 @@ export type MessageKey =
   | "language.auto"
   | "language.label"
   | "page.addressLabel"
-  | "page.explanation"
+  | "page.dropHint"
   | "page.failed"
-  | "page.hint"
+  | "page.reopen"
   | "privacy.draw"
   | "privacy.local"
   | "reminder.save"
@@ -67,13 +60,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "applied.manualSave":
       "Your avatar is on the webpage canvas. Click Save on the webpage when you are ready to save it.",
     "applied.title": "Drawn",
-    "download.cancel": "Cancel",
-    "download.failed": "Couldn’t save. Try again.",
-    "download.hint": "8–2048 px, multiples of 8",
-    "download.save": "Download PNG",
-    "download.label": "Image size",
-    "download.size": "Custom",
-    "download.title": "Download avatar",
     "file.again": "Choose again",
     "file.choose": "Choose skin",
     "file.dimensions": "Wrong dimensions",
@@ -86,11 +72,11 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.reselect": "Change skin",
     "language.auto": "System default",
     "language.label": "Language",
-    "page.addressLabel": "Open Skindex Avatar Maker in a new tab",
-    "page.explanation": "Use this extension on the Skindex Avatar Maker page.",
+    "page.addressLabel": "Open Skindex Avatar Maker",
+    "page.dropHint":
+      "Open the editor, then reopen this extension to drop a skin.",
     "page.failed": "Could not open a new tab. Click the link above again.",
-    "page.hint":
-      "Opens in a new tab. Click the extension icon there to continue.",
+    "page.reopen": "Reopen this extension to pick a skin and draw.",
     "privacy.draw": "Processed locally. No image is uploaded.",
     "privacy.local": "Your file stays on this device.",
     "reminder.save": "Click Save to save your avatar.",
@@ -148,13 +134,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "applied.manualSave":
       "头像已绘制到网页画布。准备好保存时，请自行点击网页上的 Save 按钮",
     "applied.title": "绘制成功",
-    "download.cancel": "取消",
-    "download.failed": "保存失败，请重试",
-    "download.hint": "8–2048 px，8 的倍数",
-    "download.save": "下载 PNG",
-    "download.label": "图片尺寸",
-    "download.size": "自定义",
-    "download.title": "下载头像",
     "file.again": "重新选择",
     "file.choose": "选择皮肤",
     "file.dimensions": "皮肤尺寸不符",
@@ -167,10 +146,10 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.reselect": "更换皮肤",
     "language.auto": "跟随系统",
     "language.label": "语言",
-    "page.addressLabel": "在新标签页打开 Skindex 头像编辑器",
-    "page.explanation": "此功能仅在 Skindex 头像编辑器中可用",
+    "page.addressLabel": "打开 Skindex Avatar Maker",
+    "page.dropHint": "请先进入编辑器，再打开本扩展拖入皮肤",
     "page.failed": "未能打开新标签页，请再次点击上方链接",
-    "page.hint": "在新标签页打开后，请再次点击扩展图标",
+    "page.reopen": "进入后，再次打开本扩展，选择皮肤并绘制",
     "privacy.draw": "图片仅在本地处理，不会上传",
     "privacy.local": "仅在本地处理，不上传或保存图片",
     "reminder.save": "点击 Save 保存头像",
@@ -221,13 +200,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "applied.manualSave":
       "頭像已繪製到網頁畫布。準備好時，請按一下網頁上的 Save 儲存頭像",
     "applied.title": "繪製成功",
-    "download.cancel": "取消",
-    "download.failed": "儲存失敗，請重試",
-    "download.hint": "8–2048 px，8 的倍數",
-    "download.save": "下載 PNG",
-    "download.label": "圖片尺寸",
-    "download.size": "自訂",
-    "download.title": "下載頭像",
     "file.again": "重新選擇",
     "file.choose": "選擇造型",
     "file.dimensions": "造型尺寸不符",
@@ -240,10 +212,10 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.reselect": "更換造型",
     "language.auto": "跟隨系統",
     "language.label": "語言",
-    "page.addressLabel": "在新分頁開啟 Skindex 頭像編輯器",
-    "page.explanation": "此功能僅適用於 Skindex 頭像編輯器",
+    "page.addressLabel": "開啟 Skindex Avatar Maker",
+    "page.dropHint": "請先進入編輯器，再開啟本擴充功能拖入造型",
     "page.failed": "無法開啟新分頁，請再按一下上方連結",
-    "page.hint": "新分頁開啟後，請再按一下擴充功能圖示",
+    "page.reopen": "進入後，再次開啟本擴充功能，選擇造型並繪製",
     "privacy.draw": "圖片僅在本機處理，不會上傳",
     "privacy.local": "僅在本機處理，不會上傳或儲存圖片",
     "reminder.save": "按一下 Save 儲存頭像",
@@ -293,13 +265,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "applied.manualSave":
       "保存するには、ウェブページで「Save」をクリックしてください。",
     "applied.title": "描画しました",
-    "download.cancel": "キャンセル",
-    "download.failed": "保存できません。再試行してください",
-    "download.hint": "8～2048 px、8 刻み",
-    "download.save": "PNG を保存",
-    "download.label": "画像サイズ",
-    "download.size": "カスタム",
-    "download.title": "アバターを保存",
     "file.again": "選び直す",
     "file.choose": "スキンを選択",
     "file.dimensions": "サイズが違います",
@@ -312,12 +277,11 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.reselect": "スキンを変更",
     "language.auto": "システム設定に従う",
     "language.label": "言語",
-    "page.addressLabel": "新しいタブでエディターを開く",
-    "page.explanation": "Skindex のアバターエディターでのみ使用できます。",
+    "page.addressLabel": "Skindex Avatar Maker を開く",
+    "page.dropHint": "エディターで拡張機能を開き直してからドロップしてください",
     "page.failed":
       "新しいタブを開けませんでした。上のリンクをもう一度クリックしてください。",
-    "page.hint":
-      "新しいタブで拡張機能のアイコンをもう一度クリックしてください。",
+    "page.reopen": "拡張機能をもう一度開き、スキンを選んで描画します",
     "privacy.draw": "画像は端末内で処理され、アップロードされません",
     "privacy.local": "端末内で処理し、送信も保存もしません",
     "reminder.save": "「Save」でアバターを保存",
@@ -370,13 +334,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "app.title": "아바타 그리기 도우미",
     "applied.manualSave": "저장하려면 웹페이지에서 Save를 클릭하세요.",
     "applied.title": "그리기 완료",
-    "download.cancel": "취소",
-    "download.failed": "저장하지 못했습니다. 다시 시도하세요.",
-    "download.hint": "8~2048 px, 8 단위",
-    "download.save": "PNG 다운로드",
-    "download.label": "이미지 크기",
-    "download.size": "직접 입력",
-    "download.title": "아바타 다운로드",
     "file.again": "다시 선택",
     "file.choose": "스킨 선택",
     "file.dimensions": "크기가 맞지 않아요",
@@ -389,10 +346,10 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.reselect": "스킨 바꾸기",
     "language.auto": "시스템 설정 따르기",
     "language.label": "언어",
-    "page.addressLabel": "새 탭에서 아바타 편집기 열기",
-    "page.explanation": "Skindex 아바타 편집기에서만 사용할 수 있습니다.",
+    "page.addressLabel": "Skindex Avatar Maker 열기",
+    "page.dropHint": "편집기에서 확장 프로그램을 다시 열고 스킨을 놓으세요.",
     "page.failed": "새 탭을 열 수 없습니다. 위 링크를 다시 클릭하세요.",
-    "page.hint": "새 탭에서 확장 프로그램 아이콘을 다시 클릭하세요.",
+    "page.reopen": "확장 프로그램을 다시 열고 스킨을 선택해 그리세요.",
     "privacy.draw": "이미지는 기기에서만 처리되며 업로드되지 않습니다",
     "privacy.local": "기기에서만 처리하며 업로드하거나 저장하지 않습니다",
     "reminder.save": "Save를 눌러 아바타를 저장하세요",
@@ -445,13 +402,6 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "app.title": "Редактор аватаров",
     "applied.manualSave": "Чтобы сохранить аватар, нажмите Save на сайте.",
     "applied.title": "Готово",
-    "download.cancel": "Отмена",
-    "download.failed": "Не удалось сохранить. Повторите попытку.",
-    "download.hint": "8–2048 px, шаг 8",
-    "download.save": "Скачать PNG",
-    "download.label": "Размер",
-    "download.size": "Свой",
-    "download.title": "Скачать аватар",
     "file.again": "Выбрать заново",
     "file.choose": "Выбрать скин",
     "file.dimensions": "Неверный размер",
@@ -464,12 +414,11 @@ export const catalogs: Readonly<Record<ResolvedLocale, Catalog>> = {
     "file.reselect": "Сменить скин",
     "language.auto": "Как в системе",
     "language.label": "Язык",
-    "page.addressLabel": "Открыть редактор Skindex в новой вкладке",
-    "page.explanation":
-      "Расширение работает только в редакторе аватаров Skindex.",
+    "page.addressLabel": "Открыть Skindex Avatar Maker",
+    "page.dropHint": "В редакторе снова откройте расширение и перетащите скин.",
     "page.failed":
       "Не удалось открыть вкладку. Нажмите на ссылку выше ещё раз.",
-    "page.hint": "В новой вкладке снова нажмите на значок расширения.",
+    "page.reopen": "Снова откройте расширение и выберите скин.",
     "privacy.draw": "Обработка на устройстве, без отправки файла",
     "privacy.local": "Без отправки и сохранения файла",
     "reminder.save": "Нажмите Save, чтобы сохранить аватар.",

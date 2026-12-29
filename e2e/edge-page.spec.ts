@@ -89,6 +89,8 @@ const gallery = LOCALES.flatMap((locale, language) =>
 );
 
 async function setup(page: Page, mode = "") {
+  // Color 2 is the intended replacement for slot 2 in the first language.
+  const retired = picture(mode === "legacy-target" ? 2 : 221);
   const progress: string[] = [];
   const unexpected: string[] = [];
   page.on("filechooser", () => unexpected.push("chooser"));
@@ -112,7 +114,7 @@ async function setup(page: Page, mode = "") {
     <p role="status"></p>
     <script>
       const mode = ${JSON.stringify(mode)};
-      const initial = ${JSON.stringify(gallery.map((f) => (mode === "fresh" ? uri(previous) : f.status === "changed" ? "https://assets.example.test/original.png?token=synthetic" : uri(f.bytes))))};
+      const initial = ${JSON.stringify(gallery.map((f) => (mode === "fresh" ? uri(previous) : mode !== "legacy-only" && f.status === "changed" ? "https://assets.example.test/original.png?token=synthetic" : uri(f.bytes))))};
       const tabs = [...document.querySelectorAll('[role=tab]')];
       const create=document.querySelector("#create");
       const tw=${LOCALES.indexOf("zh-TW")};
@@ -141,7 +143,10 @@ async function setup(page: Page, mode = "") {
         tabs.forEach((tab, n) => tab.setAttribute('aria-selected', String(i === n)));
         document.querySelector('[role=tabpanel]').setAttribute('aria-label', tabs[i].textContent);
         images = JSON.parse(localStorage.getItem(i)) || initial.slice(i*${storeSteps.length},(i+1)*${storeSteps.length});
-        if(mode.startsWith("legacy")&&!localStorage.getItem(i)) images[4]="";
+        if(mode.startsWith("legacy")&&!localStorage.getItem(i))
+          images.push(mode==="legacy-duplicate" ? images[0] : "${uri(retired)}");
+        if(mode==="legacy-only"&&images.length===4)images.push("");
+        if(mode==="short")images.pop();
         const detail=document.querySelector("#detail");
         detail.replaceChildren();
         if(i===tw&&mode!=="no-description"){
@@ -170,8 +175,30 @@ async function setup(page: Page, mode = "") {
           if(!src){
             image.remove();
             input.setAttribute("aria-label","Add screenshot "+number);
+            if(mode==="legacy-only"&&number===5)input.remove();
           }
-          if (mode === 'missing' && i === 4 || mode === 'legacy-absent' && number===5 && i===5) input.remove();
+          if (mode === 'missing' && i === 4) input.remove();
+          if(number===5&&src&&!(mode==='legacy-absent'&&i===5)){
+            const remove=document.createElement("button");
+            remove.type="button";
+            remove.textContent="Delete screenshot 5";
+            if(mode==="legacy-misleading"){
+              remove.setAttribute("aria-label",remove.textContent);
+              remove.textContent="Publish";
+            }
+            remove.onclick=()=>{
+              localStorage.removed=Number(localStorage.removed||0)+1;
+              images.pop();
+              if(mode==="legacy-only"){
+                image.remove();
+                remove.remove();
+                input.setAttribute("aria-label","Add screenshot 5");
+                input.disabled=true;
+              }else item.remove();
+              save.disabled=false;
+            };
+            item.append(remove);
+          }
           input.onchange = () => {
             const file = input.files[0];
             localStorage.log = (localStorage.log || '') + ' ' + i + '/' + file.name;
@@ -323,6 +350,7 @@ test("stops before writing on wrong origin, product, publisher, version, approva
 for (const mode of [
   "order",
   "missing",
+  "short",
   "lost",
   "concurrent",
   "description",
@@ -394,7 +422,7 @@ test("rechecks pending approval before saving and reports only confirmed locales
   );
 });
 
-test("requires initial review before assigning all thirty slots in order", async ({
+test("requires initial review before assigning all 24 slots in order", async ({
   page,
 }) => {
   const h = await setup(page, "fresh");
@@ -423,16 +451,18 @@ const source = {
   report: "d".repeat(64),
   operationId: "upload-1",
 };
-for (const mode of ["legacy", "legacy-absent"])
-  test(`checks the empty fifth numbered slot before upgrading all languages: ${mode}`, async ({
+for (const mode of [
+  "legacy",
+  "legacy-only",
+  "legacy-absent",
+  "legacy-duplicate",
+  "legacy-target",
+  "legacy-misleading",
+])
+  test(`checks the fifth numbered image before removing it in all languages: ${mode}`, async ({
     page,
   }) => {
     const h = await setup(page, mode);
-    const files = gallery.map((f) =>
-      f.slot === 5
-        ? { ...f, status: "unverified", adoptedSha256: undefined }
-        : f,
-    );
     let token = "";
     const listing = {
       source,
@@ -443,10 +473,11 @@ for (const mode of ["legacy", "legacy-absent"])
       },
     };
     const preview = () =>
-      updateGallery(page, { ...h.options, files, listing, apply: false });
-    if (mode === "legacy-absent") {
+      updateGallery(page, { ...h.options, listing, apply: false });
+    if (mode !== "legacy" && mode !== "legacy-only") {
       await expect(preview()).rejects.toThrow("CHECK_REQUIRED");
       expect(await h.observed()).toEqual({ saves: 0, writes: "", event: "" });
+      expect(await page.evaluate(() => localStorage.removed)).toBeUndefined();
       return;
     }
     await preview();
@@ -454,17 +485,23 @@ for (const mode of ["legacy", "legacy-absent"])
     expect(h.progress).toEqual(LOCALES.map((l) => `${l}/REVIEW_REQUIRED`));
     const edit = {
       ...h.options,
-      files,
       listing: { ...listing, reviewedDraft: token },
       reviewed: true,
     };
     await updateGallery(page, edit);
     const first = await h.observed();
     expect(first.saves).toBe(6);
-    expect(first.writes.match(/5-download-dark.png/g)).toHaveLength(6);
+    expect(first.writes).toBe(
+      mode === "legacy-only"
+        ? ""
+        : names.map((_, i) => ` ${i}/2-choose-dark.png`).join(""),
+    );
+    expect(first.event).toBe("");
+    expect(await page.evaluate(() => localStorage.removed)).toBe("6");
     await preview();
     expect(h.progress.slice(-6)).toEqual(LOCALES.map((l) => `${l}/VERIFIED`));
     expect(await h.observed()).toEqual(first);
+    expect(h.unexpected).toEqual([]);
   });
 
 for (const [mode, state] of [

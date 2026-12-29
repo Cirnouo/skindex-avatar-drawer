@@ -88,16 +88,11 @@ try {
     }
     for (const shot of shots) {
       const suffix = `${shot.theme}.webp`;
-      await add(`${locale}/link-${suffix}`, detail(shot.link));
       await add(`${locale}/choose-${suffix}`, skinDrag(shot, "choose"));
       await add(`${locale}/drop-${suffix}`, skinDrag(shot, "drop"));
       await add(
         `${locale}/preview-${suffix}`,
         framedPopup(shot.ready, shot.theme),
-      );
-      await add(
-        `${locale}/download-${suffix}`,
-        framedPopup(shot.download, shot.theme),
       );
       await add(`${locale}/draw-${suffix}`, detail(shot.drawn));
       await add(`${locale}/save-${suffix}`, detail(shot.save));

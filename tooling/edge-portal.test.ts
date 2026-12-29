@@ -232,26 +232,26 @@ function portal(mode = "") {
   return { state, inspect, apply, page, opts, preview, onProgress };
 }
 
-it.each(["", "missing"])(
+it.each(["current", "legacy", "missing"])(
   "checks every gallery before saving and reopening it (%s)",
   async (mode) => {
     const s = portal(mode);
     await s.inspect();
     expect(s.state).toEqual({});
     expect(s.preview).toHaveBeenCalledWith(
-      mode ? "MISSING" : "EXISTING",
+      mode === "missing" ? "MISSING" : "EXISTING",
       expect.stringMatching(/^[a-f0-9]{64}$/),
     );
     await s.apply();
     expect(s.state).toMatchObject({
       saved: 6,
-      add: 30,
-      remove: mode ? 25 : 30,
+      add: 24,
+      remove: mode === "missing" ? 20 : mode === "legacy" ? 30 : 24,
     });
     expect(s.state.forbidden).toBeUndefined();
     for (const locale of LOCALES)
       expect(s.onProgress).toHaveBeenCalledWith(locale, "SAVED");
-    if (mode)
+    if (mode === "missing")
       expect(s.state).toMatchObject({
         created: 1,
         assets: 2,
@@ -285,6 +285,8 @@ it.each([
   "wrong-language",
   "caption",
   "extra",
+  "unexpected",
+  "reordered",
 ])("stops preflight on %s before changing the draft", async (mode) => {
   const s = portal(mode);
   await expect(s.inspect()).rejects.toThrow();

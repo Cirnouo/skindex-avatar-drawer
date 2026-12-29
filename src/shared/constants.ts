@@ -2,6 +2,7 @@ export const APP_VERSION = "0.1.4";
 export const BROWSER_TARGETS = ["chrome", "edge", "firefox"] as const;
 export const FIREFOX_ID = "skindex-avatar-drawer@cirnouo";
 export const DRAW_FEEDBACK_MS = { success: 2000, failure: 3000 } as const;
+export const REOPEN_HINT_MS = 2300;
 export const LOCALES = ["zh-CN", "zh-TW", "en", "ja", "ko", "ru"] as const;
 export const TARGET_URL = "https://www.minecraftskins.com/avatar-maker/";
 export const TARGET_PROTOCOL = "https:";
@@ -18,11 +19,6 @@ export const ACTIVE_ICONS = {
 } as const;
 export const SKIN_SIZE = 64;
 export const AVATAR_SIZE = 8;
-export const AVATAR_EXPORT = {
-  presets: [AVATAR_SIZE, 128, 256, 512, 1024],
-  defaultSize: 512,
-  maxSize: 2048,
-} as const;
 export const BASE_HEAD = { x: 8, y: 8 } as const;
 export const OVERLAY_HEAD = { x: 40, y: 8 } as const;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;

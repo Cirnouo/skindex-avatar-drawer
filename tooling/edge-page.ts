@@ -281,7 +281,10 @@ function gallery(main: Locator, locale: Locale) {
         ),
       );
   };
-  return { tab, group, rows, input };
+  const remove = rows.nth(storeSteps.length).getByRole("button", {
+    name: /^Delete screenshot 5$/i,
+  });
+  return { tab, group, rows, input, remove };
 }
 
 async function inspect(
@@ -289,23 +292,40 @@ async function inspect(
   locale: Locale,
   responses: Map<string, Response>,
 ) {
-  const { tab, group, rows, input } = gallery(main, locale);
+  const { tab, group, rows, input, remove } = gallery(main, locale);
   requireCheck(
     (await tab.getAttribute("aria-selected", { timeout })) === "true",
   );
+  const count = await rows.count();
   requireCheck(
     (await group.isVisible()) &&
-      (await rows.count()) === storeSteps.length &&
-      (await group.locator('input[type="file"]').count()) === storeSteps.length,
+      (count === storeSteps.length || count === storeSteps.length + 1),
+  );
+  // Some layouts leave an empty row, with or without a disabled Add input.
+  // Never use that row to upload a fifth image.
+  const last = rows.nth(storeSteps.length);
+  const spare =
+    count > storeSteps.length && !(await last.locator("img").count());
+  const slots = spare ? storeSteps.length : count;
+  const add = spare ? await input(count, true).count() : 0;
+  if (spare)
+    requireCheck(
+      add <= 1 &&
+        (await last
+          .locator("input,button,select,textarea,a,[role=button]")
+          .count()) === add,
+    );
+  requireCheck(
+    (await group.locator('input[type="file"]').count()) === slots + add,
   );
   const hashes = await Promise.all(
-    storeSteps.map(async (_, index) => {
+    Array.from({ length: slots }, async (_, index) => {
       const slot = index + 1;
       const image = rows.nth(index).getByRole("img", {
         name: new RegExp(`^Screenshot ${slot}$`, "i"),
       });
       const empty =
-        (locale === "zh-TW" || slot === storeSteps.length) &&
+        locale === "zh-TW" &&
         (await rows.nth(index).locator("img").count()) === 0;
       const control = input(slot, empty);
       requireCheck(
@@ -324,9 +344,28 @@ async function inspect(
       return imageDigest(src, responses);
     }),
   );
-  requireCheck(
-    (await group.locator("img").count()) === hashes.filter(Boolean).length,
-  );
+  const occupied = hashes.filter(Boolean);
+  requireCheck((await group.locator("img").count()) === occupied.length);
+  if (slots > storeSteps.length) {
+    const fifth = hashes[storeSteps.length];
+    requireCheck(
+      occupied.length === slots &&
+        fifth &&
+        hashes.indexOf(fifth) === storeSteps.length &&
+        (await remove.count()) === 1 &&
+        (await remove.isVisible()) &&
+        (await remove.isEnabled()) &&
+        (await remove.evaluate(
+          (node) =>
+            node instanceof HTMLButtonElement &&
+            node.type === "button" &&
+            // biome-ignore lint/performance/useDomNodeTextContent: A hidden label cannot authorize deletion (edge-page.spec.ts).
+            /^Delete screenshot 5$/i.test(node.innerText.trim()) &&
+            !node.hasAttribute("formaction") &&
+            !node.closest("a"),
+        )),
+    );
+  }
   return hashes;
 }
 
@@ -414,11 +453,11 @@ async function run(
           )
         : "EXISTING";
     requireCheck(state !== "CONFLICT");
+    const retire = before.length > files.length;
+    if (retire) requireCheck(!files.some((f) => f.sha256 === before.at(-1)));
     const changes = files.filter((file, i) => before[i] !== file.sha256);
     for (const f of changes) {
       if (state !== "EXISTING") requireCheck(!before[f.slot - 1]);
-      else if (!before[f.slot - 1])
-        requireCheck(f.slot === storeSteps.length && f.status === "unverified");
       else
         requireCheck(
           f.status === "unverified" ||
@@ -426,13 +465,15 @@ async function run(
         );
     }
     const review =
-      changes.some((file) => file.status === "unverified") && !options.reviewed;
+      (retire || changes.some((file) => file.status === "unverified")) &&
+      !options.reviewed;
     if (options.apply) requireCheck(!review);
     plan.push({
       locale,
       before,
       fields,
       changes,
+      retire,
       review,
       files,
       text,
@@ -444,6 +485,7 @@ async function run(
   const initial = plan.find((item) => item.state !== "EXISTING");
   if (
     initial ||
+    (options.apply && plan.some((entry) => entry.retire)) ||
     (options.listing && !options.apply) ||
     (options.listing?.reviewedDraft && !options.listing.initialize)
   ) {
@@ -469,7 +511,7 @@ async function run(
   if (options.apply && options.listing?.initialize && !initial) {
     // A retry may only verify an already completed plan.
     requireCheck(
-      plan.every((entry) => !entry.changes.length) &&
+      plan.every((entry) => !entry.changes.length && !entry.retire) &&
         plan.find((item) => item.locale === "zh-TW")?.text === "matches",
     );
   }
@@ -478,6 +520,7 @@ async function run(
     before,
     fields,
     changes,
+    retire,
     review,
     files,
     text,
@@ -488,10 +531,10 @@ async function run(
       options.onProgress(locale, state);
       continue;
     }
-    if ((!creating && !changes.length) || !options.apply) {
+    if ((!creating && !changes.length && !retire) || !options.apply) {
       options.onProgress(
         locale,
-        !changes.length
+        !changes.length && !retire
           ? "VERIFIED"
           : review
             ? "REVIEW_REQUIRED"
@@ -542,15 +585,20 @@ async function run(
       expectedText = "matches";
     }
     const expected = [...before];
-    for (const file of changes) {
+    const checkCurrent = async () => {
       await options.recheck();
-      const { main } = await draft();
+      const current = await draft();
+      const { main } = current;
       requireCheck(!(await checkTabs(main)));
       same(await inspect(main, locale, responses), expected);
       requireCheck(
         (await otherFields(main, expectedText !== "unavailable")) === fields &&
           (locale !== "zh-TW" || (await textState(main)) === expectedText),
       );
+      return current;
+    };
+    for (const file of changes) {
+      const { main } = await checkCurrent();
       const { input, rows } = gallery(main, locale);
       const preview = rows.nth(file.slot - 1).locator("img");
       const empty = !expected[file.slot - 1];
@@ -578,16 +626,18 @@ async function run(
         { timeout },
       );
     }
-    await options.recheck();
-    const current = await draft();
-    requireCheck(!(await checkTabs(current.main)));
-    same(await inspect(current.main, locale, responses), expected);
-    requireCheck(
-      (await otherFields(current.main, expectedText !== "unavailable")) ===
-        fields &&
-        (locale !== "zh-TW" ||
-          (await textState(current.main)) === expectedText),
-    );
+    if (retire) {
+      const { main } = await checkCurrent();
+      const { remove, rows } = gallery(main, locale);
+      checkLocation(page, options.productId, original);
+      await remove.click({ timeout });
+      await rows
+        .nth(storeSteps.length)
+        .locator("img")
+        .waitFor({ state: "detached", timeout });
+      expected.pop();
+    }
+    const current = await checkCurrent();
     const confirmation = current.main
       .getByRole("status")
       .filter({ hasText: saved });

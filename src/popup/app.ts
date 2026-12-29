@@ -2,11 +2,10 @@ import { type MessageKey, translate } from "../i18n/catalogs.ts";
 import { resolveLocale } from "../i18n/locale.ts";
 import type { PreferenceStore, StorageWarning } from "../preferences/store.ts";
 import type { MatchMedia } from "../preferences/theme.ts";
-import { DRAW_FEEDBACK_MS } from "../shared/constants.ts";
+import { DRAW_FEEDBACK_MS, REOPEN_HINT_MS } from "../shared/constants.ts";
 import type { AvatarMatrix, PopupState } from "../shared/types.ts";
 import type { convertSkinFile } from "../skin-conversion/decode.ts";
 import type { createEditorAdapter } from "../skindex-editor/adapter.ts";
-import { downloadDialog } from "./download.ts";
 import { languagePicker } from "./language-picker.ts";
 import { themeReveal } from "./theme-reveal.ts";
 import { createView } from "./view.ts";
@@ -27,7 +26,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   const automatic = resolveLocale("auto", getBrowserLanguage);
   const view = createView(root, automatic);
   const { get } = view;
-  const download = downloadDialog(get, events.signal);
   const picker = languagePicker(
     get<HTMLButtonElement>("language"),
     get("language-list"),
@@ -48,6 +46,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   let initialized = false;
   let disposed = false;
   let opening = false;
+  let noticeTimer: ReturnType<typeof setTimeout> | undefined;
   let settingGeneration = 0;
   const subscriptions: (() => void)[] = [];
 
@@ -67,26 +66,23 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     const snapshot = preferences.getSnapshot();
     document.documentElement.dataset.theme = snapshot.theme;
     view.localize(locale);
-    const locked = state === "unavailable" || state === "checking-page";
+    const unavailable = state === "unavailable";
+    const checking = state === "checking-page";
+    const locked = unavailable || checking;
     const failed = state === "error" && !!matrix;
     const issue = state === "error" && !matrix;
     const progress = state === "decoding";
     const drawing = state === "drawing";
     const done = state === "applied";
     get("workbench").hidden = false;
-    get("workbench").inert = locked;
-    get("unavailable").hidden = !locked;
-    get("page-heading").textContent = t(
-      state === "checking-page" ? "state.checking-page" : "state.unavailable",
-    );
+    get("workbench").inert = checking;
     const message = locked && error ? t(error) : "";
     get("page-note").hidden = !message;
     get("page-note").textContent = message;
-    get("target-address").setAttribute(
-      "aria-disabled",
-      String(busy() || opening),
-    );
-    get("target-address").tabIndex = busy() || opening ? -1 : 0;
+    const link = get("target-address");
+    link.hidden = !unavailable;
+    link.setAttribute("aria-disabled", String(opening));
+    link.tabIndex = !unavailable || opening ? -1 : 0;
     get("intro").hidden = !!matrix || issue || progress;
     get("loading").hidden = !progress;
     get("preview").hidden = !matrix;
@@ -102,11 +98,13 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     get("reason").textContent = issue && error ? t(error) : "";
     get("error").hidden = !error;
     get("error").textContent = error ? t(error) : "";
-    get("status").textContent = t(
-      done ? "applied.manualSave" : `state.${state}`,
-    );
+    if (unavailable) renderEntryHint();
+    else
+      get("status").textContent = t(
+        done ? "applied.manualSave" : `state.${state}`,
+      );
 
-    get("choose").hidden = !!matrix || progress;
+    get("choose").hidden = !!matrix || progress || locked;
     get<HTMLButtonElement>("choose").disabled = busy() || locked;
     get("choose-text").textContent = t(issue ? "file.again" : "file.choose");
     get("choose").setAttribute(
@@ -115,7 +113,13 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     );
     get<HTMLInputElement>("skin-file").disabled = busy() || locked;
     get("requirements").textContent = t(
-      matrix ? "file.replaceHint" : "file.requirements",
+      checking
+        ? "state.checking-page"
+        : unavailable
+          ? "page.reopen"
+          : matrix
+            ? "file.replaceHint"
+            : "file.requirements",
     );
     const uncertain =
       error === "error.rollback-failed" || error === "error.script-failed";
@@ -139,10 +143,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
       button.removeAttribute("aria-describedby");
       button.removeAttribute("title");
     }
-    const trigger = get<HTMLButtonElement>("download");
-    trigger.hidden = !matrix;
-    trigger.disabled = state !== "ready";
-    trigger.title = t("download.title");
     button.hidden = !matrix;
     button.disabled = drawing;
     button.setAttribute("aria-disabled", String(drawing || done || failed));
@@ -171,9 +171,26 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   }
   const dropOverlay = get("drop-overlay");
   let dragDepth = 0;
+  function renderEntryHint() {
+    const show = !!root.dataset.fileDrag;
+    get("web-notice").hidden = !show;
+    const hint = get("requirements");
+    if (show) hint.setAttribute("aria-hidden", "true");
+    else hint.removeAttribute("aria-hidden");
+    get("target-address").setAttribute(
+      "aria-describedby",
+      show ? "web-notice" : "requirements",
+    );
+    get("status").textContent = t(show ? "page.dropHint" : "state.unavailable");
+  }
   function hideDrop() {
     dragDepth = 0;
     dropOverlay.hidden = true;
+    clearTimeout(noticeTimer);
+    if (root.dataset.fileDrag) {
+      delete root.dataset.fileDrag;
+      renderEntryHint();
+    }
   }
   const preview = get("preview");
   const hideCue = () => preview.classList.remove("show-cue");
@@ -187,7 +204,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     matrix = undefined;
     error = undefined;
     get<HTMLInputElement>("skin-file").value = "";
-    download.clear();
     view.clear();
   }
   async function checkPage() {
@@ -210,7 +226,6 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     if (disposed) return;
     if (result.ok && painted) {
       matrix = result.value;
-      download.prepare(file.name, matrix);
       transition("ready");
       get("replace").focus();
     } else {
@@ -220,13 +235,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     }
   }
   function select(files: File[]) {
-    if (
-      download.open() ||
-      busy() ||
-      disposed ||
-      state === "unavailable" ||
-      files.length === 0
-    )
+    if (busy() || disposed || state === "unavailable" || files.length === 0)
       return;
     clearWorkflow();
     if (files.length !== 1) {
@@ -238,7 +247,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     if (file) void decode(file);
   }
   async function draw() {
-    if (download.open() || disposed || !matrix || state !== "ready") return;
+    if (disposed || !matrix || state !== "ready") return;
     error = undefined;
     hideDrop();
     hideCue();
@@ -294,7 +303,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   for (const id of ["choose", "replace"])
     listen(get(id), "click", () => {
       hideCue();
-      if (!download.open() && !busy() && state !== "unavailable")
+      if (!busy() && state !== "unavailable")
         get<HTMLInputElement>("skin-file").click();
     });
   listen(get("skin-file"), "change", () => {
@@ -303,18 +312,27 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     input.value = "";
     select(files);
   });
+  function hasFiles(data: DataTransfer) {
+    // The file contents are protected during a drag. Inspect only its types.
+    return (
+      data.types.includes("Files") ||
+      Array.from(data.items).some((item) => item.kind === "file")
+    );
+  }
   function showDrop(event: Event) {
     event.preventDefault();
     const data = (event as DragEvent).dataTransfer;
-    if (download.open() || busy() || state === "unavailable" || !data) return;
-    // Drag data is protected until drop. Inspect types, never the file itself.
-    if (
-      !data.types.includes("Files") &&
-      !Array.from(data.items).some((item) => item.kind === "file")
-    )
-      return;
-    data.dropEffect = "copy";
+    if (busy() || !data || !hasFiles(data)) return;
     if (event.type === "dragenter") dragDepth++;
+    if (state === "unavailable") {
+      if (root.dataset.fileDrag !== "over") {
+        clearTimeout(noticeTimer);
+        root.dataset.fileDrag = "over";
+        renderEntryHint();
+      }
+      return;
+    }
+    data.dropEffect = "copy";
     if (dropOverlay.hidden) {
       hideCue();
       dropOverlay.hidden = false;
@@ -324,23 +342,29 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
   listen(document, "dragover", showDrop);
   listen(document, "dragleave", () => {
     // Entering a descendant fires its dragenter before its parent's dragleave.
-    if (--dragDepth <= 0) hideDrop();
+    if (root.dataset.fileDrag !== "released" && --dragDepth <= 0) hideDrop();
   });
-  listen(document, "dragend", hideDrop);
+  listen(document, "dragend", () => {
+    if (root.dataset.fileDrag !== "released") hideDrop();
+  });
   listen(document, "keydown", (event) => {
     if ((event as KeyboardEvent).key === "Escape") hideDrop();
   });
   if (document.defaultView) listen(document.defaultView, "blur", hideDrop);
   listen(document, "drop", (event) => {
     event.preventDefault();
+    const data = (event as DragEvent).dataTransfer;
+    if (state === "unavailable" && data && hasFiles(data)) {
+      dragDepth = 0;
+      clearTimeout(noticeTimer);
+      root.dataset.fileDrag = "released";
+      renderEntryHint();
+      noticeTimer = setTimeout(hideDrop, REOPEN_HINT_MS);
+      return;
+    }
     hideDrop();
-    select(Array.from((event as DragEvent).dataTransfer?.files ?? []));
-  });
-  listen(get("download"), "click", () => {
-    if (disposed || !matrix || state !== "ready") return;
-    hideDrop();
-    hideCue();
-    download.show();
+    if (state !== "unavailable" && !busy() && data)
+      select(Array.from(data.files));
   });
   listen(get("draw"), "click", () => {
     void draw();
@@ -350,6 +374,7 @@ export function mountPopup(root: HTMLElement, dependencies: PopupDependencies) {
     event.preventDefault();
     if (!event.isTrusted || state !== "unavailable" || opening || disposed)
       return;
+    hideDrop();
     opening = true;
     error = undefined;
     render();

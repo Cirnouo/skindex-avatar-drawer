@@ -1,7 +1,6 @@
 import { type MessageKey, translate } from "../i18n/catalogs.ts";
 import {
   APP_VERSION,
-  AVATAR_EXPORT,
   AVATAR_SIZE,
   LOCALES,
   TARGET_URL,
@@ -9,7 +8,6 @@ import {
 import type { AvatarMatrix, ResolvedLocale } from "../shared/types.ts";
 
 import { artwork, flag, icon } from "./artwork.ts";
-import { avatarPixels } from "./avatar-png.ts";
 import { celebrate } from "./confetti.ts";
 import { drawFeedback } from "./draw-feedback.ts";
 import { firefoxPreview } from "./firefox-preview.ts";
@@ -57,22 +55,12 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
     <div id="drop-overlay" role="status" hidden>
       ${icon("drop")}${text("file.dropHere")}
     </div>
-    <section id="unavailable" hidden aria-labelledby="page-heading">
-      <div class="prompt">
-        ${icon("globe")}
-        <h3 id="page-heading" tabindex="-1"></h3>
-        <p>${text("page.explanation")}</p>
-        <a id="target-address" href="${TARGET_URL}" rel="noopener noreferrer" target="_blank" ${label("page.addressLabel")} aria-describedby="page-hint"><span>${TARGET_URL.replace("https://", "")}</span>${icon("link")}</a>
-        <p id="page-hint">${text("page.hint")}</p>
-        <p id="page-note" role="status" hidden></p>
-      </div>
-    </section>
     <div id="workbench" hidden>
       <input id="skin-file" type="file" accept="image/png" hidden ${label("a11y.fileInput")}>
       <div class="stage">
         <div id="intro">
           ${artwork}
-          <h2>${text("app.subtitle")}</h2>
+          <h2 id="page-heading" tabindex="-1">${text("app.subtitle")}</h2>
           <p id="drop-hint">${text("file.dropHint")}</p>
         </div>
         <div id="loading" hidden>${icon("spinner")}${text("state.decoding")}</div>
@@ -89,43 +77,21 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
           </span>
           <span class="swap">${icon("swap")}</span>
         </button>
-        <button id="download" type="button" aria-haspopup="dialog" aria-controls="download-dialog" ${label("download.title")} hidden>${icon("drop")}</button>
       </div>
+      <a id="target-address" class="primary" href="${TARGET_URL}" rel="noopener noreferrer" target="_blank" draggable="false" aria-describedby="requirements" hidden>${text("page.addressLabel")}${icon("link")}</a>
       <button id="choose" type="button" class="primary" aria-describedby="requirements drop-hint">
         ${icon("folder")}<span id="choose-text"></span>
       </button>
       <button id="draw" type="button" class="primary" hidden>
         <span class="draw-current"><span id="draw-symbol" aria-hidden="true"></span><span id="draw-label"></span></span>
       </button>
-      <p id="requirements"></p>
+      <div class="hint-slot">
+        <p id="requirements"></p>
+        <p id="web-notice" hidden>${icon("blocked")}${text("page.dropHint")}</p>
+      </div>
+      <p id="page-note" hidden></p>
       <footer>${icon("shield")}<span id="privacy"></span></footer>
     </div>
-    <dialog id="download-dialog" aria-labelledby="download-title">
-      <div class="download-heading">
-        <span id="download-thumbnail" aria-hidden="true"></span>
-        <h2 id="download-title">${text("download.title")}</h2>
-        <span id="download-name" dir="auto"></span>
-      </div>
-      <div class="download-summary">
-        ${text("download.label")}
-        <span id="download-dimensions" aria-live="polite"></span>
-      </div>
-      <fieldset id="download-options">
-        <div class="download-presets">
-          ${AVATAR_EXPORT.presets.map((n) => `<button type="button" data-size="${n}" aria-label="${n} × ${n} px">${n} × ${n}</button>`).join("")}
-          <div class="size-field" id="download-field">
-            <label for="download-size" id="download-custom">${text("download.size")}</label>
-            <input type="text" id="download-size" inputmode="numeric" required autocomplete="off" spellcheck="false" aria-describedby="download-hint">
-          </div>
-        </div>
-        <span id="download-hint">${text("download.hint")}</span>
-        <div class="download-actions">
-          <button id="download-cancel" type="button">${text("download.cancel")}</button>
-          <button id="download-confirm" class="primary" type="button">${icon("drop")}${text("download.save")}</button>
-        </div>
-      </fieldset>
-      <div id="download-error" role="alert" hidden>${text("download.failed")}</div>
-    </dialog>
     <p id="error" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1" hidden></p>
     <p id="warning" role="status" aria-live="polite" ${label("a11y.warning")} hidden></p>`;
 
@@ -142,10 +108,7 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
   return {
     get,
     appearance(language: ResolvedLocale) {
-      const symbol = get("language-symbol");
-      if (symbol.dataset.locale === language) return;
-      symbol.dataset.locale = language;
-      symbol.innerHTML = flag(language);
+      get("language-symbol").innerHTML = flag(language);
     },
     drawLabel: feedback.show,
     celebrate() {
@@ -178,7 +141,15 @@ export function createView(root: HTMLElement, automatic: ResolvedLocale) {
     },
     async paint(matrix: AvatarMatrix) {
       try {
-        const rgba = avatarPixels(matrix);
+        const rgba = new Uint8ClampedArray(AVATAR_SIZE * AVATAR_SIZE * 4);
+        let offset = 0;
+        for (const row of matrix)
+          for (const pixel of row)
+            for (let channel = 0; channel < 4; channel++)
+              rgba[offset++] = Number.parseInt(
+                pixel.slice(1 + channel * 2, 3 + channel * 2),
+                16,
+              );
         if (import.meta.env.FIREFOX) {
           const ticket = generation;
           const image = get<HTMLImageElement>("avatar-preview");

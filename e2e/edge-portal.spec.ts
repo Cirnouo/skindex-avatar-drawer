@@ -97,7 +97,7 @@ async function portal(page: Page, mode = "", progressFile?: string) {
   };
 }
 for (const mode of ["legacy", "current"])
-  test(`saves all five images from a ${mode} gallery without touching Publish`, async ({
+  test(`saves four images from a ${mode} gallery without touching Publish`, async ({
     page,
   }) => {
     test.setTimeout(90000);
@@ -116,7 +116,7 @@ for (const mode of ["legacy", "current"])
         localStorage.remove,
         localStorage.forbidden,
       ]),
-    ).toEqual(["6", "30", mode === "legacy" ? "24" : "30", undefined]);
+    ).toEqual(["6", "24", mode === "legacy" ? "30" : "24", undefined]);
     const rows = await page.evaluate(
       (languages) =>
         languages.map((l) =>
@@ -148,7 +148,7 @@ test("resumes after an interrupted save and never replaces a verified language t
 }, info) => {
   test.setTimeout(120000);
   const progressFile = info.outputPath("progress.json");
-  const s = await portal(page, "", progressFile);
+  const s = await portal(page, "legacy", progressFile);
   const apply = async () => {
     await s.inspect();
     await updateGallery(page, {
@@ -181,7 +181,7 @@ test("resumes after an interrupted save and never replaces a verified language t
       localStorage.add,
       localStorage.remove,
     ]),
-  ).toEqual(["6", "30", "30"]);
+  ).toEqual(["6", "24", "30"]);
   const log = readFileSync(progressFile, "utf8");
   expect(log).not.toMatch(/https:|Test studio|Preserve|token=test/);
   await page.evaluate((l) => {
@@ -222,7 +222,7 @@ test("adds a missing zh-TW listing only after separate review and reopens the sa
       localStorage["desczh-TW"],
       localStorage.forbidden,
     ]),
-  ).toEqual(["1", "2", "6", "30", "25", description, undefined]);
+  ).toEqual(["1", "2", "6", "24", "20", description, undefined]);
   expect(description).toHaveLength(285);
   expect(s.traffic).toEqual([]);
 });
@@ -286,6 +286,8 @@ for (const reason of [
   "hidden-caption",
   "caption",
   "extra",
+  "unexpected",
+  "reordered",
 ]) {
   test(`refuses a changed Partner Center page: ${reason}`, async ({ page }) => {
     const s = await portal(page, reason);
