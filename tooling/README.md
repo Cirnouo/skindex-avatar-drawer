@@ -1,6 +1,6 @@
 # Repository tooling
 
-Governance maintainers own `governance.ts` (shared commit/type/scope and branch validator), `validate-git.ts` (CLI for message/range/CI validation), `audit.ts` (pure structural checks), `audit-cli.ts` (repository/build adapter), and their `*.test.ts` behavior tests. Configuration parsing tests verify the loaded project configuration.
+Governance maintainers own `governance.ts` (shared commit/type/scope and branch validator), `validate-git.ts` (CLI for message/range/CI validation), `changelog.ts` ([PR changelog checks](../docs/policies/repository-governance.md#changelog-in-each-pr) and shared release entry validation), `audit.ts` (pure structural checks), `audit-cli.ts` (repository/build adapter), and their `*.test.ts` behavior tests. Configuration parsing tests verify the loaded project configuration.
 
 `commit-hook.test.ts` runs the staged-file and commit-message hooks through mise in temporary Git repositories and linked worktrees. It checks that Biome fixes the staged version while preserving unstaged edits. Only a Git-confirmed merge may bypass commitlint.
 

@@ -2,9 +2,11 @@
 
 Use Semantic Versioning 2.0.0 with canonical `MAJOR.MINOR.PATCH` and no leading zeros. After 1.0, incompatible public changes increment major, compatible features increment minor, and compatible fixes increment patch. During 0.x, minor releases may change the evolving public contract. Document breaking changes explicitly. Prerelease and build metadata are allowed in release branch names. Use a supported numeric version in Chrome and keep `APP_VERSION`, package, WXT manifest and changelog in agreement. Reserve the `release` scope for indivisible version aggregation.
 
+Maintain [Unreleased in each PR](repository-governance.md#changelog-in-each-pr). At release time, review the accumulated entries against the published baseline before preparing the release PR.
+
 ## Establish the comparison
 
-Check authoritative published [GitHub Releases](https://github.com/Cirnouo/skindex-avatar-drawer/releases) and the actual distribution channel. Exclude drafts and prereleases. Confirm the latest stable version and its source revision before editing notes. Resolve ambiguous or unavailable evidence first. Dated entries, local tags and build artifacts alone do not prove publication. The original 2026-09-15 packaging entry in Git history predated public distribution. The maintainer confirmed 0.1.0 as the first public release. Its notes describe the complete candidate.
+Check authoritative published [GitHub Releases](https://github.com/Cirnouo/skindex-avatar-drawer/releases) and the actual distribution channel. Exclude drafts and prereleases. Confirm the latest stable version and its source revision before finalizing the release notes. Resolve ambiguous or unavailable evidence first. Dated entries, local tags and build artifacts alone do not prove publication. The original 2026-09-15 packaging entry in Git history predated public distribution. The maintainer confirmed 0.1.0 as the first public release. Its notes describe the complete candidate.
 
 Compare the final user-visible behavior with that stable revision. For a confirmed first release, describe the initial shipped behavior. Consolidate experiments, omit reverted changes and keep published sections intact. Record the source of the comparison in the PR. Keep `## [Unreleased]` first, followed by unique `## [VERSION] - YYYY-MM-DD` headings, newest first. Use meaningful bullet entries under the applicable Keep a Changelog categories Added, Changed, Deprecated, Removed, Fixed and Security. Review this judgment manually.
 
