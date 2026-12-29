@@ -47,9 +47,9 @@ Keep build details in the Actions summary. The online draft embeds a hidden dige
 
 Immediately before publication repeat `mise run release:admin`, reconcile the full SHA and rerun the same draft request to verify the original evidence and assets. Inspect the draft contents and confirm the proposed tag is still absent. Publish that exact draft only with authorization. Confirm the public release reports `immutable: true`, the tag resolves to the reviewed commit and the three asset digests match. [GitHub locks the tag and assets after publication](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases). The title and notes can still be edited. Ship any binary correction as a new version.
 
-After each stable publication, review [Check release README](../../tooling/readme/README.md#check-the-published-readme). For a manual update, use the matching `downloads-` and `readme-` artifacts from the same Release artwork attempt to update the six overviews in a separate SSH-signed documentation PR. Verify the follow-up report on `main` after merging. Store submissions and Mozilla signing are separate from the draft workflow.
+After each stable publication, follow the [signed README PR](../../tooling/readme/README.md#publish-a-signed-readme-pr) from `github-actions[bot]`. A maintainer must approve CI, review the six overviews and their artwork, then squash the PR after all required checks pass. Verify [Check release README](../../tooling/readme/README.md#check-the-published-readme) on `main` after merging. Store submissions and Mozilla signing remain separate.
 
-When the owner authorizes the [release README automation](repository-governance.md#release-readme-automation), the [GitHub App](../../tooling/readme/README.md#publish-a-signed-readme-pr) opens and merges that documentation PR with a verified GitHub signature. Confirm its result before preparing a manual update. If the switch is off or the automation stops, follow the locally signed procedure above.
+If the [automation](repository-governance.md#release-readme-automation) stops, inspect its run, branch and PR before attempting recovery. For a manual update, use the matching `downloads-` and `readme-` artifacts from one successful Release artwork attempt and submit a locally SSH-signed documentation PR.
 
 ## Microsoft Edge updates
 
