@@ -12,25 +12,21 @@ Choose the Edge store or [download a ZIP](../../README.md#installation) for Chro
 
 Keep the folder and reload the extension after replacing its files.
 
-A gray fox with a red and white minus sign means you are outside Avatar Maker. Click it to open the popup and follow the link to the editor. The fox turns orange on the editor page.
+A gray fox with a red and white minus sign means you’re outside Avatar Maker. The fox turns orange on the editor page.
 
 ## Preview the face
 
-1. Open [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/) yourself. Wait for the editor, then open **Avatar Drawer** from the toolbar. On other pages, click the editor link to switch to a new tab. Your original tab stays open. Click the fox again on the new tab.
-2. Click **Choose skin**, drop a single file, or focus the picker and press Enter or Space. Use a static 64×64 Minecraft skin no larger than 5 MiB. Animation and older 64×32 skins are unsupported.
+1. Click the fox in the browser toolbar to open **Avatar Drawer**.
+   - If you’re already in [Skindex Avatar Maker](https://www.minecraftskins.com/avatar-maker/), you can choose a skin right away.
+   - On another page, click **Open Skindex Avatar Maker**. The editor opens in a new tab and your original tab stays open. Follow the hint below the button and click the fox again in the new tab.
+2. Click **Choose skin**, drop a single file into the popup, or focus the picker and press Enter or Space. Use a static 64×64 Minecraft PNG skin no larger than 5 MiB. Animation and older 64×32 skins are unsupported.
 3. Check the 8×8 face. The preview combines the base and overlay and shows a checkerboard through transparent areas. The extension checks file constraints and reads the two face regions. It cannot tell whether the rest of the image follows the Minecraft skin layout.
 
 ![English light popup showing the white bear hood preview and enabled Draw on canvas button](../assets/guide-en-light.png)
 
 At this point the page is unchanged. Hover over the avatar or its swap icon to see a folder fade in over the preview. Click the avatar or its swap icon, press Enter or Space on the focused preview, or drop a new file. Dragging a file over the popup shows **Drop a skin here**. Move it out to keep the current preview or release it to choose the new file. Cancelling the picker also keeps the preview. You can choose the same file again. If an image fails validation, its error replaces the preview. Choose a valid file to resume.
 
-## Download a PNG
-
-1. Click the download icon above the swap button on the right of the preview. The dialog shows the avatar and suggested file name. For example, `Snow.png` becomes `Snow_avatar.png`.
-2. Pick 8, 128, 256, 512 or 1024 pixels. The default is 512. For another size, click **Custom**. The label moves to the upper left so you can type a side length in the same box. Enter a multiple of 8 from 8 to 2048, such as 768. The PNG keeps the preview’s transparency and sharp edges.
-3. Click **Download PNG**. Choose a location if prompted. Browsers without a file picker follow your download settings. **Cancel** or Escape returns to the preview. The download leaves the Skindex canvas and its history unchanged.
-
-![Five presets and a custom size of 768 × 768 pixels](../assets/download-en-light.png)
+On other pages, dragging a file into the popup changes the hint below the button. The extension doesn’t read the file. Open the editor, reopen the extension there and drop the file again.
 
 ## Draw, inspect and decide whether to save
 
