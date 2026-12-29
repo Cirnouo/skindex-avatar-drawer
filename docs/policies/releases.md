@@ -8,13 +8,23 @@ Check authoritative published [GitHub Releases](https://github.com/Cirnouo/skind
 
 Compare the final user-visible behavior with that stable revision. For a confirmed first release, describe the initial shipped behavior. Consolidate experiments, omit reverted changes and keep published sections intact. Record the source of the comparison in the PR. Keep `## [Unreleased]` first, followed by unique `## [VERSION] - YYYY-MM-DD` headings, newest first. Use meaningful bullet entries under the applicable Keep a Changelog categories Added, Changed, Deprecated, Removed, Fixed and Security. Review this judgment manually.
 
+## Prepare a release PR
+
+1. Confirm that `main` still names the latest stable release. Review the changes under `## [Unreleased]` against that release. Add any missing entries through normal review first. The workflow takes the text as written and uses the dispatch date in Asia/Shanghai for the new section.
+2. Open [Prepare release](../../.github/workflows/prepare-release.yml) on `main`. Enter the next numeric version without a leading `v`. Choose **preview** to render the six languages without writing to the repository. The summary lists the staged paths. Inspect the [artwork archive](../../tooling/readme/README.md#release-artwork-workflow) within seven days. An empty Unreleased section permits an image preview only.
+3. With authorization to push and open a PR, start a fresh run with **open-pr**. This mode requires reviewed release notes. It renders again from the selected `main` commit. The [official bot](repository-governance.md#release-preparation) creates `release/X.Y.Z` with one signed commit titled `chore(release): prepare version X.Y.Z`. It updates the package, shared version, changelog, six sets of versioned download links and changed README artwork.
+4. Select **Approve workflows to run** on the PR. Review the comparison, candidate date, download filenames and screenshots. After the required checks pass, use **Squash and merge** with the PR title and appropriate approval. **The versioned ZIP links can return 404 from merge until publication.** Schedule the merge close to publication.
+5. Wait for CI and CodeQL on the resulting `main` commit. Continue with [draft preparation](#prepare-a-github-draft) for that exact commit. Merging the PR creates neither a tag nor a draft. Publish the reviewed draft separately.
+
+If preparation stops, inspect the run, branch, signed commit and open PRs before retrying. Resolve overlapping changes, release conflicts or a moved base first. A missing response can leave a branch or PR behind. Recover that work or obtain approval for cleanup before starting a fresh dispatch. The workflow never replaces an existing branch or retries an uncertain write.
+
 ## Inspect an existing candidate offline
 
 1. Require successful complete validation for the exact main commit and review the security checks. Pause publication on high or critical audit findings or an unavailable audit service. Identify the successful Browser E2E job, its run ID and attempt. Take both the commit and digest from that same artifact name. Retrieve that attempt’s production artifact and record the **inner WXT ZIP** SHA-256 from the job output. The artifact container has a different digest. Never substitute an earlier attempt or rebuild a candidate after approval.
 2. In a clean checkout of the same full commit, install frozen dependencies. Put the verified `<browser>-mv3/` folder and its matching versioned ZIP directly under `.output/`. Keep the ZIP unchanged. Run `mise run release:check COMMIT ZIP_SHA256 PREVIOUS_VERSION BROWSER` with the full lowercase identifiers. Use `chrome`, `edge` or `firefox` and the digest of that target's archive. Supply `first` in place of the previous version only after confirming no stable publication exists. Repeat for each intended target.
 3. The command checks repository policy, version progression, clean HEAD, inventory and digest locally. It trusts the supplied evidence for publication history and provenance. It cannot establish CI success or authorize a release. Preserve the MIT license and copyright. Deliver only the approved production pair.
 
-A push, PR, merge, settings change, tag, GitHub Release, store submission or publication each requires appropriate explicit authorization. The workflow automates draft preparation only. Do not replace published assets or rewrite their history.
+A push, PR, merge, settings change, tag, GitHub Release, store submission or publication each requires appropriate explicit authorization. Do not replace published assets or rewrite their history.
 
 ## Rehearse without publishing
 
@@ -47,9 +57,7 @@ Keep build details in the Actions summary. The online draft embeds a hidden dige
 
 Immediately before publication repeat `mise run release:admin`, reconcile the full SHA and rerun the same draft request to verify the original evidence and assets. Inspect the draft contents and confirm the proposed tag is still absent. Publish that exact draft only with authorization. Confirm the public release reports `immutable: true`, the tag resolves to the reviewed commit and the three asset digests match. [GitHub locks the tag and assets after publication](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases). The title and notes can still be edited. Ship any binary correction as a new version.
 
-After each stable publication, follow the [signed README PR](../../tooling/readme/README.md#publish-a-signed-readme-pr) from `github-actions[bot]`. A maintainer must approve CI, review the six overviews and their artwork, then squash the PR after all required checks pass. Confirm main CI after merging. Store submissions and Mozilla signing remain separate.
-
-If the [automation](repository-governance.md#release-readme-automation) stops, inspect its run, branch and PR before attempting recovery. For a manual update, use the matching `downloads-` and `readme-` artifacts from one successful Release artwork attempt and submit a locally SSH-signed documentation PR.
+Publication starts [store artwork](../../tooling/readme/README.md#release-artwork-workflow). Enable [automatic Edge upload](repository-governance.md#starting-an-edge-upload-after-publication) only with authorization for this version. Check `EDGE_AUTO_UPLOAD` before publishing. The release PR already contains the six overviews and images. Store submission and Mozilla signing remain separate.
 
 ## Microsoft Edge updates
 

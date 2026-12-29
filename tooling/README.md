@@ -52,6 +52,7 @@ Release maintainers own `release.ts`, `release-cli.ts` and `release.test.ts` for
 
 Use the [release policy](../docs/policies/releases.md) for operator steps. The tools below run outside the extension.
 
+- `release-prepare.ts` and `release-prepare-cli.ts` handle the [release PR](../docs/policies/releases.md#prepare-a-release-pr). The read-only job stages versioned files for the renderer. The writer uses Node built-ins and the Actions token to verify the same run's images and open the signed PR. Exercise both modes with `mise run test -- tooling/release-prepare.test.ts tooling/artwork-ci.test.ts`.
 - `release.ts` checks browser-safe versions, previous distribution and the reviewed changelog section. `release-preview.ts` exports a clean local rehearsal without credentials.
 - `release-source.ts` binds each production package to a repository, workflow, push, attempt, job and artifact ID. `release-bundle.ts` requires identical Chrome and Edge bytes, then lists the shared Chromium ZIP and the Firefox ZIP in checksum order. `RELEASE_PACKAGE_ROOT` selects one isolated CI directory for `release:check`, which otherwise reads `.output/`.
 - `release-workflow-cli.ts` routes maintainer commands and three Actions-only tasks. `release:source` selects evidence. `release:verify` verifies the downloaded pairs. `release:draft` rechecks that evidence and operates on unpublished drafts through `release-draft.ts`. The draft job uses Node built-ins without installing project packages.
