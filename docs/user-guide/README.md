@@ -12,7 +12,7 @@ Choose the Edge store or [download a ZIP](../../README.md#installation) for Chro
 
 Keep the folder and reload the extension after replacing its files.
 
-A gray fox with a red and white minus sign means you’re outside Avatar Maker. The fox turns orange on the editor page.
+The toolbar fox is gray on other pages and orange in Skindex Avatar Maker. You can click it on either page.
 
 ## Preview the face
 
