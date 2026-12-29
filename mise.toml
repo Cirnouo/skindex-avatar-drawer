@@ -34,10 +34,6 @@ run = [{ task = "build:e2e" }, "node tooling/readme/render.ts"]
 description = "Stage six README downloads and a patch from GitHub release metadata"
 run = "node tooling/readme/downloads-cli.ts"
 
-[tasks."tools:readme:check"]
-description = "Compare the six READMEs and their artwork with the latest stable release"
-run = "node tooling/readme/follow-up-cli.ts"
-
 [tasks."tools:readme:pr"]
 description = "Preview a verified release README update or open a signed PR for review"
 run = "node tooling/readme/release-pr-cli.ts"

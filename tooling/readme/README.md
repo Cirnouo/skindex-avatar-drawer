@@ -76,14 +76,6 @@ The `downloads-` artifact contains the six overviews at their repository paths a
 
 For a manual update, review the patch against the newest stable release. From a clean documentation branch, run `git apply --check PATH/README.patch`, then `git apply PATH/README.patch`. If the check fails or a newer release exists, reconcile the current overviews before applying any changes. Review all six languages alongside the new artwork, check the ZIP links and submit the changes in the same locally signed documentation PR. Release artwork itself never commits the files. The [publishing workflow](#publish-a-signed-readme-pr) opens the PR automatically after a stable release.
 
-## Check the published README
-
-[Check release README](../../.github/workflows/readme-follow-up.yml) runs separately after Release artwork and Edge store update finish, and when a README or its images change on `main`. You can also dispatch it from `main`. It reads the latest stable release, verifies all five download links per language and compares every managed image with the matching Release artwork ZIP. A successful Edge submission for the same tag is reported separately. Store approval and the images adopted by the store require their own evidence.
-
-Run `mise run tools:readme:check` from the checkout to review using an authenticated GitHub CLI with read access to contents and Actions. Exit 0 means the links and artwork match. Exit 1 identifies pending changes. Exit 2 means verification is incomplete. The Actions report annotates pending work with a warning while the signed documentation PR is being prepared. It fails on incomplete evidence. It cannot modify the repository, release or store.
-
-Read the job summary for the affected pages and image paths. Check the [signed README PR](#publish-a-signed-readme-pr) before preparing a manual update. If the artwork is unavailable or expired, run Release artwork again from `main` with the latest stable tag and review that attempt. Merging the documentation changes triggers another comparison. Check the summary for matching links and images before closing out the release.
-
 ## Publish a signed README PR
 
 [Publish release README](../../.github/workflows/readme-release-pr.yml) starts after Release artwork succeeds for a stable publication in this repository. The workflow checks the latest immutable release and the digests and file inventories of the `downloads-` and `readme-` archives from that exact run and attempt. It reconstructs the six download link updates on the trusted `main` checkout and requires byte-for-byte agreement with the staged pages. It never applies an artifact patch or runs downloaded code. Only managed WebP images can change alongside the pages. Unexpected badge or text changes require manual review.
@@ -94,7 +86,7 @@ The job compares each proposed image replacement with the original Git blob at t
 
 1. Open the linked PR and check the author, verified commit and release evidence. With write access, select **Approve workflows to run** on the PR to start CI.
 2. Review the six localized overviews, versioned Chromium and Firefox downloads and changed artwork. Check that the current head still matches the signed commit. Wait for all [six required checks](../../docs/policies/repository-governance.md#main-branch-protection) to pass.
-3. Use **Squash and merge** with the PR title and number. Confirm main CI and the [README comparison](#check-the-published-readme) after merging.
+3. Use **Squash and merge** with the PR title and number. Confirm main CI after merging.
 
 If the job stops or a response is lost, inspect the run, branch, open PRs and `main` before retrying. Both automatic and manual publication stop on a branch name collision or an open same-repository PR to `main` that touches a planned path. They never overwrite an existing branch. Leave an unexpected or unsigned commit for inspection. Resolve conflicting changes in a locally SSH-signed PR using the [release artwork procedure](#release-artwork-workflow).
 

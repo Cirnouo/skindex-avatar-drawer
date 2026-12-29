@@ -50,7 +50,7 @@ After [Release artwork](../../.github/workflows/artwork.yml) succeeds for a publ
 
 Under **Settings → Actions → General → Workflow permissions**, keep **Allow GitHub Actions to create and approve pull requests** enabled. GitHub groups both capabilities under one setting. The README job only opens PRs. Keep the repository default token permissions read-only. The preview uses read access throughout. Only the update job requests Contents and Pull requests write access alongside Actions read access. Both jobs run trusted code from `main` and use the built-in token. Neither references a deployment environment, so README runs create no deployment records.
 
-This workflow runs by default and ignores the retired `README_AUTO_PR` variable. To pause it, disable **Publish release README** in Actions with owner authorization. Inspect in-flight jobs and open PRs separately. The [read-only comparison](../../tooling/readme/README.md#check-the-published-readme) remains independent. See [operation and recovery](../../tooling/readme/README.md#publish-a-signed-readme-pr).
+This workflow runs by default and ignores the retired `README_AUTO_PR` variable. To pause it, disable **Publish release README** in Actions with owner authorization. Inspect in-flight jobs and open PRs separately. See [operation and recovery](../../tooling/readme/README.md#publish-a-signed-readme-pr).
 
 ## Main branch protection
 
