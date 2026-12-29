@@ -46,13 +46,11 @@ To stop new automatic requests, remove the variable or set it to `false`. Inspec
 
 ## Release README automation
 
-Keep `README_AUTO_PR` unset or false until the owner authorizes automatic documentation branches, GitHub-signed App commits, PR creation and squash merges for stable releases. This is the only exception to local SSH signing for maintained documentation. Obtain the owner's authorization for the automated README update when approving a release. Keep the switch off for a release without that authorization.
+After [Release artwork](../../.github/workflows/artwork.yml) succeeds for a published stable release, [Publish release README](../../.github/workflows/readme-release-pr.yml) may create a documentation branch, a GitHub-signed commit and a PR as `github-actions[bot]`. This is the only exception to local SSH signing for maintained documentation. A maintainer approves the [PR workflow runs](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs), reviews the diff and merges under the [normal main rules](#main-branch-protection).
 
-1. Install a dedicated GitHub App only on this repository. Grant Contents and Pull requests read and write, with no ruleset bypass. Leave repository-wide Actions write defaults and native auto-merge disabled.
-2. Restrict the `readme-update` environment to the `main` branch. Set its `README_APP_CLIENT_ID` variable and `README_APP_PRIVATE_KEY` secret. Never reuse a personal signing key or store credentials. Keep the private key out of repositories, artifacts and logs.
-3. Verify the [workflow](../../.github/workflows/readme-release-pr.yml) and current [main rules](#main-branch-protection) before enabling the repository variable `README_AUTO_PR` with the exact value `true`. The built-in token only reads contents, Actions and PR metadata. The App installation token is scoped to this repository. GitHub grants Contents access across the repository, so review workflow changes and the file allowlist carefully.
+Under **Settings → Actions → General → Workflow permissions**, keep **Allow GitHub Actions to create and approve pull requests** enabled. GitHub groups both capabilities under one setting. The README job only opens PRs. Keep the repository default token permissions read-only. The preview uses read access throughout. Only the update job requests Contents and Pull requests write access alongside Actions read access. Both jobs run trusted code from `main` and use the built-in token. Neither references a deployment environment, so README runs create no deployment records.
 
-Disable new runs by removing the variable or setting it to `false`. Inspect in-flight runs and existing PRs separately. See [operation and recovery](../../tooling/readme/README.md#publish-a-signed-readme-pr).
+This workflow runs by default and ignores the retired `README_AUTO_PR` variable. To pause it, disable **Publish release README** in Actions with owner authorization. Inspect in-flight jobs and open PRs separately. The [read-only comparison](../../tooling/readme/README.md#check-the-published-readme) remains independent. See [operation and recovery](../../tooling/readme/README.md#publish-a-signed-readme-pr).
 
 ## Main branch protection
 
