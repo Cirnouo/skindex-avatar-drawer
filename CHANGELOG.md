@@ -4,6 +4,17 @@ All notable changes are recorded here using Keep a Changelog categories and Sema
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-29
+
+### Changed
+
+- Outside Skindex Avatar Maker, the toolbar now shows a plain gray fox. You can still click it to open the extension.
+- Dropping a file into the popup on another page briefly shakes the editor button and draws attention to the hint below it. Both animations respect your reduced motion preference.
+
+### Fixed
+
+- When the drop hint wraps, the blocked icon now sits beside the first line of text in all six languages.
+
 ## [0.1.5] - 2026-12-29
 
 ### Changed
