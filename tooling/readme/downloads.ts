@@ -47,7 +47,7 @@ export function validateRelease(tag: string, raw: unknown) {
 }
 
 // The two downloadable poster badges precede the three browser rows.
-function updatePage(source: string, previous: string, tag: string) {
+export function updatePage(source: string, previous: string, tag: string) {
   const shared =
     previous === "v0.1.1" ? ["chrome", "edge"] : ["chromium", "chromium"];
   const targets = [shared[0], "firefox", ...shared, "firefox"];
