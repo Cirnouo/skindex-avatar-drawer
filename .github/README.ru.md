@@ -35,7 +35,6 @@
 
 - **Предпросмотр**  Выберите или перетащите скин Minecraft, чтобы увидеть аватар 8×8 пикселей. Нажмите на лицо, чтобы сменить скин.
 - **Рисование в один клик**  Перенесите аватар целиком, не подбирая цвет для каждой из 64 клеток. Рисунок можно доработать в редакторе.
-- **Загрузка PNG**  Сохраните аватар для профиля в виде квадратного PNG. При увеличении сохраняются чёткие края пикселей и прозрачность.
 - **Языки**  Русский, English, 简体中文, 繁體中文, 日本語 и 한국어.
 
 <a name="установка-в-chrome"></a>
@@ -77,12 +76,12 @@ Firefox удаляет временные дополнения при перез
   </thead>
   <tbody>
     <tr>
-      <td valign="top">Войдите в Skindex и откройте <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a>. С других страниц можно перейти по ссылке в окне.</td>
+      <td valign="top">Войдите в Skindex, откройте <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a> и нажмите значок лисы на панели браузера.</td>
       <td valign="top">Нажмите <b>Выбрать скин</b> или перетащите PNG 64×64 без анимации, до 5 МиБ.</td>
-      <td valign="top">В окне появится аватар 8×8 пикселей из вашего скина.</td>
+      <td valign="top">Проверьте, как выглядит лицо с внешним слоем на аватаре 8×8 пикселей. Холст пока не изменился.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><br /><a href="../docs/assets/ru/link-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/link-light.webp#gh-light-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a><a href="../docs/assets/ru/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/link-dark.webp#gh-dark-mode-only" alt="Ссылка на редактор в окне расширения на другой странице" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Пустой холст в макете редактора Skindex" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ru/drop-light.webp#gh-light-mode-only" title="Показать область для файла"><img src="../docs/assets/ru/choose-light.webp#gh-light-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a><a href="../docs/assets/ru/drop-dark.webp#gh-dark-mode-only" title="Показать область для файла"><img src="../docs/assets/ru/choose-dark.webp#gh-dark-mode-only" alt="Файл с развёрткой скина у окна расширения. Нажмите, чтобы увидеть область для файла." width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ru/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/preview-light.webp#gh-light-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a><a href="../docs/assets/ru/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/preview-dark.webp#gh-dark-mode-only" alt="Окно расширения с аватаром 8×8 пикселей" width="100%" /></a></td>
     </tr>
@@ -91,16 +90,14 @@ Firefox удаляет временные дополнения при перез
 
 <table>
   <thead>
-    <tr><th width="33%">Скачать PNG по желанию</th><th width="33%">Перенос на холст</th><th width="33%">Сохранение</th></tr>
+    <tr><th width="50%">Перенос на холст</th><th width="50%">Сохранение</th></tr>
   </thead>
   <tbody>
     <tr>
-      <td valign="top">Нажмите значок загрузки над кнопкой смены скина справа от аватара. Выберите размер или нажмите <b>Свой</b> и введите длину стороны, кратную 8. Нажмите <b>Скачать PNG</b>. Холст не изменится.</td>
       <td valign="top">Нажмите <b>На холст</b>. На холсте появится тот же аватар, что и в окне расширения.</td>
       <td valign="top">Если на странице достаточно места, ненадолго появится подсказка. Внесите правки, если нужно, и нажмите <b>Save</b> на сайте.</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/ru/download-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/download-light.webp#gh-light-mode-only" alt="Пять готовых размеров и поле с введённым значением 768" width="100%" /></a><a href="../docs/assets/ru/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/download-dark.webp#gh-dark-mode-only" alt="Пять готовых размеров и поле с введённым значением 768" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ru/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/draw-light.webp#gh-light-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a><a href="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/draw-dark.webp#gh-dark-mode-only" alt="Сообщение об успешном переносе и тот же аватар на холсте в макете редактора" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ru/save-light.webp#gh-light-mode-only"><img src="../docs/assets/ru/save-light.webp#gh-light-mode-only" alt="Нарисованный аватар и напоминание о сохранении над кнопкой Save" width="100%" /></a><a href="../docs/assets/ru/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ru/save-dark.webp#gh-dark-mode-only" alt="Нарисованный аватар и напоминание о сохранении над кнопкой Save" width="100%" /></a></td>
     </tr>

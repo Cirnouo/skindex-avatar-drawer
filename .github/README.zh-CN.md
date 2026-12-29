@@ -35,7 +35,6 @@
 
 - **预览头像**　选择或拖入 Minecraft 皮肤，即可预览对应的 8×8 头像，点击头像可以更换皮肤
 - **一键绘制**　将预览中的头像画到 Skindex 画布上，省去逐格取色和填色的步骤，绘制后仍可继续编辑
-- **下载 PNG**　将预览中的头像保存为方形 PNG，用作社交头像。放大后仍保留清晰的像素边缘和透明区域
 - **语言**　支持简体中文、繁體中文、English、日本語、한국어 和 Русский
 
 <a name="在-chrome-中安装"></a>
@@ -77,12 +76,12 @@ Firefox 的临时扩展在浏览器重启后需要重新加载。
   </thead>
   <tbody>
     <tr>
-      <td valign="top">登录 Skindex 后打开 <a href="https://www.minecraftskins.com/avatar-maker/">头像编辑器</a>。在其他网页可点弹窗中的链接前往</td>
+      <td valign="top">登录 Skindex，打开 <a href="https://www.minecraftskins.com/avatar-maker/">头像编辑器</a>，再点击浏览器工具栏上的狐狸图标</td>
       <td valign="top">点击 <b>选择皮肤</b>，或拖入一张 64×64 的静态 PNG 皮肤，大小不超过 5 MiB</td>
-      <td valign="top">弹窗会显示对应的 8×8 头像</td>
+      <td valign="top">查看面部与外层合成后的 8×8 头像。此时网页画布还没有变化</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><br /><a href="../docs/assets/zh-CN/link-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/link-light.webp#gh-light-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a><a href="../docs/assets/zh-CN/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/link-dark.webp#gh-dark-mode-only" alt="从其他网页打开扩展时，弹窗提供头像编辑器的直达链接" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="模拟的 Skindex 头像编辑器和空白画布" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-CN/drop-light.webp#gh-light-mode-only" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-light.webp#gh-light-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a><a href="../docs/assets/zh-CN/drop-dark.webp#gh-dark-mode-only" title="点击查看拖入时的提示"><img src="../docs/assets/zh-CN/choose-dark.webp#gh-dark-mode-only" alt="把展开的 Minecraft 皮肤文件拖向扩展主界面，点击查看拖入提示" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-CN/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/preview-light.webp#gh-light-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a><a href="../docs/assets/zh-CN/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/preview-dark.webp#gh-dark-mode-only" alt="扩展主界面显示所选皮肤的 8×8 头像" width="100%" /></a></td>
     </tr>
@@ -91,16 +90,14 @@ Firefox 的临时扩展在浏览器重启后需要重新加载。
 
 <table>
   <thead>
-    <tr><th width="33%">下载头像（可选）</th><th width="33%">绘制到画布</th><th width="33%">在网页上保存</th></tr>
+    <tr><th width="50%">绘制到画布</th><th width="50%">在网页上保存</th></tr>
   </thead>
   <tbody>
     <tr>
-      <td valign="top">点击头像右侧、换肤按钮上方的下载图标。选择预设或点击<b>自定义</b>，输入 8 的倍数作为边长，再点击<b>下载 PNG</b>。下载不会改变网页画布</td>
       <td valign="top">点击 <b>绘制到画布</b>，网页画布上就会出现预览中的头像</td>
       <td valign="top">空间足够时，网页会短暂提示你保存。可以继续编辑，完成后手动点击网页上的 <b>Save</b></td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/zh-CN/download-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/download-light.webp#gh-light-mode-only" alt="五个预设尺寸和已输入 768 的自定义边长框" width="100%" /></a><a href="../docs/assets/zh-CN/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/download-dark.webp#gh-dark-mode-only" alt="五个预设尺寸和已输入 768 的自定义边长框" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/draw-light.webp#gh-light-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a><a href="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/draw-dark.webp#gh-dark-mode-only" alt="扩展提示绘制成功，模拟编辑器的画布与预览显示同一头像" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-CN/save-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-CN/save-light.webp#gh-light-mode-only" alt="绘制后的头像和 Save 按钮上方的「点击 Save 保存头像」提示" width="100%" /></a><a href="../docs/assets/zh-CN/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-CN/save-dark.webp#gh-dark-mode-only" alt="绘制后的头像和 Save 按钮上方的「点击 Save 保存头像」提示" width="100%" /></a></td>
     </tr>

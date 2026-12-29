@@ -173,15 +173,27 @@ describe.each(LOCALES)("README in %s", (locale) => {
     expect(html).toContain("mise run verify:package");
   });
 
+  it("shows the five drawing steps in rows of three and two", () => {
+    const rows = Array.from(
+      html.matchAll(/<tr>(<th width=[^\n]+)<\/tr>/g),
+      ([, cells]) =>
+        Array.from((cells ?? "").matchAll(/width="(\d+)%"/g), (m) => m[1]),
+    );
+    expect(rows).toEqual([
+      ["33", "33", "33"],
+      ["50", "50"],
+    ]);
+  });
+
   it("filters the entire clickable picture by the GitHub page theme", () => {
     const links = Array.from(
       html.matchAll(/<a href="([^"]+\.webp[^"]*)"[^>]*>([\s\S]*?)<\/a>/g),
     );
-    expect(links).toHaveLength(16);
+    expect(links).toHaveLength(12);
     for (const theme of ["light", "dark"]) {
       const suffix = `-${theme}.webp#gh-${theme}-mode-only`;
       const visible = links.filter(([, url]) => url?.endsWith(suffix));
-      expect(visible).toHaveLength(8);
+      expect(visible).toHaveLength(6);
       const steps = [];
       for (const [, url = "", body = ""] of visible) {
         expect(exists(url)).toBe(true);
@@ -210,10 +222,8 @@ describe.each(LOCALES)("README in %s", (locale) => {
       expect(steps).toEqual([
         "hero",
         "open",
-        "link",
         "choose",
         "preview",
-        "download",
         "draw",
         "save",
       ]);

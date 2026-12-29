@@ -1,6 +1,6 @@
 # Store listing copy
 
-Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons can use the following localized descriptions. Pair each with the [fifth screenshot](README.md#store-artwork), `5-link-dark.png`, which shows how to open the editor from another page. The matching short descriptions live in [the extension locales](../../public/_locales/). Store review and publication are separate from generating the artwork.
+Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons can use the following localized descriptions with the [four drawing screenshots](README.md#store-artwork). The matching short descriptions live in [the extension locales](../../public/_locales/). Store review and publication are separate from generating the artwork.
 
 ## English
 
