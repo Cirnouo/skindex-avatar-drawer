@@ -5,7 +5,7 @@ import type { Locator, Page } from "@playwright/test";
 import { LOCALES, PNG_SIGNATURE } from "../src/shared/constants.ts";
 import { description } from "./edge-listing.ts";
 import type { Options } from "./edge-page.ts";
-import { journal } from "./edge-progress.ts";
+import { journal, retiredPoster } from "./edge-progress.ts";
 import { validateEntry } from "./edge-session.ts";
 import { storeSteps } from "./readme/assets.ts";
 
@@ -328,7 +328,8 @@ export class Partner {
           .count()) === 0,
     );
     const images = await this.pictures();
-    ensure(images.length >= 4 && images.length <= names.length + 1);
+    // A sixth image is allowed only when resume() matches a journaled upload.
+    ensure(images.length >= names.length && images.length <= names.length + 2);
     return { locale, images, fields: await this.fields() };
   }
   async matches(row: Listing) {
@@ -386,6 +387,18 @@ export class Partner {
         first.name === last.name &&
         first.id !== last.id,
     );
+    return this.deleteFirst(row, first);
+  }
+  async removeRetired(row: Listing, original: Picture, added: Picture[]) {
+    ensure(
+      retiredPoster(original.name) &&
+        added.length === names.length &&
+        added.every((image, i) => image.name === names[i]) &&
+        isDeepStrictEqual(row.images, [original, ...added]),
+    );
+    return this.deleteFirst(row, original);
+  }
+  private async deleteFirst(row: Listing, first: Picture) {
     await this.matches(row);
     const control = this.slots.first().getByRole("button", {
       name: new RegExp(
@@ -406,7 +419,7 @@ export class Partner {
     await this.matches(row);
     await click(exact(dialog, /^(确认|Confirm)$/i));
     await dialog.waitFor({ state: "hidden" });
-    await this.slots.nth(originalCount).waitFor({ state: "detached" });
+    await this.slots.nth(row.images.length - 1).waitFor({ state: "detached" });
     const images = row.images.slice(1);
     await this.matches({ ...row, images });
     return images;
@@ -676,9 +689,14 @@ export async function reviewPortal(page: Page, opts: Options) {
         state.added.push(last);
         progress.record(row.locale, state);
       }
-      if (i < state.before.length)
-        row.images = await ui.removeFirst(row, state.before.length);
+      row.images = await ui.removeFirst(row, state.before.length);
     }
+    const retired = state.before[names.length];
+    if (retired) {
+      await opts.recheck();
+      row.images = await ui.removeRetired(row, retired, state.added);
+    }
+    ensure(isDeepStrictEqual(row.images, state.added));
     await ui.saveDraft(row);
     progress.record(row.locale, { ...state, verified: true });
     opts.onProgress(row.locale, "SAVED");

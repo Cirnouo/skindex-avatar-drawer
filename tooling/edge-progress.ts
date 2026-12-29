@@ -16,6 +16,10 @@ function check(ok: unknown): asserts ok {
   if (!ok) throw Error("CHECK_REQUIRED");
 }
 
+export function retiredPoster(name: string) {
+  return name === "5-download-dark.png" || name === "5-link-dark.png";
+}
+
 // Only opaque asset identifiers and hashes, never signed URLs, account details or form text.
 export function journal(path: string | undefined, binding: string) {
   const rows = new Map<Language, Checkpoint>();
@@ -58,18 +62,18 @@ export function journal(path: string | undefined, binding: string) {
     };
     check(
       row.fields === state.fields &&
-        (state.before.length === 4 || state.before.length === names.length) &&
+        (state.before.length === names.length ||
+          (state.before.length === names.length + 1 &&
+            retiredPoster(state.before[names.length]?.name ?? ""))) &&
         state.added.length <= names.length,
     );
-    for (const group of [state.before, state.added]) {
-      check(
-        group.every(
-          (p, i) => p.name === names[i] && /^[0-9a-f]{64}$/.test(p.id),
-        ),
-      );
-    }
+    for (const group of [state.before.slice(0, names.length), state.added])
+      check(group.every((p, i) => p.name === names[i]));
     const ids = [...state.before, ...state.added].map((x) => x.id);
-    check(new Set(ids).size === ids.length);
+    check(
+      new Set(ids).size === ids.length &&
+        ids.every((id) => /^[0-9a-f]{64}$/.test(id)),
+    );
     if (state.verified && state.added.length === 0) {
       check(
         row.locale === "zh-TW" &&
@@ -78,23 +82,26 @@ export function journal(path: string | undefined, binding: string) {
       );
       return { index: names.length, extra: false, done: true, state };
     }
-    // The last append on a four-image listing is permanent. Only an
-    // append paired with an original image can leave a pending deletion.
+    // A save can persist before the final checkpoint reaches disk. Only
+    // the four uploaded identities in order can seal the replacement.
+    if (
+      state.added.length === names.length &&
+      isDeepStrictEqual(row.images, state.added)
+    ) {
+      const resumed = { ...state, verified: true };
+      if (!state.verified) record(row.locale, resumed);
+      return { index: names.length, extra: false, done: true, state: resumed };
+    }
+    check(!state.verified);
+    // After the final rotation the old fifth image can still precede
+    // all four replacements. Resume that one deletion without uploading.
     for (let k = state.added.length; k >= 0; k--) {
-      const extra =
-        k < state.before.length &&
-        row.images.length === state.before.length + 1;
+      const extra = row.images.length === state.before.length + 1;
       if (extra && k >= state.added.length) continue;
       const added = state.added.slice(0, k + Number(extra));
       if (!isDeepStrictEqual([...state.before.slice(k), ...added], row.images))
         continue;
-      const done = k === names.length && !extra;
-      check(!state.verified || done);
-      const resumed = { ...state, added, verified: done };
-      // A save can persist before the final checkpoint reaches disk. Once
-      // the reopened gallery matches every recorded identity, reject rollback.
-      if (done && !state.verified) record(row.locale, resumed);
-      return { index: k, extra, done, state: resumed };
+      return { index: k, extra, done: false, state: { ...state, added } };
     }
     throw Error("CHECK_REQUIRED");
   }

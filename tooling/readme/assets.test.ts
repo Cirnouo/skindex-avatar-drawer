@@ -45,7 +45,7 @@ describe("README media", () => {
   );
 
   it("plans both themes and actions for every locale plus shared artwork", () => {
-    expect(new Set(assetNames).size).toBe(128);
+    expect(new Set(assetNames).size).toBe(104);
     expect(assetNames).not.toContain("layers.png");
     expect(assetNames).not.toContain("release.svg");
     for (const locale of ["en", "zh-CN", "zh-TW", "ja", "ru", "ko"]) {
@@ -53,16 +53,15 @@ describe("README media", () => {
         for (const step of [
           "hero",
           "hero-narrow",
-          "link",
           "choose",
           "drop",
           "preview",
-          "download",
           "draw",
           "save",
         ])
           expect(assetNames).toContain(`${locale}/${step}-${theme}.webp`);
         expect(assetNames).toContain(`open-${theme}.webp`);
+        expect(assetNames).not.toContain(`${locale}/download-${theme}.webp`);
         expect(assetNames).not.toContain(`save-${theme}.webp`);
       }
     }
@@ -98,22 +97,26 @@ describe("README output ownership", () => {
   });
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-  it("stages the store tile and five screenshots per language separately", () => {
+  it("stages four screenshots per language and retires both fifth posters", () => {
     const names = [
       "tile-440x280.png",
       ...["en", "zh-CN", "zh-TW", "ja", "ko", "ru"].flatMap((locale) =>
-        [
-          "1-draw-light",
-          "2-choose-dark",
-          "3-preview-light",
-          "4-save-dark",
-          "5-download-dark",
-        ].map((step) => `${locale}/${step}.png`),
+        ["1-draw-light", "2-choose-dark", "3-preview-light", "4-save-dark"].map(
+          (step) => `${locale}/${step}.png`,
+        ),
       ),
     ];
     const data = new Map(names.map((name) => [name, Buffer.from(name)]));
-    expect(publish(root, ".reports/store", data)).toBe(31);
+    const folder = join(root, ".reports/store/en");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "5-download-dark.png"), "old");
+    writeFileSync(join(folder, "5-link-dark.png"), "old");
+    expect(publish(root, ".reports/store", data)).toBe(25);
+    expect(readdirSync(folder)).not.toContain("5-link-dark.png");
+    writeFileSync(join(folder, "5-link-dark.png"), "stale");
     expect(publish(root, ".reports/store", data)).toBe(0);
+    expect(readdirSync(folder)).not.toContain("5-link-dark.png");
+    expect(readdirSync(folder)).not.toContain("5-download-dark.png");
     for (const name of names)
       expect(readFileSync(join(root, ".reports/store", name), "utf8")).toBe(
         name,
@@ -121,9 +124,7 @@ describe("README output ownership", () => {
     expect(
       readFileSync(join(root, "docs/assets/en/hero-light.webp"), "utf8"),
     ).toBe("old");
-    const old = new Map(
-      [...data].filter(([name]) => !name.endsWith("5-download-dark.png")),
-    );
+    const old = new Map(data).set("en/5-link-dark.png", Buffer.from("old"));
     expect(() => publish(root, ".reports/store", old)).toThrow("count");
     data.delete("en/1-draw-light.png");
     data.set("../stray.png", Buffer.from("stray"));
@@ -136,8 +137,37 @@ describe("README output ownership", () => {
     expect(publish(root, "docs/assets", pictures)).toBe(0);
   });
   it("leaves the live set alone in staging mode", () => {
+    const folder = join(root, ".reports/readme/ja");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "download-light.webp"), "old");
+    writeFileSync(join(folder, "link-dark.webp"), "old");
+    writeFileSync(join(folder, "other.webp"), "custom");
     publish(root, ".reports/readme", pictures);
+    expect(readdirSync(folder)).not.toContain("download-light.webp");
+    expect(readdirSync(folder)).not.toContain("link-dark.webp");
+    expect(readFileSync(join(folder, "other.webp"), "utf8")).toBe("custom");
     expect(read("en/hero-light.webp")).toBe("old");
+  });
+  it("recovers retired staged files when promotion fails", () => {
+    const folder = join(root, ".reports/readme/ja");
+    mkdirSync(folder, { recursive: true });
+    const old = join(folder, "download-dark.webp");
+    writeFileSync(old, "old");
+    const fail: typeof renameSync = (from, to) => {
+      if (String(to).endsWith("preview-light.webp")) throw new Error("locked");
+      renameSync(from, to);
+    };
+    expect(() => publish(root, ".reports/readme", pictures, fail)).toThrow(
+      "locked",
+    );
+    expect(readFileSync(old, "utf8")).toBe("old");
+  });
+  it("refuses to remove a directory under a retired filename", () => {
+    const folder = join(root, ".reports/readme/en/download-dark.webp");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "notes"), "keep");
+    expect(() => publish(root, ".reports/readme", pictures)).toThrow();
+    expect(readFileSync(join(folder, "notes"), "utf8")).toBe("keep");
   });
   it("preflights missing, empty and unexpected files before writing", () => {
     const missing = new Map(pictures);

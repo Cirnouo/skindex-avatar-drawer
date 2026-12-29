@@ -18,17 +18,9 @@ export type Theme = (typeof themes)[number];
 export const assetNames = [
   ...LOCALES.flatMap((locale) =>
     themes.flatMap((theme) =>
-      [
-        "hero",
-        "hero-narrow",
-        "link",
-        "choose",
-        "drop",
-        "preview",
-        "download",
-        "draw",
-        "save",
-      ].map((step) => `${locale}/${step}-${theme}.webp`),
+      ["hero", "hero-narrow", "choose", "drop", "preview", "draw", "save"].map(
+        (step) => `${locale}/${step}-${theme}.webp`,
+      ),
     ),
   ),
   ...themes.map((theme) => `open-${theme}.webp`),
@@ -42,7 +34,6 @@ export const storeSteps = [
   "choose-dark",
   "preview-light",
   "save-dark",
-  "download-dark",
 ] as const;
 export const storeSlots = [
   ...LOCALES.flatMap((locale) =>
@@ -116,7 +107,25 @@ export function publish(
       : undefined;
     return previous?.equals(data) ? [] : [{ file, data, exists: !!previous }];
   });
-  if (!changes.length) return 0;
+  // Keep earlier renders out of the staging archives. Only retire generated
+  // files in .reports, never tracked artwork or other files in the checkout.
+  const retired = LOCALES.flatMap((locale) => {
+    if (output === ".reports/store")
+      return [`${locale}/5-download-dark.png`, `${locale}/5-link-dark.png`];
+    if (output === ".reports/readme")
+      return themes.flatMap((theme) => [
+        `${locale}/download-${theme}.webp`,
+        `${locale}/link-${theme}.webp`,
+      ]);
+    return [];
+  }).flatMap((name) => {
+    const file = inspect(root, `${output}/${name}`);
+    const stat = lstatSync(file, { throwIfNoEntry: false });
+    if (!stat) return [];
+    if (!stat.isFile()) throw new Error(`Unexpected artwork path: ${file}`);
+    return [file];
+  });
+  if (!changes.length && !retired.length) return 0;
   const dir = join(root, output);
   mkdirSync(dir, { recursive: true });
   const stage = mkdtempSync(join(dir, ".render-"));
@@ -126,6 +135,11 @@ export function publish(
     // Finish every disk write before moving live files. Recovery only needs renames.
     for (const [i, change] of changes.entries())
       write(join(stage, String(i)), change.data);
+    for (const [i, file] of retired.entries()) {
+      const backup = join(stage, `retired-${i}`);
+      move(file, backup);
+      restore.push([backup, file]);
+    }
     for (const [i, { file, exists }] of changes.entries()) {
       mkdirSync(dirname(file), { recursive: true });
       const tmp = join(stage, String(i));

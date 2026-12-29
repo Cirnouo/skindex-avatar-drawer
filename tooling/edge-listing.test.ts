@@ -2,23 +2,17 @@ import { expect, it } from "vitest";
 import { draftDigest, listingState } from "./edge-listing.ts";
 
 it("distinguishes new translated listings from replacements and blocks mixed images", () => {
-  expect(
-    listingState(
-      false,
-      "matches",
-      ["a", "b", "old", "d", ""],
-      ["a", "b", "c", "d", "e"],
-    ),
-  ).toBe("EXISTING");
-  expect(
-    listingState(
-      false,
-      "matches",
-      ["a", "", "old", "d", "e"],
-      ["a", "b", "c", "d", "e"],
-    ),
-  ).toBe("CONFLICT");
   const target = ["a", "b", "c", "d"];
+  expect(
+    listingState(false, "matches", ["a", "b", "old", "d", "e"], target),
+  ).toBe("EXISTING");
+  for (const invalid of [
+    ["a", "", "old", "d", "e"],
+    ["a", "", "c", "d", ""],
+    ["a", "b", "c"],
+    ["a", "b", "c", "d", "e", "f"],
+  ])
+    expect(listingState(false, "matches", invalid, target)).toBe("CONFLICT");
   expect(listingState(true, "unavailable", [], target)).toBe("MISSING");
   expect(listingState(false, "empty", ["", "", "", ""], target)).toBe("EMPTY");
   expect(listingState(false, "matches", ["a", "", "c", ""], target)).toBe(

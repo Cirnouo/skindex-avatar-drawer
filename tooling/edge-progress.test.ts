@@ -5,12 +5,13 @@ import { expect, it, onTestFinished } from "vitest";
 import { LOCALES } from "../src/shared/constants.ts";
 import { journal } from "./edge-progress.ts";
 
-const names = ["a", "b", "c", "d", "e"];
+const names = ["a", "b", "c", "d"];
 const before = names.map((name, i) => ({ name, id: String(i).repeat(64) }));
+const fifth = { name: "5-download-dark.png", id: "4".repeat(64) };
 const added = names.map((name, i) => ({ name, id: String(i + 5).repeat(64) }));
 const state = { fields: "marker", before, added, verified: false };
 const row = { locale: "en" as const, images: before, fields: "marker" };
-it("recognizes only the original, rotated, or pending sixth screenshot observed for this locale", () => {
+it("recognizes only the original, rotated, or pending fifth screenshot observed for this locale", () => {
   const p = journal(undefined, "key");
   p.record(row.locale, state);
   for (let k = 0; k <= names.length; k++) {
@@ -39,38 +40,49 @@ it("recognizes only the original, rotated, or pending sixth screenshot observed 
   ).toThrow();
 });
 
-it("migrates four slots without mistaking the final append for a pending rotation", () => {
-  const j = journal(undefined, "gallery");
-  const old = before.slice(0, 4);
-  const resume = (images: typeof old) => j.resume({ ...row, images }, names);
-  expect(resume(old).done).toBe(false);
-  expect(() => resume([...old, ...added.slice(0, 1)])).toThrow(
-    "CHECK_REQUIRED",
-  );
-  expect(() => resume([...before, ...added.slice(0, 1)])).toThrow(
-    "CHECK_REQUIRED",
-  );
-  j.record(row.locale, { ...state, before: old });
-  for (let k = 0; k <= old.length; k++) {
-    const current = [...old.slice(k), ...added.slice(0, k)];
-    expect(resume(current)).toMatchObject({
-      index: k,
-      extra: false,
-      done: false,
-    });
-    if (k < old.length)
-      expect(resume([...current, ...added.slice(k, k + 1)])).toMatchObject({
+it.each(["5-download-dark.png", "5-link-dark.png"])(
+  "migrates five slots through pending rotations and a final removal of %s",
+  (name) => {
+    const j = journal(undefined, "gallery");
+    const old = [...before, { ...fifth, name }];
+    const resume = (images: typeof old) => j.resume({ ...row, images }, names);
+    expect(resume(old).done).toBe(false);
+    expect(() => resume([...old, ...added.slice(0, 1)])).toThrow(
+      "CHECK_REQUIRED",
+    );
+    j.record(row.locale, { ...state, before: old });
+    for (let k = 0; k <= added.length; k++) {
+      const current = [...old.slice(k), ...added.slice(0, k)];
+      expect(resume(current)).toMatchObject({
         index: k,
-        extra: true,
+        extra: false,
         done: false,
       });
-  }
-  expect(resume(added)).toMatchObject({ index: 5, extra: false, done: true });
-  expect(() => resume([...added, ...before.slice(0, 1)])).toThrow(
-    "CHECK_REQUIRED",
-  );
-  j.record(row.locale, { ...state, before: old, verified: true });
-  expect(() => resume(added.slice(0, 4))).toThrow("CHECK_REQUIRED");
+      if (k < added.length)
+        expect(resume([...current, ...added.slice(k, k + 1)])).toMatchObject({
+          index: k,
+          extra: true,
+          done: false,
+        });
+    }
+    expect(() => resume(before)).toThrow("CHECK_REQUIRED");
+    expect(() => resume([...added, fifth])).toThrow("CHECK_REQUIRED");
+    expect(resume(added)).toMatchObject({ index: 4, extra: false, done: true });
+    expect(() => resume(old)).toThrow("CHECK_REQUIRED");
+  },
+);
+
+it("rejects unrecognized, repeated, reordered or excess legacy originals", () => {
+  for (const images of [
+    [...before, { ...fifth, name: "5-unknown.png" }],
+    [...before, { ...fifth, id: "0".repeat(64) }],
+    [fifth, ...before],
+    [...before, fifth, ...added.slice(0, 1)],
+    [...before, ...added.slice(0, 1)],
+  ])
+    expect(() =>
+      journal(undefined, "key").resume({ ...row, images }, names),
+    ).toThrow("CHECK_REQUIRED");
 });
 
 function checkpoint() {
@@ -84,12 +96,12 @@ it.each([4, 5])(
   (count) => {
     const path = checkpoint();
     const key = "confirmed-draft";
-    const original = before.slice(0, count);
+    const original = [...before, fifth].slice(0, count);
     journal(path, key).record(row.locale, { ...state, before: original });
     const read = (images: typeof before) =>
       journal(path, key).resume({ ...row, images }, names);
     expect(read(added).done).toBe(true);
-    const previous = [...original.slice(4), ...added.slice(0, 4)];
+    const previous = [...original.slice(3), ...added.slice(0, 3)];
     expect(() => read(previous)).toThrow("CHECK_REQUIRED");
   },
 );
@@ -111,7 +123,7 @@ it("persists six separate galleries and resumes an interruption without repeatin
     if (locale === "en") continue;
     expect(
       resumed.resume({ locale, fields: locale, images: added }, names),
-    ).toMatchObject({ index: 5, done: true, extra: false });
+    ).toMatchObject({ index: 4, done: true, extra: false });
   }
   const listing = { ...row, fields: "en" };
   const rotated = [...before.slice(1), ...added.slice(0, 1)];
@@ -139,7 +151,7 @@ it("only treats an unchanged initial zh-TW gallery as verified without replaceme
   const reloaded = journal(path, "key");
   const tw = { ...row, locale: "zh-TW" as const };
   expect(reloaded.resume(tw, names)).toMatchObject({
-    index: 5,
+    index: 4,
     extra: false,
     done: true,
   });

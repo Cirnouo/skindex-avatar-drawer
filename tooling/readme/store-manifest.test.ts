@@ -12,13 +12,9 @@ const variant = png({ ...screenshot, portrait: true });
 const tilePath = "tile-440x280.png";
 const gallery = new Map<string, Buffer>(
   ["zh-CN", "zh-TW", "en", "ja", "ko", "ru"].flatMap((locale) =>
-    [
-      "1-draw-light",
-      "2-choose-dark",
-      "3-preview-light",
-      "4-save-dark",
-      "5-download-dark",
-    ].map((name) => [`${locale}/${name}.png`, sample] as const),
+    ["1-draw-light", "2-choose-dark", "3-preview-light", "4-save-dark"].map(
+      (name) => [`${locale}/${name}.png`, sample] as const,
+    ),
   ),
 );
 gallery.set(tilePath, png(tile));
@@ -60,18 +56,18 @@ describe("reviewed store artwork", () => {
       readFileSync("docs/evidences/store-artwork.json", "utf8"),
     );
     expect(compareArtwork(gallery, reviewed)).toHaveLength(
-      LOCALES.length * 5 + 1,
+      LOCALES.length * 4 + 1,
     );
   });
 
   it("compares bytes with adopted slots only, independently across releases", () => {
     const files = compareArtwork(gallery, empty);
-    const previous = baseline(files.filter((file) => file.slot !== 5));
+    const previous = baseline(files.filter((file) => file.slot !== 4));
     const additions = compareArtwork(gallery, previous).filter(
       (file) => file.status === "unverified",
     );
     expect(additions.map((file) => file.path)).toEqual(
-      LOCALES.map((locale) => `${locale}/5-download-dark.png`),
+      LOCALES.map((locale) => `${locale}/4-save-dark.png`),
     );
     const adopted = baseline(files);
     expect(
@@ -99,7 +95,7 @@ describe("reviewed store artwork", () => {
     });
     const result = compareArtwork(next, partial);
     expect(result.filter((f) => f.status === "unverified")).toHaveLength(
-      LOCALES.length * 5 - 4,
+      LOCALES.length * 4 - 4,
     );
     expect(result.at(-1)?.status).toBe("changed");
     // Simulate a version-only change, then a font change in one Save caption.

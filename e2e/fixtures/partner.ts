@@ -107,8 +107,10 @@ export function partnerFixture(mode: string) {
     input.onchange=()=>{if(input.files[0].name!==type)count("forbidden");input.remove();count("assets");asset()};
   }
   const ul=d.querySelector("ul");
-  const original=mode==='legacy'?files.slice(0,4):files;
+  const original=mode==='legacy'?[...files,"5-download-dark.png"]:files;
   const rows=localStorage[l]?JSON.parse(localStorage[l]):fresh?[]:original.map((f,j)=>({name:f,id:l+"-old-"+j}));if(mode==="extra")rows.push(rows[0]);
+  if(mode==="unexpected")rows.push({name:"5-unrelated.png",id:l+"-extra"});
+  if(mode==="reordered")rows.reverse();
   function render(){
   ul.replaceChildren();
   for(const item of rows){
@@ -117,7 +119,13 @@ export function partnerFixture(mode: string) {
     button(li,"",()=>{
       const dialog=document.createElement('div');dialog.setAttribute("role","dialog");
       dialog.innerHTML="<p>删除屏幕截图</p><p>是否确定要继续删除此屏幕截图?</p>";
-      button(dialog,"确认",()=>{if(rows.length!==original.length+1||item!==rows[0]||item.name!==rows.at(-1).name)count("forbidden");rows.shift();dialog.remove();save.disabled=false;count("remove");render()});
+      button(dialog,"确认",()=>{
+        const rotation=rows.length===original.length+1&&item.name===rows.at(-1).name;
+        const retire=mode==="legacy"&&item.name==="5-download-dark.png"&&rows.length===5&&
+          files.every((name,n)=>rows[n+1].name===name&&rows[n+1].id.startsWith(l+"-new-"));
+        if(item!==rows[0]||(!rotation&&!retire))count("forbidden");
+        rows.shift();dialog.remove();save.disabled=false;count("remove");render()
+      });
       button(dialog,"取消",()=>dialog.remove());main.append(dialog)
     },"删除屏幕截图 "+item.name);
     const caption=button(li,mode==="caption"?"My caption":"添加图像描述",()=>count("forbidden"));
