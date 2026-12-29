@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { parse } from "yaml";
 import { expression } from "./fixtures/workflow.ts";
@@ -66,4 +66,20 @@ it("rebuilds media after stable publication with a manual recovery on main", () 
     expect(step.with["if-no-files-found"]).toBe("error");
     expect(step.with.name).toContain(releaseSha);
   }
+});
+
+it("only schedules the signed README PR after artwork and nothing after Edge", () => {
+  const directory = ".github/workflows";
+  const subscribers = readdirSync(directory)
+    .filter((file) => /\.ya?ml$/.test(file))
+    .flatMap((file) => {
+      const config = parse(readFileSync(`${directory}/${file}`, "utf8"));
+      const sources: string[] = config.on?.workflow_run?.workflows ?? [];
+      return sources
+        .filter((source) =>
+          ["Release artwork", "Edge store update"].includes(source),
+        )
+        .map((source) => [source, config.name]);
+    });
+  expect(subscribers).toEqual([["Release artwork", "Publish release README"]]);
 });

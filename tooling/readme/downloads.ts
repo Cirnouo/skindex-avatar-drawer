@@ -80,11 +80,6 @@ export function updatePage(source: string, previous: string, tag: string) {
   return updated;
 }
 
-export function checkDownloads(source: string, tag: string) {
-  // With an identical source and target tag, every link must already match.
-  updatePage(source, tag, tag);
-}
-
 export function stageDownloads(
   root: string,
   output: string,
