@@ -28,6 +28,7 @@ export type Options = {
   version: string;
   files: readonly Screenshot[];
   recheck: () => Promise<void>;
+  signal?: AbortSignal;
   tileBytes?: Buffer;
   progressFile?: string;
   apply: boolean;
@@ -139,7 +140,7 @@ async function checkDraft(page: Page, options: Options, original: string) {
     name: "Skindex Avatar Drawer",
     exact: true,
   });
-  await title.waitFor({ timeout });
+  await title.waitFor({ timeout, signal: options.signal });
   const matches = await main.evaluate(
     (element, expected) => {
       // biome-ignore lint/performance/useDomNodeTextContent: Draft fields need rendered line breaks and must exclude hidden status text (edge-page.spec.ts).
@@ -382,13 +383,15 @@ async function run(
   responses: Map<string, Response>,
 ) {
   const original = page.url();
+  const { signal } = options;
+  const action = { timeout, signal };
   const draft = () => checkDraft(page, options, original);
   const refresh = async () => {
     checkLocation(page, options.productId, original);
     responses.clear();
-    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.reload({ waitUntil: "domcontentloaded", signal });
     checkLocation(page, options.productId, original);
-    await page.getByRole("main").waitFor({ timeout });
+    await page.getByRole("main").waitFor(action);
     return draft();
   };
   const open = async (locale: Locale) => {
@@ -404,8 +407,8 @@ async function run(
         )),
     );
     if ((await tab.getAttribute("aria-selected")) !== "true") {
-      await tab.click({ timeout });
-      await group.waitFor({ timeout });
+      await tab.click(action);
+      await group.waitFor(action);
     }
     await draft();
     requireCheck(await save.isDisabled());
@@ -553,8 +556,8 @@ async function run(
           (await otherFields(main, "outside")) === fields,
       );
       checkLocation(page, options.productId, original);
-      await addLanguage(main).click({ timeout });
-      await gallery(main, locale).group.waitFor({ timeout });
+      await addLanguage(main).click(action);
+      await gallery(main, locale).group.waitFor(action);
       await draft();
       requireCheck(
         !(await checkTabs(main)) &&
@@ -580,7 +583,7 @@ async function run(
           (await otherFields(main, true)) === fields,
       );
       checkLocation(page, options.productId, original);
-      await detail(main).fill(description, { timeout });
+      await detail(main).fill(description, action);
       requireCheck((await textState(main)) === "matches");
       expectedText = "matches";
     }
@@ -611,7 +614,7 @@ async function run(
           mimeType: "image/png",
           buffer: file.bytes,
         },
-        { timeout },
+        action,
       );
       expected[file.slot - 1] = file.sha256;
       // Wait only for the visible preview. Never retry the upload.
@@ -623,18 +626,18 @@ async function run(
           return image && image.getAttribute("src") !== prior && image.complete;
         },
         { number: file.slot, prior },
-        { timeout },
+        action,
       );
     }
     if (retire) {
       const { main } = await checkCurrent();
       const { remove, rows } = gallery(main, locale);
       checkLocation(page, options.productId, original);
-      await remove.click({ timeout });
+      await remove.click(action);
       await rows
         .nth(storeSteps.length)
         .locator("img")
-        .waitFor({ state: "detached", timeout });
+        .waitFor({ state: "detached", ...action });
       expected.pop();
     }
     const current = await checkCurrent();
@@ -646,8 +649,8 @@ async function run(
     );
     checkLocation(page, options.productId, original);
     const button = await current.save.elementHandle({ timeout });
-    await button.click({ timeout });
-    await confirmation.waitFor({ timeout });
+    await button.click(action);
+    await confirmation.waitFor(action);
     const reopened = await refresh();
     requireCheck(!(await checkTabs(reopened.main)));
     const persisted = await open(locale);
@@ -671,6 +674,7 @@ export async function updateGallery(page: Page, options: Options) {
   };
   page.on("response", observe);
   try {
+    options.signal?.throwIfAborted();
     if (page.url().endsWith("/packages/dashboard"))
       return await reviewPortal(page, options);
     await run(page, options, responses);

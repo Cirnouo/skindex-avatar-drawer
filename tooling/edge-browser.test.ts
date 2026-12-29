@@ -8,7 +8,12 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { readSettings, signIn, useSession } from "./edge-session.ts";
+import {
+  readSettings,
+  signIn,
+  useSession,
+  withProfileLock,
+} from "./edge-session.ts";
 import { product } from "./edge-update.ts";
 
 const launch = vi.hoisted(() => vi.fn());
@@ -34,6 +39,7 @@ function profile() {
   const page = {
     setDefaultTimeout: vi.fn(),
     on: vi.fn(),
+    off: vi.fn(),
     goto: vi.fn(),
     getByRole: vi.fn(),
     locator: vi.fn(),
@@ -44,8 +50,13 @@ function profile() {
   const browser = {
     pages: vi.fn(() => [page]),
     newPage: vi.fn(async () => page),
+    isClosed: vi.fn(() => false),
+    waitForEvent: vi.fn(async () => {}),
+    on: vi.fn(),
+    off: vi.fn(),
     close: vi.fn(),
     route: vi.fn(),
+    unroute: vi.fn(),
   };
   launch.mockResolvedValue(browser);
   const main = {
@@ -130,18 +141,126 @@ it.each(["detached", "foreign", "unavailable"])(
   },
 );
 
-it("uses the dedicated dashboard directly and stops all actions on a new login challenge", async () => {
-  const { page, navigate } = profile();
+it("stops on a new login challenge and keeps the interactive dashboard open", async () => {
+  const { browser, page, navigate } = profile();
   saved();
+  let later: ReturnType<typeof navigate> | undefined;
   await expect(
     signIn(dir, "Test studio", async () => {
-      expect(page.goto).toHaveBeenCalledWith(entry, {
-        waitUntil: "domcontentloaded",
-      });
       navigate("https://login.live.com/");
-      expect(page.close).toHaveBeenCalledOnce();
+      later = navigate(entry, false);
     }),
   ).rejects.toThrow("AUTH_REQUIRED");
+  expect(page.goto).toHaveBeenCalledWith(entry, {
+    waitUntil: "domcontentloaded",
+  });
+  expect(later?.abort).toHaveBeenCalledOnce();
+  expect(later?.continue).not.toHaveBeenCalled();
+  expect(page.close).not.toHaveBeenCalled();
+  expect(browser.close).not.toHaveBeenCalled();
+  expect(browser.waitForEvent).toHaveBeenCalledWith("close", { timeout: 0 });
+});
+
+it("holds the profile lock until the maintainer closes the interrupted browser", async () => {
+  const { browser, page, navigate, main } = profile();
+  const closed = Promise.withResolvers<void>();
+  browser.waitForEvent.mockReturnValue(closed.promise);
+  const interrupted = withProfileLock(dir, () =>
+    signIn(dir, "Test studio", async () => {
+      navigate("https://frame.example.test/", true, () => ({
+        ...main,
+        page: () => ({}),
+        parentFrame: () => main,
+      }));
+    }),
+  );
+  const result = expect(interrupted).rejects.toThrow("AUTH_REQUIRED");
+  await vi.waitFor(() => expect(browser.waitForEvent).toHaveBeenCalledOnce());
+  expect(page.close).not.toHaveBeenCalled();
+  expect(browser.close).not.toHaveBeenCalled();
+  expect(browser.unroute).toHaveBeenCalledWith(
+    "**/*",
+    browser.route.mock.calls[0]?.[1],
+  );
+  await expect(withProfileLock(dir, async () => 0)).rejects.toThrow();
+  closed.resolve();
+  await result;
+  expect(existsSync(join(dir, "busy"))).toBe(false);
+});
+
+it.each(["dialog", "popup", "page", "close"])(
+  "cancels the interactive task on %s without closing any tabs",
+  async (event) => {
+    const { browser, page, navigate } = profile();
+    const other = {
+      close: vi.fn(async () => {}),
+      dismiss: vi.fn(async () => {}),
+    };
+    let later: ReturnType<typeof navigate> | undefined;
+    const task = vi.fn(async () => {
+      const target = event === "page" ? browser : page;
+      const listener = target.on.mock.calls.find(([key]) => key === event)?.[1];
+      await listener(other);
+      later = navigate(entry);
+    });
+    await expect(signIn(dir, "Test studio", task)).rejects.toThrow(
+      "AUTH_REQUIRED",
+    );
+    expect(later?.abort).toHaveBeenCalledOnce();
+    expect(later?.continue).not.toHaveBeenCalled();
+    expect(task.mock.calls[0]).toEqual([
+      page,
+      "Test studio",
+      expect.objectContaining({ aborted: true }),
+    ]);
+    expect(page.close).not.toHaveBeenCalled();
+    expect(other.close).not.toHaveBeenCalled();
+    expect(other.dismiss).toHaveBeenCalledTimes(event === "dialog" ? 1 : 0);
+    expect(browser.close).not.toHaveBeenCalled();
+    expect(browser.waitForEvent).toHaveBeenCalledOnce();
+    expect(browser.off).toHaveBeenCalledWith("page", expect.any(Function));
+    expect(page.off).toHaveBeenCalledWith("dialog", expect.any(Function));
+    expect(page.off).toHaveBeenCalledWith("popup", expect.any(Function));
+    expect(page.off).toHaveBeenCalledWith("close", expect.any(Function));
+  },
+);
+
+it("refuses to start a review with another tab already open", async () => {
+  const { browser, page } = profile();
+  browser.pages.mockReturnValue([page, { ...page }]);
+  const task = vi.fn();
+  await expect(signIn(dir, "Test studio", task)).rejects.toThrow(
+    "AUTH_REQUIRED",
+  );
+  expect(page.goto).not.toHaveBeenCalled();
+  expect(existsSync(join(dir, "listing.json"))).toBe(false);
+  expect(task).not.toHaveBeenCalled();
+  expect(browser.close).not.toHaveBeenCalled();
+  expect(browser.waitForEvent).toHaveBeenCalledOnce();
+});
+
+it("preserves an extra tab opened while the guard is being removed", async () => {
+  const { browser, page } = profile();
+  browser.unroute.mockImplementationOnce(() => {
+    browser.pages.mockReturnValue([page, { ...page }]);
+  });
+  await expect(signIn(dir, "Test studio", vi.fn())).rejects.toThrow(
+    "AUTH_REQUIRED",
+  );
+  expect(browser.close).not.toHaveBeenCalled();
+  expect(browser.waitForEvent).toHaveBeenCalledOnce();
+});
+
+it("does not wait again after the maintainer has closed Chrome", async () => {
+  const { browser } = profile();
+  browser.isClosed.mockReturnValue(true);
+  await expect(
+    signIn(dir, "Test studio", async () => {
+      throw Error("CHECK_REQUIRED");
+    }),
+  ).rejects.toThrow("CHECK_REQUIRED");
+  expect(browser.waitForEvent).not.toHaveBeenCalled();
+  expect(browser.close).not.toHaveBeenCalled();
 });
 it("never changes the saved publisher implicitly or enters a denied product", async () => {
   const { page } = profile();
@@ -218,7 +337,8 @@ it.each([
         mode === "denied" || mode === "unavailable" ? 2 : 1,
       );
       expect(existsSync(join(dir, "listing.json"))).toBe(false);
-      expect(browser.close).toHaveBeenCalledOnce();
+      expect(browser.close).not.toHaveBeenCalled();
+      expect(browser.waitForEvent).toHaveBeenCalledOnce();
       expect(inspect).not.toHaveBeenCalled();
     }
     const match = page.waitForURL.mock.calls[0]?.[0];
@@ -232,7 +352,11 @@ it("keeps one explicitly opened interactive context through the review", async (
     expect(browser.close).not.toHaveBeenCalled();
   });
   await signIn(dir, "Test studio", inspect);
-  expect(inspect).toHaveBeenCalledWith(page, "Test studio");
+  expect(inspect).toHaveBeenCalledWith(
+    page,
+    "Test studio",
+    expect.any(AbortSignal),
+  );
   expect(browser.close).toHaveBeenCalledOnce();
 });
 it("stops on HTTP 403 without launching a visible fallback", async () => {
@@ -248,7 +372,7 @@ it("stops on HTTP 403 without launching a visible fallback", async () => {
 
 it("records only the chosen dashboard and publisher after interactive login", async () => {
   const { browser, page } = profile();
-  browser.pages.mockReturnValue([]);
+  browser.pages.mockReturnValueOnce([]);
   await signIn(dir, " Test studio ");
   expect(launch).toHaveBeenCalledWith(
     join(dir, "Chrome"),
@@ -267,7 +391,8 @@ it("revalidates the final URL before writing a session file", async () => {
   page.url.mockReturnValue(`${entry}?token=synthetic`);
   await expect(signIn(dir, "Test studio")).rejects.toThrow("AUTH_REQUIRED");
   expect(existsSync(join(dir, "listing.json"))).toBe(false);
-  expect(browser.close).toHaveBeenCalledOnce();
+  expect(browser.close).not.toHaveBeenCalled();
+  expect(browser.waitForEvent).toHaveBeenCalledOnce();
 });
 
 it.each([" ", "other\npublisher", "a".repeat(201)])(
@@ -297,7 +422,11 @@ it("opens the stored listing headlessly and closes the context even when the tas
   expect(
     navigate("https://assets.example.test/icon.png", false).continue,
   ).toHaveBeenCalledOnce();
-  expect(task).toHaveBeenCalledExactlyOnceWith(page, "Test studio");
+  expect(task).toHaveBeenCalledExactlyOnceWith(
+    page,
+    "Test studio",
+    expect.any(AbortSignal),
+  );
   expect(browser.close).toHaveBeenCalledOnce();
 });
 
@@ -336,7 +465,7 @@ it("dismisses an unexpected dialog and withholds success even after the task com
 });
 
 it.each([401, 503])(
-  "closes a failed dashboard (%i) without starting work or switching modes",
+  "preserves only the visible window on HTTP %i without starting work or switching modes",
   async (status) => {
     saved();
     for (const run of [
@@ -349,7 +478,10 @@ it.each([401, 503])(
       page.goto.mockResolvedValue({ status: () => status });
       await expect(run(dir, task)).rejects.toThrow("AUTH_REQUIRED");
       expect(task).not.toHaveBeenCalled();
-      expect(browser.close).toHaveBeenCalledOnce();
+      expect(browser.close).toHaveBeenCalledTimes(run === useSession ? 1 : 0);
+      expect(browser.waitForEvent).toHaveBeenCalledTimes(
+        run === useSession ? 0 : 1,
+      );
       expect(readSettings(dir)).toEqual({
         url: entry,
         publisher: "Test studio",

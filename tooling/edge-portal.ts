@@ -36,8 +36,8 @@ const exact = (root: Page | Locator, name: RegExp) => {
     .getByText(new RegExp(pattern, name.flags))
     .filter({ visible: true });
 };
-export async function click(control: Locator) {
-  await control.waitFor({ state: "visible" });
+export async function click(control: Locator, signal?: AbortSignal) {
+  await control.waitFor({ state: "visible", signal });
   ensure(
     (await control.count()) === 1 &&
       (await control.evaluate((n) => {
@@ -51,7 +51,7 @@ export async function click(control: Locator) {
         );
       })),
   );
-  await control.click();
+  await control.click({ signal });
 }
 export class Partner {
   incomplete = false;
@@ -81,6 +81,7 @@ export class Partner {
     this.save = exact(page, /^(保存草稿|Save draft)$/i);
   }
   async route(suffix: string) {
+    this.opts.signal?.throwIfAborted();
     ensure(this.page.url() === this.base + suffix);
     ensure(!(await this.page.locator("input[type=password]:visible").count()));
     const alerts = await this.page
@@ -146,11 +147,11 @@ export class Partner {
   async open() {
     const p = this.page;
     const edit = exact(p, /^(编辑|Edit)$/i);
-    await edit.waitFor();
+    await edit.waitFor({ signal: this.opts.signal });
     const body = await this.dashboardLines();
     const v = this.opts.version;
-    await click(edit);
-    await exact(p, validated).waitFor();
+    await click(edit, this.opts.signal);
+    await exact(p, validated).waitFor({ signal: this.opts.signal });
     await this.route("packages");
     const row = p
       .locator("tr")
@@ -165,11 +166,11 @@ export class Partner {
           (/显示所有\s*6\s*语言|Show all 6 languages/i.test(body) &&
             !LOCALES.some((l) => labels[l].some((n) => summary.includes(n))))),
     );
-    await click(exact(p, /^(Store 一览|Store listings)$/i));
+    await click(exact(p, /^(Store 一览|Store listings)$/i), this.opts.signal);
     await this.table();
   }
   async table() {
-    await this.page.locator("tr").nth(5).waitFor();
+    await this.page.locator("tr").nth(5).waitFor({ signal: this.opts.signal });
     const sixth = this.page.locator("tr").nth(6);
     if (!this.listed && !(await sixth.isVisible()))
       await sixth.waitFor({ timeout: 1600 }).catch(() => {});
@@ -219,16 +220,16 @@ export class Partner {
       .getByRole("button", {
         name: /^编辑详细信息$|^编辑 .+ 语言详细信息页$|^Edit details$|^Edit .+ language details page$/i,
       });
-    await click(item);
-    await this.description.waitFor();
+    await click(item, this.opts.signal);
+    await this.description.waitFor({ signal: this.opts.signal });
     await this.identity(locale);
     if (locale !== "zh-TW" || !this.incomplete) {
       await this.slots
         .nth(3)
         .locator("img.assetImage")
-        .waitFor({ timeout: 30000 });
+        .waitFor({ timeout: 30000, signal: this.opts.signal });
       const other = this.detail.locator("img.assetImage:not(screenshots *)");
-      await other.nth(1).waitFor({ timeout: 30000 });
+      await other.nth(1).waitFor({ timeout: 30000, signal: this.opts.signal });
       ensure((await other.count()) === 2);
       await other.evaluateAll(async (imgs) =>
         Promise.all(imgs.map((n) => (n as HTMLImageElement).decode())),
@@ -359,15 +360,14 @@ export class Partner {
         )),
     );
     await this.matches(row);
-    await input.setInputFiles({
-      name,
-      mimeType: "image/png",
-      buffer: file.bytes,
-    });
+    await input.setInputFiles(
+      { name, mimeType: "image/png", buffer: file.bytes },
+      { signal: this.opts.signal },
+    );
     await this.slots
       .nth(row.images.length)
       .locator("img.assetImage")
-      .waitFor({ timeout: 60000 });
+      .waitFor({ timeout: 60000, signal: this.opts.signal });
     const images = await this.pictures();
     ensure(
       images.length === row.images.length + 1 &&
@@ -408,18 +408,20 @@ export class Partner {
         "i",
       ),
     });
-    await click(control);
+    await click(control, this.opts.signal);
     const dialog = this.page.locator("[role=dialog]:visible");
-    await dialog.waitFor();
+    await dialog.waitFor({ signal: this.opts.signal });
     ensure(
       /^(删除屏幕截图是否确定要继续删除此屏幕截图[?？]确认取消|DeletescreenshotAreyousureyouwanttocontinuedeletingthisscreenshot\?ConfirmCancel)$/i.test(
         (await dialog.innerText()).replace(/\s+/g, ""),
       ),
     );
     await this.matches(row);
-    await click(exact(dialog, /^(确认|Confirm)$/i));
-    await dialog.waitFor({ state: "hidden" });
-    await this.slots.nth(row.images.length - 1).waitFor({ state: "detached" });
+    await click(exact(dialog, /^(确认|Confirm)$/i), this.opts.signal);
+    await dialog.waitFor({ state: "hidden", signal: this.opts.signal });
+    await this.slots
+      .nth(row.images.length - 1)
+      .waitFor({ state: "detached", signal: this.opts.signal });
     const images = row.images.slice(1);
     await this.matches({ ...row, images });
     return images;
@@ -434,7 +436,7 @@ export class Partner {
     );
     await this.waitSave(false);
     await this.matches(row);
-    await click(this.save);
+    await click(this.save, this.opts.signal);
     await this.waitSave(true);
     await this.matches(row);
     await this.close();
@@ -449,7 +451,7 @@ export class Partner {
         return button && Reflect.get(button, "disabled") === disabled;
       },
       { node: await this.save.elementHandle(), disabled },
-      { timeout: 30000 },
+      { timeout: 30000, signal: this.opts.signal },
     );
   }
   async clean() {
@@ -469,12 +471,12 @@ export class Partner {
         return !!button && !button.matches("[disabled],[aria-disabled=true]");
       },
       await close.elementHandle(),
-      { timeout: 15000 },
+      { timeout: 15000, signal: this.opts.signal },
     );
     await this.clean();
     await this.route("listings");
-    await click(close);
-    await this.detail.waitFor({ state: "hidden" });
+    await click(close, this.opts.signal);
+    await this.detail.waitFor({ state: "hidden", signal: this.opts.signal });
     await this.table();
   }
   async blank() {
@@ -494,7 +496,10 @@ export class Partner {
     const present = (await this.table()).has(locale);
     if (expected.state === "MISSING") {
       ensure(!present);
-      await click(exact(this.page, /^(添加语言|Add language)$/i));
+      await click(
+        exact(this.page, /^(添加语言|Add language)$/i),
+        this.opts.signal,
+      );
       const pick = exact(this.page, /^(中文\(台湾\)|Chinese \(Taiwan\))$/i);
       ensure(
         await pick.evaluate((n) => {
@@ -509,11 +514,11 @@ export class Partner {
       );
       await this.route("listings");
       ensure(!(await this.page.locator("tr").filter({ has: pick }).count()));
-      await pick.click();
+      await pick.click({ signal: this.opts.signal });
       await this.description
         .or(this.page.locator("tr").nth(6))
         .first()
-        .waitFor();
+        .waitFor({ signal: this.opts.signal });
       if (!(await this.description.isVisible())) {
         await this.table();
         ensure(this.incomplete);
@@ -536,7 +541,8 @@ export class Partner {
         description.length,
       ),
     );
-    if (initial.state === "EMPTY") await this.description.fill(description);
+    if (initial.state === "EMPTY")
+      await this.description.fill(description, { signal: this.opts.signal });
     for (const { name, bytes, dimension } of media) {
       await this.identity(locale);
       ensure((await this.description.inputValue()) === description);
@@ -567,9 +573,12 @@ export class Partner {
       ensure(matches.filter(Boolean).length === 1);
       await candidates
         .nth(matches.indexOf(true))
-        .setInputFiles({ name, mimeType: "image/png", buffer: bytes });
+        .setInputFiles(
+          { name, mimeType: "image/png", buffer: bytes },
+          { signal: this.opts.signal },
+        );
       const image = this.detail.locator(`img.assetImage[alt$="${name}"]`);
-      await image.waitFor({ timeout: 60000 });
+      await image.waitFor({ timeout: 60000, signal: this.opts.signal });
       await image.evaluate((n) => (n as HTMLImageElement).decode());
     }
     const row: Listing = { locale, fields: await this.fields(), images: [] };
@@ -578,8 +587,13 @@ export class Partner {
     return row;
   }
   async dashboard() {
-    await click(exact(this.page, /^(扩展概述|Extension overview)$/i));
-    await this.page.waitForURL(`${this.base}packages/dashboard`);
+    await click(
+      exact(this.page, /^(扩展概述|Extension overview)$/i),
+      this.opts.signal,
+    );
+    await this.page.waitForURL(`${this.base}packages/dashboard`, {
+      signal: this.opts.signal,
+    });
   }
 }
 function branding(opts: Options) {

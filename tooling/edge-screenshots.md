@@ -12,6 +12,8 @@ Use the signed, reviewed checkout and [install the pinned tools](../.github/CONT
 
 The update requests one minimized, dedicated Chrome window. It previews the draft, applies changes and checks each saved gallery in that window. A valid session needs no further input. If Microsoft requests authentication, open that window, complete sign-in yourself and minimize it again. Chrome and Windows control window activation. The update leaves the promotional tile, listing text and [first-time Traditional Chinese setup](#initialize-the-traditional-chinese-listing) outside its scope.
 
+Keep a single dashboard tab open during automation. A second tab, popup, unexpected dialog or new sign-in challenge stops the review. An external navigation by an attached child frame of the dashboard is blocked without interrupting the review. Successful single-tab sessions close automatically. Headless sessions always clean up on exit.
+
 The `screenshots` command never approves a deployment, requests certification or publishes a listing. The [Edge release workflows](../docs/policies/releases.md#microsoft-edge-updates) use the separate `store:edge` subcommands `dispatch`, `upload`, `source`, `confirm` and `submit` in CI.
 
 ## Prepare one dedicated session
@@ -103,10 +105,12 @@ The layout with individually numbered inputs also supports `--apply` without a d
 
 ## Recover an interrupted update
 
+If login or review fails in a visible session, the terminal asks you to inspect Chrome. The tool cancels pending browser actions and releases its navigation guard. Leave the terminal running while you inspect the open tabs. Close all windows of the dedicated Chrome profile when you are finished. The command then releases the profile lock and reports the failure. Closing a single tab or signing in again does not resume the interrupted task.
+
 Keep the reports and dedicated profile intact. Use the read-only check to inspect the draft before retrying. The tool checks the release, uploader, draft fields and current image order against the saved checkpoints. An unexpected change requires inspection. Never delete the gallery or discard the checkpoint to force a retry.
 
 - `VERIFIED` identifies a matching gallery. `SAVED` means one language was saved and reopened. `CHANGE_REQUIRED` and `REVIEW_REQUIRED` leave work outstanding.
-- `AUTH_REQUIRED` means the maintainer must renew the Microsoft session. Run `mise run store:edge login` or [inspect the draft interactively](#inspect-before-writing).
+- `AUTH_REQUIRED` can indicate an interrupted dashboard or a sign-in challenge. Check the active account and close extra tabs. If Microsoft requires a new sign-in, run `mise run store:edge login` or [inspect the draft interactively](#inspect-before-writing).
 - `ACCESS_DENIED` means access was refused. If a headless request returned HTTP 403, run `mise run store:edge screenshots --preview --session`. A persistent denial needs separate account or service investigation.
 - `CHECK_REQUIRED` means a prerequisite, identity, page control, save result or approval could not be confirmed. Stop and inspect the last confirmed language. Recheck after resolving the cause. Never automatically roll back another editor's changes.
 - If the pending review ends or another edit appears, stop. After owner authorization, repeat the read-only checks immediately before the [single deployment approval](../docs/policies/releases.md#authorize-one-edge-submission). Verify the permissions, tile, descriptions and all other pending changes independently. The Microsoft endpoint submits the current draft and cannot lock it to a previous check.
