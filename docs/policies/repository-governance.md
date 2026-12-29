@@ -44,6 +44,16 @@ The dispatch job reads trusted code from `main`, receives only contents read and
 
 To stop new automatic requests, remove the variable or set it to `false`. Inspect in-flight runs separately and cancel pending deployments if appropriate. Cancellation cannot undo an accepted Microsoft request. A previous run for this tag, stale release data, an ambiguous response or failed verification requires inspection of both workflows and the actual store draft. Never replay a write based solely on a timeout. Follow the [manual recovery procedure](releases.md#recover-an-uncertain-edge-request) for a verified acceptance record. The automatic dispatcher never supplies a recovery run ID. Rebuilding artwork never dispatches another upload.
 
+## Release README automation
+
+Keep `README_AUTO_PR` unset or false until the owner authorizes automatic documentation branches, GitHub-signed App commits, PR creation and squash merges for stable releases. This is the only exception to local SSH signing for maintained documentation. Obtain the owner's authorization for the automated README update when approving a release. Keep the switch off for a release without that authorization.
+
+1. Install a dedicated GitHub App only on this repository. Grant Contents and Pull requests read and write, with no ruleset bypass. Leave repository-wide Actions write defaults and native auto-merge disabled.
+2. Restrict the `readme-update` environment to the `main` branch. Set its `README_APP_CLIENT_ID` variable and `README_APP_PRIVATE_KEY` secret. Never reuse a personal signing key or store credentials. Keep the private key out of repositories, artifacts and logs.
+3. Verify the [workflow](../../.github/workflows/readme-release-pr.yml) and current [main rules](#main-branch-protection) before enabling the repository variable `README_AUTO_PR` with the exact value `true`. The built-in token only reads contents, Actions and PR metadata. The App installation token is scoped to this repository. GitHub grants Contents access across the repository, so review workflow changes and the file allowlist carefully.
+
+Disable new runs by removing the variable or setting it to `false`. Inspect in-flight runs and existing PRs separately. See [operation and recovery](../../tooling/readme/README.md#publish-a-signed-readme-pr).
+
 ## Main branch protection
 
 The [main governance ruleset](https://github.com/Cirnouo/skindex-avatar-drawer/rules/30501598) requires a pull request, linear history and an up-to-date branch. It blocks force pushes and deletion of `main`. The repository and ruleset allow only **Squash and merge**. Use the conventional PR title as the subject, retaining the PR number. Each merged PR adds one commit to `main`.
