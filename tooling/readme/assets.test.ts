@@ -11,10 +11,32 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { skinDrag } from "./artwork.ts";
+import { editorWindow, skinDrag } from "./artwork.ts";
 import { assetNames, outputRoot, pair, publish } from "./assets.ts";
 
 describe("README media", () => {
+  it.each(["light", "dark"] as const)(
+    "points to the pinned fox above the intact %s editor",
+    (theme) => {
+      const shot = { src: "editor", width: 592, height: 392 };
+      const art = editorWindow(shot, theme);
+      expect([art.width, art.height]).toEqual([1188, 964]);
+      expect(art.source).toContain(
+        '<image href="editor" width="592" height="392"/>',
+      );
+      expect(art.source).toContain("minecraftskins.com");
+      expect(art.source).toContain("/avatar-maker/");
+      expect(art.source).toContain('id="profile"');
+      expect(art.source).toContain('id="extensions"');
+      const fox = readFileSync("public/icons/icon-128.png").toString("base64");
+      expect(art.source).toContain(`href="data:image/png;base64,${fox}"`);
+      expect(art.source).toContain('id="fox-target"');
+      expect(art.source).toContain('id="click-pointer"');
+      expect(art.source).toContain('id="toolbar-arrow"');
+      expect(art.source).not.toMatch(/href="https?:/);
+    },
+  );
+
   it.each(["light", "dark"] as const)(
     "lets the full-size skin cross the %s popup edge before drop",
     (theme) => {

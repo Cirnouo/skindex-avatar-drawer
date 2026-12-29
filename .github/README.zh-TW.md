@@ -35,7 +35,6 @@
 
 - **預覽頭像**　選擇或拖入 Minecraft 造型，就能預覽合成後的 8×8 頭像。按一下頭像即可更換造型
 - **一鍵繪製**　將頭像畫到 Skindex 畫布上，省去逐格選色與上色的步驟。繪製後可以繼續編輯
-- **下載 PNG**　將預覽中的頭像儲存為正方形 PNG，當作社群頭像。放大後仍保留清晰的像素邊緣和透明區域
 - **語言**　繁體中文、简体中文、English、日本語、한국어 和 Русский
 
 <a name="在-chrome-中安裝"></a>
@@ -77,12 +76,12 @@
   </thead>
   <tbody>
     <tr>
-      <td valign="top">登入 Skindex 後開啟 <a href="https://www.minecraftskins.com/avatar-maker/">頭像編輯器</a>。在其他網頁上，可按一下快顯視窗中的連結前往</td>
+      <td valign="top">登入 Skindex，開啟 <a href="https://www.minecraftskins.com/avatar-maker/">頭像編輯器</a>，再按一下瀏覽器工具列上的狐狸圖示</td>
       <td valign="top">按一下 <b>選擇造型</b>，或拖入一張 64×64 的靜態 PNG 造型，大小不超過 5 MiB</td>
-      <td valign="top">快顯視窗會顯示對應的 8×8 頭像</td>
+      <td valign="top">查看臉部與外層合成後的 8×8 頭像。此時網頁畫布尚未變更</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="模擬的 Skindex 頭像編輯器和空白畫布" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="模擬的 Skindex 頭像編輯器和空白畫布" width="100%" /></a><br /><a href="../docs/assets/zh-TW/link-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-TW/link-light.webp#gh-light-mode-only" alt="從其他網頁開啟擴充功能時，快顯視窗提供頭像編輯器的直達連結" width="100%" /></a><a href="../docs/assets/zh-TW/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-TW/link-dark.webp#gh-dark-mode-only" alt="從其他網頁開啟擴充功能時，快顯視窗提供頭像編輯器的直達連結" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="在模擬的 Chrome 視窗中，箭頭指向頭像編輯器上方工具列的狐狸圖示" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="在模擬的 Chrome 視窗中，箭頭指向頭像編輯器上方工具列的狐狸圖示" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-TW/drop-light.webp#gh-light-mode-only" title="按一下查看拖入時的提示"><img src="../docs/assets/zh-TW/choose-light.webp#gh-light-mode-only" alt="將展開的 Minecraft 造型檔拖向擴充功能主畫面，按一下查看拖入提示" width="100%" /></a><a href="../docs/assets/zh-TW/drop-dark.webp#gh-dark-mode-only" title="按一下查看拖入時的提示"><img src="../docs/assets/zh-TW/choose-dark.webp#gh-dark-mode-only" alt="將展開的 Minecraft 造型檔拖向擴充功能主畫面，按一下查看拖入提示" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-TW/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-TW/preview-light.webp#gh-light-mode-only" alt="擴充功能主畫面顯示所選造型的 8×8 頭像" width="100%" /></a><a href="../docs/assets/zh-TW/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-TW/preview-dark.webp#gh-dark-mode-only" alt="擴充功能主畫面顯示所選造型的 8×8 頭像" width="100%" /></a></td>
     </tr>
@@ -91,16 +90,14 @@
 
 <table>
   <thead>
-    <tr><th width="33%">下載頭像（選用）</th><th width="33%">繪製到畫布</th><th width="33%">在網頁上儲存</th></tr>
+    <tr><th width="50%">繪製到畫布</th><th width="50%">在網頁上儲存</th></tr>
   </thead>
   <tbody>
     <tr>
-      <td valign="top">按一下頭像右側、更換造型按鈕上方的下載圖示。選擇預設尺寸或按<b>自訂</b>，輸入 8 的倍數作為邊長，再按<b>下載 PNG</b>。下載不會變更網頁畫布</td>
       <td valign="top">按一下 <b>繪製到畫布</b>，網頁畫布上就會出現預覽中的頭像</td>
       <td valign="top">空間足夠時，網頁會短暫提示你儲存。可以繼續編輯，完成後手動按一下網頁上的 <b>Save</b></td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/zh-TW/download-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-TW/download-light.webp#gh-light-mode-only" alt="五個預設尺寸與已輸入 768 的自訂邊長欄位" width="100%" /></a><a href="../docs/assets/zh-TW/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-TW/download-dark.webp#gh-dark-mode-only" alt="五個預設尺寸與已輸入 768 的自訂邊長欄位" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-TW/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-TW/draw-light.webp#gh-light-mode-only" alt="擴充功能提示繪製成功，模擬編輯器的畫布與預覽顯示同一頭像" width="100%" /></a><a href="../docs/assets/zh-TW/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-TW/draw-dark.webp#gh-dark-mode-only" alt="擴充功能提示繪製成功，模擬編輯器的畫布與預覽顯示同一頭像" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/zh-TW/save-light.webp#gh-light-mode-only"><img src="../docs/assets/zh-TW/save-light.webp#gh-light-mode-only" alt="繪製後的頭像和 Save 按鈕上方的「按一下 Save 儲存頭像」提示" width="100%" /></a><a href="../docs/assets/zh-TW/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/zh-TW/save-dark.webp#gh-dark-mode-only" alt="繪製後的頭像和 Save 按鈕上方的「按一下 Save 儲存頭像」提示" width="100%" /></a></td>
     </tr>

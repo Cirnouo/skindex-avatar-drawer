@@ -35,7 +35,6 @@
 
 - **プレビュー**　Minecraft スキンを選択するかドロップすると、8×8 のアバターを表示します。顔をクリックすると別のスキンを試せます。
 - **ワンクリックで描画**　色を選んで 64 マスを一つずつ塗る手間を省けます。描画後もエディターで手直しできます。
-- **PNG 保存**　プレビューを正方形の PNG として保存し、プロフィール画像に使えます。拡大してもドットの輪郭と透明部分を保ちます。
 - **対応言語**　日本語、简体中文、繁體中文、English、한국어、Русский に対応しています。
 
 <a name="chrome-にインストール"></a>
@@ -77,12 +76,12 @@ Firefox では、ブラウザーを再起動すると一時的なアドオンが
   </thead>
   <tbody>
     <tr>
-      <td valign="top">Skindex にログインして <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a> を開きます。他のページではポップアップのリンクから移動できます。</td>
+      <td valign="top">Skindex にログインして <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a> を開き、ツールバーのキツネのアイコンをクリックします。</td>
       <td valign="top"><b>スキンを選択</b>をクリックするか、64×64 の静止画 PNG（5 MiB 以下）をドロップします。</td>
-      <td valign="top">選んだスキンの 8×8 のアバターがポップアップに表示されます。</td>
+      <td valign="top">顔に外側のレイヤーを重ねた 8×8 のプレビューを確認します。この時点ではキャンバスは変わりません。</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Skindex エディターの再現画面と空のキャンバス" width="100%" /></a><br /><a href="../docs/assets/ja/link-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/link-light.webp#gh-light-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a><a href="../docs/assets/ja/link-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/link-dark.webp#gh-dark-mode-only" alt="他のページで表示されるエディターへのリンク" width="100%" /></a></td>
+      <td align="center"><a href="../docs/assets/open-light.webp#gh-light-mode-only"><img src="../docs/assets/open-light.webp#gh-light-mode-only" alt="Chrome の画面例。矢印がエディター上部のツールバーにあるキツネのアイコンを指しています。" width="100%" /></a><a href="../docs/assets/open-dark.webp#gh-dark-mode-only"><img src="../docs/assets/open-dark.webp#gh-dark-mode-only" alt="Chrome の画面例。矢印がエディター上部のツールバーにあるキツネのアイコンを指しています。" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ja/drop-light.webp#gh-light-mode-only" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-light.webp#gh-light-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a><a href="../docs/assets/ja/drop-dark.webp#gh-dark-mode-only" title="クリックしてドロップ先を表示"><img src="../docs/assets/ja/choose-dark.webp#gh-dark-mode-only" alt="展開図のスキンをポップアップにドラッグする様子。クリックでドロップ先を表示" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ja/preview-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/preview-light.webp#gh-light-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a><a href="../docs/assets/ja/preview-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/preview-dark.webp#gh-dark-mode-only" alt="8×8 のアバターを表示したポップアップ全体" width="100%" /></a></td>
     </tr>
@@ -91,16 +90,14 @@ Firefox では、ブラウザーを再起動すると一時的なアドオンが
 
 <table>
   <thead>
-    <tr><th width="33%">PNG を保存する（任意）</th><th width="33%">キャンバスに描く</th><th width="33%">サイトで保存する</th></tr>
+    <tr><th width="50%">キャンバスに描く</th><th width="50%">サイトで保存する</th></tr>
   </thead>
   <tbody>
     <tr>
-      <td valign="top">顔の右側にあるスキン変更ボタンの上のダウンロードアイコンをクリックします。プリセットを選ぶか、<b>カスタム</b>をクリックして 8 の倍数で一辺の長さを入力し、<b>PNG を保存</b>をクリックします。キャンバスは変わりません。</td>
       <td valign="top"><b>キャンバスに描く</b>をクリックすると、プレビューと同じ顔がキャンバスに描かれます。</td>
       <td valign="top">表示スペースがあれば、保存を促すメッセージが一時的に表示されます。必要に応じて手直しし、サイトの <b>Save</b> をクリックします。</td>
     </tr>
     <tr>
-      <td align="center"><a href="../docs/assets/ja/download-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/download-light.webp#gh-light-mode-only" alt="5 つのプリセットと 768 ピクセルを入力したカスタム欄" width="100%" /></a><a href="../docs/assets/ja/download-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/download-dark.webp#gh-dark-mode-only" alt="5 つのプリセットと 768 ピクセルを入力したカスタム欄" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ja/draw-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/draw-light.webp#gh-light-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a><a href="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/draw-dark.webp#gh-dark-mode-only" alt="描画完了の表示と、同じ顔が描かれたエディターの再現画面" width="100%" /></a></td>
       <td align="center"><a href="../docs/assets/ja/save-light.webp#gh-light-mode-only"><img src="../docs/assets/ja/save-light.webp#gh-light-mode-only" alt="描画した顔と Save ボタンの上に表示される保存の案内" width="100%" /></a><a href="../docs/assets/ja/save-dark.webp#gh-dark-mode-only"><img src="../docs/assets/ja/save-dark.webp#gh-dark-mode-only" alt="描画した顔と Save ボタンの上に表示される保存の案内" width="100%" /></a></td>
     </tr>

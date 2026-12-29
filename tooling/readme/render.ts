@@ -1,6 +1,12 @@
 import { chromium, type Page } from "@playwright/test";
 import { LOCALES } from "../../src/shared/constants.ts";
-import { detail, framedPopup, hero, skinDrag } from "./artwork.ts";
+import {
+  detail,
+  editorWindow,
+  framedPopup,
+  hero,
+  skinDrag,
+} from "./artwork.ts";
 import { outputRoot, pair, publish, themes } from "./assets.ts";
 import { capture } from "./capture.ts";
 import { browsers, installBadge } from "./install.ts";
@@ -96,7 +102,8 @@ try {
       );
       await add(`${locale}/draw-${suffix}`, detail(shot.drawn));
       await add(`${locale}/save-${suffix}`, detail(shot.save));
-      if (locale === "en") await add(`open-${suffix}`, detail(shot.open));
+      if (locale === "en")
+        await add(`open-${suffix}`, editorWindow(shot.open, shot.theme));
     }
   }
 } finally {

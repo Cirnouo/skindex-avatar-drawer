@@ -35,7 +35,6 @@
 
 - **Preview**  Choose or drop in a Minecraft skin to see its 8×8 avatar. Click the preview to try another skin.
 - **One-click drawing**  Fill all 64 squares at once without picking colors by hand. You can still edit the result in Skindex.
-- **Download a PNG**  Save the preview as a square PNG for a profile picture. Pixel edges stay sharp and transparent areas stay clear.
 - **Languages**  English, 简体中文, 繁體中文, 日本語, 한국어 and Русский.
 
 <a name="install-in-chrome"></a>
@@ -77,12 +76,12 @@ Firefox removes temporary add-ons when you restart the browser.
   </thead>
   <tbody>
     <tr>
-      <td valign="top">Sign in to Skindex and open <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a>. On other pages, use the link in the popup.</td>
+      <td valign="top">Sign in to Skindex, open <a href="https://www.minecraftskins.com/avatar-maker/">Avatar Maker</a> and click the fox in the browser toolbar.</td>
       <td valign="top">Click <b>Choose skin</b> or drop in a static 64×64 PNG skin up to 5 MiB.</td>
-      <td valign="top">The popup shows the 8×8 avatar from your skin.</td>
+      <td valign="top">Check the 8×8 preview of the face with its outer layer. The canvas stays unchanged until you draw.</td>
     </tr>
     <tr>
-      <td align="center"><a href="docs/assets/open-light.webp#gh-light-mode-only"><img src="docs/assets/open-light.webp#gh-light-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><a href="docs/assets/open-dark.webp#gh-dark-mode-only"><img src="docs/assets/open-dark.webp#gh-dark-mode-only" alt="Blank canvas in the simulated Skindex editor" width="100%" /></a><br /><a href="docs/assets/en/link-light.webp#gh-light-mode-only"><img src="docs/assets/en/link-light.webp#gh-light-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a><a href="docs/assets/en/link-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/link-dark.webp#gh-dark-mode-only" alt="The popup links to Avatar Maker when opened on another page." width="100%" /></a></td>
+      <td align="center"><a href="docs/assets/open-light.webp#gh-light-mode-only"><img src="docs/assets/open-light.webp#gh-light-mode-only" alt="In the Chrome illustration, an arrow points to the fox icon in the toolbar above the blank Avatar Maker canvas." width="100%" /></a><a href="docs/assets/open-dark.webp#gh-dark-mode-only"><img src="docs/assets/open-dark.webp#gh-dark-mode-only" alt="In the Chrome illustration, an arrow points to the fox icon in the toolbar above the blank Avatar Maker canvas." width="100%" /></a></td>
       <td align="center"><a href="docs/assets/en/drop-light.webp#gh-light-mode-only" title="View the drop target"><img src="docs/assets/en/choose-light.webp#gh-light-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a><a href="docs/assets/en/drop-dark.webp#gh-dark-mode-only" title="View the drop target"><img src="docs/assets/en/choose-dark.webp#gh-dark-mode-only" alt="A Minecraft skin file being dragged to the popup. Click to see the drop target." width="100%" /></a></td>
       <td align="center"><a href="docs/assets/en/preview-light.webp#gh-light-mode-only"><img src="docs/assets/en/preview-light.webp#gh-light-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a><a href="docs/assets/en/preview-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/preview-dark.webp#gh-dark-mode-only" alt="Full popup with an 8×8 avatar preview" width="100%" /></a></td>
     </tr>
@@ -91,16 +90,14 @@ Firefox removes temporary add-ons when you restart the browser.
 
 <table>
   <thead>
-    <tr><th width="33%">Download a PNG (optional)</th><th width="33%">Draw on the canvas</th><th width="33%">Save on Skindex</th></tr>
+    <tr><th width="50%">Draw on the canvas</th><th width="50%">Save on Skindex</th></tr>
   </thead>
   <tbody>
     <tr>
-      <td valign="top">Click the download icon above the swap icon on the right of the preview. Choose a preset or click <b>Custom</b> and enter a multiple of 8 from 8 to 2048, then click <b>Download PNG</b>. This leaves the canvas untouched.</td>
       <td valign="top">Click <b>Draw on canvas</b>. The avatar in the preview appears on the editor canvas.</td>
       <td valign="top">If there’s room, a reminder briefly appears on the page. Make any final edits, then click <b>Save</b> on the website.</td>
     </tr>
     <tr>
-      <td align="center"><a href="docs/assets/en/download-light.webp#gh-light-mode-only"><img src="docs/assets/en/download-light.webp#gh-light-mode-only" alt="Five size presets and a custom field set to 768 pixels" width="100%" /></a><a href="docs/assets/en/download-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/download-dark.webp#gh-dark-mode-only" alt="Five size presets and a custom field set to 768 pixels" width="100%" /></a></td>
       <td align="center"><a href="docs/assets/en/draw-light.webp#gh-light-mode-only"><img src="docs/assets/en/draw-light.webp#gh-light-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a><a href="docs/assets/en/draw-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/draw-dark.webp#gh-dark-mode-only" alt="The popup shows Drawn and the simulated editor shows the same avatar" width="100%" /></a></td>
       <td align="center"><a href="docs/assets/en/save-light.webp#gh-light-mode-only"><img src="docs/assets/en/save-light.webp#gh-light-mode-only" alt="The drawn avatar and the reminder to click Save above the button" width="100%" /></a><a href="docs/assets/en/save-dark.webp#gh-dark-mode-only"><img src="docs/assets/en/save-dark.webp#gh-dark-mode-only" alt="The drawn avatar and the reminder to click Save above the button" width="100%" /></a></td>
     </tr>
