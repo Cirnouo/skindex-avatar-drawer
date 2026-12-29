@@ -141,6 +141,9 @@ it("warns on artwork-only drift in Actions and returns nonzero for a local check
   expect(action.output).toContain("::warning::");
   expect(summaries).toEqual([formatReport(result)]);
   expect(summaries[0]).toContain("ru/hero-dark.webp");
+  expect(summaries[0]).toContain("github-actions[bot]");
+  expect(summaries[0]).toContain("Approve workflows to run");
+  expect(summaries[0]).not.toContain("open a locally signed");
 });
 
 it("distinguishes unavailable Edge evidence from a release with no submission", async () => {

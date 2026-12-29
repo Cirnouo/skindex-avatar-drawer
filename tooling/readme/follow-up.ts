@@ -153,7 +153,7 @@ export function formatReport(report: Report) {
   if (dirty)
     result.push(
       "",
-      "Review the readme and downloads artifacts together, then open a locally signed documentation PR.",
+      "Check the Publish release README run and look for the PR from github-actions[bot]. Choose **Approve workflows to run**, review the changes and merge after all required checks pass.",
     );
   return result.join("\n");
 }

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { BROWSER_TARGETS, LOCALES } from "../../src/shared/constants.ts";
+import { LOCALES } from "../../src/shared/constants.ts";
 import { archives, verifiedRun } from "../actions-artifacts.ts";
 import {
   object,
@@ -15,20 +15,21 @@ export type ReleaseApi = {
   get: ReadApi;
   download: (id: number) => Promise<Buffer>;
   read: (path: string) => Buffer;
-  write: (
-    method: "POST" | "PUT",
-    path: string,
+  post: (
+    path: "git/refs" | "graphql" | "pulls",
     body: Record<string, unknown>,
   ) => Promise<unknown>;
-  wait: () => Promise<void>;
 };
+const bot = "github-actions[bot]";
+const review =
+  "Select **Approve workflows to run** on the PR. Review the six READMEs and artwork, then use **Squash and merge** once all required checks pass.";
 const oid = /^[a-f0-9]{40}$/;
 const query = `mutation ($input: CreateCommitOnBranchInput!) {
  createCommitOnBranch(input: $input) { commit { oid } }
 }`;
 
 function origin(env: NodeJS.ProcessEnv) {
-  const { GITHUB_SHA: base, APP_SLUG: app } = env;
+  const base = env.GITHUB_SHA;
   const manual = env.GITHUB_EVENT_NAME === "workflow_dispatch";
   const preview = manual && env.README_OPERATION === "preview";
   if (
@@ -36,10 +37,10 @@ function origin(env: NodeJS.ProcessEnv) {
     env.GITHUB_REF !== "refs/heads/main" ||
     (manual
       ? !env.REQUESTED_TAG || (!preview && env.README_OPERATION !== "publish")
-      : env.GITHUB_EVENT_NAME !== "workflow_run") ||
+      : env.GITHUB_EVENT_NAME !== "workflow_run" ||
+        env.README_OPERATION ||
+        env.REQUESTED_TAG) ||
     env.GITHUB_RUN_ATTEMPT !== "1" ||
-    (!preview &&
-      (env.README_AUTO_PR !== "true" || !app || !/^[a-z0-9-]+$/.test(app))) ||
     !/^[1-9]\d*$/.test(env.ARTWORK_RUN ?? "") ||
     !/^[1-9]\d*$/.test(env.ARTWORK_ATTEMPT ?? "") ||
     !base ||
@@ -50,7 +51,6 @@ function origin(env: NodeJS.ProcessEnv) {
     base,
     preview,
     manual,
-    bot: `${app}[bot]`,
     id: positive(Number(env.ARTWORK_RUN)),
     attempt: positive(Number(env.ARTWORK_ATTEMPT)),
   };
@@ -126,7 +126,6 @@ function verifyCommit(
   raw: unknown,
   head: string,
   base: string,
-  bot: string,
   changes: Map<string, Buffer>,
 ) {
   const c = object(raw);
@@ -140,7 +139,7 @@ function verifyCommit(
     !Array.isArray(c.files) ||
     c.files.length !== changes.size
   )
-    throw Error("Unverified App commit or unexpected parent");
+    throw Error("Unverified GitHub Actions commit or unexpected parent");
   const expected = new Map(changes);
   for (const file of c.files.map(object)) {
     const name = String(file.filename);
@@ -151,127 +150,35 @@ function verifyCommit(
   }
 }
 
-// Only a deliberate manual publication may supersede identical files in a
-// maintainer's PR. Never edit that PR, its branch or an external contributor's PR.
 async function checkOpenPrs(
   get: ReadApi,
   changes: Map<string, Buffer>,
   preview: boolean,
-  manual: boolean,
-  self?: number,
 ) {
   const overlaps: number[] = [];
   if (!changes.size) return overlaps;
   for (const pr of await paged(get, "pulls?state=open&base=main")) {
     const number = positive(pr.number);
     const repo = object(pr.head).repo;
-    if (number === self || !repo || object(repo).full_name !== repository)
-      continue;
+    if (!repo || object(repo).full_name !== repository) continue;
     const files = await paged(get, `pulls/${number}/files`);
-    let overlap = false;
-    for (const file of files) {
-      const next = changes.get(String(file.filename));
-      const moved = changes.has(String(file.previous_filename));
-      if (!next && !moved) continue;
-      overlap = true;
-      if (
-        !preview &&
-        (!manual ||
-          moved ||
-          !next ||
-          file.status !== "modified" ||
-          file.sha !== blob(next))
+    if (
+      files.some(
+        (file) =>
+          changes.has(String(file.filename)) ||
+          changes.has(String(file.previous_filename)),
       )
+    ) {
+      if (!preview)
         throw Error(`Review overlapping README changes in PR #${number}`);
+      overlaps.push(number);
     }
-    if (overlap) overlaps.push(number);
   }
   return overlaps;
 }
 
-const checks = [
-  ["ci", ["Commit messages", "Quality", "Browser E2E"]],
-  ["codeql", ["CodeQL (javascript-typescript)", "CodeQL (actions)"]],
-  ["dependency-review", ["Dependency Review"]],
-] as const;
-
-async function passed(
-  get: ReadApi,
-  head: string,
-  branch: string,
-  tested?: string,
-) {
-  const runs = await paged(
-    get,
-    `actions/runs?event=pull_request&head_sha=${head}`,
-    "workflow_runs",
-  );
-  for (const [workflow, names] of checks) {
-    const [row] = runs
-      .filter(
-        (r) =>
-          r.path === `.github/workflows/${workflow}.yml` &&
-          r.event === "pull_request" &&
-          r.head_sha === head &&
-          r.head_branch === branch,
-      )
-      .sort((a, b) => positive(b.run_number) - positive(a.run_number));
-    if (row?.status !== "completed") return false;
-    const id = positive(row.id);
-    const { attempt } = verifiedRun(row, id, workflow);
-    if (row.conclusion !== "success")
-      throw Error(`Failed PR workflow: ${workflow}`);
-    const jobs = await paged(
-      get,
-      `actions/runs/${id}/attempts/${attempt}/jobs`,
-      "jobs",
-    );
-    for (const name of names) {
-      const found = jobs.filter((j) => j.name === name);
-      const job = found[0];
-      if (
-        found.length !== 1 ||
-        !job ||
-        job.run_id !== id ||
-        job.run_attempt !== attempt ||
-        job.head_sha !== head ||
-        job.status !== "completed" ||
-        job.conclusion !== "success"
-      )
-        throw Error(`Missing successful PR check: ${name}`);
-    }
-    // Run metadata identifies the PR head. CI packages identify the tested merge.
-    if (workflow === "ci" && tested) {
-      const artifacts = await paged(
-        get,
-        `actions/runs/${id}/artifacts`,
-        "artifacts",
-      );
-      for (const browser of BROWSER_TARGETS) {
-        const prefix = `${browser}-extension-${tested}-${id}-${attempt}-`;
-        const matches = artifacts.filter(
-          (a) =>
-            typeof a.name === "string" &&
-            a.name.startsWith(prefix) &&
-            /^[a-f0-9]{64}$/.test(a.name.slice(prefix.length)),
-        );
-        const file = matches[0];
-        if (
-          matches.length !== 1 ||
-          !file ||
-          file.expired !== false ||
-          object(file.workflow_run).id !== id ||
-          object(file.workflow_run).head_sha !== head
-        )
-          throw Error(`Missing ${browser} evidence for the tested merge`);
-      }
-    }
-  }
-  return true;
-}
-
 export async function releasePr(env: NodeJS.ProcessEnv, api: ReleaseApi) {
-  const { base, bot, id, attempt, preview, manual } = origin(env);
+  const { base, id, attempt, preview, manual } = origin(env);
   const current = object(await api.get("releases/latest"));
   const tag = current.tag_name;
   if (typeof tag !== "string") throw Error("Missing release tag");
@@ -301,7 +208,7 @@ export async function releasePr(env: NodeJS.ProcessEnv, api: ReleaseApi) {
   }
   await recheck();
   const changes = await plan(api, tag, sha, id, attempt);
-  const overlaps = await checkOpenPrs(api.get, changes, preview, manual);
+  const overlaps = await checkOpenPrs(api.get, changes, preview);
   const title = `docs(i18n): refresh six README downloads and artwork for ${tag}`;
   if (preview)
     return {
@@ -316,9 +223,7 @@ export async function releasePr(env: NodeJS.ProcessEnv, api: ReleaseApi) {
   const branch = `docs/readme-${tag.replaceAll(".", "-")}`;
   const ref = `refs/heads/${branch}`;
   // Create only. A conflicting ref or an uncertain write needs manual inspection.
-  const created = object(
-    await api.write("POST", "git/refs", { ref, sha: base }),
-  );
+  const created = object(await api.post("git/refs", { ref, sha: base }));
   if (created.ref !== ref || object(created.object).sha !== base)
     throw Error("Unexpected branch");
   const input = {
@@ -333,7 +238,7 @@ export async function releasePr(env: NodeJS.ProcessEnv, api: ReleaseApi) {
     },
   };
   const result = object(
-    await api.write("POST", "graphql", { query, variables: { input } }),
+    await api.post("graphql", { query, variables: { input } }),
   );
   if (result.errors) throw Error("Commit creation failed");
   const commit = object(
@@ -342,66 +247,60 @@ export async function releasePr(env: NodeJS.ProcessEnv, api: ReleaseApi) {
   const head = commit.oid;
   if (typeof head !== "string" || !oid.test(head))
     throw Error("Missing signed commit");
-  verifyCommit(await api.get(`commits/${head}`), head, base, bot, changes);
+  verifyCommit(await api.get(`commits/${head}`), head, base, changes);
+  await checkOpenPrs(api.get, changes, false);
+  await recheck();
+  const tip = object(await api.get(`git/ref/heads/${branch}`));
+  if (object(tip.object).sha !== head)
+    throw Error("Branch changed before PR creation");
   const link = `https://github.com/${repository}/actions/runs/${id}/attempts/${attempt}`;
   const opened = object(
-    await api.write("POST", "pulls", {
+    await api.post("pulls", {
       title,
       base: "main",
       head: branch,
-      body: `## Problem and result\n\nRefresh the six overviews for ${tag} from [Release artwork](${link}). Only versioned downloads and managed images are eligible.\n\n## Verification\n\nVerified both archive digests and inventories, reconstructed the links from main and checked all ${changes.size} changed files against signed commit ${head}. The required PR workflows run separately.\n\n## Review notes\n\nNo changes to extension behavior or permissions. A failed or stale check leaves the PR open for review.`,
+      body: `## Problem and result\n\nRefresh the six overviews for ${tag} from [Release artwork](${link}). Only versioned downloads and managed images are eligible.\n\n## Verification\n\nVerified both archive digests and inventories, reconstructed the links from main and checked all ${changes.size} changed files against signed commit ${head}. CI requires maintainer approval.\n\n## Review notes\n\nNo changes to extension behavior or permissions. ${review}`,
     }),
   );
   const number = positive(opened.number);
-  const path = `pulls/${number}`;
-  console.log(`https://github.com/${repository}/pull/${number}`);
-  async function inspect() {
-    const pr = object(await api.get(path)),
-      baseRef = object(pr.base),
-      tip = object(pr.head);
-    if (
-      pr.number !== number ||
-      pr.state !== "open" ||
-      pr.draft !== false ||
-      pr.title !== title ||
-      object(pr.user).login !== bot ||
-      tip.sha !== head ||
-      tip.ref !== branch ||
-      baseRef.ref !== "main" ||
-      baseRef.sha !== base ||
-      object(tip.repo).full_name !== repository ||
-      object(baseRef.repo).full_name !== repository
-    )
-      throw Error("Pull request changed");
-    if (pr.mergeable !== true || pr.mergeable_state !== "clean") return;
-    const tested = pr.merge_commit_sha;
-    if (typeof tested !== "string" || !oid.test(tested))
-      throw Error("Missing tested merge commit");
-    return tested;
-  }
-  for (let i = 0; i < 90; i++) {
-    if (i) await api.wait();
-    const tested = await inspect();
-    if (!(await passed(api.get, head, branch, tested)) || !tested) continue;
-    await checkOpenPrs(api.get, changes, false, manual, number);
-    await recheck();
-    if ((await inspect()) !== tested)
-      throw Error("Pull request is no longer ready");
-    const merged = object(
-      await api.write("PUT", `${path}/merge`, {
-        sha: head,
-        merge_method: "squash",
-        commit_title: `${title} (#${number})`,
-        commit_message: "",
-      }),
-    );
-    if (
-      merged.merged !== true ||
-      typeof merged.sha !== "string" ||
-      !oid.test(merged.sha)
-    )
-      throw Error("Unconfirmed merge");
-    return merged.sha;
-  }
-  throw Error("Timed out waiting for pull request checks");
+  // CI can still be waiting for human approval when this job finishes.
+  const pr = object(await api.get(`pulls/${number}`));
+  const baseRef = object(pr.base),
+    headRef = object(pr.head);
+  if (
+    pr.number !== number ||
+    pr.state !== "open" ||
+    pr.draft !== false ||
+    pr.title !== title ||
+    object(pr.user).login !== bot ||
+    headRef.sha !== head ||
+    headRef.ref !== branch ||
+    baseRef.ref !== "main" ||
+    baseRef.sha !== base ||
+    object(headRef.repo).full_name !== repository ||
+    object(baseRef.repo).full_name !== repository
+  )
+    throw Error(`Pull request changed. Inspect PR #${number} before recovery.`);
+  return { number, head, tag, title, count: changes.size };
+}
+
+export function formatPrReport(result: Awaited<ReturnType<typeof releasePr>>) {
+  if (!result) return "All release files already match.";
+  if ("number" in result)
+    return [
+      `## [README PR #${result.number} for ${result.tag}](https://github.com/${repository}/pull/${result.number})`,
+      "",
+      `Verified ${result.count} files in the signed commit ${result.head} by ${bot}.`,
+      "",
+      review,
+    ].join("\n");
+  return [
+    `## Preview of ${result.title}`,
+    "",
+    `${result.count} changed files. No branch, commit or pull request created.`,
+    "",
+    ...result.overlaps.map((n) => `Overlapping changes in PR #${n}.`),
+    "",
+    ...result.files.map((name) => `- ${name}`),
+  ].join("\n");
 }

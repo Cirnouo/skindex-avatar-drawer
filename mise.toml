@@ -39,7 +39,7 @@ description = "Compare the six READMEs and their artwork with the latest stable 
 run = "node tooling/readme/follow-up-cli.ts"
 
 [tasks."tools:readme:pr"]
-description = "Open and merge a verified release README update in GitHub Actions"
+description = "Preview a verified release README update or open a signed PR for review"
 run = "node tooling/readme/release-pr-cli.ts"
 
 [tasks."tools:store"]
