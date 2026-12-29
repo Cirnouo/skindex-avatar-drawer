@@ -35,12 +35,14 @@ vi.mock("./edge-session.ts", () => ({
     async (
       _dir: string,
       name: string,
-      work: (page: object, name: string) => Promise<void>,
-    ) => work({}, name),
+      work: (page: object, name: string, signal: AbortSignal) => Promise<void>,
+    ) => work({}, name, new AbortController().signal),
   ),
   useSession: vi.fn(
-    async (_dir: string, work: (page: object, name: string) => Promise<void>) =>
-      work({}, "Studio"),
+    async (
+      _dir: string,
+      work: (page: object, name: string, signal: AbortSignal) => Promise<void>,
+    ) => work({}, "Studio", new AbortController().signal),
   ),
 }));
 vi.mock("./edge-report.ts", () => ({ galleryReport: () => reportFiles }));
@@ -151,6 +153,8 @@ it("updates in one user-opened session, binding the preview before verifying eve
   ]);
   for (const [page, options] of calls) {
     expect(page).toBe(calls[0]?.[0]);
+    expect(options.signal).toBeInstanceOf(AbortSignal);
+    expect(options.signal).toBe(calls[0]?.[1].signal);
     expect(options).toMatchObject({
       progressFile: reportFiles.progressFile,
       listing: { initialize: false },
@@ -162,6 +166,26 @@ it("updates in one user-opened session, binding the preview before verifying eve
   });
   expect(reportFiles.finish).toHaveBeenLastCalledWith(
     "VERIFIED",
+    expect.any(Map),
+  );
+});
+
+it("does not start an edit when the session stops during the preview recheck", async () => {
+  terminal();
+  files = [{}];
+  const cancelled = new AbortController();
+  vi.mocked(signIn).mockImplementationOnce(async (_, name, work) => {
+    if (work)
+      await work({} as Parameters<typeof work>[0], name, cancelled.signal);
+  });
+  vi.mocked(updateGallery).mockImplementationOnce(preview);
+  recheck.mockImplementationOnce(async () =>
+    cancelled.abort(Error("AUTH_REQUIRED")),
+  );
+  await expect(screenshots([])).rejects.toThrow("AUTH_REQUIRED");
+  expect(updateGallery).toHaveBeenCalledOnce();
+  expect(reportFiles.finish).toHaveBeenCalledWith(
+    "AUTH_REQUIRED",
     expect.any(Map),
   );
 });

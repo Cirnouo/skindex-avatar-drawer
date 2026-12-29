@@ -11,8 +11,10 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
   type BrowserContext,
   chromium,
+  type Dialog,
   type Page,
   type Request,
+  type Route,
 } from "@playwright/test";
 import { product } from "./edge-update.ts";
 import { refuseLink } from "./package.ts";
@@ -176,7 +178,16 @@ async function selectProduct(page: Page) {
 
 // The maintainer alone operates login. Do not inspect identity-provider forms
 // or switch to another account. Only retain the chosen product dashboard URL.
-type SessionTask = (page: Page, publisher: string) => Promise<void>;
+type SessionTask = (
+  page: Page,
+  publisher: string,
+  signal: AbortSignal,
+) => Promise<void>;
+
+function onlyDashboard(browser: BrowserContext, page: Page) {
+  const tabs = browser.pages();
+  return tabs.length === 1 && tabs[0] === page;
+}
 
 export async function signIn(
   dir: string,
@@ -191,8 +202,11 @@ export async function signIn(
     ...loginOptions(),
     args: inspect ? ["--start-minimized", "--disable-notifications"] : [],
   });
+  let completed = false;
   try {
-    const page = browser.pages()[0] ?? (await browser.newPage());
+    const tabs = browser.pages();
+    if (tabs.length > 1) throw auth();
+    const page = tabs[0] ?? (await browser.newPage());
     const dashboard =
       prior?.url ?? `${partner}${root}${product}/packages/dashboard`;
     const response = await page.goto(dashboard, {
@@ -216,20 +230,29 @@ export async function signIn(
     );
     await selectProduct(page);
     const entry = validateEntry(page.url(), product);
+    if (!onlyDashboard(browser, page)) throw auth();
     refuseLink(target);
     writeFileSync(target, JSON.stringify({ url: entry, publisher: name }), {
       mode: 0o600,
     });
     if (inspect) await guardDashboard(browser, page, name, inspect);
+    if (!onlyDashboard(browser, page)) throw auth();
+    completed = true;
   } finally {
-    await browser.close();
+    if (!browser.isClosed()) {
+      if (completed) await browser.close();
+      else {
+        // Keep the profile lock until the entire window has been released.
+        console.error(
+          "Automation stopped. Inspect the dedicated Chrome window, then close it to release the profile.",
+        );
+        await browser.waitForEvent("close", { timeout: 0 });
+      }
+    }
   }
 }
 
-export async function useSession(
-  dir: string,
-  task: (page: Page, publisher: string) => Promise<void>,
-) {
+export async function useSession(dir: string, task: SessionTask) {
   const { url, publisher } = readSettings(dir);
   const browser = await chromium.launchPersistentContext(
     join(dir, "Chrome"),
@@ -264,51 +287,72 @@ export async function guardDashboard(
   task: SessionTask,
   url?: string,
 ) {
-  let challenged = false;
-  try {
-    page.setDefaultTimeout(12000);
-    const stop = () => {
-      challenged = true;
-      void page.close().catch(() => {});
-    };
-    page.on("dialog", async (dialog) => {
-      challenged = true;
-      await dialog.dismiss().catch(() => {});
-      stop();
-    });
-    page.on("popup", (popup) => {
-      stop();
-      void popup.close().catch(() => {});
-    });
-    await browser.route("**/*", (route) => {
-      const request = route.request(),
-        target = new URL(request.url());
+  // A supplied entry URL belongs to a headless session. A visible dashboard
+  // has already been opened by signIn and is also the maintainer's workspace.
+  const interactive = url === undefined;
+  const controller = new AbortController();
+  const { signal } = controller;
+  const stop = () => {
+    if (signal.aborted) return;
+    controller.abort(auth());
+    if (!interactive) void page.close().catch(() => {});
+  };
+  const dialog = async (event: Dialog) => {
+    stop();
+    await event.dismiss().catch(() => {});
+  };
+  const popup = (tab: Page) => {
+    stop();
+    if (!interactive) void tab.close().catch(() => {});
+  };
+  const intercept = (route: Route) => {
+    if (signal.aborted) return route.abort();
+    const request = route.request();
+    if (request.isNavigationRequest()) {
+      const target = new URL(request.url());
       if (
-        request.isNavigationRequest() &&
-        (target.origin !== partner ||
-          !/^\/(?:[a-z]{2}-[a-z]{2}\/)?dashboard\/microsoftedge\//i.test(
-            target.pathname,
-          ) ||
-          /\/(login|signin|auth)(\/|$)/i.test(target.pathname))
+        target.origin !== partner ||
+        !/^\/(?:[a-z]{2}-[a-z]{2}\/)?dashboard\/microsoftedge\//i.test(
+          target.pathname,
+        ) ||
+        /\/(login|signin|auth)(\/|$)/i.test(target.pathname)
       ) {
-        // Block the request even when only an embedded frame is leaving.
         if (!isDashboardChild(request, page)) stop();
         return route.abort();
       }
-      return route.continue();
-    });
+    }
+    return route.continue();
+  };
+  try {
+    page.setDefaultTimeout(12000);
+    page.on("dialog", dialog);
+    page.on("popup", popup);
+    if (interactive) {
+      browser.on("page", stop);
+      page.on("close", stop);
+    }
+    await browser.route("**/*", intercept);
+    if (interactive && !onlyDashboard(browser, page)) stop();
     if (url) {
       const response = await page.goto(url, { waitUntil: "domcontentloaded" });
       if (response?.status() === 403) throw Error("ACCESS_DENIED");
       if (response && response.status() >= 400) throw auth();
     }
     validateEntry(page.url(), product);
-    if (challenged) throw auth();
-    await task(page, publisher);
-    if (challenged) throw auth();
+    signal.throwIfAborted();
+    await task(page, publisher, signal);
+    signal.throwIfAborted();
   } catch (err) {
-    if (challenged) throw auth();
+    signal.throwIfAborted();
     throw err;
+  } finally {
+    page.off("dialog", dialog);
+    page.off("popup", popup);
+    if (interactive) {
+      browser.off("page", stop);
+      page.off("close", stop);
+    }
+    if (!browser.isClosed()) await browser.unroute("**/*", intercept);
   }
 }
 

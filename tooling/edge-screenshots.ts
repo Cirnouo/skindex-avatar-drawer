@@ -212,10 +212,20 @@ export async function screenshots(args: string[]) {
     const states = new Map<string, string>();
     const complete = () =>
       LOCALES.every((locale) => states.get(locale) === "VERIFIED");
-    const run: Parameters<typeof useSession>[1] = async (page, publisher) => {
+    const run: Parameters<typeof useSession>[1] = async (
+      page,
+      publisher,
+      signal,
+    ) => {
       let approvedDraft = opts.reviewedDraft;
       let observed: { state: string; digest: string } | undefined;
+      const recheck = async () => {
+        signal.throwIfAborted();
+        await plan.recheck();
+        signal.throwIfAborted();
+      };
       const onProgress = (locale: string, state: string) => {
+        signal.throwIfAborted();
         if (
           !LOCALES.some((l) => locale === l) ||
           ![
@@ -235,6 +245,8 @@ export async function screenshots(args: string[]) {
       const options = () => ({
         ...plan,
         publisher,
+        signal,
+        recheck,
         onProgress,
         progressFile: report?.progressFile,
         listing: {
@@ -248,6 +260,7 @@ export async function screenshots(args: string[]) {
           initialize: false,
           reviewedDraft: undefined,
           preview: (state: string, digest: string) => {
+            signal.throwIfAborted();
             if (
               observed ||
               !["EXISTING", "MISSING", "EMPTY", "PARTIAL"].includes(state) ||
@@ -282,7 +295,7 @@ export async function screenshots(args: string[]) {
           throw Error("REVIEW_REQUIRED");
         if (complete()) return;
         approvedDraft = observed.digest;
-        await plan.recheck();
+        await recheck();
       }
       // Only the explicit update command can carry its own fresh preview
       // into a write. Adding a language still needs separate approval.
@@ -302,6 +315,7 @@ export async function screenshots(args: string[]) {
           },
         },
       });
+      signal.throwIfAborted();
       states.clear();
       const verify = options();
       await updateGallery(page, {

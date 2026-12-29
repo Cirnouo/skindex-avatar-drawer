@@ -4,6 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { LOCALES, PNG_SIGNATURE } from "../src/shared/constants.ts";
 import { description } from "../tooling/edge-listing.ts";
 import { updateGallery } from "../tooling/edge-page.ts";
+import { click } from "../tooling/edge-portal.ts";
 import { guardDashboard } from "../tooling/edge-session.ts";
 import { product } from "../tooling/edge-update.ts";
 import { storeSteps } from "../tooling/readme/assets.ts";
@@ -41,6 +42,71 @@ test("a blocked iframe leaves the Edge dashboard open", async ({ page }) => {
     await expect(page.getByRole("main")).toHaveText("Test studio");
     await expect(page).toHaveURL(dashboard);
   });
+});
+
+test("an extra tab interrupts the review without closing either page", async ({
+  page,
+  context,
+}) => {
+  const dashboard = `https://partner.microsoft.com/dashboard/microsoftedge/${product}/packages/dashboard`;
+  await page.route(dashboard, (route) =>
+    route.fulfill({ contentType: "text/html", body: "<main>Studio</main>" }),
+  );
+  await page.goto(dashboard);
+  const other = "https://frame.example.test/status";
+  let blocked = false;
+  await expect(
+    guardDashboard(context, page, "Test studio", async () => {
+      const second = await context.newPage();
+      const request = second.waitForEvent(
+        "requestfailed",
+        (r) => r.url() === other,
+      );
+      await second.setContent(`<iframe src="${other}"></iframe>`);
+      blocked = (await request).failure()?.errorText === "net::ERR_FAILED";
+    }),
+  ).rejects.toThrow("AUTH_REQUIRED");
+  expect(blocked).toBe(true);
+  expect(context.pages()).toHaveLength(2);
+  await expect(page.getByRole("main")).toHaveText("Studio");
+});
+
+test("a challenge cancels a pending click and returns control to the maintainer", async ({
+  page,
+  context,
+}) => {
+  const dashboard = `https://partner.microsoft.com/dashboard/microsoftedge/${product}/packages/dashboard`;
+  await page.route(dashboard, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: '<button onclick="this.textContent=\'Saved\'">Save</button><div style="position:fixed;inset:0"></div>',
+    }),
+  );
+  await page.goto(dashboard);
+  const button = page.getByRole("button");
+  const overlay = page.locator("div");
+  // Trigger the challenge during Playwright's click actionability check.
+  await page.addLocatorHandler(
+    overlay,
+    async () => {
+      await page.evaluate(() => window.alert("synthetic challenge"));
+      await overlay.evaluate((el) => el.remove());
+    },
+    { times: 1 },
+  );
+  let cancelled = false;
+  await expect(
+    guardDashboard(context, page, "Test studio", async (_, __, signal) => {
+      await click(button, signal).catch(() => {
+        cancelled = true;
+      });
+    }),
+  ).rejects.toThrow("AUTH_REQUIRED");
+  expect(cancelled).toBe(true);
+  await expect(overlay).toHaveCount(0);
+  await expect(button).toHaveText("Save");
+  await button.click();
+  await expect(button).toHaveText("Saved");
 });
 
 const productId = "8be0b838-519e-4ff6-b751-d0557ffec781";
