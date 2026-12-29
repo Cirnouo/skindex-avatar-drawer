@@ -4,6 +4,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { LOCALES, PNG_SIGNATURE } from "../src/shared/constants.ts";
 import { description } from "../tooling/edge-listing.ts";
 import { updateGallery } from "../tooling/edge-page.ts";
+import { guardDashboard } from "../tooling/edge-session.ts";
+import { product } from "../tooling/edge-update.ts";
 import { storeSteps } from "../tooling/readme/assets.ts";
 import { chunk } from "./fixtures/png.ts";
 
@@ -14,6 +16,33 @@ test.use({
   trace: "off",
   video: "off",
 });
+
+test("a blocked iframe leaves the Edge dashboard open", async ({ page }) => {
+  const dashboard = `https://partner.microsoft.com/dashboard/microsoftedge/${product}/packages/dashboard`;
+  const other = "https://frame.example.test/status";
+  await page.route(dashboard, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "<main>Test studio</main>",
+    }),
+  );
+  await page.goto(dashboard);
+  await guardDashboard(page.context(), page, "Test studio", async () => {
+    const blocked = page.waitForEvent(
+      "requestfailed",
+      (r) => r.url() === other,
+    );
+    await page.evaluate((src) => {
+      const child = document.createElement("iframe");
+      child.src = src;
+      document.body.append(child);
+    }, other);
+    expect((await blocked).failure()?.errorText).toBe("net::ERR_FAILED");
+    await expect(page.getByRole("main")).toHaveText("Test studio");
+    await expect(page).toHaveURL(dashboard);
+  });
+});
+
 const productId = "8be0b838-519e-4ff6-b751-d0557ffec781";
 const url = `https://partner.microsoft.com/dashboard/microsoftedge/extensions/${productId}/overview`;
 const names = [

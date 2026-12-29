@@ -8,7 +8,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { type BrowserContext, chromium, type Page } from "@playwright/test";
+import {
+  type BrowserContext,
+  chromium,
+  type Page,
+  type Request,
+} from "@playwright/test";
 import { product } from "./edge-update.ts";
 import { refuseLink } from "./package.ts";
 import { object } from "./release-source.ts";
@@ -215,7 +220,7 @@ export async function signIn(
     writeFileSync(target, JSON.stringify({ url: entry, publisher: name }), {
       mode: 0o600,
     });
-    if (inspect) await guarded(browser, page, name, inspect);
+    if (inspect) await guardDashboard(browser, page, name, inspect);
   } finally {
     await browser.close();
   }
@@ -232,13 +237,27 @@ export async function useSession(
   );
   try {
     const page = browser.pages()[0] ?? (await browser.newPage());
-    await guarded(browser, page, publisher, task, url);
+    await guardDashboard(browser, page, publisher, task, url);
   } finally {
     await browser.close();
   }
 }
 
-async function guarded(
+function isDashboardChild(request: Request, page: Page) {
+  try {
+    const frame = request.frame();
+    return (
+      frame.page() === page &&
+      !frame.isDetached() &&
+      Boolean(frame.parentFrame())
+    );
+  } catch {
+    // Playwright can receive a navigation before its frame exists.
+    return false;
+  }
+}
+
+export async function guardDashboard(
   browser: BrowserContext,
   page: Page,
   publisher: string,
@@ -272,7 +291,8 @@ async function guarded(
           ) ||
           /\/(login|signin|auth)(\/|$)/i.test(target.pathname))
       ) {
-        stop();
+        // Block the request even when only an embedded frame is leaving.
+        if (!isDashboardChild(request, page)) stop();
         return route.abort();
       }
       return route.continue();

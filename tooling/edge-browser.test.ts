@@ -48,11 +48,21 @@ function profile() {
     route: vi.fn(),
   };
   launch.mockResolvedValue(browser);
-  function navigate(url: string, navigation = true) {
+  const main = {
+    page: () => page,
+    isDetached: () => false,
+    parentFrame: () => null,
+  };
+  function navigate(
+    url: string,
+    navigation = true,
+    frame: () => unknown = () => main,
+  ) {
     const route = {
       request: () => ({
         url: () => url,
         isNavigationRequest: () => navigation,
+        frame,
       }),
       abort: vi.fn(),
       continue: vi.fn(),
@@ -60,7 +70,7 @@ function profile() {
     browser.route.mock.calls[0]?.[1](route);
     return route;
   }
-  return { browser, page, navigate };
+  return { browser, page, navigate, main };
 }
 
 function saved(publisher = "Test studio") {
@@ -69,6 +79,56 @@ function saved(publisher = "Test studio") {
     JSON.stringify({ url: entry, publisher }),
   );
 }
+
+it.each(["interactive", "headless"])(
+  "blocks a child frame navigation without interrupting the %s dashboard",
+  async (mode) => {
+    const { browser, page, navigate, main } = profile();
+    saved();
+    const task = vi.fn(async () => {
+      const child = { ...main, parentFrame: () => main };
+      const blocked = navigate(
+        "https://frame.example.test/",
+        true,
+        () => child,
+      );
+      expect(blocked.abort).toHaveBeenCalledOnce();
+      expect(blocked.continue).not.toHaveBeenCalled();
+      expect(page.close).not.toHaveBeenCalled();
+      expect(browser.close).not.toHaveBeenCalled();
+      expect(navigate(entry).continue).toHaveBeenCalledOnce();
+    });
+    if (mode === "interactive") await signIn(dir, "Test studio", task);
+    else await useSession(dir, task);
+    expect(task).toHaveBeenCalledOnce();
+    expect(browser.close).toHaveBeenCalledOnce();
+  },
+);
+
+it.each(["detached", "foreign", "unavailable"])(
+  "stops on untrusted navigation when the frame is %s",
+  async (mode) => {
+    const { page, navigate, main } = profile();
+    saved();
+    const task = vi.fn();
+    let blocked: ReturnType<typeof navigate> | undefined;
+    page.goto.mockImplementation(() => {
+      blocked = navigate("https://frame.example.test/", true, () => {
+        if (mode === "unavailable") throw Error("Frame not available");
+        return {
+          page: () => (mode === "foreign" ? {} : page),
+          isDetached: () => mode === "detached",
+          parentFrame: () => main,
+        };
+      });
+    });
+    await expect(useSession(dir, task)).rejects.toThrow("AUTH_REQUIRED");
+    expect(blocked?.abort).toHaveBeenCalledOnce();
+    expect(blocked?.continue).not.toHaveBeenCalled();
+    expect(page.close).toHaveBeenCalledOnce();
+    expect(task).not.toHaveBeenCalled();
+  },
+);
 
 it("uses the dedicated dashboard directly and stops all actions on a new login challenge", async () => {
   const { page, navigate } = profile();
