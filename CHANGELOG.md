@@ -4,6 +4,17 @@ All notable changes are recorded here using Keep a Changelog categories and Sema
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-29
+
+### Changed
+
+- When you open the extension outside Skindex Avatar Maker, the popup now offers a button to open the editor in a new tab. Reopen the extension there to choose a skin and draw your avatar.
+- Dragging a file over the popup on another page highlights the editor button without reading the file or opening a tab.
+
+### Removed
+
+- **Breaking change.** You can no longer download the preview as a PNG or choose an export size. You can still draw the avatar on the Skindex canvas and click Save on the website.
+
 ## [0.1.4] - 2026-12-28
 
 ### Added
