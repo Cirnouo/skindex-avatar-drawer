@@ -23,7 +23,9 @@ const tag = `v${APP_VERSION}`,
   base = "a".repeat(40),
   head = "b".repeat(40),
   source = "c".repeat(40);
-const branch = "release/7.8.9",
+// Exercise the browser limit without tying the fixture to a future release.
+const target = "65535.65535.65535";
+const branch = `release/${target}`,
   login = "github-actions[bot]";
 const repo = { id: 1, full_name: repository };
 const defaults = {
@@ -36,7 +38,7 @@ const defaults = {
   GITHUB_WORKFLOW_REF: `${repository}/.github/workflows/prepare-release.yml@refs/heads/main`,
   GITHUB_ACTIONS: "true",
   RELEASE_OPERATION: "open-pr",
-  RELEASE_VERSION: "7.8.9",
+  RELEASE_VERSION: target,
   GITHUB_RUN_ATTEMPT: "1",
   ARTIFACT_ID: "31",
 };
@@ -91,7 +93,7 @@ function fixture(archive = images) {
     latest = { ...release };
   const artifact = {
     id: 31,
-    name: `release-readme-v7.8.9-${base}-20-1`,
+    name: `release-readme-v${target}-${base}-20-1`,
     expired: false,
     workflow_run: { id: 20, head_sha: base },
     digest: `sha256:${digest(archive)}`,
@@ -168,7 +170,7 @@ function fixture(archive = images) {
           branch: { repositoryNameWithOwner: repository, branchName: branch },
           expectedHeadOid: base,
           message: {
-            headline: "chore(release): prepare version 7.8.9",
+            headline: `chore(release): prepare version ${target}`,
           },
         });
         signed.files = input.fileChanges.additions.map(({ path, contents }) => {
@@ -226,23 +228,26 @@ it("prepares version, dated notes, six overviews and changed images in one signe
   });
   expect(f.calls).toEqual(["POST git/refs", "POST graphql", "POST pulls"]);
   const text = (name: string) => f.committed.get(name)?.toString();
-  expect(JSON.parse(text("package.json") ?? "{}").version).toBe("7.8.9");
-  expect(text("src/shared/constants.ts")).toContain('APP_VERSION = "7.8.9"');
+  expect(JSON.parse(text("package.json") ?? "{}").version).toBe(target);
+  expect(text("src/shared/constants.ts")).toContain(
+    `APP_VERSION = "${target}"`,
+  );
   expect(text("CHANGELOG.md")).toBe(
-    `# Changelog\n\n## [Unreleased]\n\n## [7.8.9] - 2026-12-31\n\n${notes}\n\n${history}`,
+    `# Changelog\n\n## [Unreleased]\n\n## [${target}] - 2026-12-31\n\n${notes}\n\n${history}`,
   );
   for (const path of pages) {
     expect(text(path)).toBe(
       readFileSync(path, "utf8")
-        .replaceAll(`/releases/download/${tag}/`, "/releases/download/v7.8.9/")
+        .replaceAll(
+          `/releases/download/${tag}/`,
+          `/releases/download/v${target}/`,
+        )
         .replaceAll(
           `skindex-avatar-drawer-${tag}-`,
-          "skindex-avatar-drawer-v7.8.9-",
+          `skindex-avatar-drawer-v${target}-`,
         ),
     );
-    expect(text(path)?.match(/\/releases\/download\/v7\.8\.9\//g)).toHaveLength(
-      5,
-    );
+    expect(text(path)?.split(`/releases/download/v${target}/`)).toHaveLength(6);
   }
   expect(f.committed.get("docs/assets/en/hero-dark.webp")).toEqual(
     files.get("en/hero-dark.webp"),
@@ -282,7 +287,7 @@ it("allows an image preview without notes but blocks both PR stages", async () =
 it.each([
   { GITHUB_REPOSITORY: "fork/other" },
   { GITHUB_ACTIONS: "false" },
-  { GITHUB_REF: "refs/tags/v7.8.9" },
+  { GITHUB_REF: `refs/tags/v${target}` },
   { GITHUB_SHA: "bad" },
   { GITHUB_EVENT_NAME: "workflow_run" },
   { GITHUB_RUN_ATTEMPT: "2" },
@@ -291,7 +296,7 @@ it.each([
   { GITHUB_RUN_ID: "" },
   { RELEASE_OPERATION: "preview" },
   { RELEASE_OPERATION: "" },
-  { RELEASE_VERSION: "v7.8.9" },
+  { RELEASE_VERSION: `v${target}` },
   { RELEASE_VERSION: APP_VERSION },
   { RELEASE_VERSION: "7.08.9" },
   { RELEASE_VERSION: "7.8.9\nextra" },
@@ -325,9 +330,9 @@ it.each([
   "image name",
 ])("stops before writes on %s", async (reason) => {
   const f = fixture();
-  if (reason === "tag") f.tags.push({ name: "v7.8.9" });
+  if (reason === "tag") f.tags.push({ name: `v${target}` });
   if (reason === "draft")
-    f.releases.push({ ...release, tag_name: "v7.8.9", draft: true });
+    f.releases.push({ ...release, tag_name: `v${target}`, draft: true });
   if (reason === "branch") f.branches.push({ name: branch });
   if (reason === "unpublished") f.latest.immutable = false;
   if (reason === "newer release")
