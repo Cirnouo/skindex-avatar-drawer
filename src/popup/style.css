@@ -778,8 +778,45 @@ footer {
   #target-address:hover:not([aria-disabled="true"]) .icon {
     transform: translate(1px, -1px);
   }
-  #web-notice:not([hidden]) {
-    animation: reveal-guide 180ms ease-out;
+  #app[data-file-drag="over"] #web-notice {
+    animation: reveal-guide 155ms ease-out;
+  }
+  #app[data-file-drag="released"] #target-address {
+    animation: denied-drop 350ms ease-in-out;
+  }
+  #app[data-file-drag="released"] #web-notice span {
+    animation: cue-guide 620ms 115ms ease-out;
+  }
+  #app[data-file-drag="released"] #web-notice .icon {
+    animation: cue-symbol 385ms 130ms ease-out;
+  }
+}
+@keyframes denied-drop {
+  0%,
+  100% {
+    translate: 0;
+  }
+  17% {
+    translate: -4px;
+  }
+  38% {
+    translate: 4px;
+  }
+  58% {
+    translate: -2.32px;
+  }
+  79% {
+    translate: 1.08px;
+  }
+}
+@keyframes cue-guide {
+  32% {
+    color: color-mix(in srgb, var(--accent-text) 62%, var(--heading));
+  }
+}
+@keyframes cue-symbol {
+  38% {
+    transform: scale(1.23);
   }
 }
 @keyframes reveal-guide {
