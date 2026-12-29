@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LOCALES } from "../../src/shared/constants.ts";
+import { APP_VERSION, LOCALES } from "../../src/shared/constants.ts";
 import { browsers, installBadge } from "./install.ts";
 
 describe.each(LOCALES)("README in %s", (locale) => {
@@ -120,11 +120,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
     const edgeUrl =
       "https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb";
     expect(links.match(/microsoftedge\.microsoft\.com/g)).toHaveLength(1);
-    // The public release may lag behind the next version in package.json.
-    const published = readFileSync("README.md", "utf8").match(
-      /\/releases\/download\/(v\d+\.\d+\.\d+)\//,
-    )?.[1];
-    expect(published).toBeTruthy();
+    const published = `v${APP_VERSION}`;
     expect(html).not.toContain("繁體中文介面預計於 v0.1.2 推出");
     const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? "";
     const rows = table.split("<tbody>")[1]?.match(/<tr>[\s\S]*?<\/tr>/g) ?? [];
@@ -134,8 +130,7 @@ describe.each(LOCALES)("README in %s", (locale) => {
       /chrome:\/\/|edge:\/\/|about:debugging|manifest\.json/,
     );
     for (const [index, browser] of browsers.entries()) {
-      const suffix =
-        published === "v0.1.1" || browser === "firefox" ? browser : "chromium";
+      const suffix = browser === "firefox" ? browser : "chromium";
       const asset = `skindex-avatar-drawer-${published}-${suffix}.zip`;
       const download = `https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/${published}/${asset}`;
       const target = browser === "edge" ? edgeUrl : download;

@@ -72,25 +72,11 @@ jobs:
       - run: mise run setup
       - run: mise run browser:install --with-deps
       - run: mise run tools:store
-      - run: mise run tools:readme:downloads "$RUNNER_TEMP/skindex-release.json"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: readme-${{ steps.release.outputs.tag }}-${{ steps.release.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .reports/readme/
-          if-no-files-found: error
-          retention-days: 30
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         id: store
         with:
           name: store-${{ steps.release.outputs.tag }}-${{ steps.release.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: .reports/store/
-          if-no-files-found: error
-          retention-days: 30
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: downloads-${{ steps.release.outputs.tag }}-${{ steps.release.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .reports/downloads/
-          include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
       - name: Summarize the uploaded store gallery
