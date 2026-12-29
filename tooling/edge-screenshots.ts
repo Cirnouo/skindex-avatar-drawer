@@ -1,5 +1,5 @@
-import { execFileSync } from "node:child_process";
 import { LOCALES } from "../src/shared/constants.ts";
+import { github } from "./actions-artifacts.ts";
 import { prepareScreenshots, type RunPair } from "./edge-artifacts.ts";
 import { description } from "./edge-listing.ts";
 import { updateGallery } from "./edge-page.ts";
@@ -13,13 +13,7 @@ import {
   withProfileLock,
 } from "./edge-session.ts";
 import { readBaseline } from "./readme/store-manifest.ts";
-import {
-  object,
-  paged,
-  positive,
-  type ReadApi,
-  repository,
-} from "./release-source.ts";
+import { object, paged, positive, type ReadApi } from "./release-source.ts";
 
 export function parseOptions(input: string[]) {
   const args = [...input];
@@ -140,34 +134,6 @@ export async function selectRuns(get: ReadApi): Promise<RunPair> {
       ),
     ),
   };
-}
-
-// Do not launch credential UI, pass credentials as arguments or stream gh errors.
-function github(path: string) {
-  return execFileSync(
-    "gh",
-    [
-      "api",
-      "--hostname",
-      "github.com",
-      "--method",
-      "GET",
-      `repos/${repository}/${path}`,
-    ],
-    {
-      windowsHide: true,
-      timeout: 60000,
-      maxBuffer: 64 * 1024 * 1024,
-      stdio: ["ignore", "pipe", "pipe"],
-      env: {
-        ...process.env,
-        GH_PROMPT_DISABLED: "1",
-        GH_NO_UPDATE_NOTIFIER: "1",
-        GIT_TERMINAL_PROMPT: "0",
-        GH_DEBUG: "",
-      },
-    },
-  );
 }
 
 export async function screenshots(args: string[]) {

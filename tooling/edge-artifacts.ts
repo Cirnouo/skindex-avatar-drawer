@@ -1,71 +1,14 @@
-import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
+import { archives, only, verifiedRun } from "./actions-artifacts.ts";
 import { readArchive } from "./edge-archive.ts";
 import { verifyUploadReceipt } from "./edge-receipt.ts";
 import { product } from "./edge-update.ts";
 import { storeSlots } from "./readme/assets.ts";
 import { artworkSource, compareArtwork } from "./readme/store-manifest.ts";
 import { checkProgress } from "./release.ts";
-import {
-  object,
-  paged,
-  positive,
-  type ReadApi,
-  repository,
-} from "./release-source.ts";
+import { object, positive, type ReadApi } from "./release-source.ts";
 
 export { readArchive };
-
-const digest = (data: Buffer) =>
-  createHash("sha256").update(data).digest("hex");
-
-function only(rows: Record<string, unknown>[], name: string) {
-  const selected = rows.filter((row) => row.name === name);
-  if (selected.length !== 1 || !selected[0])
-    throw Error("Missing or ambiguous evidence");
-  return selected[0];
-}
-function verifiedRun(raw: unknown, id: number, file: string) {
-  const r = object(raw),
-    repo = object(r.repository),
-    head = object(r.head_repository);
-  if (
-    r.id !== id ||
-    r.path !== `.github/workflows/${file}.yml` ||
-    head.full_name !== repository ||
-    repo.full_name !== repository ||
-    positive(repo.id) !== head.id ||
-    typeof r.head_sha !== "string" ||
-    !/^[0-9a-f]{40}$/.test(r.head_sha)
-  )
-    throw Error("Unexpected workflow source");
-  return { sha: r.head_sha, attempt: positive(r.run_attempt), run: r };
-}
-
-async function archives(
-  get: ReadApi,
-  download: (id: number) => Promise<Buffer>,
-  run: number,
-  sha: string,
-) {
-  const rows = await paged(get, `actions/runs/${run}/artifacts`, "artifacts");
-  return async (name: string, paths: string[]) => {
-    const artifact = only(rows, name);
-    const origin = object(artifact.workflow_run);
-    if (
-      artifact.expired !== false ||
-      origin.id !== run ||
-      origin.head_sha !== sha
-    )
-      throw Error("Artifact is expired or from a different run");
-    const id = positive(artifact.id);
-    const data = await download(id),
-      sha256 = digest(data);
-    if (`sha256:${sha256}` !== artifact.digest)
-      throw Error("Artifact digest mismatch");
-    return { id, sha256, files: readArchive(data, paths) };
-  };
-}
 
 export type RunPair = { edge: number; artwork: number };
 export type ScreenshotPlan = Awaited<ReturnType<typeof prepareScreenshots>>;
@@ -141,7 +84,7 @@ export async function prepareScreenshots(
     )
   )
     throw Error("Artwork source is not eligible");
-  const edgeFiles = await archives(get, download, edge, workflowSha);
+  const { read: edgeFiles } = await archives(get, download, edge, workflowSha);
   const receipt = await edgeFiles(`edge-receipt-${edge}-1`, ["receipt.json"]);
   const operationId = verifyUploadReceipt(
     JSON.parse(receipt.files.get("receipt.json")?.toString() ?? ""),
@@ -157,7 +100,7 @@ export async function prepareScreenshots(
       workflowSha,
     },
   );
-  const artFiles = await archives(get, download, artwork, sha);
+  const { read: artFiles } = await archives(get, download, artwork, sha);
   const suffix = [tag, tagSha, artwork, attempt].join("-");
   const report = await artFiles(`store-report-${suffix}`, [
     "manifest.json",
