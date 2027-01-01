@@ -4,6 +4,10 @@ All notable changes are recorded here using Keep a Changelog categories and Sema
 
 ## [Unreleased]
 
+### Added
+
+- Install Skindex Avatar Drawer from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/) on desktop Firefox 140 or later.
+
 ## [0.1.6] - 2026-12-29
 
 ### Changed

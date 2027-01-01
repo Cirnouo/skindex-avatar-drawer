@@ -26,7 +26,7 @@
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-chromium.zip"><img src="../docs/assets/ru/install-chrome.svg" alt="Chrome · Скачать chromium.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ru/install-edge.svg" alt="Microsoft Edge · Установить из магазина" width="248" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-firefox.zip"><img src="../docs/assets/ru/install-firefox.svg" alt="Firefox · Скачать firefox.zip" width="248" /></a>
+    <a href="https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/"><img src="../docs/assets/ru/install-firefox.svg" alt="Firefox · Установить из магазина" width="248" /></a>
   </p>
   <p><a href="#как-пользоваться">Как пользоваться</a> · <a href="../docs/user-guide/README.md">Руководство (англ.)</a> · <a href="#сборка-из-исходного-кода">Сборка из исходного кода</a></p>
 </div>
@@ -60,13 +60,13 @@
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
-      <td>Недоступно</td>
+      <td><a href="https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/">Firefox Add-ons</a></td>
       <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-firefox.zip" title="skindex-avatar-drawer-v0.1.6-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>
 
-Firefox удаляет временные дополнения при перезапуске браузера.
+ZIP-архив для Firefox предназначен для временной установки. После перезапуска Firefox загрузите дополнение заново.
 
 ## Как пользоваться
 

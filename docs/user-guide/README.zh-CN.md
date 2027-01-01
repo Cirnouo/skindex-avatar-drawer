@@ -4,7 +4,9 @@
 
 ## 加载扩展
 
-可以通过 Edge 应用商店安装，也可以为 Chrome 148+、Edge 148+ 或 Firefox 140+ [下载 ZIP](../../.github/README.zh-CN.md#安装)。手动安装时，先解压 ZIP，找到直接包含 `manifest.json` 的文件夹。
+使用 Edge 148+ 时，可从 [Microsoft Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb) 安装。使用桌面版 Firefox 140+ 时，可从 [Firefox 附加组件](https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/) 安装。
+
+在 Chrome 148+、Edge 148+ 或桌面版 Firefox 140+ 上手动安装时，请[下载对应浏览器的 ZIP](../../.github/README.zh-CN.md#安装)，解压后找到直接包含 `manifest.json` 的文件夹。
 
 - **Chrome**　打开 `chrome://extensions`，开启「开发者模式」，点击「加载已解压的扩展程序」，选择该文件夹。
 - **Edge**　打开 `edge://extensions`，开启「开发人员模式」，点击「加载解压缩的扩展」，选择该文件夹。

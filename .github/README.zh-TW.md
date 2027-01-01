@@ -26,7 +26,7 @@
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-chromium.zip"><img src="../docs/assets/zh-TW/install-chrome.svg" alt="Chrome · 下載 chromium.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/zh-TW/install-edge.svg" alt="Microsoft Edge · 從商店安裝" width="248" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-firefox.zip"><img src="../docs/assets/zh-TW/install-firefox.svg" alt="Firefox · 下載 firefox.zip" width="248" /></a>
+    <a href="https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/"><img src="../docs/assets/zh-TW/install-firefox.svg" alt="Firefox · 從商店安裝" width="248" /></a>
   </p>
   <p><a href="#使用說明">使用說明</a> · <a href="../docs/user-guide/README.zh-CN.md">使用指南（簡體中文）</a> · <a href="#從原始碼建置">從原始碼建置</a></p>
 </div>
@@ -60,13 +60,13 @@
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
-      <td>尚未上架</td>
+      <td><a href="https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/">Firefox Add-ons</a></td>
       <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-firefox.zip" title="skindex-avatar-drawer-v0.1.6-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>
 
-重新啟動 Firefox 後，需再次載入暫時安裝的擴充功能。
+Firefox 的 ZIP 僅供暫時安裝。重新啟動 Firefox 後，需再次載入擴充功能。
 
 ## 使用說明
 

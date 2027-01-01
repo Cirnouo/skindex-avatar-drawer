@@ -14,7 +14,7 @@ const downloadLabels = {
   ru: "Скачать ZIP",
 } as const;
 
-const edgeLabels = {
+const storeLabels = {
   en: "Get it from the store",
   "zh-CN": "从商店安装",
   "zh-TW": "從商店安裝",
@@ -39,7 +39,7 @@ const styles = {
 export function installBadge(browser: Browser, locale: ResolvedLocale) {
   const [name, top, bottom, start, middle, end] = styles[browser];
   const title =
-    browser === "edge" ? edgeLabels[locale] : downloadLabels[locale];
+    browser === "chrome" ? downloadLabels[locale] : storeLabels[locale];
   const logo = readFileSync(
     new URL(`browsers/${browser}.png`, import.meta.url),
   ).toString("base64");

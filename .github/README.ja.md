@@ -26,7 +26,7 @@
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-chromium.zip"><img src="../docs/assets/ja/install-chrome.svg" alt="Chrome · ダウンロード chromium.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ja/install-edge.svg" alt="Microsoft Edge · ストアから入手" width="248" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-firefox.zip"><img src="../docs/assets/ja/install-firefox.svg" alt="Firefox · ダウンロード firefox.zip" width="248" /></a>
+    <a href="https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/"><img src="../docs/assets/ja/install-firefox.svg" alt="Firefox · ストアから入手" width="248" /></a>
   </p>
   <p><a href="#使い方">使い方</a> · <a href="../docs/user-guide/README.md">ユーザーガイド（英語）</a> · <a href="#ソースからビルド">ソースからビルド</a></p>
 </div>
@@ -60,13 +60,13 @@
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
-      <td>未公開</td>
+      <td><a href="https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/">Firefox Add-ons</a></td>
       <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-firefox.zip" title="skindex-avatar-drawer-v0.1.6-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>
 
-Firefox では、ブラウザーを再起動すると一時的なアドオンが削除されます。
+Firefox 用の ZIP は一時インストール用です。Firefox を再起動したら、アドオンを再度読み込んでください。
 
 ## 使い方
 

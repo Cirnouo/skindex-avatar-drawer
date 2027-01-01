@@ -33,35 +33,35 @@ export function validateRelease(tag: string, raw: unknown) {
   }
 }
 
-// The two downloadable poster badges precede the three browser rows.
 export function updatePage(source: string, previous: string, tag: string) {
-  const shared =
+  const [chrome, edge] =
     previous === "v0.1.1" ? ["chrome", "edge"] : ["chromium", "chromium"];
-  const targets = [shared[0], "firefox", ...shared, "firefox"];
+  const downloads = /<a href="[^"]+\/releases\/download\/[^"]+"[^>]*>.*?<\/a>/g;
+  // Older overviews have a Firefox ZIP badge before the three browser rows.
+  const hasFirefoxBadge = source.match(downloads)?.[1]?.includes("<img ");
+  const badges = hasFirefoxBadge ? [chrome, "firefox"] : [chrome];
+  const targets = [...badges, chrome, edge, "firefox"];
   let index = 0;
-  const updated = source.replace(
-    /<a href="[^"]+\/releases\/download\/[^"]+"[^>]*>.*?<\/a>/g,
-    (link) => {
-      const target = targets[index++];
-      if (!target) throw new Error("Unexpected download link");
-      const from = archive(previous, target);
-      const next = target === "firefox" ? target : "chromium";
-      const to = archive(tag, next);
-      const href = `${base}${previous}/${from}`;
-      if (
-        !link.startsWith(`<a href="${href}"`) ||
-        (index <= 2
-          ? !link.includes("<img ")
-          : !link.includes(`title="${from}">${target}.zip</a>`))
-      )
-        throw new Error("Invalid README download link");
-      return link
-        .replace(href, `${base}${tag}/${to}`)
-        .replace(`title="${from}"`, `title="${to}"`)
-        .replace(`${target}.zip</a>`, `${next}.zip</a>`)
-        .replace(`${target}.zip" width=`, `${next}.zip" width=`);
-    },
-  );
+  const updated = source.replace(downloads, (link) => {
+    const target = targets[index++];
+    if (!target) throw new Error("Unexpected download link");
+    const from = archive(previous, target);
+    const next = target === "firefox" ? target : "chromium";
+    const to = archive(tag, next);
+    const href = `${base}${previous}/${from}`;
+    if (
+      !link.startsWith(`<a href="${href}"`) ||
+      (index <= badges.length
+        ? !link.includes("<img ")
+        : !link.includes(`title="${from}">${target}.zip</a>`))
+    )
+      throw new Error("Invalid README download link");
+    return link
+      .replace(href, `${base}${tag}/${to}`)
+      .replace(`title="${from}"`, `title="${to}"`)
+      .replace(`${target}.zip</a>`, `${next}.zip</a>`)
+      .replace(`${target}.zip" width=`, `${next}.zip" width=`);
+  });
   if (index !== targets.length)
     throw new Error("Missing README download links");
   return updated;
