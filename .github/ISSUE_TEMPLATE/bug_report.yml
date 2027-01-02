@@ -7,7 +7,20 @@ body:
   - type: input
     id: environment
     attributes:
-      label: Extension version, Chrome version and OS
+      label: Extension version, browser name and version, and OS
+    validations:
+      required: true
+  - type: dropdown
+    id: installation_source
+    attributes:
+      label: Installation source
+      options:
+        - Firefox Add-ons
+        - Microsoft Edge Add-ons
+        - GitHub release ZIP
+        - Built from source
+        - Other
+        - Not sure
     validations:
       required: true
   - type: textarea
