@@ -247,7 +247,7 @@ it("prepares version, dated notes, six overviews and changed images in one signe
           `skindex-avatar-drawer-v${target}-`,
         ),
     );
-    expect(text(path)?.split(`/releases/download/v${target}/`)).toHaveLength(6);
+    expect(text(path)?.split(`/releases/download/v${target}/`)).toHaveLength(5);
   }
   expect(f.committed.get("docs/assets/en/hero-dark.webp")).toEqual(
     files.get("en/hero-dark.webp"),

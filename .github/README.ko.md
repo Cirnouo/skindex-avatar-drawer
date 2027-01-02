@@ -26,7 +26,7 @@
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-chromium.zip"><img src="../docs/assets/ko/install-chrome.svg" alt="Chrome · 다운로드 chromium.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="../docs/assets/ko/install-edge.svg" alt="Microsoft Edge · 스토어에서 설치" width="248" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-firefox.zip"><img src="../docs/assets/ko/install-firefox.svg" alt="Firefox · 다운로드 firefox.zip" width="248" /></a>
+    <a href="https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/"><img src="../docs/assets/ko/install-firefox.svg" alt="Firefox · 스토어에서 설치" width="248" /></a>
   </p>
   <p><a href="#사용-방법">사용 방법</a> · <a href="../docs/user-guide/README.md">사용자 가이드(영어)</a> · <a href="#소스에서-빌드">소스에서 빌드</a></p>
 </div>
@@ -60,13 +60,13 @@
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
-      <td>미등록</td>
+      <td><a href="https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/">Firefox Add-ons</a></td>
       <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-firefox.zip" title="skindex-avatar-drawer-v0.1.6-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>
 
-Firefox를 다시 시작하면 임시 부가 기능이 제거됩니다.
+Firefox용 ZIP은 임시 설치용입니다. Firefox를 다시 시작한 후 부가 기능을 다시 로드하세요.
 
 ## 사용 방법
 

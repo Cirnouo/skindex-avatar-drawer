@@ -26,7 +26,7 @@
   <p>
     <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-chromium.zip"><img src="docs/assets/en/install-chrome.svg" alt="Chrome · Download chromium.zip" width="248" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb"><img src="docs/assets/en/install-edge.svg" alt="Microsoft Edge · Get it from the store" width="248" /></a>
-    <a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-firefox.zip"><img src="docs/assets/en/install-firefox.svg" alt="Firefox · Download firefox.zip" width="248" /></a>
+    <a href="https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/"><img src="docs/assets/en/install-firefox.svg" alt="Firefox · Get it from the store" width="248" /></a>
   </p>
   <p><a href="#how-to-use">How to use</a> · <a href="docs/user-guide/README.md">User guide</a> · <a href="#build-from-source">Build</a></p>
 </div>
@@ -60,13 +60,13 @@ For manual installation, extract the ZIP for your browser or [build from source]
     </tr>
     <tr>
       <td><a name="install-firefox"></a><b>Firefox</b> 140+</td>
-      <td>Not listed</td>
+      <td><a href="https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/">Firefox Add-ons</a></td>
       <td><a href="https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/v0.1.6/skindex-avatar-drawer-v0.1.6-firefox.zip" title="skindex-avatar-drawer-v0.1.6-firefox.zip">firefox.zip</a></td>
     </tr>
   </tbody>
 </table>
 
-Firefox removes temporary add-ons when you restart the browser.
+The Firefox ZIP is for temporary installation. Load the add-on again after restarting Firefox.
 
 ## How to use
 

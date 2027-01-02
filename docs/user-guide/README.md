@@ -4,7 +4,9 @@
 
 ## Load the extension
 
-Choose the Edge store or [download a ZIP](../../README.md#installation) for Chrome 148+, Edge 148+ or Firefox 140+. For a manual installation, extract the ZIP and locate the folder containing `manifest.json`.
+Install from [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb) on Edge 148+ or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/) on desktop Firefox 140+.
+
+For manual installation on Chrome 148+, Edge 148+ or desktop Firefox 140+, [download the ZIP for your browser](../../README.md#installation), extract it and locate the folder containing `manifest.json`.
 
 - **Chrome** — Open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked** and choose the folder.
 - **Edge** — Open `edge://extensions`, turn on **Developer mode**, select **Load unpacked** and choose the folder.

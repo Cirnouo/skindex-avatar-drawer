@@ -119,7 +119,15 @@ describe.each(LOCALES)("README in %s", (locale) => {
     const links = header.slice(header.lastIndexOf("</picture>"));
     const edgeUrl =
       "https://microsoftedge.microsoft.com/addons/detail/djdcmbceckehpalfiikjhmpmgmaoindb";
+    const firefoxUrl =
+      "https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/";
+    const stores = {
+      chrome: undefined,
+      edge: { url: edgeUrl, name: "Microsoft Edge Add-ons" },
+      firefox: { url: firefoxUrl, name: "Firefox Add-ons" },
+    };
     expect(links.match(/microsoftedge\.microsoft\.com/g)).toHaveLength(1);
+    expect(links.match(/addons\.mozilla\.org/g)).toHaveLength(1);
     const published = `v${APP_VERSION}`;
     expect(html).not.toContain("繁體中文介面預計於 v0.1.2 推出");
     const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? "";
@@ -133,17 +141,16 @@ describe.each(LOCALES)("README in %s", (locale) => {
       const suffix = browser === "firefox" ? browser : "chromium";
       const asset = `skindex-avatar-drawer-${published}-${suffix}.zip`;
       const download = `https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/${published}/${asset}`;
-      const target = browser === "edge" ? edgeUrl : download;
+      const store = stores[browser];
+      const target = store?.url ?? download;
       const cells = Array.from(
         (rows[index] ?? "").matchAll(/<td>(.*?)<\/td>/g),
         (m) => m[1] ?? "",
       );
       expect(cells).toHaveLength(3);
       expect(cells[0]).toContain(`name="install-${browser}"`);
-      if (browser === "edge")
-        expect(cells[1]).toBe(
-          `<a href="${edgeUrl}">Microsoft Edge Add-ons</a>`,
-        );
+      if (store)
+        expect(cells[1]).toBe(`<a href="${store.url}">${store.name}</a>`);
       else expect(cells[1]).toMatch(/^[^<>]+$/);
       expect(cells[2]).toBe(
         `<a href="${download}" title="${asset}">${suffix}.zip</a>`,
@@ -159,7 +166,15 @@ describe.each(LOCALES)("README in %s", (locale) => {
         "utf8",
       );
       expect(badge).toBe(installBadge(browser, locale).source);
-      if (browser !== "edge") expect(badge).toMatch(/<text [^>]+>[^<]*ZIP/);
+      if (store) {
+        expect(badge).not.toMatch(/<text [^>]+>[^<]*ZIP/);
+        const title = badge.match(/<title>([^<]+)<\/title>/)?.[1];
+        expect(title).toBeTruthy();
+        const button = links.split(`/${locale}/install-${browser}.svg"`)[1];
+        expect(button).toMatch(` alt="${title}"`);
+      } else {
+        expect(badge).toMatch(/<text [^>]+>[^<]*ZIP/);
+      }
       expect(html).toContain(`mise run build:${browser}`);
       expect(html).toContain(`.output/${browser}-mv3/`);
     }

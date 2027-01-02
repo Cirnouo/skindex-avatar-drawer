@@ -8,6 +8,8 @@ const pages = LOCALES.map((l) =>
 );
 const base =
   "https://github.com/Cirnouo/skindex-avatar-drawer/releases/download/";
+const firefoxStore =
+  'href="https://addons.mozilla.org/en-US/firefox/addon/skindex-avatar-drawer/"';
 const file = (tag: string, target: string) =>
   `skindex-avatar-drawer-${tag}-${target}.zip`;
 function release(tag = "v0.1.2") {
@@ -28,7 +30,7 @@ function release(tag = "v0.1.2") {
   };
 }
 
-it("updates all five versioned URLs twice and leaves store links intact", () => {
+it("updates all four versioned URLs twice and leaves store links intact", () => {
   for (const path of pages) {
     let body = readFileSync(path, "utf8");
     let previous = `v${APP_VERSION}`;
@@ -36,7 +38,7 @@ it("updates all five versioned URLs twice and leaves store links intact", () => 
       body = updatePage(body, previous, tag);
       for (const [target, count] of [
         ["chromium", 3],
-        ["firefox", 2],
+        ["firefox", 1],
       ] as const) {
         expect(body.split(`${base}${tag}/${file(tag, target)}`)).toHaveLength(
           count + 1,
@@ -47,9 +49,34 @@ it("updates all five versioned URLs twice and leaves store links intact", () => 
       expect(
         body.match(/href="https:\/\/microsoftedge\.microsoft\.com/g),
       ).toHaveLength(2);
+      expect(body.split(firefoxStore)).toHaveLength(3);
       previous = tag;
     }
   }
+});
+
+it("can upgrade an older overview with two ZIP badges more than once", () => {
+  function olderPage(tag: string, chrome: string, edge: string) {
+    const badge = (target: string) =>
+      `<a href="${base}${tag}/${file(tag, target)}"><img alt="${target}.zip" width="248" /></a>`;
+    const row = (target: string) =>
+      `<a href="${base}${tag}/${file(tag, target)}" title="${file(tag, target)}">${target}.zip</a>`;
+    return [
+      badge(chrome),
+      badge("firefox"),
+      ...[chrome, edge, "firefox"].map(row),
+    ].join("\n");
+  }
+
+  const first = updatePage(
+    olderPage("v0.1.1", "chrome", "edge"),
+    "v0.1.1",
+    "v0.1.2",
+  );
+  expect(first).toBe(olderPage("v0.1.2", "chromium", "chromium"));
+  expect(updatePage(first, "v0.1.2", "v0.1.3")).toBe(
+    olderPage("v0.1.3", "chromium", "chromium"),
+  );
 });
 
 it.each([
